@@ -310,7 +310,7 @@ void VncView::requestPassword(bool includingUsername, bool readable)
     setStatus(Authenticating);
 
     // Before reading the saved password, which is sent without any other question
-    if (readable && !m_readableLoginAccepted) {
+    if (readable && !m_readableLoginAccepted && !usesSshTunnel()) {
         confirmReadableLogin(includingUsername);
         return;
     }
@@ -370,7 +370,13 @@ void VncView::askForPassword(bool includingUsername)
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     m_passwordDialog = dialog;
     initializePasswordDialog(*dialog);
-    dialog->setPrompt(m_firstPasswordTry ? i18n("Access to the system requires a password.") : i18n("Authentication failed. Please try again."));
+    if (!m_firstPasswordTry) {
+        dialog->setPrompt(i18nc("@label", "The VNC server refused this login. Please try again."));
+    } else if (includingUsername) {
+        dialog->setPrompt(i18nc("@label", "The VNC server requires an account and a password."));
+    } else {
+        dialog->setPrompt(i18nc("@label", "The VNC server requires a password."));
+    }
     if (includingUsername) {
         dialog->setUsername(m_url.userName());
     }

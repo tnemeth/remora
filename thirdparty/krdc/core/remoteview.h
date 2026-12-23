@@ -337,6 +337,9 @@ public:
     /** Known from the Connected status on. The default implementation returns Unknown. */
     virtual Encryption encryption() const;
 
+    /** Whether an SSH tunnel protects the connection, which encryption() does not take into account. */
+    bool usesSshTunnel() const;
+
     /** Whether the user canceled a backend prompt. @see setCanceledByUser() */
     bool canceledByUser() const;
 

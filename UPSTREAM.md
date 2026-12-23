@@ -151,6 +151,16 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `vncview`. In `autotests/`: `rdpconnectiontest.cpp`.
 
 
+### SSH tunnel
+
+- The windows that ask for a password say whether it is for the SSH server or for the VNC
+  server.
+- An SSH tunnel protects the connection. Remora then does not warn that a VNC session or
+  password is readable on the network. This adds `usesSshTunnel()` to `core/remoteview`.
+- Files changed: `core/remoteview` and `vnc/vncview.cpp`. In `autotests/`:
+  `sshtunneltest.cpp` and `vnctest.cpp`.
+
+
 ### Failure messages
 
 - Remora only shows one short sentence when a connection fails. The messages that needed

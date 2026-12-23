@@ -204,6 +204,7 @@ void VncTest::rejectedPasswordAsksAgain()
     for (const QString &password : {QStringLiteral("typo"), QStringLiteral("secret")}) {
         KPasswordDialog *dialog = waitForPasswordDialog();
         QVERIFY(dialog);
+        QVERIFY(dialog->prompt().contains(QStringLiteral("VNC server")));
         dialog->setPassword(password);
         dialog->accept();
     }

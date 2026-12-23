@@ -290,6 +290,15 @@ RemoteView::Encryption RemoteView::encryption() const
     return Encryption::Unknown;
 }
 
+bool RemoteView::usesSshTunnel() const
+{
+#ifdef USE_SSH_TUNNEL
+    return m_sshTunnelThread;
+#else
+    return false;
+#endif
+}
+
 bool RemoteView::canceledByUser() const
 {
     return m_canceledByUser;
@@ -1128,7 +1137,9 @@ void RemoteView::askForSshPassword()
     auto *dialog = new KPasswordDialog(this, passwordStorageEnabled() ? KPasswordDialog::ShowKeepPassword : KPasswordDialog::NoFlags);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     initializePasswordDialog(*dialog);
-    dialog->setPrompt(i18n("Please enter the SSH password."));
+    const QString account = hostSettings()->sshTunnelUserName();
+    dialog->setPrompt(account.isEmpty() ? i18nc("@label %1 is a server address", "Enter your password on the SSH server %1.", m_url.host())
+                                        : i18nc("@label %1 is an account, %2 a server address", "Enter the password of %1 on the SSH server %2.", account, m_url.host()));
 
     connect(tunnel, &QObject::destroyed, dialog, &QObject::deleteLater);
     connect(dialog, &QDialog::finished, this, [this, dialog, tunnel](int result) {

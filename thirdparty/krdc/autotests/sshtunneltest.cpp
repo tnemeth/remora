@@ -592,10 +592,12 @@ void SshTunnelTest::viewConnectsThroughTunnel()
     QTRY_VERIFY_WITH_TIMEOUT(view.findChild<KPasswordDialog *>(), Timeout);
     QVERIFY(!view.connecting);
     auto *dialog = view.findChild<KPasswordDialog *>();
+    QVERIFY(dialog->prompt().contains(QStringLiteral("testuser"))); // Not the password of the remote desktop
     dialog->setPassword(QStringLiteral("secret"));
     dialog->accept();
 
     QTRY_VERIFY_WITH_TIMEOUT(view.connecting, Timeout);
+    QVERIFY(view.usesSshTunnel());
     QCOMPARE(errors.size(), 0);
     QTcpSocket socket;
     socket.connectToHost(view.host(), quint16(view.port()));

@@ -148,6 +148,10 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
 
 void SessionWindow::showSecurity()
 {
+    // The tunnel encrypts the connection, and has checked the key of the server
+    if (m_view->usesSshTunnel()) {
+        return;
+    }
     switch (m_view->encryption()) {
     case RemoteView::Encryption::Unknown:
     case RemoteView::Encryption::Encrypted:
