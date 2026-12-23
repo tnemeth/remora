@@ -74,6 +74,7 @@ public Q_SLOTS:
     void onGatewayAuthRequested(const QString &user, const QString &domain);
     void onVerifyCertificate(const QString &certificate, bool gateway);
     void onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, bool gateway);
+    void onCertificateRefused(const QString &reason, const QString &details, bool gateway);
     void onLogonError(const QString &error);
     void setRemoteCursor(const QCursor cursor);
     void setRemoteCursorPosition(QPoint position);

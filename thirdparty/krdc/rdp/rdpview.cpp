@@ -278,6 +278,7 @@ bool RdpView::startConnection()
     connect(m_session.get(), &RdpSession::onGatewayAuthRequested, this, &RdpView::onGatewayAuthRequested);
     connect(m_session.get(), &RdpSession::onVerifyCertificate, this, &RdpView::onVerifyCertificate);
     connect(m_session.get(), &RdpSession::onVerifyChangedCertificate, this, &RdpView::onVerifyChangedCertificate);
+    connect(m_session.get(), &RdpSession::certificateRefused, this, &RdpView::onCertificateRefused);
 
     connect(m_session.get(), &RdpSession::cursorChanged, this, &RdpView::setRemoteCursor);
     connect(m_session.get(), &RdpSession::cursorPositionChanged, this, &RdpView::setRemoteCursorPosition);
@@ -523,6 +524,22 @@ void RdpView::confirmCertificate(const QString &title, const QString &question, 
                                                                             : RdpSession::CertificateResult::AcceptTemporarily);
     });
     dialog->open();
+}
+
+void RdpView::onCertificateRefused(const QString &reason, const QString &details, bool gateway)
+{
+    if (m_quitting) {
+        return;
+    }
+
+    ConnectionError report = ConnectionError::create(ConnectionError::Stage::Security, reason, details);
+    report.title = gateway ? i18nc("@title connection error", "Gateway certificate refused") : i18nc("@title connection error", "Server certificate refused");
+    report.steps = {
+        i18nc("@info", "Ask the administrator of the server which certificate it uses. Someone may be intercepting the connection."),
+        i18nc("@info", "Check that the address is the one the certificate was issued for."),
+        i18nc("@info", "Review how the server certificate is checked in the security settings for this host."),
+    };
+    reportError(report);
 }
 
 // Errors of RD Gateway servers, which FreeRDP passes on but has no public names for.

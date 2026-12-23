@@ -31,6 +31,7 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
 )
 find_package(KF6Screen 6.0.0 REQUIRED)
 find_package(LibSSH REQUIRED)
+find_package(OpenSSL 3 REQUIRED)
 find_package(Threads REQUIRED)
 
 find_package(FreeRDP 3.27 REQUIRED)
@@ -72,6 +73,7 @@ if (BUILD_TESTING)
     foreach (test
         clipboardtest
         keyboardcapturetest
+        rdpcertificatetest
         rdpclipboardtest
         rdpconnectiontest
         rdpdisplaytest

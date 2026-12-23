@@ -2,6 +2,7 @@ add_library(krdc_rdpplugin MODULE)
 target_compile_definitions(krdc_rdpplugin PRIVATE TRANSLATION_DOMAIN=\"remora\")
 
 target_sources(krdc_rdpplugin PRIVATE
+    rdpcertificate.cpp
     rdpcliprdr.cpp
     rdpdisp.cpp
     rdpgraphics.cpp
@@ -37,6 +38,8 @@ target_link_libraries(krdc_rdpplugin
     KF6::WindowSystem
     KF6::XmlGui
     KF6::KIOWidgets
+    OpenSSL::Crypto
+    Qt::Network
     Threads::Threads
     krdccore
     freerdp

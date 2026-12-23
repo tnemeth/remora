@@ -36,6 +36,10 @@ static constexpr std::chrono::seconds Timeout{30};
 // The server's certificate is for localhost only
 static constexpr QLatin1String UntrustedHost("127.0.0.1");
 
+// Values of RdpHostSettings::ServerVerification
+static constexpr int RefuseIfUnknown = 1;
+static constexpr int ChosenAuthorityOnly = 2;
+
 class RdpConnectionTest : public QObject
 {
     Q_OBJECT
@@ -50,6 +54,11 @@ private Q_SLOTS:
     void acceptCertificate_data();
     void acceptCertificate();
     void acceptedCertificatesAreNotShared();
+    void refuseUnknownCertificate();
+    void refuseChangedCertificate();
+    void chosenAuthority();
+    void chosenAuthorityOnly_data();
+    void chosenAuthorityOnly();
     void refuseWithoutTls();
     void wrongPassword();
     void serverNotRunning();
@@ -63,6 +72,7 @@ private:
     bool waitForStopped();
     ConnectionError failToConnect();
     bool rememberCertificate();
+    void setServerVerification(int value, const QString &authority = QString());
 
     RemoteViewFactory *m_factory = nullptr;
     KConfig m_config{QString(), KConfig::SimpleConfig}; // In memory
@@ -88,6 +98,8 @@ void RdpConnectionTest::init()
     group.writeEntry("sound", 2); // Disabled
     group.writeEntry("securityNLA", false);
     group.writeEntry("authPkgKerberos", false); // Would look for a domain controller
+    group.deleteEntry("serverVerification");
+    group.deleteEntry("certificateAuthority");
 }
 
 void RdpConnectionTest::cleanup()
@@ -225,6 +237,13 @@ bool RdpConnectionTest::rememberCertificate()
     return waitForStopped();
 }
 
+void RdpConnectionTest::setServerVerification(int value, const QString &authority)
+{
+    KConfigGroup group = m_config.group(QStringLiteral("host"));
+    group.writeEntry("serverVerification", value);
+    group.writeEntry("certificateAuthority", authority);
+}
+
 // Those of FreeRDP's own folder count for KRDC and other applications too
 void RdpConnectionTest::acceptedCertificatesAreNotShared()
 {
@@ -235,6 +254,91 @@ void RdpConnectionTest::acceptedCertificatesAreNotShared()
 
     QCOMPARE(accepted.entryList(QDir::Files).size(), count + 1);
     QVERIFY(!QFileInfo::exists(qEnvironmentVariable("XDG_CONFIG_HOME") + QLatin1String("/freerdp/server")));
+}
+
+void RdpConnectionTest::refuseUnknownCertificate()
+{
+    m_server->onLogin = [this] {
+        m_loggedIn = true;
+    };
+    setServerVerification(RefuseIfUnknown);
+    createView(UntrustedHost);
+
+    const ConnectionError error = failToConnect();
+
+    QCOMPARE(error.stage, ConnectionError::Stage::Security);
+    QVERIFY(!error.transient);
+    QVERIFY(!m_view->findChild<KMessageDialog *>());
+    m_view->startQuitting();
+    QVERIFY(waitForStopped());
+    QVERIFY(!m_loggedIn);
+}
+
+void RdpConnectionTest::refuseChangedCertificate()
+{
+    QVERIFY(rememberCertificate());
+    setServerVerification(RefuseIfUnknown);
+
+    // Accepted before, so it is known
+    createView(UntrustedHost);
+    QVERIFY(m_view->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    m_view->startQuitting();
+    QVERIFY(waitForStopped());
+
+    m_server->renewCertificate();
+    createView(UntrustedHost);
+    const ConnectionError error = failToConnect();
+
+    QCOMPARE(error.stage, ConnectionError::Stage::Security);
+    QVERIFY(!m_view->findChild<KMessageDialog *>());
+}
+
+void RdpConnectionTest::chosenAuthority()
+{
+    setServerVerification(ChosenAuthorityOnly, m_server->certificateFile());
+    createView();
+    QVERIFY(m_view->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+}
+
+void RdpConnectionTest::chosenAuthorityOnly_data()
+{
+    QTest::addColumn<bool>("otherAuthority");
+    QTest::addColumn<bool>("rightName");
+
+    // OpenSSL trusts the certificate for localhost, and the user accepts it for the other address
+    QTest::newRow("trusted by the system") << true << true;
+    QTest::newRow("accepted before") << true << false;
+    QTest::newRow("wrong name") << false << false;
+}
+
+void RdpConnectionTest::chosenAuthorityOnly()
+{
+    QFETCH(bool, otherAuthority);
+    QFETCH(bool, rightName);
+
+    QVERIFY(rememberCertificate());
+    QTemporaryDir dir;
+    QString authority = m_server->certificateFile();
+    if (otherAuthority) {
+        const QString serverCertificate = dir.filePath(QStringLiteral("server.pem"));
+        authority = dir.filePath(QStringLiteral("authority.pem"));
+        QVERIFY(QFile::copy(m_server->certificateFile(), serverCertificate));
+        m_server->renewCertificate();
+        QVERIFY(QFile::copy(m_server->certificateFile(), authority));
+        // Back to the first certificate, which this authority has not issued
+        QVERIFY(QFile::remove(m_server->certificateFile()));
+        QVERIFY(QFile::copy(serverCertificate, m_server->certificateFile()));
+    }
+    setServerVerification(ChosenAuthorityOnly, authority);
+    createView(rightName ? QLatin1String("localhost") : UntrustedHost);
+
+    const ConnectionError error = failToConnect();
+
+    QCOMPARE(error.stage, ConnectionError::Stage::Security);
+    QVERIFY(!error.transient);
+    QVERIFY(!m_view->findChild<KMessageDialog *>());
 }
 
 void RdpConnectionTest::refuseWithoutTls()

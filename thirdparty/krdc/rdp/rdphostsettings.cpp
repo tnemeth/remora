@@ -412,6 +412,31 @@ void RdpHostSettings::setRequireEncryption(bool required)
     m_configGroup.writeEntry("requireEncryption", required);
 }
 
+RdpHostSettings::ServerVerification RdpHostSettings::serverVerification() const
+{
+    const int value = m_configGroup.readEntry("serverVerification", int(ServerVerification::AskIfUnknown));
+    switch (ServerVerification(value)) {
+    case ServerVerification::AskIfUnknown:
+    case ServerVerification::RefuseIfUnknown:
+    case ServerVerification::ChosenAuthorityOnly:
+        return ServerVerification(value);
+    }
+    return ServerVerification::RefuseIfUnknown; // Not a value Remora writes: do not be lenient
+}
+void RdpHostSettings::setServerVerification(ServerVerification value)
+{
+    m_configGroup.writeEntry("serverVerification", int(value));
+}
+
+QString RdpHostSettings::certificateAuthority() const
+{
+    return m_configGroup.readEntry("certificateAuthority", QString());
+}
+void RdpHostSettings::setCertificateAuthority(const QString &file)
+{
+    m_configGroup.writeEntry("certificateAuthority", file);
+}
+
 QString RdpHostSettings::authPkgList() const
 {
     // FreeRDP semantics: packages are available unless explicitly denied

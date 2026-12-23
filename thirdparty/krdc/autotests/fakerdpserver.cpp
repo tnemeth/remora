@@ -226,9 +226,7 @@ FakeRdpServer::FakeRdpServer()
         WTSRegisterWtsApiFunctionTable(FreeRDP_InitWtsApi());
     });
 #endif
-    if (!writeCertificate(m_certificate.constData())) {
-        qFatal("Cannot create a certificate");
-    }
+    renewCertificate();
     qputenv("SSL_CERT_FILE", m_certificate); // The certificates OpenSSL trusts
 
     // FreeRDP before 3.34 sets up its connection types without a lock when they are first used. The client uses them in
@@ -252,6 +250,18 @@ FakeRdpServer::FakeRdpServer()
 FakeRdpServer::~FakeRdpServer()
 {
     closeConnection();
+}
+
+QString FakeRdpServer::certificateFile() const
+{
+    return QFile::decodeName(m_certificate);
+}
+
+void FakeRdpServer::renewCertificate()
+{
+    if (!writeCertificate(m_certificate.constData())) {
+        qFatal("Cannot create a certificate");
+    }
 }
 
 void FakeRdpServer::disconnectClient(quint32 errorInfo)

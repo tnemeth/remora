@@ -115,10 +115,16 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 
 - Encryption with TLS is required by default. RDP's own security is only offered to the
   server when this is turned off for a host.
+- Each host has its own way of checking the server certificate. An unknown certificate is
+  either refused, or accepted if the user agrees, as in KRDC. A host can also accept only
+  the certificates of a chosen authority.
+- The check against a chosen authority is Remora's own. This adds `rdp/rdpcertificate` and
+  `autotests/rdpcertificatetest.cpp`.
 - Accepted certificates are kept in Remora's data folder. KRDC uses FreeRDP's folder,
   shared with other applications.
-- Files changed: in `rdp/`: `rdphostsettings`, `rdpsession` and `rdpview.cpp`. In
-  `autotests/`: `fakerdpserver` and `rdpconnectiontest.cpp`.
+- Files changed: the top-level `CMakeLists.txt`, those of `rdp/` and `autotests/`, and in
+  `rdp/`: `rdphostsettings`, `rdpsession` and `rdpview`. In `autotests/`: `fakerdpserver`
+  and `rdpconnectiontest.cpp`.
 
 
 ## KRDC bugs fixed in Remora

@@ -4,6 +4,7 @@
  */
 
 #include "rdpsession.h"
+#include "rdpcertificate.h"
 #include "rdpcliprdr.h"
 #include "rdpdisp.h"
 #include "rdpgraphics.h"
@@ -374,6 +375,13 @@ DWORD RdpSession::verifyChangedCertificateEx(freerdp *rdp,
     newCertificate.fingerprint = QString::fromUtf8(new_fingerprint);
     newCertificate.flags = flags;
 
+    if (session->m_refuseUnknownCertificates) {
+        session->refuseCertificate(i18nc("@label", "It is not the certificate accepted before."),
+                                   i18nc("@label", "Previous certificate:\n%1\nNew Certificate:\n%2", oldCertificate.toString(), newCertificate.toString()),
+                                   flags);
+        return 0;
+    }
+
     Q_EMIT session->onVerifyChangedCertificate(oldCertificate.toString(), newCertificate.toString(), flags & VERIFY_CERT_FLAG_GATEWAY);
     return session->waitForCertificateResult();
 }
@@ -402,8 +410,58 @@ DWORD RdpSession::verifyCertificateEx(freerdp *rdp,
     certificate.fingerprint = QString::fromUtf8(fingerprint);
     certificate.flags = flags;
 
+    if (session->m_refuseUnknownCertificates) {
+        session->refuseCertificate(i18nc("@label", "It is unknown, and this host only accepts known certificates."), certificate.toString(), flags);
+        return 0;
+    }
+
     Q_EMIT session->onVerifyCertificate(certificate.toString(), flags & VERIFY_CERT_FLAG_GATEWAY);
     return session->waitForCertificateResult();
+}
+
+static QString certificateProblem(RdpCertificate::Problem problem)
+{
+    using RdpCertificate::Problem;
+
+    switch (problem) {
+    case Problem::AuthorityUnreadable:
+        return i18nc("@label", "It cannot be checked: the certificate authority chosen for this host cannot be read.");
+    case Problem::UntrustedIssuer:
+        return i18nc("@label", "It was not issued by the certificate authority chosen for this host.");
+    case Problem::WrongName:
+        return i18nc("@label", "It was issued for another name or address.");
+    case Problem::Expired:
+        return i18nc("@label", "It has expired.");
+    case Problem::NotYetValid:
+        return i18nc("@label", "It is not valid yet.");
+    case Problem::None:
+    case Problem::Other:
+        break;
+    }
+    return i18nc("@label", "It is not valid.");
+}
+
+// Only called for ServerVerification::ChosenAuthorityOnly: FreeRDP then checks nothing itself.
+int RdpSession::verifyX509Certificate(freerdp *instance, const BYTE *data, size_t length, const char *host, UINT16 port, DWORD flags)
+{
+    auto session = reinterpret_cast<RdpContext *>(instance->context)->session;
+
+    const QString hostName = QString::fromUtf8(host);
+    const QByteArray pem(reinterpret_cast<const char *>(data), qsizetype(length));
+    const RdpCertificate::Result result = RdpCertificate::verify(pem, hostName, session->m_certificateAuthority);
+    if (result.problem == RdpCertificate::Problem::None) {
+        return 1;
+    }
+    session->refuseCertificate(certificateProblem(result.problem), QStringLiteral("%1:%2: %3").arg(hostName).arg(port).arg(result.details), flags);
+    return -1;
+}
+
+void RdpSession::refuseCertificate(const QString &reason, const QString &details, DWORD flags)
+{
+    // FreeRDP also fails with an error, but it does not say why
+    if (!m_errorEmitted.exchange(true)) {
+        Q_EMIT certificateRefused(reason, details, flags & VERIFY_CERT_FLAG_GATEWAY);
+    }
 }
 
 int RdpSession::logonErrorInfo(freerdp *rdp, UINT32 data, UINT32 type)
@@ -656,9 +714,17 @@ static bool setSecuritySettings(rdpSettings *settings, const RdpHostSettings &pr
 
 bool RdpSession::setCertificateSettings(rdpContext *context)
 {
+    const auto verification = m_hostSettings->serverVerification();
+    const bool chosenAuthority = verification == RdpHostSettings::ServerVerification::ChosenAuthorityOnly;
+    m_refuseUnknownCertificates = verification == RdpHostSettings::ServerVerification::RefuseIfUnknown;
+    m_certificateAuthority = m_hostSettings->certificateAuthority();
+    // FreeRDP would also call this in the other modes, instead of verifyCertificateEx()
+    context->instance->VerifyX509Certificate = chosenAuthority ? verifyX509Certificate : nullptr;
+
     // By default, applications that use FreeRDP share the certificates the user has accepted
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/freerdp");
-    return freerdp_settings_set_string(context->settings, FreeRDP_ConfigPath, QFile::encodeName(folder).constData());
+    return freerdp_settings_set_string(context->settings, FreeRDP_ConfigPath, QFile::encodeName(folder).constData())
+        && freerdp_settings_set_bool(context->settings, FreeRDP_ExternalCertificateManagement, chosenAuthority);
 }
 
 static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &preferences)

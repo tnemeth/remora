@@ -81,6 +81,12 @@ public:
         Factor180
     };
 
+    enum class ServerVerification {
+        AskIfUnknown,
+        RefuseIfUnknown,
+        ChosenAuthorityOnly, // Ignores the authorities of the system and the certificates accepted before
+    };
+
     explicit RdpHostSettings(const KConfigGroup &configGroup);
 
     struct RdpKeyboardLayout {
@@ -166,6 +172,13 @@ public:
     /** Whether to refuse RDP's own security, which does not prove who the server is. Overrides securityRDP(). */
     bool requireEncryption() const;
     void setRequireEncryption(bool required);
+
+    ServerVerification serverVerification() const;
+    void setServerVerification(ServerVerification value);
+
+    /** PEM file, only for ServerVerification::ChosenAuthorityOnly. */
+    QString certificateAuthority() const;
+    void setCertificateAuthority(const QString &file);
 
     QString authPkgList() const;
 

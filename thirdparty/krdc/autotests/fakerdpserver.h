@@ -54,6 +54,11 @@ public:
     /** Only offers RDP's own security, without TLS. */
     bool withoutTls = false;
 
+    /** The PEM file with the server's certificate and its key. */
+    QString certificateFile() const;
+    /** Makes a new certificate for localhost, for the next connections. */
+    void renewCertificate();
+
     /** Closes the connection, after telling the client why if @p errorInfo is one of the ERRINFO_ codes. */
     void disconnectClient(quint32 errorInfo = 0);
 

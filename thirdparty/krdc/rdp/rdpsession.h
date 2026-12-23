@@ -196,6 +196,8 @@ public:
     Q_SIGNAL void onGatewayAuthRequested(const QString &user, const QString &domain);
     Q_SIGNAL void onVerifyCertificate(const QString &certificate, bool gateway);
     Q_SIGNAL void onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, bool gateway);
+    /** The host settings refuse this certificate, so the user is not asked. Sent instead of errorMessage(). */
+    Q_SIGNAL void certificateRefused(const QString &reason, const QString &details, bool gateway);
     Q_SIGNAL void onLogonError(const QString &error);
 
     Q_SIGNAL void cursorChanged(const QCursor cursor);
@@ -224,6 +226,7 @@ public:
                                             const char *,
                                             const char *,
                                             DWORD);
+    static int verifyX509Certificate(freerdp *instance, const BYTE *data, size_t length, const char *host, UINT16 port, DWORD flags);
     static BOOL endPaint(rdpContext *);
     static BOOL resizeDisplay(rdpContext *);
     static BOOL playSound(rdpContext *, const PLAY_SOUND_UPDATE *);
@@ -262,6 +265,7 @@ private:
     template<typename Answer>
     std::optional<Answer> waitForAnswer(std::optional<Answer> &answer);
     DWORD waitForCertificateResult();
+    void refuseCertificate(const QString &reason, const QString &details, DWORD flags);
     void cancelPrompt();
 
     void run();
@@ -313,6 +317,9 @@ private:
     bool m_needKeyStateSync = true;
     bool m_sendsText = false;
     bool m_useDefaultKerberosRealm = false;
+    // Copied from the host settings before the FreeRDP thread starts.
+    bool m_refuseUnknownCertificates = false;
+    QString m_certificateAuthority;
 
     std::thread m_thread;
 
