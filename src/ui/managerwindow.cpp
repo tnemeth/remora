@@ -61,6 +61,7 @@ QWidget *ManagerWindow::createForm()
 
     m_address = new QLineEdit(form);
     m_address->setPlaceholderText(i18nc("@info:placeholder", "protocol://[user@]server[:port]"));
+    m_address->setClearButtonEnabled(true);
     auto *connectButton = new QPushButton(QIcon::fromTheme(QStringLiteral("network-connect")), i18nc("@action:button", "Connect"), form);
 
     layout->addRow(i18nc("@label:textbox", "Address:"), m_address);
