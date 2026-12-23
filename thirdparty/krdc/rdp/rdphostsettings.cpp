@@ -306,15 +306,6 @@ void RdpHostSettings::setProxyUsername(const QString &value)
     m_configGroup.writeEntry("proxyUsername", value);
 }
 
-QString RdpHostSettings::proxyPassword() const
-{
-    return QString(m_configGroup.readEntry("proxyPassword", Settings::proxyPassword()));
-}
-void RdpHostSettings::setProxyPassword(const QString &value)
-{
-    m_configGroup.writeEntry("proxyPassword", value);
-}
-
 QString RdpHostSettings::proxyHost() const
 {
     return QString(m_configGroup.readEntry("proxyHost", Settings::proxyHost()));
@@ -350,15 +341,6 @@ QString RdpHostSettings::gatewayUsername() const
 void RdpHostSettings::setGatewayUsername(const QString &value)
 {
     m_configGroup.writeEntry("gatewayUsername", value);
-}
-
-QString RdpHostSettings::gatewayPassword() const
-{
-    return QString(m_configGroup.readEntry("gatewayPassword", Settings::gatewayPassword()));
-}
-void RdpHostSettings::setGatewayPassword(const QString &value)
-{
-    m_configGroup.writeEntry("gatewayPassword", value);
 }
 
 QString RdpHostSettings::gatewayServer() const

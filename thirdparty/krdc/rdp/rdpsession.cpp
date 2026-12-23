@@ -674,7 +674,6 @@ static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &prefe
     return freerdp_settings_set_uint32(settings, FreeRDP_ProxyType, proxyType)
         && freerdp_settings_set_string(settings, FreeRDP_ProxyHostname, proxyHostAddress.host().toUtf8().data())
         && freerdp_settings_set_string(settings, FreeRDP_ProxyUsername, preferences.proxyUsername().toUtf8().data())
-        && freerdp_settings_set_string(settings, FreeRDP_ProxyPassword, preferences.proxyPassword().toUtf8().data())
         && freerdp_settings_set_uint16(settings, FreeRDP_ProxyPort, proxyHostAddress.port(defaultPort));
 }
 

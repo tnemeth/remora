@@ -82,6 +82,21 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `rdp/rdppreferences.ui`, `vnc/vncview.cpp` and `vnc/vncpreferences.ui`.
 
 
+### Passwords
+
+- Passwords are saved in the keychain under `Remora` instead of `KRDC`. The two
+  applications never read or replace each other's passwords. This changes
+  `core/remoteview.cpp`.
+- KRDC can save the RDP gateway and proxy passwords in its settings file, in plain text.
+  These two settings are removed, with their form fields.
+- The gateway password is asked for when connecting. It can then be saved in the keychain,
+  as KRDC already does.
+- Proxies that need a password are not supported.
+- Files changed: `core/krdc.kcfg`, and in `rdp/`: `rdphostsettings`,
+  `rdphostsettingsdialog.cpp`, `rdppreferences.ui`, `rdpsession.cpp`, `rdpsettingsform.h`,
+  `rdpview.cpp` and `rdpviewfactory.cpp`.
+
+
 ## KRDC bugs fixed in Remora
 
 None yet.

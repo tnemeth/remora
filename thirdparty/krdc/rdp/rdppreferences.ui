@@ -661,16 +661,6 @@
        <item row="5" column="1">
         <widget class="KLineEdit" name="kcfg_GatewayUsername" />
        </item>
-       <item row="6" column="0">
-        <widget class="QLabel" name="gPasswordLabel">
-         <property name="text">
-          <string>Password:</string>
-         </property>
-        </widget>
-       </item>
-       <item row="6" column="1">
-        <widget class="KPasswordLineEdit" name="kcfg_GatewayPassword" />
-       </item>
        <item row="7" column="0">
         <widget class="QLabel" name="gDomainLabel">
          <property name="text">
@@ -746,16 +736,6 @@
        </item>
        <item row="11" column="1">
         <widget class="KLineEdit" name="kcfg_ProxyUsername" />
-       </item>
-       <item row="12" column="0">
-        <widget class="QLabel" name="pPasswordLabel">
-         <property name="text">
-          <string>Password:</string>
-         </property>
-        </widget>
-       </item>
-       <item row="12" column="1">
-        <widget class="KPasswordLineEdit" name="kcfg_ProxyPassword" />
        </item>
        <item row="13" column="0">
         <widget class="QLabel" name="protocolLabel">
@@ -1016,11 +996,6 @@
    <header>sharedfolderfield.h</header>
   </customwidget>
   <customwidget>
-   <class>KPasswordLineEdit</class>
-   <extends>QWidget</extends>
-   <header>kpasswordlineedit.h</header>
-  </customwidget>
-  <customwidget>
    <class>SmartcardReaderField</class>
    <extends>QComboBox</extends>
    <header>smartcardreaderfield.h</header>
@@ -1049,13 +1024,11 @@
   <tabstop>kcfg_UseGateway</tabstop>
   <tabstop>kcfg_GatewayServer</tabstop>
   <tabstop>kcfg_GatewayUsername</tabstop>
-  <tabstop>kcfg_GatewayPassword</tabstop>
   <tabstop>kcfg_GatewayDomain</tabstop>
   <tabstop>kcfg_GatewayTransportType</tabstop>
   <tabstop>kcfg_UseProxy</tabstop>
   <tabstop>kcfg_ProxyHost</tabstop>
   <tabstop>kcfg_ProxyUsername</tabstop>
-  <tabstop>kcfg_ProxyPassword</tabstop>
   <tabstop>kcfg_ProxyProtocol</tabstop>
   <tabstop>kcfg_SecurityNLA</tabstop>
   <tabstop>kcfg_SecurityTLS</tabstop>

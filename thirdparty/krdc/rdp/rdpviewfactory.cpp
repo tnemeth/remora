@@ -209,7 +209,6 @@ bool RdpViewFactory::importFileSettings(const QHash<QString, QString> &entries, 
         preferences.setGatewayServer(gatewayAddress);
         // Empty for this host, so that this gateway does not get the credentials of the default one.
         preferences.setGatewayUsername(QString());
-        preferences.setGatewayPassword(QString());
         preferences.setGatewayDomain(QString());
     }
 

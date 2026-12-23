@@ -250,17 +250,7 @@ bool RdpView::startConnection()
                 m_saveGatewayPassword = false;
                 m_hostSettings->setGatewayUsername(m_enteredGatewayLogin.user);
                 m_hostSettings->setGatewayDomain(m_enteredGatewayLogin.domain);
-                const QString key = gatewayPasswordKey();
-                const QString previousPassword = m_hostSettings->gatewayPassword();
-                saveWalletPasswordForKey(key, m_enteredGatewayLogin.password, [this, key, previousPassword]() {
-                    if (m_quitting || m_session->state() != RdpSession::State::Running) {
-                        return;
-                    }
-                    // Preserve any settings edited while the write was pending.
-                    if (gatewayPasswordKey() == key && m_hostSettings->gatewayPassword() == previousPassword) {
-                        m_hostSettings->setGatewayPassword(QString());
-                    }
-                });
+                saveWalletPasswordForKey(gatewayPasswordKey(), m_enteredGatewayLogin.password);
             }
             m_enteredGatewayLogin = {};
             setStatus(Connected);
@@ -343,11 +333,6 @@ void RdpView::readOutputScaleFactors()
 void RdpView::readGatewayPassword()
 {
     if (!m_hostSettings->useGateway() || !passwordStorageEnabled()) {
-        startSession();
-        return;
-    }
-    if (const QString password = m_hostSettings->gatewayPassword(); !password.isEmpty()) {
-        m_session->setSavedGatewayPassword(password);
         startSession();
         return;
     }

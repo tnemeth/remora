@@ -52,12 +52,10 @@ QWidget *RdpHostSettingsDialog::createProtocolSpecificConfigPage(QWidget *sshTun
     rdpUi.kcfg_UseProxy->setChecked(m_settings.useProxy());
     rdpUi.kcfg_ProxyProtocol->setCurrentIndex(int(m_settings.proxyProtocol()));
     rdpUi.kcfg_ProxyUsername->setText(m_settings.proxyUsername());
-    rdpUi.kcfg_ProxyPassword->setPassword(m_settings.proxyPassword());
     rdpUi.kcfg_ProxyHost->setText(m_settings.proxyHost());
     rdpUi.kcfg_UseGateway->setChecked(m_settings.useGateway());
     rdpUi.kcfg_GatewayTransportType->setCurrentIndex(int(m_settings.gatewayTransportType()));
     rdpUi.kcfg_GatewayUsername->setText(m_settings.gatewayUsername());
-    rdpUi.kcfg_GatewayPassword->setPassword(m_settings.gatewayPassword());
     rdpUi.kcfg_GatewayServer->setText(m_settings.gatewayServer());
     rdpUi.kcfg_GatewayDomain->setText(m_settings.gatewayDomain());
     rdpUi.kcfg_SmartcardName->setReaderName(m_settings.smartcardName());
@@ -97,12 +95,10 @@ void RdpHostSettingsDialog::acceptConfig()
     m_settings.setUseProxy(rdpUi.kcfg_UseProxy->isChecked());
     m_settings.setProxyProtocol(RdpHostSettings::ProxyProtocol(rdpUi.kcfg_ProxyProtocol->currentIndex()));
     m_settings.setProxyUsername(rdpUi.kcfg_ProxyUsername->text());
-    m_settings.setProxyPassword(rdpUi.kcfg_ProxyPassword->password());
     m_settings.setProxyHost(rdpUi.kcfg_ProxyHost->text());
     m_settings.setUseGateway(rdpUi.kcfg_UseGateway->isChecked());
     m_settings.setGatewayTransportType(RdpHostSettings::GatewayTransportType(rdpUi.kcfg_GatewayTransportType->currentIndex()));
     m_settings.setGatewayUsername(rdpUi.kcfg_GatewayUsername->text());
-    m_settings.setGatewayPassword(rdpUi.kcfg_GatewayPassword->password());
     m_settings.setGatewayServer(rdpUi.kcfg_GatewayServer->text());
     m_settings.setGatewayDomain(rdpUi.kcfg_GatewayDomain->text());
     m_settings.setSmartcardName(rdpUi.kcfg_SmartcardName->readerName());

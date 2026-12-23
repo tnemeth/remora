@@ -129,9 +129,6 @@ public:
     QString proxyUsername() const;
     void setProxyUsername(const QString &value);
 
-    QString proxyPassword() const;
-    void setProxyPassword(const QString &value);
-
     QString proxyHost() const;
     void setProxyHost(const QString &value);
 
@@ -144,9 +141,6 @@ public:
 
     QString gatewayUsername() const;
     void setGatewayUsername(const QString &value);
-
-    QString gatewayPassword() const;
-    void setGatewayPassword(const QString &value);
 
     QString gatewayServer() const;
     void setGatewayServer(const QString &value);

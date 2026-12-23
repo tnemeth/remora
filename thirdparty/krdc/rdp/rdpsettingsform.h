@@ -111,8 +111,8 @@ inline void setupRdpSettingsForm(const Ui::RdpPreferences &ui)
 
     showRowsWhileChecked(ui.connectionLayout,
                          ui.kcfg_UseGateway,
-                         {ui.kcfg_GatewayServer, ui.kcfg_GatewayUsername, ui.kcfg_GatewayPassword, ui.kcfg_GatewayDomain, ui.kcfg_GatewayTransportType});
-    showRowsWhileChecked(ui.connectionLayout, ui.kcfg_UseProxy, {ui.kcfg_ProxyHost, ui.kcfg_ProxyUsername, ui.kcfg_ProxyPassword, ui.kcfg_ProxyProtocol});
+                         {ui.kcfg_GatewayServer, ui.kcfg_GatewayUsername, ui.kcfg_GatewayDomain, ui.kcfg_GatewayTransportType});
+    showRowsWhileChecked(ui.connectionLayout, ui.kcfg_UseProxy, {ui.kcfg_ProxyHost, ui.kcfg_ProxyUsername, ui.kcfg_ProxyProtocol});
 
     // Without a security protocol, the connection cannot be negotiated, so the last one stays checked.
     const QList<QCheckBox *> protocols = {ui.kcfg_SecurityNLA, ui.kcfg_SecurityTLS, ui.kcfg_SecurityRDP, ui.kcfg_SecurityEXT};
