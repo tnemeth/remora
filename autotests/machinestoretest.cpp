@@ -1,0 +1,276 @@
+/*
+    SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#include "model/machinestore.h"
+
+#include <QFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <memory>
+
+class MachineStoreTest : public QObject
+{
+    Q_OBJECT
+
+private Q_SLOTS:
+    void init()
+    {
+        m_dir = std::make_unique<QTemporaryDir>();
+        QVERIFY(m_dir->isValid());
+        reopen();
+    }
+
+    void findsProblems_data()
+    {
+        QTest::addColumn<QString>("address");
+        QTest::addColumn<int>("port");
+        QTest::addColumn<QString>("url"); // Empty if the address is not valid
+        QTest::addColumn<Machine::Problems>("problems");
+
+        using Problems = Machine::Problems;
+        QTest::newRow("name") << QStringLiteral("server") << 0 << QStringLiteral("rdp://alice@server") << Problems();
+        QTest::newRow("spaces") << QStringLiteral(" server ") << 0 << QStringLiteral("rdp://alice@server") << Problems();
+        QTest::newRow("port") << QStringLiteral("192.0.2.1") << 13389 << QStringLiteral("rdp://alice@192.0.2.1:13389") << Problems();
+        QTest::newRow("IPv6") << QStringLiteral("2001:db8::1") << 3389 << QStringLiteral("rdp://alice@[2001:db8::1]:3389") << Problems();
+        QTest::newRow("IPv6, brackets") << QStringLiteral("[2001:db8::1]") << 0 << QStringLiteral("rdp://alice@[2001:db8::1]") << Problems();
+        QTest::newRow("empty") << QString() << 0 << QString() << Problems(Machine::AddressInvalid);
+        QTest::newRow("with port") << QStringLiteral("server:3389") << 0 << QString() << Problems(Machine::AddressInvalid);
+        QTest::newRow("with account") << QStringLiteral("bob@server") << 0 << QString() << Problems(Machine::AddressInvalid);
+        QTest::newRow("with protocol") << QStringLiteral("rdp://server") << 0 << QString() << Problems(Machine::AddressInvalid);
+        QTest::newRow("with path") << QStringLiteral("server/path") << 0 << QString() << Problems(Machine::AddressInvalid);
+        QTest::newRow("space inside") << QStringLiteral("my server") << 0 << QString() << Problems(Machine::AddressInvalid);
+        QTest::newRow("port too high") << QStringLiteral("server") << 65536 << QStringLiteral("rdp://alice@server") << Problems(Machine::PortInvalid);
+        QTest::newRow("negative port") << QStringLiteral("server") << -1 << QStringLiteral("rdp://alice@server") << Problems(Machine::PortInvalid);
+    }
+
+    void findsProblems()
+    {
+        QFETCH(const QString, address);
+        QFETCH(const int, port);
+        QFETCH(const QString, url);
+        QFETCH(const Machine::Problems, problems);
+
+        Machine machine = example(QStringLiteral("Server"));
+        machine.address = address;
+        machine.port = port;
+        machine.account = QStringLiteral("alice");
+        QCOMPARE(machine.problems(), problems);
+        QCOMPARE(machine.url(), QUrl(url));
+    }
+
+    void findsMissingFields()
+    {
+        QCOMPARE(Machine().problems(), Machine::NameMissing | Machine::ProtocolUnknown | Machine::AddressInvalid);
+        QVERIFY(!Machine().url().isValid());
+        for (const QString &protocol : Machine::protocols()) {
+            QVERIFY(Machine::defaultPort(protocol) > 0);
+        }
+    }
+
+    void keepsWindowsDomain()
+    {
+        Machine machine = example(QStringLiteral("Server"));
+        machine.account = QStringLiteral("DOMAIN\\alice");
+        QCOMPARE(machine.url().userName(), machine.account);
+    }
+
+    void startsEmpty()
+    {
+        QVERIFY(m_store->machines().isEmpty());
+        QVERIFY(m_store->groups().isEmpty());
+        QVERIFY(!m_store->machine(QStringLiteral("unknown")));
+    }
+
+    void savesMachines()
+    {
+        Machine machine{
+            .id = {},
+            .name = QStringLiteral("Comptabilité [1], =été"),
+            .group = QStringLiteral("Bureau, 2e étage"),
+            .protocol = QStringLiteral("vnc"),
+            .address = QStringLiteral("192.0.2.10"),
+            .port = 5901,
+            .account = QStringLiteral("DOMAIN\\alice"),
+        };
+        machine.id = m_store->add(machine);
+        QVERIFY(!machine.id.isEmpty());
+        m_store->settings(machine.id).writeEntry("resolution", 3);
+
+        reopen();
+        QCOMPARE(m_store->machines(), QList{machine});
+        QCOMPARE(m_store->groups(), QStringList{machine.group});
+        QCOMPARE(m_store->settings(machine.id).readEntry("resolution", 0), 3);
+    }
+
+    void updateKeepsSettings()
+    {
+        const QString id = m_store->add(example(QStringLiteral("Server")));
+        m_store->settings(id).writeEntry("resolution", 3);
+
+        Machine machine = *m_store->machine(id);
+        machine.name = QStringLiteral(" New name ");
+        machine.address = QStringLiteral("192.0.2.20");
+        QSignalSpy changed(m_store.get(), &MachineStore::changed);
+        QVERIFY(m_store->update(machine));
+        QCOMPARE(changed.count(), 1);
+
+        reopen();
+        machine.name = QStringLiteral("New name");
+        QCOMPARE(m_store->machines(), QList{machine});
+        QCOMPARE(m_store->settings(id).readEntry("resolution", 0), 3);
+
+        machine.id = QStringLiteral("unknown");
+        QVERIFY(!m_store->update(machine));
+    }
+
+    void duplicates()
+    {
+        const QString first = m_store->add(example(QStringLiteral("First"), QStringLiteral("Office")));
+        m_store->add(example(QStringLiteral("Second"), QStringLiteral("Office")));
+        m_store->settings(first).writeEntry("resolution", 3);
+
+        const QString copy = m_store->duplicate(first, QStringLiteral("Copy"));
+        QVERIFY(!copy.isEmpty());
+        QVERIFY(copy != first);
+        QCOMPARE(names(QStringLiteral("Office")), QStringList({QStringLiteral("First"), QStringLiteral("Copy"), QStringLiteral("Second")}));
+
+        // The copy has its own settings
+        QCOMPARE(m_store->settings(copy).readEntry("resolution", 0), 3);
+        m_store->settings(copy).writeEntry("resolution", 5);
+        QCOMPARE(m_store->settings(first).readEntry("resolution", 0), 3);
+
+        QVERIFY(m_store->duplicate(QStringLiteral("unknown"), QStringLiteral("Copy")).isEmpty());
+    }
+
+    void removes()
+    {
+        const QString id = m_store->add(example(QStringLiteral("Secret name"), QStringLiteral("Office")));
+        m_store->settings(id).writeEntry("gatewayServer", QStringLiteral("secret.example"));
+        QVERIFY(m_store->remove(id));
+        QVERIFY(!m_store->remove(id));
+        QVERIFY(m_store->groups().isEmpty());
+
+        reopen();
+        QVERIFY(m_store->machines().isEmpty());
+        QFile file(configFile());
+        QVERIFY(file.open(QFile::ReadOnly));
+        QVERIFY(!file.readAll().toLower().contains("secret"));
+    }
+
+    void moves_data()
+    {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QString>("group");
+        QTest::addColumn<int>("position");
+        QTest::addColumn<QString>("office");
+        QTest::addColumn<QString>("home");
+
+        // From: Office A B C, Home D
+        const QString office = QStringLiteral("Office");
+        const QString home = QStringLiteral("Home");
+        QTest::newRow("first") << QStringLiteral("C") << office << 0 << QStringLiteral("CAB") << QStringLiteral("D");
+        QTest::newRow("middle") << QStringLiteral("A") << office << 1 << QStringLiteral("BAC") << QStringLiteral("D");
+        QTest::newRow("last") << QStringLiteral("A") << office << 2 << QStringLiteral("BCA") << QStringLiteral("D");
+        QTest::newRow("too far") << QStringLiteral("A") << office << 9 << QStringLiteral("BCA") << QStringLiteral("D");
+        QTest::newRow("other group, first") << QStringLiteral("A") << home << 0 << QStringLiteral("BC") << QStringLiteral("AD");
+        QTest::newRow("other group, last") << QStringLiteral("A") << home << 1 << QStringLiteral("BC") << QStringLiteral("DA");
+        QTest::newRow("no group") << QStringLiteral("A") << QString() << 0 << QStringLiteral("BC") << QStringLiteral("D");
+    }
+
+    void moves()
+    {
+        QFETCH(const QString, name);
+        QFETCH(const QString, group);
+        QFETCH(const int, position);
+        QFETCH(const QString, office);
+        QFETCH(const QString, home);
+
+        QHash<QString, QString> ids;
+        for (const QString &added : {QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C")}) {
+            ids[added] = m_store->add(example(added, QStringLiteral("Office")));
+        }
+        ids[QStringLiteral("D")] = m_store->add(example(QStringLiteral("D"), QStringLiteral("Home")));
+
+        QVERIFY(m_store->move(ids.value(name), group, position));
+        reopen();
+        QCOMPARE(names(QStringLiteral("Office")).join(QString()), office);
+        QCOMPARE(names(QStringLiteral("Home")).join(QString()), home);
+        // Moving a machine does not change the order of the groups
+        QCOMPARE(m_store->groups(), QStringList({QStringLiteral("Office"), QStringLiteral("Home")}));
+    }
+
+    void renamesGroups()
+    {
+        m_store->add(example(QStringLiteral("A"), QStringLiteral("Office")));
+        m_store->add(example(QStringLiteral("B"), QStringLiteral("Home")));
+
+        m_store->renameGroup(QStringLiteral("Office"), QStringLiteral(" Work "));
+        m_store->renameGroup(QStringLiteral("Work"), QString()); // Ignored
+        reopen();
+        QCOMPARE(m_store->groups(), QStringList({QStringLiteral("Work"), QStringLiteral("Home")}));
+
+        m_store->renameGroup(QStringLiteral("Home"), QStringLiteral("Work"));
+        reopen();
+        QCOMPARE(m_store->groups(), QStringList{QStringLiteral("Work")});
+        QCOMPARE(names(QStringLiteral("Work")), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
+    }
+
+    void keepsMachinesMissingFromTheOrder()
+    {
+        const QString first = m_store->add(example(QStringLiteral("A")));
+        m_store->add(example(QStringLiteral("B")));
+        // As if two Remora processes had saved their own list
+        openConfig()->group(QStringLiteral("Machines")).writeEntry("Order", QStringList({first, QStringLiteral("removed")}));
+
+        reopen();
+        QCOMPARE(names(QString()), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
+    }
+
+private:
+    static Machine example(const QString &name, const QString &group = QString())
+    {
+        Machine machine;
+        machine.name = name;
+        machine.group = group;
+        machine.protocol = QStringLiteral("rdp");
+        machine.address = QStringLiteral("192.0.2.1");
+        return machine;
+    }
+
+    QStringList names(const QString &group) const
+    {
+        QStringList names;
+        for (const Machine &machine : m_store->machinesInGroup(group)) {
+            names.append(machine.name);
+        }
+        return names;
+    }
+
+    QString configFile() const
+    {
+        return m_dir->filePath(QStringLiteral("machines"));
+    }
+
+    KSharedConfig::Ptr openConfig() const
+    {
+        return KSharedConfig::openConfig(configFile(), KConfig::SimpleConfig);
+    }
+
+    /** Reads the file again, as after a restart. */
+    void reopen()
+    {
+        m_store.reset(); // Also releases the shared configuration
+        m_store = std::make_unique<MachineStore>(openConfig());
+    }
+
+    std::unique_ptr<QTemporaryDir> m_dir;
+    std::unique_ptr<MachineStore> m_store;
+};
+
+QTEST_GUILESS_MAIN(MachineStoreTest)
+
+#include "machinestoretest.moc"

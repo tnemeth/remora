@@ -21,6 +21,7 @@ include(FeatureSummary)
 find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Core Gui Widgets)
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     ColorScheme
+    Config
     ConfigWidgets
     CoreAddons
     Crash

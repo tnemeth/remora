@@ -9,6 +9,11 @@ ecm_add_test(managerwindowtest.cpp
 )
 set_tests_properties(managerwindowtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+ecm_add_test(machinestoretest.cpp
+    TEST_NAME machinestoretest
+    LINK_LIBRARIES remora_model Qt6::Test
+)
+
 ecm_add_test(savedpasswordstest.cpp
     TEST_NAME savedpasswordstest
     LINK_LIBRARIES krdccore Qt6::Test
