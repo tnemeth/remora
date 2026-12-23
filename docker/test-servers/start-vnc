@@ -4,24 +4,31 @@
 set -e
 export DISPLAY=:1
 
-# A high threshold, or a few wrong passwords would block every connection
-Xtigervnc "$DISPLAY" \
-    -rfbport 5900 \
-    -localhost=0 \
-    -SecurityTypes VncAuth \
-    -PasswordFile /home/alice/vnc-password \
-    -BlacklistThreshold 1000 \
-    -AlwaysShared \
-    -desktop "Remora test" \
-    -geometry 1280x800 \
-    -depth 24 &
-server=$!
+# Leaving the desktop stops the server, which disconnects the clients, as on a
+# real machine. A new desktop then starts for the next connection.
+while true; do
+    # A high threshold, or a few wrong passwords would block every connection
+    Xtigervnc "$DISPLAY" \
+        -rfbport 5900 \
+        -localhost=0 \
+        -SecurityTypes VncAuth \
+        -PasswordFile /home/alice/vnc-password \
+        -BlacklistThreshold 1000 \
+        -AlwaysShared \
+        -desktop "Remora test" \
+        -geometry 1280x800 \
+        -depth 24 &
+    server=$!
 
-tries=0
-until [ -S /tmp/.X11-unix/X1 ]; do
-    tries=$((tries + 1))
-    [ "$tries" -le 50 ] || { echo "The VNC server did not start." >&2; exit 1; }
-    sleep 0.2
+    tries=0
+    until [ -S /tmp/.X11-unix/X1 ]; do
+        tries=$((tries + 1))
+        [ "$tries" -le 50 ] || { echo "The VNC server did not start." >&2; exit 1; }
+        sleep 0.2
+    done
+
+    sh /home/alice/.xsession || true
+    kill "$server" 2>/dev/null || true
+    wait "$server" || true
+    sleep 1
 done
-sh /home/alice/.xsession &
-wait "$server"
