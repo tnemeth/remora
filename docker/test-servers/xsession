@@ -2,6 +2,9 @@
 # SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Small desktop: a terminal that names the account, and a text editor.
+
+# Without it, the terminal does not take accents
+export LANG=C.UTF-8
 xsetroot -solid "#2f5d7c"
 xterm -fa "DejaVu Sans Mono" -fs 11 -geometry 80x20+40+40 -title "$(id -un)@remora-test" &
 mousepad &
