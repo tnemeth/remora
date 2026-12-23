@@ -33,7 +33,7 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
 add_subdirectory(thirdparty/krdc)
 add_subdirectory(src)
 if (BUILD_TESTING)
-    find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)
+    find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Network Test)
     add_subdirectory(autotests)
 endif()
 

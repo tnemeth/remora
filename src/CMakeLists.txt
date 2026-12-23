@@ -4,14 +4,19 @@
 add_library(remora_ui STATIC
     ui/managerwindow.cpp
     ui/managerwindow.h
+    ui/sessionwindow.cpp
+    ui/sessionwindow.h
 )
 target_compile_definitions(remora_ui PRIVATE TRANSLATION_DOMAIN="remora")
 target_include_directories(remora_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(remora_ui PUBLIC
     Qt6::Widgets
     KF6::ConfigWidgets
+    KF6::CoreAddons
     KF6::I18n
+    KF6::WidgetsAddons
     KF6::XmlGui
+    krdccore
 )
 # KDE Frameworks 6 still looks for this prefix
 qt_add_resources(remora_ui "remora_ui_resources"
@@ -32,5 +37,10 @@ target_link_libraries(remora PRIVATE
     KF6::CoreAddons
     KF6::Crash
     KF6::IconThemes
+)
+# krdccore is installed apart from the system libraries
+set_target_properties(remora PROPERTIES
+    INSTALL_RPATH ${KDE_INSTALL_FULL_LIBDIR}/remora
+    INSTALL_RPATH_USE_LINK_PATH FALSE
 )
 install(TARGETS remora ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})

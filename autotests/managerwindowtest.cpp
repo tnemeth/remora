@@ -38,6 +38,27 @@ private Q_SLOTS:
         QVERIFY(!window.menuBar()->actions().isEmpty());
         QVERIFY(window.actionCollection()->action(KStandardAction::name(KStandardAction::Quit)));
     }
+
+    void parsesAddresses_data()
+    {
+        QTest::addColumn<QString>("address");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("host") << QStringLiteral("server") << QStringLiteral("rdp://server");
+        QTest::newRow("spaces") << QStringLiteral(" server ") << QStringLiteral("rdp://server");
+        QTest::newRow("user and port") << QStringLiteral("alice@server:13389") << QStringLiteral("rdp://alice@server:13389");
+        QTest::newRow("IPv6") << QStringLiteral("[::1]:3389") << QStringLiteral("rdp://[::1]:3389");
+        QTest::newRow("protocol in the address") << QStringLiteral("vnc://server:5900") << QStringLiteral("vnc://server:5900");
+        QTest::newRow("empty") << QString() << QString();
+        QTest::newRow("bad port") << QStringLiteral("server:abc") << QString();
+        QTest::newRow("path") << QStringLiteral("server/path") << QString();
+    }
+
+    void parsesAddresses()
+    {
+        QFETCH(const QString, address);
+        QFETCH(const QString, expected);
+        QCOMPARE(ManagerWindow::parseAddress(QStringLiteral("rdp"), address), QUrl(expected));
+    }
 };
 
 QTEST_MAIN(ManagerWindowTest)

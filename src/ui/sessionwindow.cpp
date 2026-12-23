@@ -1,0 +1,215 @@
+/*
+    SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#include "sessionwindow.h"
+
+#include "hostsettings.h"
+#include "remoteviewfactory.h"
+
+#include <KConfigGroup>
+#include <KLocalizedString>
+
+#include <QCloseEvent>
+#include <QLabel>
+#include <QResizeEvent>
+#include <QScrollArea>
+#include <QStatusBar>
+
+#include <utility>
+
+namespace
+{
+/** Tells the view how much room it has, so it can scale or change the remote resolution. */
+class SessionArea : public QScrollArea
+{
+public:
+    using QScrollArea::QScrollArea;
+
+protected:
+    void resizeEvent(QResizeEvent *event) override
+    {
+        QScrollArea::resizeEvent(event);
+        if (auto *view = qobject_cast<RemoteView *>(widget())) {
+            view->scaleResize(width() - 2 * frameWidth(), height() - 2 * frameWidth());
+        }
+    }
+};
+
+QString statusText(RemoteView::RemoteStatus status)
+{
+    switch (status) {
+    case RemoteView::Connecting:
+        return i18nc("@info:status", "Connecting…");
+    case RemoteView::Authenticating:
+        return i18nc("@info:status", "Authenticating…");
+    case RemoteView::Preparing:
+        return i18nc("@info:status", "Preparing the session…");
+    case RemoteView::Connected:
+        return i18nc("@info:status", "Connected");
+    case RemoteView::Disconnecting:
+        return i18nc("@info:status", "Disconnecting…");
+    case RemoteView::Disconnected:
+        return i18nc("@info:status", "Disconnected");
+    }
+    return {};
+}
+}
+
+SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const KConfigGroup &settings, QWidget *parent)
+    : QMainWindow(parent)
+    , m_name(url.toDisplayString(QUrl::StripTrailingSlash))
+    , m_area(new SessionArea(this))
+    , m_view(factory->createView(this, url, settings))
+{
+    setAttribute(Qt::WA_DeleteOnClose);
+    setWindowTitle(m_name);
+    resize(1024, 768);
+
+    m_area->setFrameStyle(QFrame::NoFrame);
+    m_area->setAlignment(Qt::AlignCenter);
+    setCentralWidget(m_area);
+
+    const HostSettings *hostSettings = m_view->hostSettings();
+    m_view->showLocalCursor(hostSettings->showLocalCursor() ? RemoteView::CursorOn : RemoteView::CursorOff);
+    m_view->setViewOnly(hostSettings->viewOnly());
+    m_view->setZoomFactor(hostSettings->zoomFactor() / 100.0);
+    m_view->enableScaling(hostSettings->windowedScale());
+    m_area->setWidget(m_view);
+
+    connect(m_view, &RemoteView::statusChanged, this, &SessionWindow::updateStatus);
+    connect(m_view, &RemoteView::connectionError, this, &SessionWindow::handleError);
+    connect(m_view, &RemoteView::disconnected, this, &SessionWindow::handleDisconnected);
+    connect(m_view, &RemoteView::keyboardReleaseRequested, this, [this] {
+        setFocus(Qt::OtherFocusReason);
+    });
+}
+
+SessionWindow::~SessionWindow()
+{
+    if (RemoteView *view = std::exchange(m_view, nullptr)) {
+        // Views emit signals while they are deleted
+        view->disconnect(this);
+        delete view;
+    }
+}
+
+void SessionWindow::open()
+{
+    show();
+    m_view->setFocus(Qt::OtherFocusReason);
+    updateStatus(m_view->status());
+    m_view->start();
+}
+
+RemoteView *SessionWindow::view() const
+{
+    return m_view;
+}
+
+void SessionWindow::closeEvent(QCloseEvent *event)
+{
+    releaseView();
+    QMainWindow::closeEvent(event);
+}
+
+void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
+{
+    if (!m_view) {
+        return;
+    }
+    if (status == RemoteView::Connected) {
+        m_wasConnected = true;
+        // Warnings from the connection phase do not explain a later disconnection
+        m_error.reset();
+    }
+    statusBar()->showMessage(statusText(status));
+}
+
+void SessionWindow::handleError(const ConnectionError &error)
+{
+    // Only the first fatal error is the cause, the next ones come from the teardown
+    if (!m_view || m_view->canceledByUser() || (m_error && m_error->fatal)) {
+        return;
+    }
+    m_error = error;
+    if (error.fatal) {
+        // VNC does not say that the user logged out, unlike RDP: the server only closes
+        // the connection. A reason worth reading comes with a message.
+        const bool loggedOut = m_wasConnected && error.stage == ConnectionError::Stage::SessionEnded && error.message.isEmpty();
+        // The view is still emitting this signal: release it later
+        QMetaObject::invokeMethod(
+            this,
+            [this, error, loggedOut] {
+                if (!m_view) {
+                    return;
+                }
+                if (loggedOut) {
+                    close();
+                } else {
+                    endWithError(error);
+                }
+            },
+            Qt::QueuedConnection);
+    } else {
+        statusBar()->showMessage(error.title);
+    }
+}
+
+void SessionWindow::handleDisconnected()
+{
+    // The reason may arrive just after this signal
+    QMetaObject::invokeMethod(
+        this,
+        [this] {
+            if (!m_view) {
+                return;
+            }
+            if (m_view->canceledByUser()) {
+                close();
+            } else if (m_error && m_error->fatal) {
+                // handleError() already deals with it
+            } else if (m_error) {
+                endWithError(*m_error);
+            } else {
+                endWithError(ConnectionError::create(m_wasConnected ? ConnectionError::Stage::SessionEnded : ConnectionError::Stage::Unknown));
+            }
+        },
+        Qt::QueuedConnection);
+}
+
+void SessionWindow::endWithError(const ConnectionError &error)
+{
+    releaseView();
+
+    QStringList paragraphs{error.title, error.message};
+    paragraphs += error.steps;
+    paragraphs += error.details;
+    paragraphs.removeAll(QString());
+
+    auto *label = new QLabel(paragraphs.join(QStringLiteral("\n\n")), this);
+    // The text can come from the server
+    label->setTextFormat(Qt::PlainText);
+    label->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    label->setAlignment(Qt::AlignCenter);
+    label->setWordWrap(true);
+    label->setMargin(24);
+    setCentralWidget(label);
+    m_area = nullptr;
+    statusBar()->showMessage(statusText(RemoteView::Disconnected));
+}
+
+void SessionWindow::releaseView()
+{
+    // Cleared first: quitting emits signals that must find the session already ended
+    RemoteView *view = std::exchange(m_view, nullptr);
+    if (!view) {
+        return;
+    }
+    if (!view->isQuitting()) {
+        view->startQuitting();
+    }
+    m_area->takeWidget();
+    view->deleteLater();
+}

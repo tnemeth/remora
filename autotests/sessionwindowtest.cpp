@@ -1,0 +1,116 @@
+/*
+    SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#include "fakevncserver.h"
+#include "remoteviewfactory.h"
+#include "settings.h"
+#include "ui/sessionwindow.h"
+
+#include <KConfig>
+#include <KConfigGroup>
+#include <KPluginFactory>
+#include <KPluginMetaData>
+
+#include <QLabel>
+#include <QPointer>
+#include <QStandardPaths>
+#include <QTest>
+
+static constexpr int Timeout = 20000;
+
+/** Opens VNC sessions to the fake server that comes with the KRDC tests. */
+class SessionWindowTest : public QObject
+{
+    Q_OBJECT
+
+private Q_SLOTS:
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(VNC_PLUGIN_FILE)), this);
+        QVERIFY2(result, qPrintable(result.errorText));
+        m_factory = result.plugin;
+        Settings::setWalletSupport(false); // Never use the keychain
+    }
+
+    void closingEndsTheSession()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QVERIFY(server.hasClient());
+
+        window->close();
+        QTRY_VERIFY(!window);
+        QTRY_VERIFY_WITH_TIMEOUT(!server.hasClient(), Timeout);
+    }
+
+    void explainsALostConnection()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        verifyShowsError(window);
+    }
+
+    void closesAfterLoggingOut()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+
+        // What the VNC view reports when the server closes the connection
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded));
+        QTRY_VERIFY(!window);
+    }
+
+    void explainsWhyTheServerEndedTheSession()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, QStringLiteral("Idle for too long.")));
+        verifyShowsError(window);
+    }
+
+    void explainsAFailedConnection()
+    {
+        quint16 port = 0;
+        {
+            const FakeVncServer server;
+            port = server.serverPort();
+        }
+        verifyShowsError(openWindow(port));
+    }
+
+private:
+    SessionWindow *openWindow(quint16 port)
+    {
+        const QUrl url(QStringLiteral("vnc://127.0.0.1:%1").arg(port));
+        auto *window = new SessionWindow(m_factory, url, m_config.group(QStringLiteral("host")));
+        window->open();
+        return window;
+    }
+
+    static void verifyShowsError(const QPointer<SessionWindow> &window)
+    {
+        QTRY_VERIFY_WITH_TIMEOUT(!window->view(), Timeout);
+        const auto *label = qobject_cast<QLabel *>(window->centralWidget());
+        QVERIFY(label);
+        QVERIFY(!label->text().isEmpty());
+        window->close();
+        QTRY_VERIFY(!window);
+    }
+
+    RemoteViewFactory *m_factory = nullptr;
+    KConfig m_config{QString(), KConfig::SimpleConfig}; // In memory
+};
+
+QTEST_MAIN(SessionWindowTest)
+
+#include "sessionwindowtest.moc"
