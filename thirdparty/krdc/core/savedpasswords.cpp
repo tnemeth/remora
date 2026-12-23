@@ -11,6 +11,7 @@
 
 #include <QCoreApplication>
 #include <QTimer>
+#include <QUrl>
 
 #include <qt6keychain/keychain.h>
 
@@ -33,6 +34,19 @@ static QStringList readKeys(const KConfigGroup &group)
 QStringList SavedPasswords::keys()
 {
     return readKeys(savedPasswordsGroup());
+}
+
+QStringList SavedPasswords::keysForServer(const QUrl &url, int defaultPort)
+{
+    // Prefixes of the engine, which become a part of the scheme
+    const QString scheme = url.scheme();
+    const QStringList schemes{scheme, QLatin1String("gateway") + scheme, QLatin1String("sshtunnel") + scheme};
+    QStringList found = keys();
+    found.removeIf([&](const QString &key) {
+        const QUrl other(key);
+        return !schemes.contains(other.scheme()) || other.host() != url.host() || other.port(defaultPort) != url.port(defaultPort);
+    });
+    return found;
 }
 
 void SavedPasswords::add(const QString &key)
@@ -103,8 +117,13 @@ void forgetNext(QObject *context, const std::shared_ptr<Progress> &progress)
 
 void SavedPasswords::forgetAll(QObject *context, std::function<void(const Result &)> onFinished)
 {
+    forget(keys(), context, std::move(onFinished));
+}
+
+void SavedPasswords::forget(const QStringList &keys, QObject *context, std::function<void(const Result &)> onFinished)
+{
     auto progress = std::make_shared<Progress>();
-    progress->remaining = keys();
+    progress->remaining = keys;
     progress->onFinished = std::move(onFinished);
     // Never calls back before returning, even with nothing to delete
     QTimer::singleShot(0, context, [context, progress] {
