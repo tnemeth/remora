@@ -17,7 +17,6 @@
 #include <KPluginMetaData>
 
 #include <QFile>
-#include <QLabel>
 #include <QPointer>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -83,6 +82,17 @@ private Q_SLOTS:
         verifyShowsError(window, QStringLiteral("Idle for too long."));
     }
 
+    void showsTheTextOfTheServerAsIs()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+
+        const QString text = QStringLiteral("<a href=\"https://example.org\">Click</a> & log in");
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, text));
+        verifyShowsError(window, text);
+    }
+
     void explainsAFailedConnection()
     {
         quint16 port = 0;
@@ -142,9 +152,11 @@ private:
     static void verifyShowsError(const QPointer<SessionWindow> &window, const QString &reason)
     {
         QTRY_VERIFY_WITH_TIMEOUT(!window->view(), Timeout);
-        const auto *label = qobject_cast<QLabel *>(window->centralWidget());
-        QVERIFY(label);
-        QCOMPARE(label->text(), reason);
+        const auto *message = window->centralWidget()->findChild<KMessageWidget *>();
+        QVERIFY(message);
+        QTRY_VERIFY(message->isVisible()); // Qt shows a new central widget a little later
+        QCOMPARE(message->messageType(), KMessageWidget::Error);
+        QCOMPARE(message->text(), QStringLiteral("<qt>%1</qt>").arg(reason.toHtmlEscaped()));
         window->close();
         QTRY_VERIFY(!window);
     }

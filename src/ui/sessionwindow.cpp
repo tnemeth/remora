@@ -13,7 +13,6 @@
 #include <KMessageWidget>
 
 #include <QCloseEvent>
-#include <QLabel>
 #include <QResizeEvent>
 #include <QScrollArea>
 #include <QStatusBar>
@@ -219,14 +218,20 @@ void SessionWindow::endWithError(const ConnectionError &error)
     releaseView();
 
     // One short sentence. The log has the details.
-    auto *label = new QLabel(error.message.isEmpty() ? error.title : error.message, this);
-    // The text can come from the server
-    label->setTextFormat(Qt::PlainText);
-    label->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
-    label->setAlignment(Qt::AlignCenter);
-    label->setWordWrap(true);
-    label->setMargin(24);
-    setCentralWidget(label); // Deletes the previous one
+    const QString reason = error.message.isEmpty() ? error.title : error.message;
+    auto *content = new QWidget(this);
+    // Escaped, as the text can come from the server
+    auto *message = new KMessageWidget(QLatin1String("<qt>") + reason.toHtmlEscaped() + QLatin1String("</qt>"), content);
+    message->setMessageType(KMessageWidget::Error);
+    message->setIcon(QIcon::fromTheme(QStringLiteral("dialog-error")));
+    message->setCloseButtonVisible(false);
+    message->setWordWrap(true);
+    auto *layout = new QVBoxLayout(content);
+    layout->setContentsMargins(24, 24, 24, 24);
+    layout->addStretch();
+    layout->addWidget(message);
+    layout->addStretch();
+    setCentralWidget(content); // Deletes the previous one
     m_securityWarning = nullptr;
     m_area = nullptr;
     statusBar()->showMessage(statusText(RemoteView::Disconnected));
