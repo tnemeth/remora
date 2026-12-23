@@ -163,6 +163,10 @@ public:
     bool securityEXT() const;
     void setSecurityEXT(bool enabled);
 
+    /** Whether to refuse RDP's own security, which does not prove who the server is. Overrides securityRDP(). */
+    bool requireEncryption() const;
+    void setRequireEncryption(bool required);
+
     QString authPkgList() const;
 
     bool useDefaultKerberosRealm() const;

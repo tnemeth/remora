@@ -403,6 +403,15 @@ void RdpHostSettings::setSecurityEXT(bool enabled)
     m_configGroup.writeEntry("securityEXT", enabled);
 }
 
+bool RdpHostSettings::requireEncryption() const
+{
+    return m_configGroup.readEntry("requireEncryption", true);
+}
+void RdpHostSettings::setRequireEncryption(bool required)
+{
+    m_configGroup.writeEntry("requireEncryption", required);
+}
+
 QString RdpHostSettings::authPkgList() const
 {
     // FreeRDP semantics: packages are available unless explicitly denied

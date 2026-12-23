@@ -353,6 +353,13 @@ void FakeRdpServer::incomingConnection(qintptr socket)
         }
     }
 
+    if (withoutTls
+        && (!freerdp_settings_set_bool(context->settings, FreeRDP_TlsSecurity, FALSE)
+            || !freerdp_settings_set_bool(context->settings, FreeRDP_NlaSecurity, FALSE)
+            || !freerdp_settings_set_bool(context->settings, FreeRDP_RdpSecurity, TRUE))) {
+        qFatal("Cannot turn TLS off");
+    }
+
     m_notifier = new QSocketNotifier(socket, QSocketNotifier::Read);
     connect(m_notifier, &QSocketNotifier::activated, this, [this] {
         do {

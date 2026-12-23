@@ -632,6 +632,8 @@ void RdpView::handleError(const unsigned int error)
         // Logging in to a gateway fails with the same error, for example without a domain controller.
         if (m_hostSettings->useGateway()) {
             report.message = i18nc("@label", "Logging in to the gateway failed, or the server and Remora could not agree on a security protocol.");
+        } else if (error == FREERDP_ERROR_SECURITY_NEGO_CONNECT_FAILED && m_hostSettings->requireEncryption()) {
+            report.message = i18nc("@label", "This host requires encryption with certificates, which the server does not seem to offer.");
         }
         if (!m_hostSettings->authPkgNtlm()) {
             report.steps.prepend(

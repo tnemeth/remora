@@ -648,7 +648,7 @@ static bool setSecuritySettings(rdpSettings *settings, const RdpHostSettings &pr
     return freerdp_settings_set_uint32(settings, FreeRDP_TlsSecLevel, tlsSecLevel)
         && freerdp_settings_set_bool(settings, FreeRDP_NlaSecurity, preferences.securityNLA())
         && freerdp_settings_set_bool(settings, FreeRDP_TlsSecurity, preferences.securityTLS())
-        && freerdp_settings_set_bool(settings, FreeRDP_RdpSecurity, preferences.securityRDP())
+        && freerdp_settings_set_bool(settings, FreeRDP_RdpSecurity, preferences.securityRDP() && !preferences.requireEncryption())
         && freerdp_settings_set_bool(settings, FreeRDP_ExtSecurity, preferences.securityEXT())
         && (preferences.authPkgList().isEmpty()
             || freerdp_settings_set_string(settings, FreeRDP_AuthenticationPackageList, preferences.authPkgList().toUtf8().data()));

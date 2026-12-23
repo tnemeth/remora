@@ -51,6 +51,9 @@ public:
     /** Requires Network Level Authentication, and accepts no login. */
     bool rejectLogins = false;
 
+    /** Only offers RDP's own security, without TLS. */
+    bool withoutTls = false;
+
     /** Closes the connection, after telling the client why if @p errorInfo is one of the ERRINFO_ codes. */
     void disconnectClient(quint32 errorInfo = 0);
 

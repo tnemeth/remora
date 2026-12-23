@@ -50,6 +50,7 @@ private Q_SLOTS:
     void acceptCertificate_data();
     void acceptCertificate();
     void acceptedCertificatesAreNotShared();
+    void refuseWithoutTls();
     void wrongPassword();
     void serverNotRunning();
     void closedDuringSetup();
@@ -234,6 +235,23 @@ void RdpConnectionTest::acceptedCertificatesAreNotShared()
 
     QCOMPARE(accepted.entryList(QDir::Files).size(), count + 1);
     QVERIFY(!QFileInfo::exists(qEnvironmentVariable("XDG_CONFIG_HOME") + QLatin1String("/freerdp/server")));
+}
+
+void RdpConnectionTest::refuseWithoutTls()
+{
+    m_server->withoutTls = true;
+    m_server->onLogin = [this] {
+        m_loggedIn = true;
+    };
+    createView();
+
+    const ConnectionError error = failToConnect();
+
+    QCOMPARE(error.stage, ConnectionError::Stage::Security);
+    QVERIFY(!error.transient);
+    m_view->startQuitting();
+    QVERIFY(waitForStopped());
+    QVERIFY(!m_loggedIn);
 }
 
 // Repeating a wrong password by reconnecting automatically could lock the account
