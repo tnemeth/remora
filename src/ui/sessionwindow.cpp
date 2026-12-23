@@ -218,12 +218,8 @@ void SessionWindow::endWithError(const ConnectionError &error)
 {
     releaseView();
 
-    QStringList paragraphs{error.title, error.message};
-    paragraphs += error.steps;
-    paragraphs += error.details;
-    paragraphs.removeAll(QString());
-
-    auto *label = new QLabel(paragraphs.join(QStringLiteral("\n\n")), this);
+    // One short sentence. The log has the details.
+    auto *label = new QLabel(error.message.isEmpty() ? error.title : error.message, this);
     // The text can come from the server
     label->setTextFormat(Qt::PlainText);
     label->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);

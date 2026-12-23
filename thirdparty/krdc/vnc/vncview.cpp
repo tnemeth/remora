@@ -511,16 +511,16 @@ void VncView::outputErrorMessage(VncClientThread::FailureReason reason, const QS
         }
         break;
     case Reason::UnknownCertificate:
-        error = serverCertificateError(i18nc("@label", "It was not issued by a trusted authority."), details);
+        error = serverCertificateError(i18nc("@label", "The certificate was not issued by a trusted authority."), details);
         break;
     case Reason::WrongCertificateName:
-        error = serverCertificateError(i18nc("@label", "It was issued for another name or address."), details);
+        error = serverCertificateError(i18nc("@label", "The certificate was issued for another name or address."), details);
         break;
     case Reason::ExpiredCertificate:
-        error = serverCertificateError(i18nc("@label", "It has expired."), details);
+        error = serverCertificateError(i18nc("@label", "The certificate has expired."), details);
         break;
     case Reason::CertificateNotYetValid:
-        error = serverCertificateError(i18nc("@label", "It is not valid yet."), details);
+        error = serverCertificateError(i18nc("@label", "The certificate is not valid yet."), details);
         break;
     case Reason::ClientCertificateUnreadable:
         error = clientCertificateError(i18nc("@label", "The file of the client certificate cannot be read, or has no certificate."),

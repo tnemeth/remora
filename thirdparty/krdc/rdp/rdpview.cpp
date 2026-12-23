@@ -722,7 +722,7 @@ void RdpView::handleError(const unsigned int error)
         };
         break;
     case FREERDP_ERROR_SERVER_DENIED_CONNECTION:
-        report = ConnectionError::create(Stage::Session, i18nc("@label", "It accepted the connection, then refused to start a session."), details);
+        report = ConnectionError::create(Stage::Session, i18nc("@label", "The server refused to start a session."), details);
         report.title = i18nc("@title connection error", "Session refused");
         break;
     case FREERDP_ERROR_PRE_CONNECT_FAILED:

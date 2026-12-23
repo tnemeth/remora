@@ -151,6 +151,14 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `vncview`. In `autotests/`: `rdpconnectiontest.cpp`.
 
 
+### Failure messages
+
+- Remora only shows one short sentence when a connection fails. The messages that needed
+  their title to be understood are now complete sentences.
+- Files changed: `core/connectionerror.cpp`, `rdp/rdpsession.cpp`, `rdp/rdpview.cpp` and
+  `vnc/vncview.cpp`.
+
+
 ## KRDC bugs fixed in Remora
 
 

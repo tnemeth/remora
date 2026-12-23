@@ -59,7 +59,7 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
 
         Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
-        verifyShowsError(window);
+        verifyShowsError(window, QStringLiteral("Network connection interrupted"));
     }
 
     void closesAfterLoggingOut()
@@ -80,7 +80,7 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
 
         Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, QStringLiteral("Idle for too long.")));
-        verifyShowsError(window);
+        verifyShowsError(window, QStringLiteral("Idle for too long."));
     }
 
     void explainsAFailedConnection()
@@ -90,7 +90,7 @@ private Q_SLOTS:
             const FakeVncServer server;
             port = server.serverPort();
         }
-        verifyShowsError(openWindow(port));
+        verifyShowsError(openWindow(port), QStringLiteral("Connection refused"));
     }
 
     void warnsAboutSecurity_data()
@@ -139,12 +139,12 @@ private:
         return window;
     }
 
-    static void verifyShowsError(const QPointer<SessionWindow> &window)
+    static void verifyShowsError(const QPointer<SessionWindow> &window, const QString &reason)
     {
         QTRY_VERIFY_WITH_TIMEOUT(!window->view(), Timeout);
         const auto *label = qobject_cast<QLabel *>(window->centralWidget());
         QVERIFY(label);
-        QVERIFY(!label->text().isEmpty());
+        QCOMPARE(label->text(), reason);
         window->close();
         QTRY_VERIFY(!window);
     }

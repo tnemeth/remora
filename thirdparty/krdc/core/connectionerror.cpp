@@ -121,7 +121,7 @@ ConnectionError ConnectionError::create(Stage stage, const QString &message, con
 
 ConnectionError ConnectionError::serverClosedDuringSetup(const QString &details)
 {
-    ConnectionError error = create(Stage::Session, i18nc("@label", "It accepted the connection, then closed it before the session started."), details);
+    ConnectionError error = create(Stage::Session, i18nc("@label", "The server closed the connection before the session started."), details);
     error.title = i18nc("@title connection error", "Server closed the connection");
     error.steps = {
         i18nc("@info", "If another viewer is connected, close it. Some servers allow only one at a time."),

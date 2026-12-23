@@ -378,7 +378,7 @@ DWORD RdpSession::verifyChangedCertificateEx(freerdp *rdp,
     newCertificate.flags = flags;
 
     if (session->m_refuseUnknownCertificates) {
-        session->refuseCertificate(i18nc("@label", "It is not the certificate accepted before."),
+        session->refuseCertificate(i18nc("@label", "The certificate is not the one accepted before."),
                                    i18nc("@label", "Previous certificate:\n%1\nNew Certificate:\n%2", oldCertificate.toString(), newCertificate.toString()),
                                    flags);
         return 0;
@@ -413,7 +413,7 @@ DWORD RdpSession::verifyCertificateEx(freerdp *rdp,
     certificate.flags = flags;
 
     if (session->m_refuseUnknownCertificates) {
-        session->refuseCertificate(i18nc("@label", "It is unknown, and this host only accepts known certificates."), certificate.toString(), flags);
+        session->refuseCertificate(i18nc("@label", "The certificate is unknown, and this host only accepts known ones."), certificate.toString(), flags);
         return 0;
     }
 
@@ -427,20 +427,20 @@ static QString certificateProblem(RdpCertificate::Problem problem)
 
     switch (problem) {
     case Problem::AuthorityUnreadable:
-        return i18nc("@label", "It cannot be checked: the certificate authority chosen for this host cannot be read.");
+        return i18nc("@label", "The certificate authority chosen for this host cannot be read.");
     case Problem::UntrustedIssuer:
-        return i18nc("@label", "It was not issued by the certificate authority chosen for this host.");
+        return i18nc("@label", "The certificate was not issued by the authority chosen for this host.");
     case Problem::WrongName:
-        return i18nc("@label", "It was issued for another name or address.");
+        return i18nc("@label", "The certificate was issued for another name or address.");
     case Problem::Expired:
-        return i18nc("@label", "It has expired.");
+        return i18nc("@label", "The certificate has expired.");
     case Problem::NotYetValid:
-        return i18nc("@label", "It is not valid yet.");
+        return i18nc("@label", "The certificate is not valid yet.");
     case Problem::None:
     case Problem::Other:
         break;
     }
-    return i18nc("@label", "It is not valid.");
+    return i18nc("@label", "The certificate is not valid.");
 }
 
 // Only called for ServerVerification::ChosenAuthorityOnly: FreeRDP then checks nothing itself.
