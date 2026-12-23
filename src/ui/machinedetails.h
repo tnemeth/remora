@@ -18,7 +18,8 @@ class MachineDetails : public QScrollArea
     Q_OBJECT
 
 public:
-    explicit MachineDetails(const QList<QAction *> &actions, QWidget *parent = nullptr);
+    /** Shows a button for each action, with a line between the groups. */
+    explicit MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent = nullptr);
 
     void showMachine(const Machine &machine);
 

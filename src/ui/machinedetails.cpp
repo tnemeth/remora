@@ -26,7 +26,7 @@ static QLabel *createValue(QWidget *parent)
     return label;
 }
 
-MachineDetails::MachineDetails(const QList<QAction *> &actions, QWidget *parent)
+MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent)
     : QScrollArea(parent)
 {
     setWidgetResizable(true);
@@ -40,12 +40,19 @@ MachineDetails::MachineDetails(const QList<QAction *> &actions, QWidget *parent)
     m_name->setFont(font);
 
     auto *buttons = new QHBoxLayout;
-    for (QAction *action : actions) {
-        auto *button = new QToolButton(content);
-        button->setDefaultAction(action);
-        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        button->setAutoRaise(true);
-        buttons->addWidget(button);
+    for (const QList<QAction *> &actions : actionGroups) {
+        if (buttons->count() > 0) {
+            auto *line = new QFrame(content);
+            line->setFrameStyle(QFrame::VLine | QFrame::Sunken);
+            buttons->addWidget(line);
+        }
+        for (QAction *action : actions) {
+            auto *button = new QToolButton(content);
+            button->setDefaultAction(action);
+            button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+            button->setAutoRaise(true);
+            buttons->addWidget(button);
+        }
     }
     buttons->addStretch();
 

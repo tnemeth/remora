@@ -201,10 +201,9 @@ QWidget *ManagerWindow::createContent()
     noSelection->setWordWrap(true);
     m_details = new MachineDetails(
         {
-            actionCollection()->action(QStringLiteral("connect_machine")),
-            actionCollection()->action(QStringLiteral("disconnect_machine")),
-            actionCollection()->action(QStringLiteral("configure_machine")),
-            actionCollection()->action(QStringLiteral("remove_machine")),
+            {actionCollection()->action(QStringLiteral("configure_machine"))},
+            {actionCollection()->action(QStringLiteral("connect_machine")), actionCollection()->action(QStringLiteral("disconnect_machine"))},
+            {actionCollection()->action(QStringLiteral("remove_machine"))},
         },
         m_detailPages);
     m_detailPages->addWidget(noSelection);

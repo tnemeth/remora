@@ -125,9 +125,9 @@ private Q_SLOTS:
         QVERIFY(list && details);
         QCOMPARE(buttons(window, list), QStringList({QStringLiteral("new_machine"), QStringLiteral("quick_connect")}));
         QCOMPARE(buttons(window, details),
-                 QStringList({QStringLiteral("connect_machine"),
+                 QStringList({QStringLiteral("configure_machine"),
+                              QStringLiteral("connect_machine"),
                               QStringLiteral("disconnect_machine"),
-                              QStringLiteral("configure_machine"),
                               QStringLiteral("remove_machine")}));
     }
 
