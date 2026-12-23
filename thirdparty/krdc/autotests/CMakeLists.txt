@@ -50,7 +50,7 @@ if(WITH_RDP)
     )
     if(OpenSSL_FOUND)
         # Remora: the check against a chosen certificate authority
-        krdc_add_test(rdpcertificatetest ../rdp/rdpcertificate.cpp)
+        krdc_add_test(rdpcertificatetest ../rdp/rdpcertificate.cpp testcertificates.cpp)
         target_include_directories(rdpcertificatetest PRIVATE ../rdp)
         target_link_libraries(rdpcertificatetest Qt::Network OpenSSL::Crypto)
 
