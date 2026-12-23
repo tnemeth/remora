@@ -62,6 +62,26 @@ The build stops if a test is missing. KRDC skips it silently when a dependency i
   mention the option KRDC looks for.
 
 
+### Installing next to KRDC
+
+Remora and KRDC can be installed together, so they share no file, setting or marker.
+Names used only in the source code are unchanged, to bring over KRDC fixes easily.
+
+| Item             | KRDC                             | Remora                             |
+|------------------|----------------------------------|------------------------------------|
+| Shared library   | `libkrdccore`                    | `libremora_krdccore`, private      |
+| Plugins          | `krdc/krdc_*plugin`              | `remora/remora_*plugin`            |
+| Settings file    | `krdcrc`                         | `remorarc`                         |
+| Translations     | `krdc`                           | `remora`                           |
+| Clipboard marker | `application/x-krdc-source-view` | `application/x-remora-source-view` |
+
+- Files changed: the `CMakeLists.txt` of `core/`, `rdp/` and `vnc/`, `core/krdc.kcfg` and
+  `core/remoteview.cpp`.
+- KRDC's headers, settings description and settings modules are not installed.
+- Messages shown to the user name Remora instead of KRDC. This changes `rdp/rdpview.cpp`,
+  `rdp/rdppreferences.ui`, `vnc/vncview.cpp` and `vnc/vncpreferences.ui`.
+
+
 ## KRDC bugs fixed in Remora
 
 None yet.

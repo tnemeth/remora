@@ -10,6 +10,13 @@ docker run --rm --volume "$ROOT/dist:/dist:ro" "$BASE_IMAGE" bash -ec '
     apt-get install -y -qq --no-install-recommends krdc /dist/remora_*.deb >/tmp/apt.log 2>&1 || { tail -30 /tmp/apt.log; exit 1; }
     echo "OK: installed next to krdc"
 
+    plugins=$(dpkg -L remora | grep "/remora/remora_.*plugin\.so$")
+    [ "$(echo "$plugins" | wc -l)" -eq 2 ] || { echo "FAILED: expected two plugins, found: $plugins"; exit 1; }
+    for plugin in $plugins; do
+        ! ldd "$plugin" | grep "not found" || { echo "FAILED: missing library for $plugin"; exit 1; }
+    done
+    echo "OK: the plugins find their libraries"
+
     export QT_QPA_PLATFORM=offscreen
     remora --version
     status=0

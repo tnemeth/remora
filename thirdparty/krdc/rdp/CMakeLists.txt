@@ -1,5 +1,5 @@
 add_library(krdc_rdpplugin MODULE)
-target_compile_definitions(krdc_rdpplugin PRIVATE TRANSLATION_DOMAIN=\"krdc\")
+target_compile_definitions(krdc_rdpplugin PRIVATE TRANSLATION_DOMAIN=\"remora\")
 
 target_sources(krdc_rdpplugin PRIVATE
     rdpcliprdr.cpp
@@ -67,7 +67,7 @@ if(Qt6DBus_FOUND)
 endif()
 
 add_library(kcm_krdc_rdpplugin)
-target_compile_definitions(kcm_krdc_rdpplugin PRIVATE TRANSLATION_DOMAIN=\"krdc\")
+target_compile_definitions(kcm_krdc_rdpplugin PRIVATE TRANSLATION_DOMAIN=\"remora\")
 
 target_sources(kcm_krdc_rdpplugin PRIVATE
     rdpkeyboard.cpp
@@ -103,7 +103,8 @@ endif()
 
 add_dependencies(kcm_krdc_rdpplugin krdc_rdpplugin)
 
-install(TARGETS kcm_krdc_rdpplugin DESTINATION ${KDE_INSTALL_PLUGINDIR}/krdc/kcms)
-install(TARGETS krdc_rdpplugin DESTINATION ${KDE_INSTALL_PLUGINDIR}/krdc)
+# Remora: own plugin name and folder, KRDC's settings module is not installed
+set_target_properties(krdc_rdpplugin PROPERTIES OUTPUT_NAME remora_rdpplugin)
+install(TARGETS krdc_rdpplugin DESTINATION ${KDE_INSTALL_PLUGINDIR}/remora)
 
 # install(FILES smb2rdc.desktop DESTINATION ${KDE_INSTALL_DATADIR}/kio/servicemenus)

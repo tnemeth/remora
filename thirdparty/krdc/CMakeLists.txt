@@ -53,6 +53,12 @@ ecm_set_disabled_deprecation_versions(QT 6.8
     KF 6.12
 )
 
+# Installed apart from the system libraries, so the plugins need its path
+set(REMORA_PRIVATE_LIBDIR ${KDE_INSTALL_LIBDIR}/remora)
+set(CMAKE_INSTALL_RPATH ${KDE_INSTALL_FULL_LIBDIR}/remora)
+# Otherwise the folder of Debian's Kerberos development files is added
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE)
+
 add_subdirectory(core)
 add_subdirectory(rdp)
 add_subdirectory(vnc)

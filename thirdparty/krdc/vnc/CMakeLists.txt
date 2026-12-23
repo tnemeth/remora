@@ -1,5 +1,5 @@
 add_library(krdc_vncplugin MODULE)
-target_compile_definitions(krdc_vncplugin PRIVATE TRANSLATION_DOMAIN=\"krdc\")
+target_compile_definitions(krdc_vncplugin PRIVATE TRANSLATION_DOMAIN=\"remora\")
 
 target_sources(krdc_vncplugin PRIVATE
     vnchostsettingsdialog.cpp
@@ -37,7 +37,7 @@ if(HAIKU)
 endif()
 
 add_library(kcm_krdc_vncplugin)
-target_compile_definitions(kcm_krdc_vncplugin PRIVATE TRANSLATION_DOMAIN=\"krdc\")
+target_compile_definitions(kcm_krdc_vncplugin PRIVATE TRANSLATION_DOMAIN=\"remora\")
 
 target_sources(kcm_krdc_vncplugin PRIVATE
     vncpreferences.cpp
@@ -55,5 +55,6 @@ target_link_libraries(kcm_krdc_vncplugin
 
 add_dependencies(kcm_krdc_vncplugin krdc_vncplugin)
 
-install(TARGETS kcm_krdc_vncplugin DESTINATION ${KDE_INSTALL_PLUGINDIR}/krdc/kcms)
-install(TARGETS krdc_vncplugin DESTINATION ${KDE_INSTALL_PLUGINDIR}/krdc)
+# Remora: own plugin name and folder, KRDC's settings module is not installed
+set_target_properties(krdc_vncplugin PROPERTIES OUTPUT_NAME remora_vncplugin)
+install(TARGETS krdc_vncplugin DESTINATION ${KDE_INSTALL_PLUGINDIR}/remora)

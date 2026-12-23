@@ -2,10 +2,11 @@ include(GenerateExportHeader)
 
 add_library(krdccore SHARED)
 set_target_properties(krdccore PROPERTIES
+    OUTPUT_NAME remora_krdccore
     VERSION   ${KRDC_VERSION}
     SOVERSION ${KRDC_SOVERSION}
 )
-target_compile_definitions(krdccore PRIVATE TRANSLATION_DOMAIN=\"krdc\")
+target_compile_definitions(krdccore PRIVATE TRANSLATION_DOMAIN=\"remora\")
 
 target_sources(krdccore PRIVATE
     remoteviewfactory.cpp
@@ -64,17 +65,5 @@ if (LIBSSH_FOUND)
     target_link_libraries(krdccore ${LIBSSH_LIBRARIES})
 endif()
 
-install(TARGETS krdccore ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
-
-# Install headers
-set(krdccore_HDRS
-    remoteviewfactory.h
-    remoteview.h
-    hostsettingsdialog.h
-    hostsettings.h
-    connectionerror.h
-)
-
-install(FILES ${krdccore_HDRS} DESTINATION ${KDE_INSTALL_INCLUDEDIR}/krdc COMPONENT Devel)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/krdccore_export.h DESTINATION ${KDE_INSTALL_INCLUDEDIR} COMPONENT Devel)
-install(FILES krdc.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
+# Remora: private library, nothing for developers is installed
+install(TARGETS krdccore LIBRARY DESTINATION ${REMORA_PRIVATE_LIBDIR} NAMELINK_SKIP)

@@ -642,10 +642,10 @@ void RdpView::handleError(const unsigned int error)
             report = ConnectionError::create(Stage::ConnectionLost, QString(), details);
             break;
         }
-        report = ConnectionError::create(Stage::Security, i18nc("@label", "The server and KRDC could not agree on a security protocol."), details);
+        report = ConnectionError::create(Stage::Security, i18nc("@label", "The server and Remora could not agree on a security protocol."), details);
         // Logging in to a gateway fails with the same error, for example without a domain controller.
         if (m_hostSettings->useGateway()) {
-            report.message = i18nc("@label", "Logging in to the gateway failed, or the server and KRDC could not agree on a security protocol.");
+            report.message = i18nc("@label", "Logging in to the gateway failed, or the server and Remora could not agree on a security protocol.");
         }
         if (!m_hostSettings->authPkgNtlm()) {
             report.steps.prepend(
@@ -1323,7 +1323,7 @@ void RdpView::createMonitorWindows()
 
         QWidget *window = new QWidget(nullptr, Qt::Window);
         window->setAttribute(Qt::WA_DeleteOnClose);
-        window->setWindowTitle(i18nc("@title:window", "KRDC – Screen %1", monitor.id + 1));
+        window->setWindowTitle(i18nc("@title:window", "Remora – Screen %1", monitor.id + 1));
         window->installEventFilter(this);
 
         auto *layout = new QVBoxLayout(window);

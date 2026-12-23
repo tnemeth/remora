@@ -390,7 +390,7 @@ void VncView::outputErrorMessage(VncClientThread::FailureReason reason, const QS
         break;
     case Reason::UnsupportedAuthenticationType:
         error = ConnectionError::create(ConnectionError::Stage::Security,
-                                        i18nc("@label", "The server requires an authentication method that KRDC does not support."),
+                                        i18nc("@label", "The server requires an authentication method that Remora does not support."),
                                         details);
         error.steps = {i18nc("@info", "Configure the VNC server to use VNC password authentication.")};
         error.actions = ConnectionError::EditSettings;

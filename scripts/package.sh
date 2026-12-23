@@ -9,7 +9,7 @@ rm -f "$ROOT"/dist/remora*.deb
 # dpkg-buildpackage writes to the parent directory, so work on a copy
 in_build bash -ec '
     mkdir -p /tmp/work/remora
-    tar -C /src -c CMakeLists.txt LICENSES autotests data debian src | tar -C /tmp/work/remora -x
+    tar -C /src -c CMakeLists.txt LICENSES UPSTREAM.md autotests data debian src thirdparty | tar -C /tmp/work/remora -x
     cd /tmp/work/remora
     dpkg-buildpackage --build=binary --no-sign
     cp ../remora_*.deb /src/dist/

@@ -196,7 +196,7 @@ void RemoteView::sendKeys(const QList<NativeKey> &keys)
 }
 
 // Tags clipboard data krdc sets with the RemoteView that received it
-static constexpr const char s_clipboardSourceMime[] = "application/x-krdc-source-view";
+static constexpr const char s_clipboardSourceMime[] = "application/x-remora-source-view";
 
 static constexpr QLatin1StringView KEYCHAIN_SERVICE_NAME{"KRDC"};
 
