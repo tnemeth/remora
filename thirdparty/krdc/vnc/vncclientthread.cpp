@@ -400,6 +400,15 @@ bool VncClientThread::isEncryptedWithCertificate() const
     }
 }
 
+bool VncClientThread::isLoginReadable() const
+{
+    if (cl->tlsSession) {
+        return false;
+    }
+    return (cl->authScheme == rfbVeNCrypt && cl->subAuthScheme == rfbVeNCryptPlain) //
+        || cl->authScheme == rfbMSLogon || cl->authScheme == rfbUltraMSLogonII; // Keys of 64 bits at most
+}
+
 bool VncClientThread::checkEncryption()
 {
     if (!m_encryptionSettings.required || isEncryptedWithCertificate()) {
@@ -411,7 +420,7 @@ bool VncClientThread::checkEncryption()
     return false;
 }
 
-bool VncClientThread::waitForCredentials(bool includingUsername, QString &password, QString &username)
+bool VncClientThread::waitForCredentials(bool includingUsername, bool readable, QString &password, QString &username)
 {
     std::unique_lock locker(m_credentialMutex);
     if (isInterruptionRequested()) {
@@ -421,7 +430,7 @@ bool VncClientThread::waitForCredentials(bool includingUsername, QString &passwo
     m_credentialState = CredentialState::Waiting;
     locker.unlock();
 
-    Q_EMIT passwordRequest(includingUsername);
+    Q_EMIT passwordRequest(includingUsername, readable);
 
     locker.lock();
     m_credentialCondition.wait(locker, [this]() {
@@ -449,7 +458,7 @@ char *VncClientThread::passwdHandler()
 
     QString password;
     QString username;
-    if (!waitForCredentials(false, password, username)) {
+    if (!waitForCredentials(false, false, password, username)) {
         return nullptr; // makes libvncclient fail the authentication
     }
     {
@@ -474,7 +483,7 @@ rfbCredential *VncClientThread::credentialHandler(int credentialType)
         }
         QString password;
         QString username;
-        if (!waitForCredentials(true, password, username)) {
+        if (!waitForCredentials(true, isLoginReadable(), password, username)) {
             break; // makes libvncclient fail the authentication
         }
         {

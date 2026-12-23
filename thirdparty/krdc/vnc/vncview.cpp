@@ -22,6 +22,7 @@
 
 #include "settings.h"
 #include <KLocalizedString>
+#include <KMessageDialog>
 #include <KPasswordDialog>
 
 // Definition of key modifier mask constants
@@ -193,6 +194,9 @@ void VncView::startQuittingConnection()
     if (m_passwordDialog) {
         m_passwordDialog->close();
     }
+    if (m_readableLoginDialog) {
+        m_readableLoginDialog->close();
+    }
     m_password.clear();
 
     unpressModifiers();
@@ -285,7 +289,7 @@ qreal VncView::currentZoom() const
     return m_horizontalFactor;
 }
 
-void VncView::requestPassword(bool includingUsername)
+void VncView::requestPassword(bool includingUsername, bool readable)
 {
     if (m_quitFlag || !m_vncThread) {
         return;
@@ -295,6 +299,12 @@ void VncView::requestPassword(bool includingUsername)
     m_password.clear();
 
     setStatus(Authenticating);
+
+    // Before reading the saved password, which is sent without any other question
+    if (readable && !m_readableLoginAccepted) {
+        confirmReadableLogin(includingUsername);
+        return;
+    }
 
     // just try to get the password from the wallet the first time, otherwise it will loop (see issue #226283)
     if (!m_firstPasswordTry) {
@@ -312,6 +322,34 @@ void VncView::requestPassword(bool includingUsername)
         m_password = password;
         m_vncThread->provideCredentials(m_password, m_username);
     });
+}
+
+void VncView::confirmReadableLogin(bool includingUsername)
+{
+    auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel,
+                                      xi18nc("@info",
+                                             "<para>The server <resource>%1</resource> asks for your user name and password without protecting them.</para>"
+                                             "<para>Anyone who can watch the network could read them.</para>",
+                                             m_url.host()),
+                                      this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    m_readableLoginDialog = dialog;
+    dialog->setCaption(i18nc("@title:window", "Unprotected Password"));
+    dialog->setButtons(KGuiItem(i18nc("@action:button", "Send Anyway")), KGuiItem(), KStandardGuiItem::cancel());
+    connect(dialog, &QDialog::finished, this, [this, includingUsername](int result) {
+        if (m_quitFlag || !m_vncThread) {
+            return;
+        }
+        if (result == KMessageDialog::PrimaryAction) {
+            m_readableLoginAccepted = true;
+            requestPassword(includingUsername, true);
+        } else {
+            m_vncThread->cancelCredentials();
+            setCanceledByUser();
+            startQuitting();
+        }
+    });
+    dialog->open();
 }
 
 void VncView::askForPassword(bool includingUsername)

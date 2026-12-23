@@ -16,6 +16,7 @@
 
 #include <memory>
 
+class KMessageDialog;
 class KPasswordDialog;
 
 extern "C" {
@@ -68,6 +69,7 @@ private:
     void applyZoom();
     bool updateFramebufferSize();
     void askForPassword(bool includingUsername);
+    void confirmReadableLogin(bool includingUsername);
 
     VncClientThread *m_vncThread;
     bool m_initDone;
@@ -78,6 +80,8 @@ private:
     QString m_username;
     QString m_password;
     QPointer<KPasswordDialog> m_passwordDialog;
+    QPointer<KMessageDialog> m_readableLoginDialog;
+    bool m_readableLoginAccepted = false;
     qreal m_horizontalFactor;
     qreal m_verticalFactor;
     QSize m_framebufferSize; // latest remote framebuffer size in pixels
@@ -97,7 +101,7 @@ private:
 private Q_SLOTS:
     void updateImage();
     void setCut(const QString &text);
-    void requestPassword(bool includingUsername);
+    void requestPassword(bool includingUsername, bool readable);
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
 };
 

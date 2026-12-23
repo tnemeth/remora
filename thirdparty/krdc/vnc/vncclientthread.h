@@ -201,7 +201,8 @@ Q_SIGNALS:
     void imageUpdated();
     void gotCut(const QString &text);
     void gotCursor(const QImage &image, const QPoint &hotspot);
-    void passwordRequest(bool includingUsername = false);
+    /** @p readable means that others on the network could read what is sent. */
+    void passwordRequest(bool includingUsername, bool readable);
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
 
     void clientConnected();
@@ -242,9 +243,11 @@ private:
 
     rfbCredential *certificateCredential();
 
-    bool waitForCredentials(bool includingUsername, QString &password, QString &username);
+    bool waitForCredentials(bool includingUsername, bool readable, QString &password, QString &username);
 
     bool isEncryptedWithCertificate() const;
+    // Whether the login would be sent as is, or with a protection that is easy to break.
+    bool isLoginReadable() const;
     // Returns false, after reporting why, if the settings require more than what the server negotiated.
     bool checkEncryption();
 

@@ -50,6 +50,8 @@ private Q_SLOTS:
     void requireEncryption();
     void encryptionIsOptional_data();
     void encryptionIsOptional();
+    void confirmReadableLogin_data();
+    void confirmReadableLogin();
     void clientCertificate_data();
     void clientCertificate();
 
@@ -321,6 +323,44 @@ void VncEncryptionTest::encryptionIsOptional()
 
     QVERIFY(connectView());
     QVERIFY(!m_view->findChild<KMessageDialog *>());
+}
+
+void VncEncryptionTest::confirmReadableLogin_data()
+{
+    QTest::addColumn<bool>("accept");
+
+    QTest::newRow("send") << true;
+    QTest::newRow("cancel") << false;
+}
+
+void VncEncryptionTest::confirmReadableLogin()
+{
+    QFETCH(bool, accept);
+
+    createView({.veNCryptType = Server::Plain});
+    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    QVERIFY(m_view->start());
+    const auto finished = [this] {
+        return m_view->findChild<KMessageDialog *>() || m_view->status() == RemoteView::Connected || m_view->isQuitting();
+    };
+    QVERIFY(QTest::qWaitFor(finished, Timeout));
+    auto *dialog = m_view->findChild<KMessageDialog *>();
+    QVERIFY(dialog);
+    QVERIFY(!m_server->login());
+
+    dialog->done(accept ? int(KMessageDialog::PrimaryAction) : int(QDialog::Rejected));
+
+    if (accept) {
+        QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+        QVERIFY(m_server->login());
+        QCOMPARE(m_server->login()->password, QByteArray("password"));
+    } else {
+        QVERIFY(m_view->isQuitting());
+        QVERIFY(m_view->canceledByUser()); // or the window offers to connect again
+        QTRY_VERIFY_WITH_TIMEOUT(!m_server->isServing(), Timeout);
+        QVERIFY(!m_server->login());
+    }
+    QCOMPARE(errors.size(), 0);
 }
 
 void VncEncryptionTest::clientCertificate_data()
