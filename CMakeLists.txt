@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-cmake_minimum_required(VERSION 3.22)
-project(remora VERSION 0.1.0 LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.24)
+project(remora VERSION 0.1.0 LANGUAGES C CXX)
 
 set(QT_MIN_VERSION 6.6.0)
 set(KF_MIN_VERSION 6.25.0)
@@ -30,8 +30,7 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     XmlGui
 )
 
-add_definitions(-DTRANSLATION_DOMAIN="remora")
-
+add_subdirectory(thirdparty/krdc)
 add_subdirectory(src)
 if (BUILD_TESTING)
     find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)

@@ -5,6 +5,7 @@ add_library(remora_ui STATIC
     ui/managerwindow.cpp
     ui/managerwindow.h
 )
+target_compile_definitions(remora_ui PRIVATE TRANSLATION_DOMAIN="remora")
 target_include_directories(remora_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(remora_ui PUBLIC
     Qt6::Widgets
@@ -20,7 +21,10 @@ qt_add_resources(remora_ui "remora_ui_resources"
 )
 
 add_executable(remora app/main.cpp)
-target_compile_definitions(remora PRIVATE REMORA_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(remora PRIVATE
+    REMORA_VERSION="${PROJECT_VERSION}"
+    TRANSLATION_DOMAIN="remora"
+)
 target_link_libraries(remora PRIVATE
     remora_ui
     KF6::ColorScheme

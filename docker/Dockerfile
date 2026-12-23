@@ -12,18 +12,39 @@ RUN apt-get update \
         cmake \
         debhelper \
         extra-cmake-modules \
+        freerdp3-dev \
         gettext \
         libkf6colorscheme-dev \
+        libkf6completion-dev \
+        libkf6config-dev \
         libkf6configwidgets-dev \
         libkf6coreaddons-dev \
         libkf6crash-dev \
+        libkf6guiaddons-dev \
         libkf6i18n-dev \
         libkf6iconthemes-dev \
+        libkf6kcmutils-dev \
+        libkf6kio-dev \
+        libkf6solid-dev \
         libkf6widgetsaddons-dev \
+        libkf6windowsystem-dev \
         libkf6xmlgui-dev \
+        libkrb5-dev \
+        libkscreen-dev \
+        libssh-dev \
+        libssl-dev \
+        libvncserver-dev \
+        libwayland-dev \
         lintian \
         ninja-build \
+        pkgconf \
         qt6-base-dev \
+        qt6-base-private-dev \
+        qt6-wayland-dev \
+        qt6-wayland-dev-tools \
+        qtkeychain-qt6-dev \
+        xauth \
+        xvfb \
     && rm -rf /var/lib/apt/lists/*
 ENV CCACHE_DIR=/src/.cache/ccache
 WORKDIR /src
