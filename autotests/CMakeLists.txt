@@ -3,10 +3,13 @@
 
 include(ECMAddTests)
 
+set(KRDC_TESTS_DIR ${PROJECT_SOURCE_DIR}/thirdparty/krdc/autotests)
 ecm_add_test(managerwindowtest.cpp
+    ${KRDC_TESTS_DIR}/testcertificates.cpp
     TEST_NAME managerwindowtest
-    LINK_LIBRARIES remora_ui KF6::CoreAddons Qt6::Test
+    LINK_LIBRARIES remora_ui KF6::CoreAddons Qt6::Test OpenSSL::Crypto
 )
+target_include_directories(managerwindowtest PRIVATE ${KRDC_TESTS_DIR})
 set_tests_properties(managerwindowtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 ecm_add_test(machinestoretest.cpp
@@ -22,7 +25,6 @@ ecm_add_test(savedpasswordstest.cpp
 # Uses the fake servers of the engine's tests
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(VNCSERVER REQUIRED IMPORTED_TARGET libvncserver)
-set(KRDC_TESTS_DIR ${PROJECT_SOURCE_DIR}/thirdparty/krdc/autotests)
 ecm_add_test(sessionwindowtest.cpp
     ${KRDC_TESTS_DIR}/fakevencryptserver.cpp
     ${KRDC_TESTS_DIR}/fakevncserver.cpp

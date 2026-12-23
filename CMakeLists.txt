@@ -31,6 +31,8 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     XmlGui
 )
 
+find_package(OpenSSL 3 REQUIRED)
+
 add_subdirectory(thirdparty/krdc)
 add_subdirectory(src)
 if (BUILD_TESTING)

@@ -4,6 +4,7 @@
 */
 
 #include "savedpasswords.h"
+#include "testcertificates.h"
 #include "ui/machinedetails.h"
 #include "ui/machinedialog.h"
 #include "ui/machinelist.h"
@@ -21,8 +22,10 @@
 #include <KStandardAction>
 
 #include <QAction>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QFile>
 #include <QLineEdit>
 #include <QMenuBar>
 #include <QMimeData>
@@ -395,6 +398,9 @@ private Q_SLOTS:
         QCoreApplication::processEvents();
         const auto fields = dialog.findChildren<QLineEdit *>();
         for (const QLineEdit *edit : fields) {
+            if (!edit->isVisible()) {
+                continue; // On another page
+            }
             QVERIFY2(edit->width() > edit->fontMetrics().horizontalAdvance(edit->placeholderText()), qPrintable(edit->placeholderText()));
         }
     }
@@ -496,31 +502,204 @@ private Q_SLOTS:
         QCOMPARE(QuickConnectDialog::parseAddress(address), QUrl(expected));
     }
 
+    void securityDefaultsFollowTheProtocol()
+    {
+        SecurityForm form;
+        const auto *required = form.findChild<QCheckBox *>(QStringLiteral("required"));
+        auto *verification = form.findChild<QComboBox *>(QStringLiteral("verification"));
+        const auto *clientKey = form.findChild<QLineEdit *>(QStringLiteral("clientKey"));
+        QVERIFY(required && verification && clientKey);
+
+        form.setProtocol(QStringLiteral("rdp"));
+        QVERIFY(required->isChecked());
+        QVERIFY(verification->isEnabled());
+        QCOMPARE(verification->currentData().toInt(), 0); // Ask
+        QVERIFY(!clientKey->isVisibleTo(&form));
+
+        form.setProtocol(QStringLiteral("vnc"));
+        QVERIFY(!required->isChecked());
+        QVERIFY(!verification->isEnabled());
+        QCOMPARE(verification->currentData().toInt(), 1); // Refuse
+        QCOMPARE(verification->findData(0), -1);
+        QVERIFY(clientKey->isVisibleTo(&form));
+
+        // Nothing to save until the user chooses
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        form.save(group);
+        QVERIFY(group.keyList().isEmpty());
+
+        // A choice of the user stays when the protocol changes
+        form.setProtocol(QStringLiteral("rdp"));
+        verification->setCurrentIndex(verification->findData(1));
+        form.setProtocol(QStringLiteral("vnc"));
+        form.setProtocol(QStringLiteral("rdp"));
+        QCOMPARE(verification->currentData().toInt(), 1);
+    }
+
     void savesSecurity()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
         KConfigGroup group = config.group(QStringLiteral("host"));
         SecurityForm form;
-        auto *encryption = form.findChild<QComboBox *>(QStringLiteral("encryption"));
+        form.setProtocol(QStringLiteral("vnc"));
+        auto *required = form.findChild<QCheckBox *>(QStringLiteral("required"));
         auto *verification = form.findChild<QComboBox *>(QStringLiteral("verification"));
-        auto *authority = form.findChild<QLineEdit *>(QStringLiteral("authority"));
-        QVERIFY(encryption && verification && authority);
-
-        encryption->setCurrentIndex(encryption->findData(false));
+        required->setChecked(true);
         verification->setCurrentIndex(verification->findData(2));
-        authority->setText(QStringLiteral(" /path/authority.pem "));
+        form.findChild<QLineEdit *>(QStringLiteral("authority"))->setText(QStringLiteral(" /path/authority.pem "));
+        form.findChild<QLineEdit *>(QStringLiteral("clientCertificate"))->setText(QStringLiteral("/path/client.pem"));
+        form.findChild<QLineEdit *>(QStringLiteral("clientKey"))->setText(QStringLiteral("/path/client.key"));
         form.save(group);
-        QCOMPARE(group.readEntry("requireEncryption", true), false);
+        QCOMPARE(group.readEntry("requireEncryption", false), true);
         QCOMPARE(group.readEntry("serverVerification", 0), 2);
         QCOMPARE(group.readEntry("certificateAuthority", QString()), QStringLiteral("/path/authority.pem"));
+        QCOMPARE(group.readEntry("clientCertificate", QString()), QStringLiteral("/path/client.pem"));
+        QCOMPARE(group.readEntry("clientKey", QString()), QStringLiteral("/path/client.key"));
 
-        // Back to the defaults, which depend on the protocol
-        encryption->setCurrentIndex(0);
-        verification->setCurrentIndex(0);
+        SecurityForm loaded;
+        loaded.setProtocol(QStringLiteral("vnc"));
+        loaded.load(group);
+        KConfigGroup copy = config.group(QStringLiteral("copy"));
+        loaded.save(copy);
+        QCOMPARE(copy.entryMap(), group.entryMap());
+
+        // RDP has no client certificate
+        loaded.setProtocol(QStringLiteral("rdp"));
+        loaded.save(copy);
+        QCOMPARE(copy.readEntry("certificateAuthority", QString()), QStringLiteral("/path/authority.pem"));
+        QVERIFY(!copy.hasKey("clientCertificate"));
+        QVERIFY(!copy.hasKey("clientKey"));
+
+        // Greyed fields must have no effect
+        required->setChecked(false);
         form.save(group);
-        QVERIFY(!group.hasKey("requireEncryption"));
-        QVERIFY(!group.hasKey("serverVerification"));
-        QVERIFY(!group.hasKey("certificateAuthority"));
+        QCOMPARE(group.keyList(), QStringList{QStringLiteral("requireEncryption")});
+        QCOMPARE(group.readEntry("requireEncryption", true), false);
+    }
+
+    void checksTheAuthority()
+    {
+        SecurityForm form;
+        const auto *problems = form.findChild<KMessageWidget *>(QStringLiteral("securityProblems"));
+        auto *verification = form.findChild<QComboBox *>(QStringLiteral("verification"));
+        auto *authority = form.findChild<QLineEdit *>(QStringLiteral("authority"));
+        QVERIFY(problems->text().isEmpty());
+        QVERIFY(!authority->isEnabled());
+
+        verification->setCurrentIndex(verification->findData(2));
+        QVERIFY(authority->isEnabled());
+        QVERIFY(!problems->text().isEmpty()); // No file yet
+        authority->setText(writeFile("authority.pem", createCertificate("Authority", nullptr, nullptr).pem()));
+        QTRY_VERIFY(problems->text().isEmpty());
+        authority->setText(writeFile("text.pem", "Not a certificate"));
+        QTRY_VERIFY(!problems->text().isEmpty());
+        QCOMPARE(problems->messageType(), KMessageWidget::Error);
+    }
+
+    void checksTheClientCertificate_data()
+    {
+        QTest::addColumn<QString>("certificate");
+        QTest::addColumn<QString>("key");
+        QTest::addColumn<QString>("expected"); // Part of the message
+        QTest::addColumn<bool>("error");
+        const QString none;
+        const QString client = QStringLiteral("client.pem");
+        QTest::newRow("none") << none << none << none << false;
+        QTest::newRow("two files") << client << QStringLiteral("client.key") << none << false;
+        QTest::newRow("one file") << QStringLiteral("both.pem") << none << none << false;
+        QTest::newRow("readable by others") << client << QStringLiteral("shared.key") << QStringLiteral("Other users") << false;
+        QTest::newRow("one file readable by others") << QStringLiteral("shared.pem") << none << QStringLiteral("Other users") << false;
+        QTest::newRow("no key") << client << none << QStringLiteral("no private key") << true;
+        QTest::newRow("no certificate") << none << QStringLiteral("client.key") << QStringLiteral("goes with the key") << true;
+        QTest::newRow("missing file") << QStringLiteral("missing.pem") << none << QStringLiteral("no certificate") << true;
+        QTest::newRow("encrypted key") << client << QStringLiteral("encrypted.key") << QStringLiteral("passphrase") << true;
+        QTest::newRow("other key") << client << QStringLiteral("other.key") << QStringLiteral("does not belong") << true;
+    }
+
+    void checksTheClientCertificate()
+    {
+        QFETCH(const QString, certificate);
+        QFETCH(const QString, key);
+        QFETCH(const QString, expected);
+        QFETCH(const bool, error);
+
+        const Certificate client = createCertificate("Client", nullptr, nullptr);
+        const auto others = QFileDevice::ReadGroup | QFileDevice::ReadOther;
+        writeFile("client.pem", client.pem(), others); // Not a secret
+        writeFile("client.key", client.keyPem());
+        writeFile("both.pem", client.pem() + client.keyPem());
+        writeFile("shared.key", client.keyPem(), others);
+        writeFile("shared.pem", client.pem() + client.keyPem(), others);
+        writeFile("encrypted.key", client.keyPem("secret"));
+        writeFile("other.key", createCertificate("Other", nullptr, nullptr).keyPem());
+
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        group.writeEntry("requireEncryption", true);
+        group.writeEntry("clientCertificate", certificate.isEmpty() ? QString() : m_dir->filePath(certificate));
+        group.writeEntry("clientKey", key.isEmpty() ? QString() : m_dir->filePath(key));
+        SecurityForm form;
+        form.setProtocol(QStringLiteral("vnc"));
+        form.load(group);
+
+        const auto *problems = form.findChild<KMessageWidget *>(QStringLiteral("securityProblems"));
+        QCOMPARE(problems->text().isEmpty(), expected.isEmpty());
+        QVERIFY2(problems->text().contains(expected), qPrintable(problems->text()));
+        if (!expected.isEmpty()) {
+            QCOMPARE(problems->messageType(), error ? KMessageWidget::Error : KMessageWidget::Warning);
+        }
+
+        // Not used, so not checked
+        form.findChild<QCheckBox *>(QStringLiteral("required"))->setChecked(false);
+        QVERIFY(problems->text().isEmpty());
+    }
+
+    void keepsTheSecurityOfAMachine()
+    {
+        {
+            ManagerWindow window(openConfig());
+            trigger(window, "new_machine");
+            auto *dialog = window.findChild<MachineDialog *>();
+            QVERIFY(dialog);
+            field(dialog, "uri")->setText(QStringLiteral("vnc://server"));
+            field(dialog, "name")->setText(QStringLiteral("Server"));
+            auto *required = dialog->findChild<QCheckBox *>(QStringLiteral("required"));
+            QVERIFY(!required->isChecked()); // The default of VNC
+            required->setChecked(true);
+            dialog->button(QDialogButtonBox::Ok)->click();
+        }
+        {
+            const MachineStore store(openConfig());
+            QCOMPARE(store.settings(store.machines().first().id).readEntry("requireEncryption", false), true);
+        }
+        {
+            ManagerWindow window(openConfig());
+            trigger(window, "configure_machine");
+            auto *dialog = window.findChild<MachineDialog *>();
+            QVERIFY(dialog);
+            auto *required = dialog->findChild<QCheckBox *>(QStringLiteral("required"));
+            QVERIFY(required->isChecked());
+            required->setChecked(false);
+            dialog->button(QDialogButtonBox::Ok)->click();
+        }
+        const MachineStore store(openConfig());
+        QCOMPARE(store.settings(store.machines().first().id).readEntry("requireEncryption", true), false);
+    }
+
+    void quickConnectionFollowsTheProtocol()
+    {
+        QuickConnectDialog dialog({QStringLiteral("rdp"), QStringLiteral("vnc")});
+        const auto *form = dialog.findChild<SecurityForm *>();
+        const auto *required = dialog.findChild<QCheckBox *>(QStringLiteral("required"));
+        auto *address = dialog.findChild<QLineEdit *>(QStringLiteral("quickAddress"));
+        QVERIFY(form && required && address);
+        QVERIFY(!form->isEnabled());
+        address->setText(QStringLiteral("vnc://server"));
+        QVERIFY(form->isEnabled());
+        QVERIFY(!required->isChecked());
+        address->setText(QStringLiteral("rdp://server"));
+        QVERIFY(required->isChecked());
     }
 
 private:
@@ -532,6 +711,17 @@ private:
         machine.protocol = QStringLiteral("rdp");
         machine.address = QStringLiteral("192.0.2.1");
         return machine;
+    }
+
+    /** Creates a file that only the user can read, unless @p others is set. Returns its path. */
+    QString writeFile(const char *name, const QByteArray &content, QFileDevice::Permissions others = {}) const
+    {
+        QFile file(m_dir->filePath(QLatin1String(name)));
+        if (!file.open(QIODevice::WriteOnly) || file.write(content) != content.size()
+            || !file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | others)) {
+            qFatal("Cannot write %s", name);
+        }
+        return file.fileName();
     }
 
     void addMachines(const QStringList &names) const

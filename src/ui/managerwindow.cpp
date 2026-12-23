@@ -295,7 +295,11 @@ void ManagerWindow::newMachine()
     auto *dialog = new MachineDialog(machine, m_store->groups(), otherNames(QString()), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
-        m_list->select(m_store->add(dialog->machine()));
+        const QString id = m_store->add(dialog->machine());
+        KConfigGroup settings = m_store->settings(id);
+        dialog->saveSettings(settings);
+        settings.sync();
+        m_list->select(id);
     });
     dialog->open();
 }
@@ -307,9 +311,13 @@ void ManagerWindow::configureMachine()
         return;
     }
     auto *dialog = new MachineDialog(*machine, m_store->groups(), otherNames(machine->id), this);
+    dialog->loadSettings(m_store->settings(machine->id));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
-        m_store->update(dialog->machine());
+        const Machine edited = dialog->machine();
+        KConfigGroup settings = m_store->settings(edited.id);
+        dialog->saveSettings(settings);
+        m_store->update(edited); // Also writes the settings to the disk
     });
     dialog->open();
 }

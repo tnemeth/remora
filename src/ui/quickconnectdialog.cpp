@@ -13,9 +13,11 @@
 
 #include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QVBoxLayout>
 
 QuickConnectDialog::QuickConnectDialog(const QStringList &protocols, QWidget *parent)
     : QDialog(parent)
@@ -24,10 +26,15 @@ QuickConnectDialog::QuickConnectDialog(const QStringList &protocols, QWidget *pa
     setWindowTitle(i18nc("@title:window", "Quick Connection"));
 
     m_address = new QLineEdit(this);
+    m_address->setObjectName(QStringLiteral("quickAddress"));
     m_address->setPlaceholderText(i18nc("@info:placeholder", "protocol://[user@]server[:port]"));
     m_address->setClearButtonEnabled(true);
     m_address->setMinimumWidth(fontMetrics().averageCharWidth() * 50);
-    m_security = new SecurityForm(this);
+    auto *securityBox = new QGroupBox(i18nc("@title:group", "Security"), this);
+    m_security = new SecurityForm(securityBox);
+    auto *securityLayout = new QVBoxLayout(securityBox);
+    securityLayout->setContentsMargins({});
+    securityLayout->addWidget(m_security);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     buttons->button(QDialogButtonBox::Ok)->setText(i18nc("@action:button", "Connect"));
@@ -36,9 +43,19 @@ QuickConnectDialog::QuickConnectDialog(const QStringList &protocols, QWidget *pa
     auto *layout = new QFormLayout(this);
     layout->addRow(i18nc("@label:textbox", "Address:"), m_address);
     layout->addRow(new QLabel(i18nc("@info %1 is a list such as rdp, vnc", "Supported protocols: %1", m_protocols.join(QLatin1String(", "))), this));
-    layout->addRow(m_security);
+    layout->addRow(securityBox);
     layout->addRow(buttons);
 
+    // The security settings depend on the protocol
+    const auto updateSecurity = [this] {
+        const bool known = m_protocols.contains(url().scheme());
+        if (known) {
+            m_security->setProtocol(url().scheme());
+        }
+        m_security->setEnabled(known);
+    };
+    connect(m_address, &QLineEdit::textChanged, this, updateSecurity);
+    updateSecurity();
     connect(buttons, &QDialogButtonBox::accepted, this, &QuickConnectDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QuickConnectDialog::reject);
     m_address->setFocus();

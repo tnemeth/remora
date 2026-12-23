@@ -9,9 +9,11 @@
 
 #include <KPageDialog>
 
-class KMessageWidget;
+class KConfigGroup;
+class ProblemList;
 class QComboBox;
 class QLineEdit;
+class SecurityForm;
 
 /** Edits a machine. The caller saves it once the dialog is accepted. */
 class MachineDialog : public KPageDialog
@@ -28,11 +30,15 @@ public:
     /** The machine as edited, with its original id. */
     Machine machine() const;
 
+    /** The engine's settings for this machine. Without them, the dialog shows the defaults. */
+    void loadSettings(const KConfigGroup &settings);
+    void saveSettings(KConfigGroup &settings) const;
+
 private:
     QWidget *createGeneralPage(const QStringList &groups);
     void fillFromUri();
     void updateProblems();
-    void updateDefaultPort();
+    void updateProtocol();
 
     const QString m_id;
     const QStringList m_takenNames;
@@ -43,5 +49,6 @@ private:
     QLineEdit *m_address = nullptr;
     QLineEdit *m_port = nullptr;
     QLineEdit *m_account = nullptr;
-    KMessageWidget *m_problems = nullptr;
+    ProblemList *m_problems = nullptr;
+    SecurityForm *m_security = nullptr;
 };

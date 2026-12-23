@@ -5,10 +5,12 @@
 
 #include "machinedialog.h"
 
+#include "problemlist.h"
 #include "quickconnectdialog.h"
+#include "securityform.h"
 
+#include <KConfigGroup>
 #include <KLocalizedString>
-#include <KMessageWidget>
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -16,7 +18,6 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QRegularExpressionValidator>
-#include <QVBoxLayout>
 
 #include <algorithm>
 
@@ -26,11 +27,14 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     , m_takenNames(takenNames)
 {
     setWindowTitle(machine.name.isEmpty() ? i18nc("@title:window", "New Machine") : i18nc("@title:window %1 is a machine", "%1 – Settings", machine.name));
-    setFaceType(KPageDialog::Auto); // A list of pages, once there are several
+    setFaceType(KPageDialog::List);
     setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 
     KPageWidgetItem *general = addPage(createGeneralPage(groups), i18nc("@title:tab", "General"));
     general->setIcon(QIcon::fromTheme(QStringLiteral("computer")));
+    m_security = new SecurityForm(this);
+    KPageWidgetItem *security = addPage(m_security, i18nc("@title:tab", "Security"));
+    security->setIcon(QIcon::fromTheme(QStringLiteral("security-high")));
 
     m_name->setText(machine.name);
     m_group->setCurrentText(machine.group);
@@ -47,8 +51,8 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     connect(m_name, &QLineEdit::textChanged, this, &MachineDialog::updateProblems);
     connect(m_address, &QLineEdit::textChanged, this, &MachineDialog::updateProblems);
     connect(m_port, &QLineEdit::textChanged, this, &MachineDialog::updateProblems);
-    connect(m_protocol, &QComboBox::currentIndexChanged, this, &MachineDialog::updateDefaultPort);
-    updateDefaultPort();
+    connect(m_protocol, &QComboBox::currentIndexChanged, this, &MachineDialog::updateProtocol);
+    updateProtocol();
     updateProblems();
     m_name->setFocus();
 }
@@ -65,6 +69,16 @@ Machine MachineDialog::machine() const
         .port = m_port->text().toInt(),
         .account = m_account->text().trimmed(),
     };
+}
+
+void MachineDialog::loadSettings(const KConfigGroup &settings)
+{
+    m_security->load(settings);
+}
+
+void MachineDialog::saveSettings(KConfigGroup &settings) const
+{
+    m_security->save(settings);
 }
 
 QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
@@ -114,20 +128,8 @@ QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
     }
     m_name->setMinimumWidth(width + 15 * m_name->fontMetrics().averageCharWidth());
 
-    auto *problemsArea = new QWidget(page);
-    m_problems = new KMessageWidget(problemsArea);
-    m_problems->setObjectName(QStringLiteral("problems"));
-    m_problems->setMessageType(KMessageWidget::Error);
-    m_problems->setIcon(QIcon::fromTheme(QStringLiteral("dialog-error")));
-    m_problems->setCloseButtonVisible(false);
-    m_problems->setWordWrap(true);
-    m_problems->hide();
-    // Room for all the messages at once: a dialog does not grow with a text that wraps
-    problemsArea->setMinimumHeight(9 * problemsArea->fontMetrics().lineSpacing());
-    auto *problemsLayout = new QVBoxLayout(problemsArea);
-    problemsLayout->setContentsMargins({});
-    problemsLayout->addWidget(m_problems);
-    problemsLayout->addStretch();
+    // Room for all the messages at once
+    m_problems = new ProblemList(QStringLiteral("problems"), 9, page);
 
     auto *layout = new QFormLayout(page);
     // Some styles keep the fields at their minimum width
@@ -139,7 +141,7 @@ QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
     layout->addRow(i18nc("@label:textbox", "Address:"), m_address);
     layout->addRow(i18nc("@label:textbox", "Port:"), m_port);
     layout->addRow(i18nc("@label:textbox", "Account:"), m_account);
-    layout->addRow(problemsArea);
+    layout->addRow(m_problems);
     return page;
 }
 
@@ -185,18 +187,14 @@ void MachineDialog::updateProblems()
     if (problems.testFlag(Machine::PortInvalid)) {
         messages.append(i18nc("@info", "The port must be between 1 and 65535."));
     }
-    if (messages.size() > 1) {
-        for (QString &message : messages) {
-            message.prepend(QStringLiteral("• "));
-        }
-    }
-    m_problems->setText(messages.join(QLatin1Char('\n')));
-    m_problems->setVisible(!messages.isEmpty());
+    m_problems->setProblems(messages);
     button(QDialogButtonBox::Ok)->setEnabled(!problems && !nameTaken);
 }
 
-void MachineDialog::updateDefaultPort()
+void MachineDialog::updateProtocol()
 {
-    const int port = Machine::defaultPort(m_protocol->currentData().toString());
+    const QString protocol = m_protocol->currentData().toString();
+    m_security->setProtocol(protocol);
+    const int port = Machine::defaultPort(protocol);
     m_port->setPlaceholderText(i18nc("@info:placeholder %1 is a port number", "Default (%1)", QString::number(port)));
 }

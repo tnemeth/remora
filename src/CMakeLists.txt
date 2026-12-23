@@ -24,15 +24,22 @@ add_library(remora_ui STATIC
     ui/machinemodel.h
     ui/managerwindow.cpp
     ui/managerwindow.h
+    ui/problemlist.cpp
+    ui/problemlist.h
     ui/quickconnectdialog.cpp
     ui/quickconnectdialog.h
     ui/securityform.cpp
     ui/securityform.h
     ui/sessionwindow.cpp
     ui/sessionwindow.h
+    # Also part of the VNC plugin, which the window cannot link to
+    ${PROJECT_SOURCE_DIR}/thirdparty/krdc/vnc/vncclientcertificate.cpp
 )
 target_compile_definitions(remora_ui PRIVATE TRANSLATION_DOMAIN="remora")
-target_include_directories(remora_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(remora_ui
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+    PRIVATE ${PROJECT_SOURCE_DIR}/thirdparty/krdc/vnc
+)
 target_link_libraries(remora_ui PUBLIC
     Qt6::Widgets
     KF6::ConfigWidgets
@@ -42,6 +49,7 @@ target_link_libraries(remora_ui PUBLIC
     KF6::XmlGui
     krdccore
     remora_model
+    PRIVATE OpenSSL::Crypto
 )
 # KDE Frameworks 6 still looks for this prefix
 qt_add_resources(remora_ui "remora_ui_resources"
