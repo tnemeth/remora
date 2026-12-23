@@ -49,6 +49,7 @@ static constexpr int DefaultDesktopScale = 100;
 static constexpr int HighQuality = 1;
 static constexpr int MediumQuality = 2; // Default
 static constexpr int LowQuality = 3;
+static constexpr int CustomQuality = 4;
 
 // "colorDepth", VNC
 static constexpr int VncColorsOfQuality = 0; // Default
@@ -100,6 +101,7 @@ DisplayForm::DisplayForm(QWidget *parent)
     m_quality->addItem(i18nc("@item:inlistbox quality", "High (lossless)"), HighQuality);
     m_quality->addItem(i18nc("@item:inlistbox quality", "Medium"), MediumQuality);
     m_quality->addItem(i18nc("@item:inlistbox quality", "Low (slow connection)"), LowQuality);
+    m_quality->addItem(i18nc("@item:inlistbox quality", "Custom (see the Advanced page)"), CustomQuality);
 
     m_rdpColors = createChoice(QStringLiteral("rdpColors"));
     m_rdpColors->addItem(i18nc("@item:inlistbox colors", "Best available"), RdpBestColors);
@@ -144,6 +146,9 @@ DisplayForm::DisplayForm(QWidget *parent)
 
     connect(m_scale, &QCheckBox::toggled, this, [this](bool scale) {
         m_scaleChoice = scale;
+    });
+    connect(m_quality, &QComboBox::currentIndexChanged, this, [this] {
+        Q_EMIT customQualityChanged(m_quality->currentData().toInt() == CustomQuality);
     });
     connect(m_resolution, &QComboBox::currentIndexChanged, this, &DisplayForm::updateFields);
     connect(m_desktopScale, &QComboBox::currentIndexChanged, this, &DisplayForm::updateFields);

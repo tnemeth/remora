@@ -5,6 +5,7 @@
 
 #include "savedpasswords.h"
 #include "testcertificates.h"
+#include "ui/advancedform.h"
 #include "ui/displayform.h"
 #include "ui/inputform.h"
 #include "ui/machinedetails.h"
@@ -29,6 +30,7 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QGroupBox>
 #include <QLineEdit>
 #include <QMenuBar>
 #include <QMimeData>
@@ -747,6 +749,122 @@ private Q_SLOTS:
         }
     }
 
+    void savesTheAdvancedSettings()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        AdvancedForm form;
+        form.setCustomQuality(true);
+        for (const QString &protocol : {QStringLiteral("rdp"), QStringLiteral("vnc")}) {
+            form.setProtocol(protocol);
+            form.save(group);
+            QVERIFY(group.keyList().isEmpty()); // Only defaults
+        }
+
+        const QMap<QString, QString> tunnel{
+            {QStringLiteral("use_ssh_tunnel"), QStringLiteral("true")},
+            {QStringLiteral("ssh_tunnel_user_name"), QStringLiteral("alice")},
+            {QStringLiteral("ssh_tunnel_port"), QStringLiteral("2222")},
+            {QStringLiteral("use_ssh_tunnel_loopback"), QStringLiteral("true")},
+        };
+        QMap<QString, QString> expectedRdp{
+            {QStringLiteral("consoleMode"), QStringLiteral("true")},
+            {QStringLiteral("PreventSessionLock"), QStringLiteral("true")},
+            {QStringLiteral("useGateway"), QStringLiteral("true")},
+            {QStringLiteral("gatewayServer"), QStringLiteral("gateway:4443")},
+            {QStringLiteral("gatewayUsername"), QStringLiteral("bob")},
+            {QStringLiteral("gatewayDomain"), QStringLiteral("EXAMPLE")},
+            {QStringLiteral("gatewayTransportType"), QStringLiteral("2")},
+            {QStringLiteral("useProxy"), QStringLiteral("true")},
+            {QStringLiteral("proxyHost"), QStringLiteral("proxy")},
+            {QStringLiteral("proxyUsername"), QStringLiteral("carol")},
+            {QStringLiteral("proxyProtocol"), QStringLiteral("1")},
+        };
+        expectedRdp.insert(tunnel);
+        QMap<QString, QString> expectedVnc{
+            {QStringLiteral("compressLevel"), QStringLiteral("8")},
+            {QStringLiteral("jpegQuality"), QStringLiteral("2")},
+        };
+        expectedVnc.insert(tunnel);
+        for (const auto &expected : {expectedRdp, expectedVnc}) {
+            for (auto it = expected.cbegin(); it != expected.cend(); ++it) {
+                group.writeEntry(it.key(), it.value());
+            }
+        }
+
+        form.load(group);
+        for (const bool rdp : {true, false}) {
+            form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
+            KConfigGroup copy = config.group(QStringLiteral("copy"));
+            form.save(copy); // Also removes the settings of the other protocol
+            QCOMPARE(copy.entryMap(), rdp ? expectedRdp : expectedVnc);
+        }
+
+        // What is turned off leaves nothing
+        for (const char *route : {"gateway", "proxy", "tunnel"}) {
+            form.findChild<QGroupBox *>(QLatin1String(route))->setChecked(false);
+        }
+        form.setCustomQuality(false);
+        form.save(group);
+        QVERIFY(group.keyList().isEmpty());
+        form.setProtocol(QStringLiteral("rdp"));
+        form.save(group);
+        QCOMPARE(group.keyList().size(), 2); // The two boxes of the session
+    }
+
+    void advancedProblems()
+    {
+        AdvancedForm form;
+        auto *gateway = form.findChild<QGroupBox *>(QStringLiteral("gateway"));
+        auto *server = form.findChild<QLineEdit *>(QStringLiteral("gatewayServer"));
+        auto *tunnel = form.findChild<QGroupBox *>(QStringLiteral("tunnel"));
+        const auto *problems = form.findChild<KMessageWidget *>(QStringLiteral("advancedProblems"));
+        QVERIFY(gateway && server && tunnel && problems);
+        QVERIFY(!problems->isVisibleTo(&form));
+
+        gateway->setChecked(true);
+        QVERIFY(problems->isVisibleTo(&form)); // No server
+        server->setText(QStringLiteral("gateway:99999"));
+        QVERIFY(problems->isVisibleTo(&form));
+        server->setText(QStringLiteral("gateway:4443"));
+        QVERIFY(!problems->isVisibleTo(&form));
+
+        tunnel->setChecked(true);
+        QVERIFY(problems->isVisibleTo(&form)); // Not both
+        form.setProtocol(QStringLiteral("vnc")); // Has no gateway
+        QVERIFY(!problems->isVisibleTo(&form));
+    }
+
+    void customQualityEnablesTheCompression()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        group.writeEntry("quality", 4);
+        group.writeEntry("compressLevel", 8);
+        group.writeEntry("enableJpeg", false);
+        const QMap<QString, QString> expected = group.entryMap();
+
+        Machine machine = example(QStringLiteral("Server"));
+        machine.protocol = QStringLiteral("vnc");
+        MachineDialog dialog(machine, QStringList{});
+        auto *quality = dialog.findChild<QComboBox *>(QStringLiteral("quality"));
+        const auto *level = dialog.findChild<QSpinBox *>(QStringLiteral("compressionLevel"));
+        const auto *jpegQuality = dialog.findChild<QSpinBox *>(QStringLiteral("jpegQuality"));
+        QVERIFY(quality && level && jpegQuality);
+        QVERIFY(!level->isEnabled());
+
+        dialog.loadSettings(group);
+        QVERIFY(level->isEnabled());
+        QVERIFY(!jpegQuality->isEnabled());
+        dialog.saveSettings(group);
+        QCOMPARE(group.entryMap(), expected);
+
+        quality->setCurrentIndex(quality->findData(3));
+        QVERIFY(!level->isEnabled());
+        dialog.saveSettings(group);
+        QCOMPARE(group.keyList(), QStringList{QStringLiteral("quality")});
+    }
+
     void savesAllPages()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -755,6 +873,7 @@ private Q_SLOTS:
         group.writeEntry("keyboardLayout", 12);
         group.writeEntry("viewOnly", true);
         group.writeEntry("sound", 2);
+        group.writeEntry("consoleMode", true);
         const QMap<QString, QString> expected = group.entryMap();
 
         MachineDialog dialog(example(QStringLiteral("Server")), QStringList{});

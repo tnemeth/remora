@@ -5,6 +5,7 @@
 
 #include "machinedialog.h"
 
+#include "advancedform.h"
 #include "displayform.h"
 #include "inputform.h"
 #include "problemlist.h"
@@ -44,6 +45,10 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     m_shares = new SharesForm(this);
     KPageWidgetItem *shares = addPage(m_shares, i18nc("@title:tab", "Shares"));
     shares->setIcon(QIcon::fromTheme(QStringLiteral("folder-network")));
+    m_advanced = new AdvancedForm(this);
+    KPageWidgetItem *advanced = addPage(m_advanced, i18nc("@title:tab", "Advanced"));
+    advanced->setIcon(QIcon::fromTheme(QStringLiteral("configure")));
+    connect(m_display, &DisplayForm::customQualityChanged, m_advanced, &AdvancedForm::setCustomQuality);
     m_security = new SecurityForm(this);
     KPageWidgetItem *security = addPage(m_security, i18nc("@title:tab", "Security"));
     security->setIcon(QIcon::fromTheme(QStringLiteral("security-high")));
@@ -88,6 +93,7 @@ void MachineDialog::loadSettings(const KConfigGroup &settings)
     m_display->load(settings);
     m_input->load(settings);
     m_shares->load(settings);
+    m_advanced->load(settings);
     m_security->load(settings);
 }
 
@@ -96,6 +102,7 @@ void MachineDialog::saveSettings(KConfigGroup &settings) const
     m_display->save(settings);
     m_input->save(settings);
     m_shares->save(settings);
+    m_advanced->save(settings);
     m_security->save(settings);
 }
 
@@ -215,6 +222,7 @@ void MachineDialog::updateProtocol()
     m_display->setProtocol(protocol);
     m_input->setProtocol(protocol);
     m_shares->setProtocol(protocol);
+    m_advanced->setProtocol(protocol);
     m_security->setProtocol(protocol);
     const int port = Machine::defaultPort(protocol);
     m_port->setPlaceholderText(i18nc("@info:placeholder %1 is a port number", "Default (%1)", QString::number(port)));

@@ -9,6 +9,7 @@
 
 #include <KPageDialog>
 
+class AdvancedForm;
 class DisplayForm;
 class InputForm;
 class KConfigGroup;
@@ -56,5 +57,6 @@ private:
     DisplayForm *m_display = nullptr;
     InputForm *m_input = nullptr;
     SharesForm *m_shares = nullptr;
+    AdvancedForm *m_advanced = nullptr;
     SecurityForm *m_security = nullptr;
 };

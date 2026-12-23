@@ -14,6 +14,8 @@ target_link_libraries(remora_model PUBLIC
 )
 
 add_library(remora_ui STATIC
+    ui/advancedform.cpp
+    ui/advancedform.h
     ui/displayform.cpp
     ui/displayform.h
     ui/inputform.cpp

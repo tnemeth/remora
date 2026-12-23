@@ -31,6 +31,10 @@ public:
     /** Writes them. A setting at its default, or of the other protocol, is removed. */
     void save(KConfigGroup &group) const;
 
+Q_SIGNALS:
+    /** The settings of the custom quality are in another form. */
+    void customQualityChanged(bool custom);
+
 private:
     QComboBox *createChoice(const QString &name);
     QSpinBox *createNumber(const QString &name, int minimum, int maximum, const QString &label);
