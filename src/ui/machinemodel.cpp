@@ -6,6 +6,8 @@
 #include "machinemodel.h"
 
 #include "model/machinestore.h"
+#include "protocolicon.h"
+#include "sessionwindow.h"
 
 #include <KLocalizedString>
 
@@ -36,12 +38,12 @@ QModelIndex MachineModel::indexOf(const QString &id) const
     return found.isEmpty() ? QModelIndex() : found.first();
 }
 
-void MachineModel::setStatus(const QString &id, const QString &status)
+void MachineModel::setStatus(const QString &id, RemoteView::RemoteStatus status)
 {
     m_statuses[id] = status;
     const auto machine = m_store->machine(id);
     if (QStandardItem *item = itemFromIndex(indexOf(id)); item && machine) {
-        item->setText(itemText(*machine));
+        updateStatus(item, *machine);
     }
 }
 
@@ -118,20 +120,22 @@ void MachineModel::rebuild()
 
 QStandardItem *MachineModel::createItem(const Machine &machine) const
 {
-    auto *item = new QStandardItem(QIcon::fromTheme(QStringLiteral("computer")), itemText(machine));
+    auto *item = new QStandardItem(protocolIcon(machine.protocol), machine.name);
     item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled | Qt::ItemNeverHasChildren);
     item->setData(machine.id, IdRole);
     item->setData(machine.group, GroupRole);
     item->setData(QStringList({machine.name, machine.address, machine.account}).join(QLatin1Char('\n')), SearchRole);
+    updateStatus(item, machine);
     return item;
 }
 
-QString MachineModel::itemText(const Machine &machine) const
+void MachineModel::updateStatus(QStandardItem *item, const Machine &machine) const
 {
-    QString status = m_statuses.value(machine.id);
-    if (status.isEmpty()) {
-        status = i18nc("@info:status", "Disconnected");
-    }
-    const QString details = i18nc("@item:inlistbox protocol and status of a machine", "%1 – %2", machine.protocol.toUpper(), status);
-    return machine.name + QLatin1Char('\n') + details;
+    const RemoteView::RemoteStatus status = m_statuses.value(machine.id, RemoteView::Disconnected);
+    const QString statusText = SessionWindow::statusText(status);
+    item->setData(int(status), StatusRole);
+    // The list only shows icons
+    item->setToolTip(QStringLiteral("<qt>%1<br/>%2<br/>%3</qt>")
+                         .arg(machine.name.toHtmlEscaped(), machine.url().toDisplayString().toHtmlEscaped(), statusText.toHtmlEscaped()));
+    item->setAccessibleText(i18nc("@info accessible text: name, protocol and status of a machine", "%1, %2, %3", machine.name, machine.protocol.toUpper(), statusText));
 }

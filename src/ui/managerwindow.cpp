@@ -424,7 +424,7 @@ void ManagerWindow::connectMachine()
         previous->close(); // Only showed why the last session ended
     }
     connect(window, &SessionWindow::statusChanged, this, [this, id](RemoteView::RemoteStatus status) {
-        m_model->setStatus(id, SessionWindow::statusText(status));
+        m_model->setStatus(id, status);
         updateActions();
         updateSummary();
     });
@@ -433,7 +433,7 @@ void ManagerWindow::connectMachine()
             return; // Replaced by a new session
         }
         m_sessions.remove(id);
-        m_model->setStatus(id, SessionWindow::statusText(RemoteView::Disconnected));
+        m_model->setStatus(id, RemoteView::Disconnected);
         updateActions();
         updateSummary();
     });

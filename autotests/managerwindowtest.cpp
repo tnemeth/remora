@@ -207,6 +207,57 @@ private Q_SLOTS:
         QVERIFY(search->text().isEmpty());
     }
 
+    void showsProtocolAndStatus()
+    {
+        MachineStore store(openConfig());
+        Machine machine = example(QStringLiteral("A <b>"));
+        const QString id = store.add(machine);
+        machine.name = QStringLiteral("B");
+        machine.protocol = QStringLiteral("vnc");
+        machine.port = 5901;
+        const QString otherId = store.add(machine);
+        MachineModel model(&store);
+
+        const auto image = [&model](const QString &id) {
+            return model.indexOf(id).data(Qt::DecorationRole).value<QIcon>().pixmap(16).toImage();
+        };
+        QVERIFY(!image(id).isNull());
+        QVERIFY(image(id) != image(otherId));
+
+        const auto status = [&model](const QString &id) {
+            return model.indexOf(id).data(MachineModel::StatusRole).toInt();
+        };
+        QCOMPARE(status(id), int(RemoteView::Disconnected));
+        model.setStatus(id, RemoteView::Connected);
+        QCOMPARE(status(id), int(RemoteView::Connected));
+        QCOMPARE(status(otherId), int(RemoteView::Disconnected));
+        store.move(otherId, QString(), 0); // Builds the list again
+        QCOMPARE(status(id), int(RemoteView::Connected));
+
+        // All in words for who cannot see or tell the icons
+        const QString name = QStringLiteral("A <b>");
+        QCOMPARE(model.indexOf(id).data().toString(), name);
+        const QString spoken = model.indexOf(id).data(Qt::AccessibleTextRole).toString();
+        QVERIFY2(spoken.contains(name) && spoken.contains(QStringLiteral("RDP")) && spoken.contains(QStringLiteral("Connected")), qPrintable(spoken));
+        const QString toolTip = model.indexOf(id).data(Qt::ToolTipRole).toString();
+        QVERIFY2(toolTip.contains(name.toHtmlEscaped()) && toolTip.contains(QStringLiteral("Connected")), qPrintable(toolTip));
+        QVERIFY(model.indexOf(otherId).data(Qt::ToolTipRole).toString().contains(QStringLiteral("vnc://192.0.2.1:5901")));
+    }
+
+    void showsAMachineOnOneLine()
+    {
+        MachineStore store(openConfig());
+        store.add(example(QStringLiteral("A")));
+        MachineModel model(&store);
+        MachineList list(&model);
+        list.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&list));
+        const auto *view = list.findChild<QTreeView *>();
+        const int height = view->visualRect(view->model()->index(0, 0)).height();
+        QVERIFY(height > 0);
+        QVERIFY2(height < 2 * view->fontMetrics().height(), qPrintable(QString::number(height)));
+    }
+
     void keepsCollapsedGroups()
     {
         MachineStore store(openConfig());
@@ -741,7 +792,7 @@ private:
             if (index.data(MachineModel::IdRole).toString().isEmpty()) {
                 result += names(model, index);
             } else {
-                result += index.data().toString().section(QLatin1Char('\n'), 0, 0);
+                result += index.data().toString();
             }
         }
         return result;

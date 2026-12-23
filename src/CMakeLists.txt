@@ -26,6 +26,8 @@ add_library(remora_ui STATIC
     ui/managerwindow.h
     ui/problemlist.cpp
     ui/problemlist.h
+    ui/protocolicon.cpp
+    ui/protocolicon.h
     ui/quickconnectdialog.cpp
     ui/quickconnectdialog.h
     ui/securityform.cpp

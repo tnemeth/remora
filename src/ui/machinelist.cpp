@@ -9,15 +9,78 @@
 
 #include <KLocalizedString>
 
+#include <QApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QItemSelectionModel>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QPainter>
 #include <QSortFilterProxyModel>
+#include <QStyle>
+#include <QStyledItemDelegate>
 #include <QToolButton>
 #include <QTreeView>
 #include <QVBoxLayout>
+
+static QIcon statusIcon(int status)
+{
+    switch (status) {
+    case RemoteView::Connected:
+        return QIcon::fromTheme(QStringLiteral("media-playback-start"));
+    case RemoteView::Disconnected:
+        return QIcon::fromTheme(QStringLiteral("media-playback-stop"));
+    default: // Between the two
+        return QIcon::fromTheme(QStringLiteral("view-refresh"));
+    }
+}
+
+/** Shows the status of a machine as an icon at the end of its line. */
+class MachineDelegate : public QStyledItemDelegate
+{
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    {
+        const QVariant status = index.data(MachineModel::StatusRole);
+        if (!status.isValid()) {
+            QStyledItemDelegate::paint(painter, option, index);
+            return;
+        }
+        QStyleOptionViewItem item = option;
+        initStyleOption(&item, index);
+        const QStyle *style = item.widget ? item.widget->style() : QApplication::style();
+        const int size = iconSize(item);
+        const QRect line = item.rect.adjusted(Margin, 0, -Margin, 0);
+        const QRect icon = QStyle::alignedRect(item.direction, Qt::AlignRight | Qt::AlignVCenter, QSize(size, size), line);
+
+        // The name must stop before the icon
+        const QRect text = style->subElementRect(QStyle::SE_ItemViewItemText, &item, item.widget);
+        const int width = item.direction == Qt::RightToLeft ? text.right() - icon.right() : icon.left() - text.left();
+        item.text = item.fontMetrics.elidedText(item.text, item.textElideMode, width - 2 * Margin);
+        style->drawControl(QStyle::CE_ItemViewItem, &item, painter, item.widget);
+        statusIcon(status.toInt()).paint(painter, icon, Qt::AlignCenter, item.state.testFlag(QStyle::State_Selected) ? QIcon::Selected : QIcon::Normal);
+    }
+
+    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    {
+        QSize size = QStyledItemDelegate::sizeHint(option, index);
+        if (index.data(MachineModel::StatusRole).isValid()) {
+            size.rwidth() += iconSize(option) + 3 * Margin;
+        }
+        return size;
+    }
+
+private:
+    static constexpr int Margin = 4;
+
+    static int iconSize(const QStyleOptionViewItem &option)
+    {
+        const QStyle *style = option.widget ? option.widget->style() : QApplication::style();
+        return style->pixelMetric(QStyle::PM_SmallIconSize, &option, option.widget);
+    }
+};
 
 MachineList::MachineList(MachineModel *model, QWidget *parent)
     : QWidget(parent)
@@ -37,6 +100,7 @@ MachineList::MachineList(MachineModel *model, QWidget *parent)
     m_proxy->setSourceModel(m_model);
 
     m_view->setModel(m_proxy);
+    m_view->setItemDelegate(new MachineDelegate(m_view));
     m_view->header()->hide();
     m_view->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_view->setContextMenuPolicy(Qt::CustomContextMenu);
