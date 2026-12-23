@@ -17,12 +17,12 @@
 #include <KConfig>
 #include <KConfigGroup>
 #include <KMessageDialog>
+#include <KMessageWidget>
 #include <KStandardAction>
 
 #include <QAction>
 #include <QComboBox>
 #include <QDialogButtonBox>
-#include <QLabel>
 #include <QLineEdit>
 #include <QMenuBar>
 #include <QMimeData>
@@ -268,7 +268,7 @@ private Q_SLOTS:
     void explainsInvalidFields()
     {
         MachineDialog dialog(Machine{}, QStringList{});
-        const auto *problems = dialog.findChild<QLabel *>(QStringLiteral("problems"));
+        const auto *problems = dialog.findChild<KMessageWidget *>(QStringLiteral("problems"));
         const QPushButton *ok = dialog.button(QDialogButtonBox::Ok);
         QVERIFY(problems->text().isEmpty()); // Nothing typed yet
         QVERIFY(!ok->isEnabled());
@@ -305,7 +305,81 @@ private Q_SLOTS:
         port->clear();
         QTest::keyClicks(port, QStringLiteral("70000"));
         QVERIFY(!ok->isEnabled());
-        QVERIFY(!dialog.findChild<QLabel *>(QStringLiteral("problems"))->text().isEmpty());
+        QVERIFY(!dialog.findChild<KMessageWidget *>(QStringLiteral("problems"))->text().isEmpty());
+    }
+
+    void fillsFromAUri_data()
+    {
+        QTest::addColumn<QString>("uri");
+        QTest::addColumn<QString>("expected"); // Protocol, address, port, account
+        QTest::addColumn<bool>("accepted");
+        const QString before = QStringLiteral("rdp 192.0.2.1 3390 bob");
+        QTest::newRow("full") << QStringLiteral("vnc://alice@server:5901") << QStringLiteral("vnc server 5901 alice") << true;
+        QTest::newRow("short") << QStringLiteral("vnc://server") << QStringLiteral("vnc server 0 ") << true;
+        QTest::newRow("spaces") << QStringLiteral(" RDP://server ") << QStringLiteral("rdp server 0 ") << true;
+        QTest::newRow("IPv6") << QStringLiteral("rdp://[::1]:3391") << QStringLiteral("rdp ::1 3391 ") << true;
+        QTest::newRow("password") << QStringLiteral("rdp://alice:secret@server") << QStringLiteral("rdp server 0 alice") << true;
+        QTest::newRow("unknown protocol") << QStringLiteral("ssh://server") << before << false;
+        QTest::newRow("no protocol") << QStringLiteral("server") << before << false;
+    }
+
+    void fillsFromAUri()
+    {
+        QFETCH(const QString, uri);
+        QFETCH(const QString, expected);
+        QFETCH(const bool, accepted);
+        Machine machine = example(QStringLiteral("Server"));
+        machine.port = 3390;
+        machine.account = QStringLiteral("bob");
+        MachineDialog dialog(machine, QStringList{});
+        field(&dialog, "uri")->setText(uri);
+
+        const Machine filled = dialog.machine();
+        QCOMPARE(QStringList({filled.protocol, filled.address, QString::number(filled.port), filled.account}).join(QLatin1Char(' ')), expected);
+        QCOMPARE(filled.name, machine.name);
+        QCOMPARE(dialog.findChild<KMessageWidget *>(QStringLiteral("problems"))->text().isEmpty(), accepted);
+        QVERIFY(dialog.button(QDialogButtonBox::Ok)->isEnabled());
+    }
+
+    void showsWholePlaceholders()
+    {
+        MachineDialog dialog(Machine{}, QStringList{});
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+        dialog.resize(dialog.minimumSizeHint());
+        QCoreApplication::processEvents();
+        const auto fields = dialog.findChildren<QLineEdit *>();
+        for (const QLineEdit *edit : fields) {
+            QVERIFY2(edit->width() > edit->fontMetrics().horizontalAdvance(edit->placeholderText()), qPrintable(edit->placeholderText()));
+        }
+    }
+
+    void hasRoomForAllMessages()
+    {
+        MachineDialog dialog(Machine{}, QStringList{});
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+        dialog.resize(dialog.minimumSizeHint());
+
+        const QSize size = dialog.size();
+        QVERIFY(!dialog.findChild<KMessageWidget *>(QStringLiteral("problems"))->isVisible());
+
+        QTest::keyClicks(field(&dialog, "uri"), QStringLiteral("ssh://server"));
+        QTest::keyClicks(field(&dialog, "name"), QStringLiteral(" "));
+        QTest::keyClicks(field(&dialog, "address"), QStringLiteral("server:3389"));
+        QTest::keyClicks(field(&dialog, "port"), QStringLiteral("70000"));
+        QCoreApplication::processEvents();
+
+        const auto *problems = dialog.findChild<KMessageWidget *>(QStringLiteral("problems"));
+        const QStringList lines = problems->text().split(QLatin1Char('\n'));
+        QCOMPARE(lines.size(), 4);
+        for (const QString &line : lines) {
+            QVERIFY2(line.startsWith(QStringLiteral("• ")), qPrintable(line));
+        }
+        QVERIFY(problems->isVisible());
+        QVERIFY(problems->height() >= problems->heightForWidth(problems->width()));
+        QVERIFY(problems->parentWidget()->rect().contains(problems->geometry()));
+        QCOMPARE(dialog.size(), size);
     }
 
     void groupIsAsWideAsTheName()

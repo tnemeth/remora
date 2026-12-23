@@ -9,8 +9,8 @@
 
 #include <KPageDialog>
 
+class KMessageWidget;
 class QComboBox;
-class QLabel;
 class QLineEdit;
 
 /** Edits a machine. The caller saves it once the dialog is accepted. */
@@ -27,15 +27,17 @@ public:
 
 private:
     QWidget *createGeneralPage(const QStringList &groups);
+    void fillFromUri();
     void updateProblems();
     void updateDefaultPort();
 
     const QString m_id;
+    QLineEdit *m_uri = nullptr;
     QLineEdit *m_name = nullptr;
     QComboBox *m_group = nullptr;
     QComboBox *m_protocol = nullptr;
     QLineEdit *m_address = nullptr;
     QLineEdit *m_port = nullptr;
     QLineEdit *m_account = nullptr;
-    QLabel *m_problems = nullptr;
+    KMessageWidget *m_problems = nullptr;
 };

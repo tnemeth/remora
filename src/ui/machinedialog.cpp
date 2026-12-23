@@ -5,15 +5,20 @@
 
 #include "machinedialog.h"
 
+#include "quickconnectdialog.h"
+
 #include <KLocalizedString>
+#include <KMessageWidget>
 
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
-#include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QRegularExpressionValidator>
+#include <QVBoxLayout>
+
+#include <algorithm>
 
 MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, QWidget *parent)
     : KPageDialog(parent)
@@ -37,6 +42,7 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     }
     m_account->setText(machine.account);
 
+    connect(m_uri, &QLineEdit::textChanged, this, &MachineDialog::fillFromUri);
     connect(m_name, &QLineEdit::textChanged, this, &MachineDialog::updateProblems);
     connect(m_address, &QLineEdit::textChanged, this, &MachineDialog::updateProblems);
     connect(m_port, &QLineEdit::textChanged, this, &MachineDialog::updateProblems);
@@ -63,6 +69,11 @@ Machine MachineDialog::machine() const
 QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
 {
     auto *page = new QWidget(this);
+
+    m_uri = new QLineEdit(page);
+    m_uri->setObjectName(QStringLiteral("uri"));
+    m_uri->setPlaceholderText(i18nc("@info:placeholder", "protocol://[user@]server[:port]"));
+    m_uri->setClearButtonEnabled(true);
 
     m_name = new QLineEdit(page);
     m_name->setObjectName(QStringLiteral("name"));
@@ -95,27 +106,68 @@ QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
     m_account->setObjectName(QStringLiteral("account"));
     m_account->setPlaceholderText(i18nc("@info:placeholder", "Asked when connecting"));
 
-    m_problems = new QLabel(page);
+    // Placeholders do not count in the width of a field
+    int width = 0;
+    for (const QLineEdit *field : {m_uri, m_group->lineEdit(), m_address, m_account}) {
+        width = std::max(width, field->fontMetrics().horizontalAdvance(field->placeholderText()));
+    }
+    m_name->setMinimumWidth(width + 15 * m_name->fontMetrics().averageCharWidth());
+
+    auto *problemsArea = new QWidget(page);
+    m_problems = new KMessageWidget(problemsArea);
     m_problems->setObjectName(QStringLiteral("problems"));
+    m_problems->setMessageType(KMessageWidget::Error);
+    m_problems->setIcon(QIcon::fromTheme(QStringLiteral("dialog-error")));
+    m_problems->setCloseButtonVisible(false);
     m_problems->setWordWrap(true);
+    m_problems->hide();
+    // Room for all the messages at once: a dialog does not grow with a text that wraps
+    problemsArea->setMinimumHeight(9 * problemsArea->fontMetrics().lineSpacing());
+    auto *problemsLayout = new QVBoxLayout(problemsArea);
+    problemsLayout->setContentsMargins({});
+    problemsLayout->addWidget(m_problems);
+    problemsLayout->addStretch();
 
     auto *layout = new QFormLayout(page);
     // Some styles keep the fields at their minimum width
     layout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
+    layout->addRow(i18nc("@label:textbox", "Fill from a URI:"), m_uri);
     layout->addRow(i18nc("@label:textbox", "Name:"), m_name);
     layout->addRow(i18nc("@label:listbox", "Group:"), m_group);
     layout->addRow(i18nc("@label:listbox", "Protocol:"), m_protocol);
     layout->addRow(i18nc("@label:textbox", "Address:"), m_address);
     layout->addRow(i18nc("@label:textbox", "Port:"), m_port);
     layout->addRow(i18nc("@label:textbox", "Account:"), m_account);
-    layout->addRow(m_problems);
+    layout->addRow(problemsArea);
     return page;
+}
+
+void MachineDialog::fillFromUri()
+{
+    const QUrl url = QuickConnectDialog::parseAddress(m_uri->text());
+    const int protocol = m_protocol->findData(url.scheme());
+    if (url.isValid() && protocol >= 0) {
+        m_protocol->setCurrentIndex(protocol);
+        m_address->setText(url.host());
+        m_port->setText(url.port() > 0 ? QString::number(url.port()) : QString());
+        m_account->setText(url.userName());
+    }
+    updateProblems();
 }
 
 void MachineDialog::updateProblems()
 {
     const Machine::Problems problems = machine().problems();
     QStringList messages;
+    if (!m_uri->text().trimmed().isEmpty()) {
+        const QUrl url = QuickConnectDialog::parseAddress(m_uri->text());
+        if (!url.isValid() || !Machine::protocols().contains(url.scheme())) {
+            // Only a hint: the fields below are what counts
+            messages.append(i18nc("@info %1 is a list such as rdp, vnc",
+                                  "The URI must have the form protocol://[user@]server[:port]. Supported protocols: %1",
+                                  Machine::protocols().join(QLatin1String(", "))));
+        }
+    }
     // A field that was never filled is not a mistake yet
     if (problems.testFlag(Machine::NameMissing) && m_name->isModified()) {
         messages.append(i18nc("@info", "Give this machine a name."));
@@ -128,7 +180,13 @@ void MachineDialog::updateProblems()
     if (problems.testFlag(Machine::PortInvalid)) {
         messages.append(i18nc("@info", "The port must be between 1 and 65535."));
     }
+    if (messages.size() > 1) {
+        for (QString &message : messages) {
+            message.prepend(QStringLiteral("• "));
+        }
+    }
     m_problems->setText(messages.join(QLatin1Char('\n')));
+    m_problems->setVisible(!messages.isEmpty());
     button(QDialogButtonBox::Ok)->setEnabled(!problems);
 }
 
