@@ -9,6 +9,8 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BASE_IMAGE=${BASE_IMAGE:-debian:testing}
 BUILD_IMAGE=remora-build
 RUN_IMAGE=remora-run
+# Images and containers of the test servers: remora-test-rdp, remora-test-vnc
+TEST_PREFIX=remora-test
 
 # Runs a command in the build image as the calling user, so files keep their owner.
 in_build() {

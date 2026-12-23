@@ -10,19 +10,44 @@ The project is just starting. The application only shows an empty window.
 
 Docker is the only tool you need.
 
-| Command              | Effect                                  |
-|----------------------|-----------------------------------------|
-| `scripts/image.sh`   | Builds the Docker image                 |
-| `scripts/build.sh`   | Compiles the application                |
-| `scripts/test.sh`    | Runs the tests                          |
-| `scripts/package.sh` | Creates the Debian package in `dist/`   |
-| `scripts/check.sh`   | Tests the package in a fresh container  |
-| `scripts/run.sh`     | Runs the application from the container |
-| `scripts/shell.sh`   | Opens a shell in the container          |
-| `scripts/clean.sh`   | Deletes the generated files             |
+| Command                   | Effect                                  |
+|---------------------------|-----------------------------------------|
+| `scripts/image.sh`        | Builds the Docker image                 |
+| `scripts/build.sh`        | Compiles the application                |
+| `scripts/test.sh`         | Runs the tests                          |
+| `scripts/package.sh`      | Creates the Debian package in `dist/`   |
+| `scripts/check.sh`        | Tests the package in a fresh container  |
+| `scripts/run.sh`          | Runs the application from the container |
+| `scripts/shell.sh`        | Opens a shell in the container          |
+| `scripts/test-servers.sh` | Starts or stops the test servers        |
+| `scripts/clean.sh`        | Deletes the generated files             |
 
 Run `scripts/image.sh` again before creating a package for another machine. This keeps the
 image up to date with Debian testing.
+
+
+## Test servers
+
+Two containers provide an RDP server and a VNC server to try Remora on:
+
+```sh
+scripts/test-servers.sh start    # builds and starts both servers
+scripts/test-servers.sh status   # shows whether they are running
+scripts/test-servers.sh stop     # stops and deletes them
+```
+
+| Server | Address                 | Account | Password     |
+|--------|-------------------------|---------|--------------|
+| RDP    | `rdp://127.0.0.1:13389` | `alice` | `alice-test` |
+| RDP    | `rdp://127.0.0.1:13389` | `admin` | `admin-test` |
+| VNC    | `vnc://127.0.0.1:15900` | none    | `vnc-test`   |
+
+These passwords are public, so the servers only listen on the local machine. To use them
+from another one, forward their ports when connecting with SSH:
+
+```sh
+ssh -L 13389:127.0.0.1:13389 -L 15900:127.0.0.1:15900 <build machine>
+```
 
 
 ## Install on Debian testing

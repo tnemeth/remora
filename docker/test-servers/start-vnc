@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -e
+export DISPLAY=:1
+
+# A high threshold, or a few wrong passwords would block every connection
+Xtigervnc "$DISPLAY" \
+    -rfbport 5900 \
+    -localhost=0 \
+    -SecurityTypes VncAuth \
+    -PasswordFile /home/alice/vnc-password \
+    -BlacklistThreshold 1000 \
+    -AlwaysShared \
+    -desktop "Remora test" \
+    -geometry 1280x800 \
+    -depth 24 &
+server=$!
+
+tries=0
+until [ -S /tmp/.X11-unix/X1 ]; do
+    tries=$((tries + 1))
+    [ "$tries" -le 50 ] || { echo "The VNC server did not start." >&2; exit 1; }
+    sleep 0.2
+done
+sh /home/alice/.xsession &
+wait "$server"
