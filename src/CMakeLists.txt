@@ -14,8 +14,18 @@ target_link_libraries(remora_model PUBLIC
 )
 
 add_library(remora_ui STATIC
+    ui/machinedetails.cpp
+    ui/machinedetails.h
+    ui/machinedialog.cpp
+    ui/machinedialog.h
+    ui/machinelist.cpp
+    ui/machinelist.h
+    ui/machinemodel.cpp
+    ui/machinemodel.h
     ui/managerwindow.cpp
     ui/managerwindow.h
+    ui/quickconnectdialog.cpp
+    ui/quickconnectdialog.h
     ui/securityform.cpp
     ui/securityform.h
     ui/sessionwindow.cpp
@@ -31,6 +41,7 @@ target_link_libraries(remora_ui PUBLIC
     KF6::WidgetsAddons
     KF6::XmlGui
     krdccore
+    remora_model
 )
 # KDE Frameworks 6 still looks for this prefix
 qt_add_resources(remora_ui "remora_ui_resources"

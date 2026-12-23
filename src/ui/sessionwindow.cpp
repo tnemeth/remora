@@ -38,25 +38,6 @@ protected:
         }
     }
 };
-
-QString statusText(RemoteView::RemoteStatus status)
-{
-    switch (status) {
-    case RemoteView::Connecting:
-        return i18nc("@info:status", "Connecting…");
-    case RemoteView::Authenticating:
-        return i18nc("@info:status", "Authenticating…");
-    case RemoteView::Preparing:
-        return i18nc("@info:status", "Preparing the session…");
-    case RemoteView::Connected:
-        return i18nc("@info:status", "Connected");
-    case RemoteView::Disconnecting:
-        return i18nc("@info:status", "Disconnecting…");
-    case RemoteView::Disconnected:
-        return i18nc("@info:status", "Disconnected");
-    }
-    return {};
-}
 }
 
 SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const KConfigGroup &settings, QWidget *parent)
@@ -123,6 +104,25 @@ RemoteView *SessionWindow::view() const
     return m_view;
 }
 
+QString SessionWindow::statusText(RemoteView::RemoteStatus status)
+{
+    switch (status) {
+    case RemoteView::Connecting:
+        return i18nc("@info:status", "Connecting…");
+    case RemoteView::Authenticating:
+        return i18nc("@info:status", "Authenticating…");
+    case RemoteView::Preparing:
+        return i18nc("@info:status", "Preparing the session…");
+    case RemoteView::Connected:
+        return i18nc("@info:status", "Connected");
+    case RemoteView::Disconnecting:
+        return i18nc("@info:status", "Disconnecting…");
+    case RemoteView::Disconnected:
+        return i18nc("@info:status", "Disconnected");
+    }
+    return {};
+}
+
 void SessionWindow::closeEvent(QCloseEvent *event)
 {
     releaseView();
@@ -141,6 +141,7 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
         showSecurity();
     }
     statusBar()->showMessage(statusText(status));
+    Q_EMIT statusChanged(status);
 }
 
 void SessionWindow::showSecurity()
@@ -233,6 +234,7 @@ void SessionWindow::endWithError(const ConnectionError &error)
     m_securityWarning = nullptr;
     m_area = nullptr;
     statusBar()->showMessage(statusText(RemoteView::Disconnected));
+    Q_EMIT statusChanged(RemoteView::Disconnected);
 }
 
 void SessionWindow::releaseView()

@@ -5,36 +5,71 @@
 
 #pragma once
 
+#include "model/machinestore.h"
+
 #include <KXmlGuiWindow>
 
+#include <QHash>
 #include <QUrl>
 
-class QLineEdit;
+class MachineDetails;
+class MachineList;
+class MachineModel;
+class QLabel;
+class QSplitter;
+class QStackedWidget;
 class RemoteViewFactory;
-class SecurityForm;
+class SessionWindow;
 
-/**
- * Main window. For now it only connects to a typed address; the list of machines
- * will replace this form.
- */
+/** Main window: the list of machines, and the details of the selected one. */
 class ManagerWindow : public KXmlGuiWindow
 {
     Q_OBJECT
 
 public:
-    explicit ManagerWindow(QWidget *parent = nullptr);
-
-    /** Reads "protocol://[user@]server[:port]". Returns an invalid URL on error. */
-    static QUrl parseAddress(const QString &address);
+    explicit ManagerWindow(KSharedConfig::Ptr machines = MachineStore::defaultConfig(), QWidget *parent = nullptr);
+    ~ManagerWindow() override;
 
 private:
-    QWidget *createForm();
     void loadProtocols();
-    QString supportedProtocols() const;
-    void openSession();
+    void createActions();
+    QAction *createAction(const QString &name, const QString &icon, const QString &text, void (ManagerWindow::*slot)());
+    QWidget *createContent();
+    void updateCurrent();
+    void updateActions();
+    void updateSummary();
+    void showMenu(const QPoint &globalPosition);
+
+    void newMachine();
+    void configureMachine();
+    void duplicateMachine();
+    void removeMachine();
+    void moveUp();
+    void moveDown();
+    void moveBy(int rows);
+    void renameGroup();
+    void connectMachine();
+    void disconnectMachine();
+    void quickConnect();
     void forgetPasswords();
 
-    QLineEdit *m_address = nullptr;
-    SecurityForm *m_security = nullptr;
+    RemoteViewFactory *factoryFor(const QUrl &url) const;
+    /** Null if no plugin supports the address. */
+    SessionWindow *createSession(const QUrl &url, const KConfigGroup &settings) const;
+    /** Whether a machine has a session that is not over. */
+    bool isActive(const QString &id) const;
+    void showForgetErrors(const QStringList &errors);
+
+    MachineStore *const m_store;
+    MachineModel *const m_model;
     QList<RemoteViewFactory *> m_factories;
+    /** By machine. A session that failed keeps its window, to explain why. */
+    QHash<QString, SessionWindow *> m_sessions;
+
+    QStackedWidget *m_pages = nullptr;
+    QSplitter *m_splitter = nullptr;
+    MachineList *m_list = nullptr;
+    QStackedWidget *m_detailPages = nullptr;
+    MachineDetails *m_details = nullptr;
+    QLabel *m_summary = nullptr;
 };

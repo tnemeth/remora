@@ -33,6 +33,11 @@ public:
     /** Null once the session has ended. */
     RemoteView *view() const;
 
+    static QString statusText(RemoteView::RemoteStatus status);
+
+Q_SIGNALS:
+    void statusChanged(RemoteView::RemoteStatus status);
+
 protected:
     void closeEvent(QCloseEvent *event) override;
 

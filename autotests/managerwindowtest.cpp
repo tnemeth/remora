@@ -3,21 +3,36 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include "savedpasswords.h"
+#include "ui/machinedialog.h"
+#include "ui/machinelist.h"
+#include "ui/machinemodel.h"
 #include "ui/managerwindow.h"
+#include "ui/quickconnectdialog.h"
 #include "ui/securityform.h"
 
 #include <KAboutData>
 #include <KActionCollection>
 #include <KConfig>
 #include <KConfigGroup>
+#include <KMessageDialog>
 #include <KStandardAction>
 
+#include <QAction>
 #include <QComboBox>
+#include <QDialogButtonBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenuBar>
+#include <QMimeData>
+#include <QPushButton>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
+#include <QTreeView>
+
+#include <memory>
 
 class ManagerWindowTest : public QObject
 {
@@ -30,18 +45,270 @@ private Q_SLOTS:
         KAboutData::setApplicationData(KAboutData(QStringLiteral("remora"), QStringLiteral("Remora"), QStringLiteral("0")));
     }
 
+    void init()
+    {
+        m_dir = std::make_unique<QTemporaryDir>();
+        QVERIFY(m_dir->isValid());
+    }
+
     void opensWithMenus()
     {
         // The standard menus appear even when remoraui.rc is missing: only a warning tells
         QTest::failOnWarning(QRegularExpression(QStringLiteral("cannot find .rc file")));
 
-        ManagerWindow window;
+        ManagerWindow window(openConfig());
         window.setAttribute(Qt::WA_DeleteOnClose, false);
         window.show();
         QVERIFY(QTest::qWaitForWindowExposed(&window));
 
         QVERIFY(!window.menuBar()->actions().isEmpty());
         QVERIFY(window.actionCollection()->action(KStandardAction::name(KStandardAction::Quit)));
+        QVERIFY(!window.findChild<MachineList *>()->isVisible()); // The welcome page is shown
+        QVERIFY(isEnabled(window, "new_machine"));
+        for (const char *name : {"configure_machine", "duplicate_machine", "remove_machine", "move_up", "move_down", "rename_group", "disconnect_machine"}) {
+            QVERIFY2(!isEnabled(window, name), name);
+        }
+    }
+
+    void addsAMachine()
+    {
+        {
+            ManagerWindow window(openConfig());
+            window.show();
+            trigger(window, "new_machine");
+            auto *dialog = window.findChild<MachineDialog *>();
+            QVERIFY(dialog);
+            QPushButton *ok = dialog->button(QDialogButtonBox::Ok);
+            QVERIFY(!ok->isEnabled());
+            field(dialog, "name")->setText(QStringLiteral("Accounting"));
+            dialog->findChild<QComboBox *>(QStringLiteral("group"))->setCurrentText(QStringLiteral("Office"));
+            field(dialog, "address")->setText(QStringLiteral("192.0.2.10"));
+            QVERIFY(ok->isEnabled());
+            ok->click();
+
+            const auto *list = window.findChild<MachineList *>();
+            QVERIFY(list->isVisible());
+            QVERIFY(!list->currentId().isEmpty());
+            QVERIFY(isEnabled(window, "configure_machine"));
+            QVERIFY(isEnabled(window, "rename_group"));
+        }
+
+        const MachineStore store(openConfig());
+        QCOMPARE(store.machines().size(), 1);
+        const Machine machine = store.machines().first();
+        QCOMPARE(machine.name, QStringLiteral("Accounting"));
+        QCOMPARE(machine.group, QStringLiteral("Office"));
+        QCOMPARE(machine.protocol, QStringLiteral("rdp"));
+        QCOMPARE(machine.address, QStringLiteral("192.0.2.10"));
+        QCOMPARE(machine.port, 0);
+    }
+
+    void duplicatesAndMoves()
+    {
+        addMachines({QStringLiteral("A"), QStringLiteral("B")});
+        ManagerWindow window(openConfig());
+        const auto *model = window.findChild<MachineModel *>();
+        QCOMPARE(names(model), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
+
+        // The first machine is selected, and stays selected when it moves
+        QVERIFY(!isEnabled(window, "move_up"));
+        trigger(window, "move_down");
+        QCOMPARE(names(model), QStringList({QStringLiteral("B"), QStringLiteral("A")}));
+        QVERIFY(isEnabled(window, "move_up"));
+        QVERIFY(!isEnabled(window, "move_down"));
+
+        trigger(window, "duplicate_machine");
+        QCOMPARE(names(model), QStringList({QStringLiteral("B"), QStringLiteral("A"), QStringLiteral("A (copy)")}));
+        QVERIFY(!isEnabled(window, "move_down")); // The copy is selected
+    }
+
+    void removesAfterConfirmation()
+    {
+        addMachines({QStringLiteral("A"), QStringLiteral("B")});
+        ManagerWindow window(openConfig());
+        const auto *model = window.findChild<MachineModel *>();
+
+        trigger(window, "remove_machine");
+        auto *dialog = window.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        dialog->reject();
+        QCOMPARE(names(model), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
+        QTRY_VERIFY(!window.findChild<KMessageDialog *>());
+
+        trigger(window, "remove_machine");
+        dialog = window.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        dialog->done(KMessageDialog::PrimaryAction);
+        QCOMPARE(names(model), QStringList{QStringLiteral("B")});
+    }
+
+    void searches()
+    {
+        MachineStore store(openConfig());
+        store.add(example(QStringLiteral("Accounting"), QStringLiteral("Office")));
+        store.add(example(QStringLiteral("Desktop"), QStringLiteral("Office")));
+        const QString id = store.add(example(QStringLiteral("Raspberry"), QStringLiteral("Home")));
+        MachineModel model(&store);
+        MachineList list(&model);
+        const QAbstractItemModel *shown = list.findChild<QTreeView *>()->model();
+        auto *search = list.findChild<QLineEdit *>();
+        QCOMPARE(names(shown), QStringList({QStringLiteral("Accounting"), QStringLiteral("Desktop"), QStringLiteral("Raspberry")}));
+
+        search->setText(QStringLiteral("rasp"));
+        QCOMPARE(names(shown), QStringList{QStringLiteral("Raspberry")});
+        search->setText(QStringLiteral("office"));
+        QCOMPARE(names(shown), QStringList({QStringLiteral("Accounting"), QStringLiteral("Desktop")}));
+
+        list.select(id); // Hidden by the search
+        QCOMPARE(list.currentId(), id);
+        QVERIFY(search->text().isEmpty());
+    }
+
+    void keepsCollapsedGroups()
+    {
+        MachineStore store(openConfig());
+        const QString id = store.add(example(QStringLiteral("A"), QStringLiteral("Office")));
+        store.add(example(QStringLiteral("B"), QStringLiteral("Home")));
+        MachineModel model(&store);
+        MachineList list(&model);
+        auto *view = list.findChild<QTreeView *>();
+        view->collapse(view->model()->index(1, 0));
+        list.select(id);
+
+        store.add(example(QStringLiteral("C"), QStringLiteral("Office")));
+        QVERIFY(view->isExpanded(view->model()->index(0, 0)));
+        QVERIFY(!view->isExpanded(view->model()->index(1, 0)));
+        QCOMPARE(list.currentId(), id);
+    }
+
+    void drops_data()
+    {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QString>("onto"); // Group, empty for the top level
+        QTest::addColumn<int>("row");
+        QTest::addColumn<QStringList>("expected");
+
+        // From: X, then Office: A B C. The row is a gap between machines, as the view gives it.
+        const QString office = QStringLiteral("Office");
+        const auto list = [](const char *names) {
+            return QString::fromLatin1(names).split(QLatin1Char(' '));
+        };
+        QTest::newRow("down") << QStringLiteral("A") << office << 2 << list("X B A C");
+        QTest::newRow("up") << QStringLiteral("C") << office << 0 << list("X C A B");
+        QTest::newRow("same place") << QStringLiteral("B") << office << 1 << list("X A B C");
+        QTest::newRow("on the group") << QStringLiteral("X") << office << -1 << list("A B C X");
+        QTest::newRow("into the group") << QStringLiteral("X") << office << 1 << list("A X B C");
+        QTest::newRow("out of the group") << QStringLiteral("B") << QString() << 0 << list("B X A C");
+        QTest::newRow("empty space") << QStringLiteral("B") << QString() << -1 << list("X B A C");
+        QTest::newRow("after the groups") << QStringLiteral("B") << QString() << 2 << list("X B A C");
+    }
+
+    void drops()
+    {
+        QFETCH(const QString, name);
+        QFETCH(const QString, onto);
+        QFETCH(const int, row);
+        QFETCH(const QStringList, expected);
+
+        MachineStore store(openConfig());
+        QHash<QString, QString> ids;
+        ids[QStringLiteral("X")] = store.add(example(QStringLiteral("X")));
+        for (const QString &added : {QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C")}) {
+            ids[added] = store.add(example(added, QStringLiteral("Office")));
+        }
+        MachineModel model(&store);
+        const std::unique_ptr<QMimeData> data(model.mimeData({model.indexOf(ids.value(name))}));
+        const QModelIndex parent = onto.isEmpty() ? QModelIndex() : model.index(1, 0);
+        QVERIFY(model.canDropMimeData(data.get(), Qt::MoveAction, row, 0, parent));
+        model.dropMimeData(data.get(), Qt::MoveAction, row, 0, parent);
+        QCoreApplication::processEvents();
+        QCOMPARE(names(&model), expected);
+    }
+
+    void explainsInvalidFields()
+    {
+        MachineDialog dialog(Machine{}, QStringList{});
+        const auto *problems = dialog.findChild<QLabel *>(QStringLiteral("problems"));
+        const QPushButton *ok = dialog.button(QDialogButtonBox::Ok);
+        QVERIFY(problems->text().isEmpty()); // Nothing typed yet
+        QVERIFY(!ok->isEnabled());
+
+        QTest::keyClicks(field(&dialog, "name"), QStringLiteral("Server"));
+        QTest::keyClicks(field(&dialog, "address"), QStringLiteral("server:3389"));
+        QVERIFY(!problems->text().isEmpty());
+        QVERIFY(!ok->isEnabled());
+
+        field(&dialog, "address")->setText(QStringLiteral("server"));
+        QVERIFY(problems->text().isEmpty());
+        QVERIFY(ok->isEnabled());
+    }
+
+    void editsThePort()
+    {
+        Machine machine = example(QStringLiteral("Server"));
+        machine.port = 13389;
+        MachineDialog dialog(machine, QStringList{});
+        QLineEdit *port = field(&dialog, "port");
+        const QPushButton *ok = dialog.button(QDialogButtonBox::Ok);
+        QCOMPARE(port->text(), QStringLiteral("13389"));
+
+        // The default port is only a hint, never a text to delete
+        port->clear();
+        QVERIFY(port->placeholderText().contains(QStringLiteral("3389")));
+        QCOMPARE(dialog.machine().port, 0);
+        QVERIFY(ok->isEnabled());
+
+        QTest::keyClicks(port, QStringLiteral("a3390"));
+        QCOMPARE(dialog.machine().port, 3390);
+        QVERIFY(ok->isEnabled());
+
+        port->clear();
+        QTest::keyClicks(port, QStringLiteral("70000"));
+        QVERIFY(!ok->isEnabled());
+        QVERIFY(!dialog.findChild<QLabel *>(QStringLiteral("problems"))->text().isEmpty());
+    }
+
+    void groupIsAsWideAsTheName()
+    {
+        MachineDialog dialog(Machine{}, QStringList{});
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+        QCOMPARE(dialog.findChild<QComboBox *>(QStringLiteral("group"))->width(), field(&dialog, "name")->width());
+    }
+
+    void editsAllFields()
+    {
+        const Machine machine{
+            .id = QStringLiteral("id"),
+            .name = QStringLiteral("Server"),
+            .group = QStringLiteral("Office"),
+            .protocol = QStringLiteral("vnc"),
+            .address = QStringLiteral("192.0.2.10"),
+            .port = 5901,
+            .account = QStringLiteral("alice"),
+        };
+        const MachineDialog dialog(machine, {QStringLiteral("Home"), QStringLiteral("Office")});
+        QCOMPARE(dialog.machine(), machine);
+    }
+
+    void findsPasswordsOfAServer()
+    {
+        const QStringList keys{
+            QStringLiteral("rdp://alice@server"),
+            QStringLiteral("rdp://DOMAIN\\admin@server:3389"),
+            QStringLiteral("GATEWAYrdp://alice@server/gateway.example"),
+            QStringLiteral("rdp://alice@server:3390"),
+            QStringLiteral("vnc://server"),
+            QStringLiteral("rdp://alice@other"),
+        };
+        for (const QString &key : keys) {
+            SavedPasswords::add(key);
+        }
+        const QStringList found = SavedPasswords::keysForServer(QUrl(QStringLiteral("rdp://bob@server")), 3389);
+        for (const QString &key : keys) {
+            SavedPasswords::remove(key);
+        }
+        QCOMPARE(found, keys.mid(0, 3));
     }
 
     void parsesAddresses_data()
@@ -67,7 +334,7 @@ private Q_SLOTS:
     {
         QFETCH(const QString, address);
         QFETCH(const QString, expected);
-        QCOMPARE(ManagerWindow::parseAddress(address), QUrl(expected));
+        QCOMPARE(QuickConnectDialog::parseAddress(address), QUrl(expected));
     }
 
     void savesSecurity()
@@ -96,6 +363,62 @@ private Q_SLOTS:
         QVERIFY(!group.hasKey("serverVerification"));
         QVERIFY(!group.hasKey("certificateAuthority"));
     }
+
+private:
+    static Machine example(const QString &name, const QString &group = QString())
+    {
+        Machine machine;
+        machine.name = name;
+        machine.group = group;
+        machine.protocol = QStringLiteral("rdp");
+        machine.address = QStringLiteral("192.0.2.1");
+        return machine;
+    }
+
+    void addMachines(const QStringList &names) const
+    {
+        MachineStore store(openConfig());
+        for (const QString &name : names) {
+            store.add(example(name));
+        }
+    }
+
+    /** The names of the machines, from top to bottom. */
+    static QStringList names(const QAbstractItemModel *model, const QModelIndex &parent = QModelIndex())
+    {
+        QStringList result;
+        for (int row = 0; row < model->rowCount(parent); ++row) {
+            const QModelIndex index = model->index(row, 0, parent);
+            if (index.data(MachineModel::IdRole).toString().isEmpty()) {
+                result += names(model, index);
+            } else {
+                result += index.data().toString().section(QLatin1Char('\n'), 0, 0);
+            }
+        }
+        return result;
+    }
+
+    static QLineEdit *field(const MachineDialog *dialog, const char *name)
+    {
+        return dialog->findChild<QLineEdit *>(QLatin1String(name));
+    }
+
+    static bool isEnabled(const ManagerWindow &window, const char *action)
+    {
+        return window.actionCollection()->action(QLatin1String(action))->isEnabled();
+    }
+
+    static void trigger(const ManagerWindow &window, const char *action)
+    {
+        window.actionCollection()->action(QLatin1String(action))->trigger();
+    }
+
+    KSharedConfig::Ptr openConfig() const
+    {
+        return KSharedConfig::openConfig(m_dir->filePath(QStringLiteral("machines")), KConfig::SimpleConfig);
+    }
+
+    std::unique_ptr<QTemporaryDir> m_dir;
 };
 
 QTEST_MAIN(ManagerWindowTest)

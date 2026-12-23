@@ -1,0 +1,41 @@
+/*
+    SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#pragma once
+
+#include "model/machine.h"
+
+#include <KPageDialog>
+
+class QComboBox;
+class QLabel;
+class QLineEdit;
+
+/** Edits a machine. The caller saves it once the dialog is accepted. */
+class MachineDialog : public KPageDialog
+{
+    Q_OBJECT
+
+public:
+    /** @p groups are those to choose from. The user can also type a new one. */
+    MachineDialog(const Machine &machine, const QStringList &groups, QWidget *parent = nullptr);
+
+    /** The machine as edited, with its original id. */
+    Machine machine() const;
+
+private:
+    QWidget *createGeneralPage(const QStringList &groups);
+    void updateProblems();
+    void updateDefaultPort();
+
+    const QString m_id;
+    QLineEdit *m_name = nullptr;
+    QComboBox *m_group = nullptr;
+    QComboBox *m_protocol = nullptr;
+    QLineEdit *m_address = nullptr;
+    QLineEdit *m_port = nullptr;
+    QLineEdit *m_account = nullptr;
+    QLabel *m_problems = nullptr;
+};
