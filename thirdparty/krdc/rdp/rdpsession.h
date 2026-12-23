@@ -249,6 +249,7 @@ public:
     static bool initializeSingleMonitor(rdpSettings *settings, RdpSession *session);
     static bool initializeMultiMonitor(rdpSettings *settings, RdpSession *session);
     bool addDeviceChannels(rdpSettings *settings);
+    bool setCertificateSettings(rdpContext *context);
 
     static RDP_CLIENT_ENTRY_POINTS RdpClientEntry();
 

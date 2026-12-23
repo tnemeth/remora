@@ -111,6 +111,13 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `rdpview.cpp` and `rdpviewfactory.cpp`.
 
 
+### RDP certificates
+
+- Accepted certificates are kept in Remora's data folder. KRDC uses FreeRDP's folder,
+  shared with other applications.
+- Files changed: `rdp/rdpsession` and `autotests/rdpconnectiontest.cpp`.
+
+
 ## KRDC bugs fixed in Remora
 
 

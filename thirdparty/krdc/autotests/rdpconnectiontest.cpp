@@ -15,8 +15,11 @@
 #include <KPluginMetaData>
 
 #include <QApplication>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThreadPool>
@@ -46,6 +49,7 @@ private Q_SLOTS:
     void refuseCertificate();
     void acceptCertificate_data();
     void acceptCertificate();
+    void acceptedCertificatesAreNotShared();
     void wrongPassword();
     void serverNotRunning();
     void closedDuringSetup();
@@ -57,6 +61,7 @@ private:
     KMessageDialog *waitForCertificateDialog();
     bool waitForStopped();
     ConnectionError failToConnect();
+    bool rememberCertificate();
 
     RemoteViewFactory *m_factory = nullptr;
     KConfig m_config{QString(), KConfig::SimpleConfig}; // In memory
@@ -194,6 +199,41 @@ ConnectionError RdpConnectionTest::failToConnect()
         return {};
     }
     return errors.first().first().value<ConnectionError>();
+}
+
+// Accepts the certificate for good, then disconnects
+bool RdpConnectionTest::rememberCertificate()
+{
+    createView(UntrustedHost);
+    if (!m_view->start()) {
+        return false;
+    }
+    KMessageDialog *dialog = waitForCertificateDialog();
+    if (!dialog) {
+        return false;
+    }
+    dialog->setDontAskAgainChecked(true);
+    dialog->done(KMessageDialog::PrimaryAction);
+    const auto connected = [this] {
+        return m_view->status() == RemoteView::Connected;
+    };
+    if (!QTest::qWaitFor(connected, Timeout)) {
+        return false;
+    }
+    m_view->startQuitting();
+    return waitForStopped();
+}
+
+// Those of FreeRDP's own folder count for KRDC and other applications too
+void RdpConnectionTest::acceptedCertificatesAreNotShared()
+{
+    const QDir accepted(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/freerdp/server"));
+    const auto count = accepted.entryList(QDir::Files).size();
+
+    QVERIFY(rememberCertificate());
+
+    QCOMPARE(accepted.entryList(QDir::Files).size(), count + 1);
+    QVERIFY(!QFileInfo::exists(qEnvironmentVariable("XDG_CONFIG_HOME") + QLatin1String("/freerdp/server")));
 }
 
 // Repeating a wrong password by reconnecting automatically could lock the account

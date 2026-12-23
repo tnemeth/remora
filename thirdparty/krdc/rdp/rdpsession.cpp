@@ -23,10 +23,12 @@
 
 #include <QApplication>
 #include <QDir>
+#include <QFile>
 #include <QKeyEvent>
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QScreen>
+#include <QStandardPaths>
 #include <QThreadPool>
 
 #ifdef HAVE_KRB5
@@ -652,6 +654,13 @@ static bool setSecuritySettings(rdpSettings *settings, const RdpHostSettings &pr
             || freerdp_settings_set_string(settings, FreeRDP_AuthenticationPackageList, preferences.authPkgList().toUtf8().data()));
 }
 
+bool RdpSession::setCertificateSettings(rdpContext *context)
+{
+    // By default, applications that use FreeRDP share the certificates the user has accepted
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/freerdp");
+    return freerdp_settings_set_string(context->settings, FreeRDP_ConfigPath, QFile::encodeName(folder).constData());
+}
+
 static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &preferences)
 {
     const auto proxyHostAddress = QUrl::fromUserInput(preferences.proxyHost());
@@ -781,7 +790,7 @@ int RdpSession::clientContextStart(rdpContext *context)
         return -1;
     }
 
-    if (!setSecuritySettings(settings, *preferences)) {
+    if (!setSecuritySettings(settings, *preferences) || !session->setCertificateSettings(context)) {
         return -1;
     }
     if (!freerdp_settings_set_bool(settings, FreeRDP_ConsoleSession, preferences->consoleMode())) {
