@@ -75,11 +75,11 @@ MachineList::MachineList(MachineModel *model, QWidget *parent)
     });
 }
 
-void MachineList::addButton(QAction *action)
+void MachineList::addButton(QAction *action, Qt::ToolButtonStyle style)
 {
     auto *button = new QToolButton(this);
     button->setDefaultAction(action);
-    button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    button->setToolButtonStyle(style);
     button->setAutoRaise(true);
     m_buttons->insertWidget(m_buttons->count() - 1, button); // Before the stretch
 }

@@ -117,7 +117,7 @@ private Q_SLOTS:
         const auto *list = window.findChild<MachineList *>();
         const auto *details = window.findChild<MachineDetails *>();
         QVERIFY(list && details);
-        QCOMPARE(buttons(window, list), QStringList{QStringLiteral("new_machine")});
+        QCOMPARE(buttons(window, list), QStringList({QStringLiteral("new_machine"), QStringLiteral("quick_connect")}));
         QCOMPARE(buttons(window, details),
                  QStringList({QStringLiteral("connect_machine"),
                               QStringLiteral("disconnect_machine"),

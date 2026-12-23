@@ -193,7 +193,8 @@ QWidget *ManagerWindow::createContent()
 
     m_splitter = new QSplitter(content);
     m_list = new MachineList(m_model, m_splitter);
-    m_list->addButton(actionCollection()->action(QStringLiteral("new_machine")));
+    m_list->addButton(actionCollection()->action(QStringLiteral("new_machine")), Qt::ToolButtonIconOnly);
+    m_list->addButton(actionCollection()->action(QStringLiteral("quick_connect")), Qt::ToolButtonTextBesideIcon);
     m_detailPages = new QStackedWidget(m_splitter);
     auto *noSelection = new QLabel(i18nc("@info", "Select a machine to see its details."), m_detailPages);
     noSelection->setAlignment(Qt::AlignCenter);

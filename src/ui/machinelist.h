@@ -24,7 +24,7 @@ class MachineList : public QWidget
 public:
     explicit MachineList(MachineModel *model, QWidget *parent = nullptr);
 
-    void addButton(QAction *action);
+    void addButton(QAction *action, Qt::ToolButtonStyle style);
 
     /** Empty if no machine is selected. */
     QString currentId() const;
