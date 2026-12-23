@@ -20,7 +20,6 @@
 
 #include <QAction>
 #include <QApplication>
-#include <QComboBox>
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -39,12 +38,11 @@ ManagerWindow::ManagerWindow(QWidget *parent)
     setupGUI(QSize(900, 600), Keys | StatusBar | Save | Create, QStringLiteral("remoraui.rc"));
 }
 
-QUrl ManagerWindow::parseAddress(const QString &protocol, const QString &address)
+QUrl ManagerWindow::parseAddress(const QString &address)
 {
-    const QString text = address.trimmed();
-    const QUrl url(text.contains(QLatin1String("://")) ? text : protocol + QLatin1String("://") + text);
+    const QUrl url(address.trimmed());
     const bool hasPath = !url.path().isEmpty() && url.path() != QLatin1String("/");
-    if (!url.isValid() || url.host().isEmpty() || hasPath) {
+    if (!url.isValid() || url.scheme().isEmpty() || url.host().isEmpty() || hasPath) {
         return {};
     }
     return url;
@@ -60,22 +58,27 @@ QWidget *ManagerWindow::createForm()
         return form;
     }
 
-    m_protocol = new QComboBox(form);
-    for (const RemoteViewFactory *factory : std::as_const(m_factories)) {
-        m_protocol->addItem(factory->scheme().toUpper(), factory->scheme());
-    }
     m_address = new QLineEdit(form);
-    m_address->setPlaceholderText(i18nc("@info:placeholder", "[user@]host[:port]"));
+    m_address->setPlaceholderText(i18nc("@info:placeholder", "protocol://[user@]server[:port]"));
     auto *connectButton = new QPushButton(QIcon::fromTheme(QStringLiteral("network-connect")), i18nc("@action:button", "Connect"), form);
 
-    layout->addRow(i18nc("@label:listbox", "Protocol:"), m_protocol);
     layout->addRow(i18nc("@label:textbox", "Address:"), m_address);
+    layout->addRow(new QLabel(i18nc("@info %1 is a list such as rdp, vnc", "Supported protocols: %1", supportedProtocols()), form));
     layout->addRow(connectButton);
 
     connect(connectButton, &QPushButton::clicked, this, &ManagerWindow::openSession);
     connect(m_address, &QLineEdit::returnPressed, this, &ManagerWindow::openSession);
     m_address->setFocus();
     return form;
+}
+
+QString ManagerWindow::supportedProtocols() const
+{
+    QStringList schemes;
+    for (const RemoteViewFactory *factory : m_factories) {
+        schemes.append(factory->scheme());
+    }
+    return schemes.join(QLatin1String(", "));
 }
 
 void ManagerWindow::loadProtocols()
@@ -94,9 +97,9 @@ void ManagerWindow::loadProtocols()
 
 void ManagerWindow::openSession()
 {
-    const QUrl url = parseAddress(m_protocol->currentData().toString(), m_address->text());
+    const QUrl url = parseAddress(m_address->text());
     if (!url.isValid()) {
-        KMessageBox::error(this, i18nc("@info", "This address is not valid. Use the form [user@]host[:port], for example alice@192.168.1.10:3389."));
+        KMessageBox::error(this, i18nc("@info", "This address is not valid. Use the form protocol://[user@]server[:port], for example rdp://alice@192.168.1.10:3389."));
         return;
     }
 
@@ -108,7 +111,7 @@ void ManagerWindow::openSession()
             return;
         }
     }
-    KMessageBox::error(this, i18nc("@info", "Remora does not support the “%1” protocol.", url.scheme()));
+    KMessageBox::error(this, i18nc("@info", "Remora does not support the “%1” protocol. Supported protocols: %2", url.scheme(), supportedProtocols()));
 }
 
 void ManagerWindow::forgetPasswords()

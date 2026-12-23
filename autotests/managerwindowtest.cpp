@@ -43,21 +43,26 @@ private Q_SLOTS:
     {
         QTest::addColumn<QString>("address");
         QTest::addColumn<QString>("expected");
-        QTest::newRow("host") << QStringLiteral("server") << QStringLiteral("rdp://server");
-        QTest::newRow("spaces") << QStringLiteral(" server ") << QStringLiteral("rdp://server");
-        QTest::newRow("user and port") << QStringLiteral("alice@server:13389") << QStringLiteral("rdp://alice@server:13389");
-        QTest::newRow("IPv6") << QStringLiteral("[::1]:3389") << QStringLiteral("rdp://[::1]:3389");
-        QTest::newRow("protocol in the address") << QStringLiteral("vnc://server:5900") << QStringLiteral("vnc://server:5900");
+        QTest::newRow("server") << QStringLiteral("rdp://server") << QStringLiteral("rdp://server");
+        QTest::newRow("spaces") << QStringLiteral(" vnc://server ") << QStringLiteral("vnc://server");
+        QTest::newRow("capitals") << QStringLiteral("RDP://server") << QStringLiteral("rdp://server");
+        QTest::newRow("user and port") << QStringLiteral("rdp://alice@server:13389") << QStringLiteral("rdp://alice@server:13389");
+        QTest::newRow("IPv6") << QStringLiteral("rdp://[::1]:3389") << QStringLiteral("rdp://[::1]:3389");
         QTest::newRow("empty") << QString() << QString();
-        QTest::newRow("bad port") << QStringLiteral("server:abc") << QString();
-        QTest::newRow("path") << QStringLiteral("server/path") << QString();
+        QTest::newRow("no protocol") << QStringLiteral("server") << QString();
+        QTest::newRow("no protocol, port") << QStringLiteral("server:3389") << QString();
+        QTest::newRow("no protocol, user") << QStringLiteral("alice@server") << QString();
+        QTest::newRow("no protocol, slashes") << QStringLiteral("//server") << QString();
+        QTest::newRow("no server") << QStringLiteral("rdp://") << QString();
+        QTest::newRow("bad port") << QStringLiteral("rdp://server:abc") << QString();
+        QTest::newRow("path") << QStringLiteral("rdp://server/path") << QString();
     }
 
     void parsesAddresses()
     {
         QFETCH(const QString, address);
         QFETCH(const QString, expected);
-        QCOMPARE(ManagerWindow::parseAddress(QStringLiteral("rdp"), address), QUrl(expected));
+        QCOMPARE(ManagerWindow::parseAddress(address), QUrl(expected));
     }
 };
 

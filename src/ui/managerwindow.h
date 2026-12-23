@@ -9,7 +9,6 @@
 
 #include <QUrl>
 
-class QComboBox;
 class QLineEdit;
 class RemoteViewFactory;
 
@@ -24,16 +23,16 @@ class ManagerWindow : public KXmlGuiWindow
 public:
     explicit ManagerWindow(QWidget *parent = nullptr);
 
-    /** Reads "[user@]host[:port]", with or without "protocol://". Returns an invalid URL on error. */
-    static QUrl parseAddress(const QString &protocol, const QString &address);
+    /** Reads "protocol://[user@]server[:port]". Returns an invalid URL on error. */
+    static QUrl parseAddress(const QString &address);
 
 private:
     QWidget *createForm();
     void loadProtocols();
+    QString supportedProtocols() const;
     void openSession();
     void forgetPasswords();
 
-    QComboBox *m_protocol = nullptr;
     QLineEdit *m_address = nullptr;
     QList<RemoteViewFactory *> m_factories;
 };
