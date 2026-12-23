@@ -22,6 +22,7 @@ qt_add_resources(remora_ui "remora_ui_resources"
 
 add_executable(remora app/main.cpp)
 target_compile_definitions(remora PRIVATE
+    KRDC_VERSION="${KRDC_VERSION}"
     REMORA_VERSION="${PROJECT_VERSION}"
     TRANSLATION_DOMAIN="remora"
 )

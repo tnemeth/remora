@@ -1,0 +1,195 @@
+# Code imported from KRDC
+
+Remora's connection engine comes from [KRDC](https://invent.kde.org/network/krdc), the KDE
+remote desktop client. It is in `thirdparty/krdc/`.
+
+**All credit for that code goes to the KRDC authors.** Remora only adapts it. KRDC is not
+responsible for these adaptations.
+
+- [Origin](#origin)
+- [Imported files](#imported-files)
+- [Changes made for Remora](#changes-made-for-remora)
+- [KRDC bugs fixed in Remora](#krdc-bugs-fixed-in-remora)
+- [Bringing over a KRDC fix](#bringing-over-a-krdc-fix)
+- [Licenses](#licenses)
+- [KRDC authors](#krdc-authors)
+
+
+## Origin
+
+| Item                 | Value                                      |
+|----------------------|--------------------------------------------|
+| Repository           | <https://invent.kde.org/network/krdc>      |
+| Branch               | `master`, future version 27.04             |
+| Version              | 27.03.70                                   |
+| Original commit      | `19d4a73e651c1b3bf038c88cc958a142f85df51f` |
+| Date of that commit  | 22 December 2026                           |
+| Last commit reviewed | `19d4a73e`                                 |
+
+
+## Imported files
+
+| Folder           | Contents                                   |
+|------------------|--------------------------------------------|
+| `core/`          | Shared library, complete                   |
+| `rdp/`           | RDP plugin, complete                       |
+| `vnc/`           | VNC plugin, complete                       |
+| `autotests/`     | Tests, except those of SPICE and bookmarks |
+| `cmake/modules/` | `FindLibSSH.cmake`                         |
+
+`git ls-files thirdparty/krdc` gives the full list.
+
+KRDC's user interface and its SPICE plugin are not imported.
+
+
+## Changes made for Remora
+
+Files missing from this list are identical to KRDC's.
+
+
+### `CMakeLists.txt`
+
+This file replaces KRDC's top-level one, from which it is adapted. It only builds the
+engine and its tests. All dependencies are required.
+
+The build stops if a test is missing. KRDC skips it silently when a dependency is absent.
+
+
+### `autotests/CMakeLists.txt`
+
+- The bookmarks test is removed, as it depends on KRDC's user interface.
+- The clipboard test also works with Debian's `xvfb-run`. The help of that tool does not
+  mention the option KRDC looks for.
+
+
+## KRDC bugs fixed in Remora
+
+None yet.
+
+
+## Bringing over a KRDC fix
+
+Paths in `thirdparty/krdc/` are the same as in KRDC, so most fixes should apply as they
+are.
+
+1. In a KRDC clone, list the new commits:
+
+   ```sh
+   git log 19d4a73e..origin/master -- core rdp vnc autotests cmake
+   ```
+
+2. Export the chosen fix, limited to the imported code:
+
+   ```sh
+   git format-patch -1 <commit> --stdout -- core rdp vnc autotests cmake > fix.patch
+   ```
+
+3. Apply it in Remora. The original author and date are kept:
+
+   ```sh
+   git am --directory=thirdparty/krdc fix.patch
+   ```
+
+4. Add the original commit number to the message, with `git commit --amend`:
+
+   ```text
+   Cherry-picked from KRDC commit <commit>.
+   ```
+
+5. Run `scripts/test.sh`.
+6. Update the last commit reviewed in this file.
+
+
+## Licenses
+
+| Files                                             | License                  |
+|---------------------------------------------------|--------------------------|
+| All, except the following                         | GPL-2.0-or-later         |
+| `core/shortcutinhibition_p.h`                     | LGPL, with a choice      |
+| `core/waylandinhibition.cpp`                      | LGPL, with a choice      |
+| `core/waylandinhibition_p.h`                      | LGPL, with a choice      |
+| `core/keyboard-shortcuts-inhibit-unstable-v1.xml` | MIT, text in the file    |
+| `cmake/modules/FindLibSSH.cmake`                  | BSD-3-Clause             |
+
+The LGPL files offer a choice between `LGPL-2.1-only`, `LGPL-3.0-only` and
+`LicenseRef-KDE-Accepted-LGPL`.
+
+A few KRDC files have no header: `CMakeLists.txt`, `.ui`, `.kcfg`, `.kcfgc`, `.json` and
+`README.md`. They follow KRDC's general license, GPL-2.0-or-later.
+
+The texts are in `LICENSES/`. Every file keeps its original header.
+
+
+## KRDC authors
+
+The roles and copyrights below are the ones KRDC shows in its About dialog.
+
+| Person                                 | Role in KRDC                     |
+|----------------------------------------|----------------------------------|
+| Urs Wolfer                             | Developer, maintainer            |
+| Tony Murray                            | Developer                        |
+| Tim Jansen                             | Former developer                 |
+| Arend van Beelen jr.                   | Initial RDP backend              |
+| Brad Hards                             | KRDC project mentor, GSoC 2007   |
+| LibVNCServer / LibVNCClient developers | VNC client library               |
+
+- © 2007-2016 Urs Wolfer
+- © 2001-2003 Tim Jansen
+- © 2002-2003 Arend van Beelen jr.
+- © 2000-2002 Const Kaplinsky
+- © 2000 Tridia Corporation
+- © 1999 AT&T Laboratories Boston
+- © 1999-2003 Matthew Chapman
+- © 2009 Collabora Ltd
+
+The imported files also carry the copyrights of Fabio Bas, Tony Murray, Arjen Hiemstra,
+AceLan Kao, Rafał Lalik, David Redondo, Ilya Pominov, Andreas Schneider, Klarälvdalens
+Datakonsult AB (KDAB), Red Hat Inc. and "KRDC Contributors".
+
+
+### People named in commit messages
+
+These people provided a patch or an idea without being the author of the commit:
+akallabeth, Eduard Valiauka, Corentin Chary, Wouter Van Meir, deadeyes, Søren Holm,
+Artem S. Tashkinov, Robin Pedersen, Flavio Stanchina, Sergei Reznikov.
+
+
+### All contributors
+
+This list comes from KRDC's full Git history, up to the original commit. It is sorted by
+number of commits. Translation bots are left out.
+
+Urs Wolfer, Tony Murray, Tim Jansen, Fabio Bas, Laurent Montel, Albert Astals Cid,
+Heiko Becker, Friedrich W. H. Kossebau, Brad Hards, Christoph Feck, Nicolas Fella,
+Abner Silva, Arend van Beelen jr., Dirk Mueller, Stephan Binner, Arjen Hiemstra, AceLan
+Kao, Shaheed Haque, Burkhard Lück, Guillaume Pothier, Malcolm Hunter, David Faure,
+Stephan Kulow, Alexander Neundorf, Andreas Kling, Jeremy Whiting, Pino Toscano,
+Alexander Lohnau, David Gross, George Kiagiadakis, Justin Zobel, Nicolas Höft,
+Scarlett Moore, Aleix Pol, Jakub Stachowski, Paul Brown, Jaison Lee, Nick Haghiri,
+Waldo Bastian, Yuri Chornoivan, Arno Möller, Fabian Lesniak, Harald Sitter, Oleg
+Chernovskiy, Aaron J. Seigo, Alexander Volkov, Carlo Segato, Daniel Molkentin, Jonathan
+Riddell, Luca Carlon, Luke Dashjr, Nadeem Hasan, Robert Hoffmann, Adriaan de Groot,
+Andreas Sturmlechner, Andrew Coles, Caleb Tennis, Chusslove Illich, Frerich Raabe, Ilya
+Pominov, Kevin Funk, Luboš Luňák, Luigi Toscano, Richard Johnson, Wolfgang Bauer,
+Adrian Schroeter, Allen Winter, André Wöbbeking, Aurélien Gâteau, Benjamin Meyer,
+Bram Schoenmakers, Carl Schwan, Christian Ehrlicher, Dariusz Mikulski, Dominique
+Devriese, Fabio Pedretti, Frank Karlitschek, Gabriel Souza Franco, Helge Deller,
+Jakob Petsovits, Johnny Jazeix, Jordan Callicoat, Luciano Montanaro, Matthias Fuchs,
+Michal Belica, Peter Penz, Pradeepto Bhattacharya, Rafał Lalik, Raphael Kubo da Costa,
+Raresh Rus, Thiago Macieira, Wendi Gan, Wilco Greven, Aaron Rainbolt, Adam Hill,
+Ahmad Samir, Akseli Lahtinen, Andrea Scarpino, Andreas Pakulat, Andrius Štikonas,
+Andy Fawcett, Andy Goossens, Antenore Gatta, Antonio Larrosa Jimenez, Balló György,
+Ben Cooksley, Ben Klopfenstein, Boudhayan Bhattacharya, Branislav Klocok, Cedric
+Bregardis, Chris Howells, Christopher Chan, Cornelius Schumacher, Curious J Tuber,
+Daniel Teske, Dario Freddi, David Edmundson, David Redondo, Dezheng He, Dickson Wu,
+Eike Hein, Enrique Melendez, Eugene Zelenko, Fingerless Gloves, Florian Reinhard,
+Gustavo P. Boiko, Ivor Hewitt, James Ots, Jan Grulich, Jeff Mitchell, Jekyll Wu,
+John Tapsell, Jonathan Singer, Joshua Goins, Julius Enriquez, Kai Uwe Broulik,
+Kunda Ki, Kurt Pfeifle, Kyle McColgan, Lamarque V. Souza, Lauri Watts, Lukáš Tinkl,
+Manolo Valdes, Marco Martin, Marius P, Matthew Dawson, Michael Drueing, Mike Gilbert,
+Nate Graham, Nick Shaforostoff, Nicolas Lécureuil, Oliver Beard, Olivier Goffart,
+Oswald Buddenhagen, Patrick Spendrin, Peter Eszlari, Philipp Kiemle, Rajeesh K V,
+Reza Arbab, Richard Smith, Rohan McGovern, Roman Katichev, Ryan Cumming, Schrijvers
+Luc, Shimotake Kasumi, Simon Hausmann, Stefan Asserhäll, Sune Vuorela, TJ Griffiths,
+Tom Albers, Torsten Rahn, Victor Nova, Werner Trobin, Yichao Yu, Zifan Xue, Ömer
+Fadıl Usta, 七弦 李.

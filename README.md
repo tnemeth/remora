@@ -44,12 +44,21 @@ sudo apt install ./remora_*.deb
 
 ## Credits
 
-Remora's connection engine will come from [KRDC](https://invent.kde.org/network/krdc), the
-KDE remote desktop client. All credit for that code goes to the KRDC authors.
+Remora's connection engine comes from [KRDC](https://invent.kde.org/network/krdc), the KDE
+remote desktop client. **All credit for that code goes to its authors:**
+
+- Urs Wolfer, developer and maintainer;
+- Tony Murray, developer;
+- Tim Jansen, former developer;
+- Arend van Beelen jr., initial RDP backend;
+- all the other KRDC contributors, listed in [UPSTREAM.md](UPSTREAM.md).
+
+`UPSTREAM.md` also describes the imported files and the changes made for Remora.
 
 Remora is an independent project. It is neither published nor endorsed by KDE.
 
 
 ## License
 
-GPL-2.0-or-later. The text is in `LICENSES/`.
+GPL-2.0-or-later. A few KRDC files use another free license, given in
+[UPSTREAM.md](UPSTREAM.md). The texts are in `LICENSES/`.

@@ -15,6 +15,57 @@
 #include <QCommandLineParser>
 #include <QIcon>
 
+namespace
+{
+// Names, roles and copyrights come from KRDC's own About dialog and file headers
+void addKrdcCredits(KAboutData &about)
+{
+    const QString krdcUrl = QStringLiteral("https://invent.kde.org/network/krdc");
+
+    about.setCopyrightStatement(
+        i18n("(c) 2026, Thomas Nemeth\n"
+             "\n"
+             "Connection engine from KRDC:\n"
+             "(c) 2007-2016, Urs Wolfer\n"
+             "(c) 2001-2003, Tim Jansen\n"
+             "(c) 2002-2003, Arend van Beelen jr.\n"
+             "(c) 2000-2002, Const Kaplinsky\n"
+             "(c) 2000, Tridia Corporation\n"
+             "(c) 1999, AT&T Laboratories Boston\n"
+             "(c) 1999-2003, Matthew Chapman\n"
+             "(c) 2009, Collabora Ltd"));
+    about.setOtherText(
+        i18n("The connection engine comes from KRDC, the KDE remote desktop client. "
+             "All credit for it goes to the KRDC authors. "
+             "Remora is an independent project, not published or endorsed by KDE."));
+    about.addComponent(i18n("KRDC"), i18n("RDP and VNC connection engine"), QStringLiteral(KRDC_VERSION), krdcUrl, KAboutLicense::GPL_V2);
+
+    about.addCredit(QStringLiteral("Urs Wolfer"), i18n("KRDC: developer, maintainer"), QStringLiteral("uwolfer@kde.org"));
+    about.addCredit(QStringLiteral("Tony Murray"), i18n("KRDC: developer"), QStringLiteral("murraytony@gmail.com"));
+    about.addCredit(QStringLiteral("Tim Jansen"), i18n("KRDC: former developer"), QStringLiteral("tim@tjansen.de"));
+    about.addCredit(QStringLiteral("Arend van Beelen jr."), i18n("KRDC: initial RDP backend"), QStringLiteral("arend@auton.nl"));
+    about.addCredit(QStringLiteral("Brad Hards"), i18n("KRDC: Google Summer of Code 2007 project mentor"), QStringLiteral("bradh@frogmouth.net"));
+
+    const QStringList copyrightHolders{
+        QStringLiteral("Fabio Bas"),
+        QStringLiteral("Arjen Hiemstra"),
+        QStringLiteral("AceLan Kao"),
+        QStringLiteral("Rafał Lalik"),
+        QStringLiteral("David Redondo"),
+        QStringLiteral("Ilya Pominov"),
+        QStringLiteral("Klarälvdalens Datakonsult AB (KDAB)"),
+    };
+    for (const QString &name : copyrightHolders) {
+        about.addCredit(name, i18n("KRDC: contributor"));
+    }
+    about.addCredit(i18n("All other KRDC contributors"), i18n("Listed in UPSTREAM.md and in the KRDC history"), QString(), krdcUrl);
+    about.addCredit(i18n("LibVNCServer / LibVNCClient developers"),
+                    i18n("VNC client library"),
+                    QStringLiteral("libvncserver-common@lists.sf.net"),
+                    QStringLiteral("http://libvncserver.sourceforge.net/"));
+}
+}
+
 int main(int argc, char *argv[])
 {
     KIconTheme::initTheme();
@@ -29,6 +80,7 @@ int main(int argc, char *argv[])
                      KAboutLicense::GPL_V2);
     about.setLicense(KAboutLicense::GPL_V2, KAboutLicense::OrLaterVersions);
     about.addAuthor(QStringLiteral("Thomas Nemeth"), QString(), QStringLiteral("tnemeth@free.fr"));
+    addKrdcCredits(about);
     about.setDesktopFileName(QStringLiteral("remora"));
     about.setBugAddress(QByteArrayLiteral("tnemeth@free.fr"));
     KAboutData::setApplicationData(about);

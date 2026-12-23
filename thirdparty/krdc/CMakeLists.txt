@@ -46,6 +46,8 @@ ecm_setup_version(27.03.70
     VARIABLE_PREFIX KRDC
     SOVERSION 7
 )
+# Shown in the About dialog
+set(KRDC_VERSION ${KRDC_VERSION} PARENT_SCOPE)
 
 ecm_set_disabled_deprecation_versions(QT 6.8
     KF 6.12
