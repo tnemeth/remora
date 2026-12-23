@@ -309,6 +309,7 @@ private:
     EncryptionSettings m_encryptionSettings;
     ColorDepth m_colorDepth = bpp32;
     std::deque<std::unique_ptr<ClientEvent>> m_eventQueue;
+    int m_wakePipe[2] = {-1, -1}; // interrupts the wait for server messages when there is something to send
     // color table for 8bit indexed colors
     QList<QRgb> m_colorTable;
     // Set on this thread, delivered from the GUI thread by checkOutputErrorMessage()
@@ -323,6 +324,12 @@ private:
     bool clientCreate();
     // Run clientCreate(), again after each wrong password or accepted certificate; returns false if it failed or was stopped.
     bool clientCreateWithRetries();
+    // Queue an event and wake this thread to send it; m_mutex must be held.
+    void queueEvent(std::unique_ptr<ClientEvent> event);
+    // Stop waiting for the server, to send what the GUI thread asks for.
+    void wake();
+    // Whether the server sent data that was read from the socket, but not handled yet.
+    bool hasBufferedInput() const;
     // Send the events queued by the GUI thread; returns false if one could not be sent.
     bool sendQueuedEvents();
     // Send the size asked by the GUI thread, once the server has told its screen; returns false if it could not be sent.

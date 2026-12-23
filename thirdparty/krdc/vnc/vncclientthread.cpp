@@ -19,6 +19,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
+#include <gnutls/gnutls.h>
+#include <iterator>
 #include <limits>
 #include <netdb.h>
 #include <netinet/in.h>
@@ -720,12 +722,20 @@ VncClientThread::VncClientThread(QObject *parent)
     : QThread(parent)
     , cl(nullptr)
 {
+    if (pipe2(m_wakePipe, O_CLOEXEC | O_NONBLOCK) != 0) {
+        qCCritical(KRDC) << "Unable to create the wake pipe" << strerror(errno);
+    }
     connect(this, &QThread::finished, this, &VncClientThread::checkOutputErrorMessage);
 }
 
 VncClientThread::~VncClientThread()
 {
     clientDestroy();
+    for (const int fd : m_wakePipe) {
+        if (fd >= 0) {
+            close(fd);
+        }
+    }
 }
 
 void VncClientThread::setPendingFailure(FailureReason reason, const QString &details)
@@ -791,7 +801,7 @@ void VncClientThread::setServerDrawsCursor(bool serverDraws)
     }
     m_serverDrawsCursor = serverDraws;
     if (isRunning()) {
-        m_eventQueue.push_back(std::make_unique<ServerDrawsCursorEvent>(serverDraws));
+        queueEvent(std::make_unique<ServerDrawsCursorEvent>(serverDraws));
     }
 }
 
@@ -799,6 +809,7 @@ void VncClientThread::requestDesktopSize(const QSize &size)
 {
     std::scoped_lock locker(m_mutex);
     m_requestedDesktopSize = size;
+    wake();
 }
 
 void VncClientThread::setQualitySettings(VncColorDepth colorDepth, const VncQualitySettings &settings)
@@ -830,7 +841,7 @@ void VncClientThread::updateQualitySettings(const VncQualitySettings &settings)
     }
     m_qualitySettings = settings;
     if (isRunning()) {
-        m_eventQueue.push_back(std::make_unique<UpdateQualityEvent>(settings));
+        queueEvent(std::make_unique<UpdateQualityEvent>(settings));
     }
 }
 
@@ -950,6 +961,24 @@ bool VncClientThread::clientCreateWithRetries()
     return true;
 }
 
+void VncClientThread::queueEvent(std::unique_ptr<ClientEvent> event)
+{
+    m_eventQueue.push_back(std::move(event));
+    wake();
+}
+
+void VncClientThread::wake()
+{
+    // A full pipe is fine, as it already wakes the thread.
+    [[maybe_unused]] const ssize_t written = write(m_wakePipe[1], "", 1);
+}
+
+bool VncClientThread::hasBufferedInput() const
+{
+    // libvncclient reads less than a whole TLS record at a time, and GnuTLS keeps the rest
+    return cl->buffered > 0 || (cl->tlsSession && gnutls_record_check_pending(static_cast<gnutls_session_t>(cl->tlsSession)) > 0);
+}
+
 bool VncClientThread::sendQueuedEvents()
 {
     std::unique_lock locker(m_mutex);
@@ -1040,12 +1069,18 @@ void VncClientThread::run()
     }
     bool writeFailed = false;
     while (!isInterruptionRequested()) {
-        // WaitForMessage only checks the socket, which may be idle while libvncclient has buffered input.
-        const int i = cl->buffered > 0 ? 1 : WaitForMessage(cl, 500);
-        if (isInterruptionRequested() || i < 0) {
+        // The socket may be idle while there is buffered input.
+        const bool buffered = hasBufferedInput();
+        pollfd fds[] = {{cl->sock, POLLIN, 0}, {m_wakePipe[0], POLLIN, 0}};
+        const int ready = poll(fds, std::size(fds), buffered ? 0 : -1);
+        if (isInterruptionRequested() || (ready < 0 && errno != EINTR)) {
             break;
         }
-        if (i && !HandleRFBServerMessage(cl)) {
+        if (fds[1].revents) {
+            char wakeups[256];
+            [[maybe_unused]] const ssize_t drained = read(m_wakePipe[0], wakeups, sizeof(wakeups));
+        }
+        if ((buffered || fds[0].revents) && !HandleRFBServerMessage(cl)) {
             qCritical(KRDC) << "HandleRFBServerMessage failed";
             writeFailed = true;
             break;
@@ -1494,7 +1529,7 @@ void VncClientThread::mouseEvent(int x, int y, int buttonMask)
     }
 
     std::scoped_lock lock(m_mutex);
-    m_eventQueue.push_back(std::make_unique<PointerClientEvent>(x, y, buttonMask));
+    queueEvent(std::make_unique<PointerClientEvent>(x, y, buttonMask));
 }
 
 void VncClientThread::keyEvent(int key, quint32 keycode, bool pressed)
@@ -1504,7 +1539,7 @@ void VncClientThread::keyEvent(int key, quint32 keycode, bool pressed)
     }
 
     std::scoped_lock lock(m_mutex);
-    m_eventQueue.push_back(std::make_unique<KeyClientEvent>(key, keycode, pressed));
+    queueEvent(std::make_unique<KeyClientEvent>(key, keycode, pressed));
 }
 
 void VncClientThread::clientCut(const QString &text)
@@ -1514,5 +1549,5 @@ void VncClientThread::clientCut(const QString &text)
     }
 
     std::scoped_lock lock(m_mutex);
-    m_eventQueue.push_back(std::make_unique<ClientCutEvent>(text));
+    queueEvent(std::make_unique<ClientCutEvent>(text));
 }
