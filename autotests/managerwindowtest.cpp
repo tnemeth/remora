@@ -4,11 +4,16 @@
 */
 
 #include "ui/managerwindow.h"
+#include "ui/securityform.h"
 
 #include <KAboutData>
 #include <KActionCollection>
+#include <KConfig>
+#include <KConfigGroup>
 #include <KStandardAction>
 
+#include <QComboBox>
+#include <QLineEdit>
 #include <QMenuBar>
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -63,6 +68,33 @@ private Q_SLOTS:
         QFETCH(const QString, address);
         QFETCH(const QString, expected);
         QCOMPARE(ManagerWindow::parseAddress(address), QUrl(expected));
+    }
+
+    void savesSecurity()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        SecurityForm form;
+        auto *encryption = form.findChild<QComboBox *>(QStringLiteral("encryption"));
+        auto *verification = form.findChild<QComboBox *>(QStringLiteral("verification"));
+        auto *authority = form.findChild<QLineEdit *>(QStringLiteral("authority"));
+        QVERIFY(encryption && verification && authority);
+
+        encryption->setCurrentIndex(encryption->findData(false));
+        verification->setCurrentIndex(verification->findData(2));
+        authority->setText(QStringLiteral(" /path/authority.pem "));
+        form.save(group);
+        QCOMPARE(group.readEntry("requireEncryption", true), false);
+        QCOMPARE(group.readEntry("serverVerification", 0), 2);
+        QCOMPARE(group.readEntry("certificateAuthority", QString()), QStringLiteral("/path/authority.pem"));
+
+        // Back to the defaults, which depend on the protocol
+        encryption->setCurrentIndex(0);
+        verification->setCurrentIndex(0);
+        form.save(group);
+        QVERIFY(!group.hasKey("requireEncryption"));
+        QVERIFY(!group.hasKey("serverVerification"));
+        QVERIFY(!group.hasKey("certificateAuthority"));
     }
 };
 

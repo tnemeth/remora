@@ -7,6 +7,7 @@
 
 #include "remoteviewfactory.h"
 #include "savedpasswords.h"
+#include "securityform.h"
 #include "sessionwindow.h"
 #include "settings.h"
 
@@ -64,6 +65,8 @@ QWidget *ManagerWindow::createForm()
 
     layout->addRow(i18nc("@label:textbox", "Address:"), m_address);
     layout->addRow(new QLabel(i18nc("@info %1 is a list such as rdp, vnc", "Supported protocols: %1", supportedProtocols()), form));
+    m_security = new SecurityForm(form);
+    layout->addRow(m_security);
     layout->addRow(connectButton);
 
     connect(connectButton, &QPushButton::clicked, this, &ManagerWindow::openSession);
@@ -105,7 +108,8 @@ void ManagerWindow::openSession()
 
     for (RemoteViewFactory *factory : std::as_const(m_factories)) {
         if (factory->supportsUrl(url)) {
-            const KConfigGroup settings = Settings::self()->config()->group(QStringLiteral("hostpreferences")).group(url.toDisplayString(QUrl::StripTrailingSlash));
+            KConfigGroup settings = Settings::self()->config()->group(QStringLiteral("hostpreferences")).group(url.toDisplayString(QUrl::StripTrailingSlash));
+            m_security->save(settings);
             auto *window = new SessionWindow(factory, url, settings);
             window->open();
             return;

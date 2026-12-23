@@ -11,6 +11,7 @@
 
 class QLineEdit;
 class RemoteViewFactory;
+class SecurityForm;
 
 /**
  * Main window. For now it only connects to a typed address; the list of machines
@@ -34,5 +35,6 @@ private:
     void forgetPasswords();
 
     QLineEdit *m_address = nullptr;
+    SecurityForm *m_security = nullptr;
     QList<RemoteViewFactory *> m_factories;
 };

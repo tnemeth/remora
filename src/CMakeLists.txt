@@ -4,6 +4,8 @@
 add_library(remora_ui STATIC
     ui/managerwindow.cpp
     ui/managerwindow.h
+    ui/securityform.cpp
+    ui/securityform.h
     ui/sessionwindow.cpp
     ui/sessionwindow.h
 )
