@@ -47,7 +47,7 @@ struct Certificate {
     QString toString() const;
 
     QString host;
-    qint16 port;
+    quint16 port;
     QString commonName;
     QString subject;
     QString issuer;
