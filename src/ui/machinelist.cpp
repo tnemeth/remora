@@ -9,11 +9,13 @@
 
 #include <KLocalizedString>
 
+#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QItemSelectionModel>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QSortFilterProxyModel>
+#include <QToolButton>
 #include <QTreeView>
 #include <QVBoxLayout>
 
@@ -23,6 +25,7 @@ MachineList::MachineList(MachineModel *model, QWidget *parent)
     , m_proxy(new QSortFilterProxyModel(this))
     , m_search(new QLineEdit(this))
     , m_view(new QTreeView(this))
+    , m_buttons(new QHBoxLayout)
 {
     m_search->setPlaceholderText(i18nc("@info:placeholder", "Search…"));
     m_search->setClearButtonEnabled(true);
@@ -46,6 +49,8 @@ MachineList::MachineList(MachineModel *model, QWidget *parent)
     layout->setContentsMargins({});
     layout->addWidget(m_search);
     layout->addWidget(m_view);
+    layout->addLayout(m_buttons);
+    m_buttons->addStretch();
 
     connect(m_search, &QLineEdit::textChanged, this, &MachineList::search);
     connect(m_model, &MachineModel::aboutToRebuild, this, &MachineList::saveState);
@@ -68,6 +73,15 @@ MachineList::MachineList(MachineModel *model, QWidget *parent)
             Q_EMIT menuRequested(m_view->viewport()->mapToGlobal(position));
         }
     });
+}
+
+void MachineList::addButton(QAction *action)
+{
+    auto *button = new QToolButton(this);
+    button->setDefaultAction(action);
+    button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    button->setAutoRaise(true);
+    m_buttons->insertWidget(m_buttons->count() - 1, button); // Before the stretch
 }
 
 QString MachineList::currentId() const

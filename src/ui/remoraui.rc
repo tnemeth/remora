@@ -3,7 +3,7 @@
     SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
     SPDX-License-Identifier: GPL-2.0-or-later
 -->
-<gui name="remora" version="3"
+<gui name="remora" version="4"
      xmlns="http://www.kde.org/standards/kxmlgui/1.0"
      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
      xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0 http://www.kde.org/standards/kxmlgui/1.0/kxmlgui.xsd">
@@ -29,13 +29,4 @@
       <Action name="forget_passwords"/>
     </Menu>
   </MenuBar>
-  <ToolBar name="mainToolBar">
-    <text context="@title:menu">Main Toolbar</text>
-    <Action name="new_machine"/>
-    <Action name="configure_machine"/>
-    <Action name="remove_machine"/>
-    <Separator/>
-    <Action name="connect_machine"/>
-    <Action name="disconnect_machine"/>
-  </ToolBar>
 </gui>

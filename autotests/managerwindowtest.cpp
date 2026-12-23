@@ -4,6 +4,7 @@
 */
 
 #include "savedpasswords.h"
+#include "ui/machinedetails.h"
 #include "ui/machinedialog.h"
 #include "ui/machinelist.h"
 #include "ui/machinemodel.h"
@@ -30,6 +31,8 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QToolBar>
+#include <QToolButton>
 #include <QTreeView>
 
 #include <memory>
@@ -101,6 +104,25 @@ private Q_SLOTS:
         QCOMPARE(machine.protocol, QStringLiteral("rdp"));
         QCOMPARE(machine.address, QStringLiteral("192.0.2.10"));
         QCOMPARE(machine.port, 0);
+    }
+
+    void showsButtonsNextToWhatTheyActOn()
+    {
+        addMachines({QStringLiteral("A")});
+        ManagerWindow window(openConfig());
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        QVERIFY(!window.findChild<QToolBar *>());
+        const auto *list = window.findChild<MachineList *>();
+        const auto *details = window.findChild<MachineDetails *>();
+        QVERIFY(list && details);
+        QCOMPARE(buttons(window, list), QStringList{QStringLiteral("new_machine")});
+        QCOMPARE(buttons(window, details),
+                 QStringList({QStringLiteral("connect_machine"),
+                              QStringLiteral("disconnect_machine"),
+                              QStringLiteral("configure_machine"),
+                              QStringLiteral("remove_machine")}));
     }
 
     void duplicatesAndMoves()
@@ -393,6 +415,21 @@ private:
                 result += names(model, index);
             } else {
                 result += index.data().toString().section(QLatin1Char('\n'), 0, 0);
+            }
+        }
+        return result;
+    }
+
+    /** The names of the actions of the visible buttons. */
+    static QStringList buttons(const ManagerWindow &window, const QWidget *parent)
+    {
+        QStringList result;
+        const auto children = parent->findChildren<QToolButton *>();
+        for (const QToolButton *button : children) {
+            const QAction *action = button->defaultAction();
+            // The search field has a button of its own
+            if (action && button->isVisible() && window.actionCollection()->actions().contains(action)) {
+                result.append(action->objectName());
             }
         }
         return result;

@@ -10,9 +10,10 @@
 #include <KLocalizedString>
 
 #include <QFormLayout>
-#include <QGridLayout>
 #include <QGroupBox>
+#include <QHBoxLayout>
 #include <QLabel>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 static QLabel *createValue(QWidget *parent)
@@ -24,7 +25,7 @@ static QLabel *createValue(QWidget *parent)
     return label;
 }
 
-MachineDetails::MachineDetails(QWidget *parent)
+MachineDetails::MachineDetails(const QList<QAction *> &actions, QWidget *parent)
     : QScrollArea(parent)
 {
     setWidgetResizable(true);
@@ -37,6 +38,16 @@ MachineDetails::MachineDetails(QWidget *parent)
     font.setBold(true);
     m_name->setFont(font);
 
+    auto *buttons = new QHBoxLayout;
+    for (QAction *action : actions) {
+        auto *button = new QToolButton(content);
+        button->setDefaultAction(action);
+        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        button->setAutoRaise(true);
+        buttons->addWidget(button);
+    }
+    buttons->addStretch();
+
     auto *general = new QGroupBox(i18nc("@title:group", "General"), content);
     m_protocol = createValue(general);
     m_address = createValue(general);
@@ -48,20 +59,11 @@ MachineDetails::MachineDetails(QWidget *parent)
     generalLayout->addRow(i18nc("@label", "Port:"), m_port);
     generalLayout->addRow(i18nc("@label", "Account:"), m_account);
 
-    auto *preview = new QGroupBox(i18nc("@title:group", "Preview"), content);
-    auto *noPreview = new QLabel(i18nc("@info", "No preview yet"), preview);
-    noPreview->setAlignment(Qt::AlignCenter);
-    noPreview->setEnabled(false);
-    noPreview->setMinimumSize(200, 120);
-    auto *previewLayout = new QVBoxLayout(preview);
-    previewLayout->addWidget(noPreview);
-
-    auto *layout = new QGridLayout(content);
-    layout->addWidget(m_name, 0, 0, 1, 2);
-    layout->addWidget(general, 1, 0);
-    layout->addWidget(preview, 1, 1);
-    layout->setColumnStretch(0, 1);
-    layout->setRowStretch(2, 1);
+    auto *layout = new QVBoxLayout(content);
+    layout->addWidget(m_name);
+    layout->addLayout(buttons);
+    layout->addWidget(general);
+    layout->addStretch();
     setWidget(content);
 }
 

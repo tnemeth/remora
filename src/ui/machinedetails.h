@@ -5,18 +5,20 @@
 
 #pragma once
 
+#include <QList>
 #include <QScrollArea>
 
 struct Machine;
+class QAction;
 class QLabel;
 
-/** Shows the main settings of a machine. */
+/** Shows the main settings of a machine, and buttons to act on it. */
 class MachineDetails : public QScrollArea
 {
     Q_OBJECT
 
 public:
-    explicit MachineDetails(QWidget *parent = nullptr);
+    explicit MachineDetails(const QList<QAction *> &actions, QWidget *parent = nullptr);
 
     void showMachine(const Machine &machine);
 

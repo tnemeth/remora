@@ -9,18 +9,22 @@
 #include <QWidget>
 
 class MachineModel;
+class QAction;
+class QHBoxLayout;
 class QLineEdit;
 class QModelIndex;
 class QSortFilterProxyModel;
 class QTreeView;
 
-/** The tree of machines, with its search field. */
+/** The tree of machines, with its search field above and its buttons below. */
 class MachineList : public QWidget
 {
     Q_OBJECT
 
 public:
     explicit MachineList(MachineModel *model, QWidget *parent = nullptr);
+
+    void addButton(QAction *action);
 
     /** Empty if no machine is selected. */
     QString currentId() const;
@@ -48,6 +52,7 @@ private:
     QSortFilterProxyModel *m_proxy = nullptr;
     QLineEdit *m_search = nullptr;
     QTreeView *m_view = nullptr;
+    QHBoxLayout *m_buttons = nullptr;
 
     // While the model is rebuilt
     bool m_rebuilding = false;

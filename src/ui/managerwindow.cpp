@@ -72,7 +72,7 @@ ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
     setCentralWidget(createContent());
     m_summary = new QLabel(this);
     statusBar()->addWidget(m_summary);
-    setupGUI(QSize(900, 600), ToolBar | Keys | StatusBar | Save | Create, QStringLiteral("remoraui.rc"));
+    setupGUI(QSize(900, 600), Keys | StatusBar | Save | Create, QStringLiteral("remoraui.rc"));
 
     connect(m_list, &MachineList::currentChanged, this, &ManagerWindow::updateCurrent);
     connect(m_list, &MachineList::activated, this, &ManagerWindow::connectMachine);
@@ -127,7 +127,6 @@ void ManagerWindow::createActions()
 
     QAction *newAction =
         createAction(QStringLiteral("new_machine"), QStringLiteral("list-add"), i18nc("@action", "New Machine…"), &ManagerWindow::newMachine);
-    newAction->setIconText(i18nc("@action:intoolbar", "New"));
     actions->setDefaultShortcut(newAction, QKeySequence::New);
 
     QAction *quickAction =
@@ -136,14 +135,14 @@ void ManagerWindow::createActions()
 
     QAction *configureAction =
         createAction(QStringLiteral("configure_machine"), QStringLiteral("configure"), i18nc("@action", "Configure…"), &ManagerWindow::configureMachine);
-    configureAction->setIconText(i18nc("@action:intoolbar", "Configure"));
+    configureAction->setIconText(i18nc("@action:button", "Configure"));
     actions->setDefaultShortcut(configureAction, Qt::CTRL | Qt::Key_E);
 
     createAction(QStringLiteral("duplicate_machine"), QStringLiteral("edit-copy"), i18nc("@action", "Duplicate"), &ManagerWindow::duplicateMachine);
 
     QAction *removeAction =
         createAction(QStringLiteral("remove_machine"), QStringLiteral("edit-delete"), i18nc("@action", "Delete…"), &ManagerWindow::removeMachine);
-    removeAction->setIconText(i18nc("@action:intoolbar", "Delete"));
+    removeAction->setIconText(i18nc("@action:button", "Delete"));
     actions->setDefaultShortcut(removeAction, QKeySequence::Delete);
 
     QAction *upAction = createAction(QStringLiteral("move_up"), QStringLiteral("go-up"), i18nc("@action", "Move Up"), &ManagerWindow::moveUp);
@@ -194,11 +193,19 @@ QWidget *ManagerWindow::createContent()
 
     m_splitter = new QSplitter(content);
     m_list = new MachineList(m_model, m_splitter);
+    m_list->addButton(actionCollection()->action(QStringLiteral("new_machine")));
     m_detailPages = new QStackedWidget(m_splitter);
     auto *noSelection = new QLabel(i18nc("@info", "Select a machine to see its details."), m_detailPages);
     noSelection->setAlignment(Qt::AlignCenter);
     noSelection->setWordWrap(true);
-    m_details = new MachineDetails(m_detailPages);
+    m_details = new MachineDetails(
+        {
+            actionCollection()->action(QStringLiteral("connect_machine")),
+            actionCollection()->action(QStringLiteral("disconnect_machine")),
+            actionCollection()->action(QStringLiteral("configure_machine")),
+            actionCollection()->action(QStringLiteral("remove_machine")),
+        },
+        m_detailPages);
     m_detailPages->addWidget(noSelection);
     m_detailPages->addWidget(m_details);
     m_splitter->addWidget(m_list);
