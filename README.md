@@ -25,6 +25,13 @@ Docker is the only tool you need.
 Run `scripts/image.sh` again before creating a package for another machine. This keeps the
 image up to date with Debian testing.
 
+The scripts compile four files at a time and give the container 4 GB of memory. To change
+this:
+
+```sh
+JOBS=8 BUILD_MEMORY=8g scripts/build.sh
+```
+
 
 ## Test servers
 

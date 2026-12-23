@@ -4,7 +4,10 @@
 # Installs, starts and removes the package in a fresh container, next to krdc.
 source "$(dirname "$0")/common.sh"
 
-docker run --rm --volume "$ROOT/dist:/dist:ro" "$BASE_IMAGE" bash -ec '
+docker run --rm \
+    --memory "$BUILD_MEMORY" --memory-swap "$BUILD_MEMORY" \
+    --volume "$ROOT/dist:/dist:ro" \
+    "$BASE_IMAGE" bash -ec '
     export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
     apt-get update -qq
     apt-get install -y -qq --no-install-recommends krdc /dist/remora_*.deb >/tmp/apt.log 2>&1 || { tail -30 /tmp/apt.log; exit 1; }

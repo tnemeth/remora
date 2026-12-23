@@ -8,4 +8,4 @@ in_build sh -c '
     cmake -S . -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Debug \
         -DCMAKE_CXX_COMPILER_LAUNCHER=ccache &&
-    cmake --build build'
+    cmake --build build --parallel "$JOBS"'

@@ -9,8 +9,12 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BASE_IMAGE=${BASE_IMAGE:-debian:testing}
 BUILD_IMAGE=remora-build
 RUN_IMAGE=remora-run
-# Images and containers of the test servers: remora-test-rdp, remora-test-vnc
+# Prefix of the images and containers of the test servers
 TEST_PREFIX=remora-test
+# Each compiler takes several hundred MB: one per processor can fill the memory.
+JOBS=${JOBS:-4}
+# Beyond this, the system stops a process of the container and not another one.
+BUILD_MEMORY=${BUILD_MEMORY:-4g}
 
 # Runs a command in the build image as the calling user, so files keep their owner.
 in_build() {
@@ -28,6 +32,9 @@ in_build() {
         "builder:x:$(id -u):$(id -g)::/tmp:/bin/bash" >"$ROOT/.cache/passwd"
     docker run --rm "${tty[@]}" \
         --user "$(id -u):$(id -g)" \
+        --memory "$BUILD_MEMORY" --memory-swap "$BUILD_MEMORY" \
+        --env "JOBS=$JOBS" \
+        --env "DEB_BUILD_OPTIONS=parallel=$JOBS" \
         --env HOME=/tmp \
         --env LANG=C.UTF-8 \
         --volume "$ROOT:/src" \
