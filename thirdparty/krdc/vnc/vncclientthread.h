@@ -146,6 +146,18 @@ public:
         UnsupportedAuthenticationType,
         ServerClosedConnection,
         ConnectionInterrupted,
+        EncryptionNotOffered,
+        CertificateNotOffered, // Encrypted, but nothing proves who the server is
+        EncryptionFailed,
+        AuthorityUnreadable,
+        UnknownCertificate,
+        WrongCertificateName,
+        ExpiredCertificate,
+        CertificateNotYetValid,
+        ClientCertificateUnreadable,
+        ClientKeyUnreadable,
+        ClientKeyEncrypted,
+        ClientKeyMismatch,
         AppleCompatibility, // not an error: the server needs a local cursor
     };
     Q_ENUM(FailureReason)
@@ -153,6 +165,13 @@ public:
     struct FrameUpdate {
         QRegion dirtyRegion;
         QSize size;
+    };
+
+    struct EncryptionSettings {
+        bool required = false; // With a server certificate
+        QString authorityFile;
+        QString clientCertificateFile;
+        QString clientKeyFile;
     };
 
     explicit VncClientThread(QObject *parent = nullptr);
@@ -170,6 +189,8 @@ public:
     void setPort(int port);
     void setQualitySettings(VncColorDepth colorDepth, const VncQualitySettings &settings);
     void updateQualitySettings(const VncQualitySettings &settings);
+    /** Call it before start(). */
+    void setEncryptionSettings(const EncryptionSettings &settings);
     void provideCredentials(const QString &password, const QString &username = QString());
     void cancelCredentials();
     void setShowLocalCursor(bool show);
@@ -219,7 +240,13 @@ private:
     rfbCredential *credentialHandler(int credentialType);
     void outputHandler(const char *format, va_list args);
 
+    rfbCredential *certificateCredential();
+
     bool waitForCredentials(bool includingUsername, QString &password, QString &username);
+
+    bool isEncryptedWithCertificate() const;
+    // Returns false, after reporting why, if the settings require more than what the server negotiated.
+    bool checkEncryption();
 
     enum class CredentialState {
         Idle,
@@ -250,6 +277,7 @@ private:
     bool m_showLocalCursor = false;
     std::mutex m_mutex; // protects m_host, m_port, m_showLocalCursor, m_stopSocket, and m_eventQueue
     VncQualitySettings m_qualitySettings;
+    EncryptionSettings m_encryptionSettings;
     ColorDepth m_colorDepth = bpp32;
     std::deque<std::unique_ptr<ClientEvent>> m_eventQueue;
     // color table for 8bit indexed colors
@@ -278,6 +306,7 @@ private:
     // Wait for a non-blocking connect(); returns 0 or the errno it failed with.
     int waitForConnected(int sock, int timeoutSeconds);
     void setPendingFailure(FailureReason reason, const QString &details);
+    bool isFailureSet();
 
     // Uninitialise the VNC client library object.
     void clientDestroy();

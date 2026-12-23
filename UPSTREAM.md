@@ -127,6 +127,20 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   and `rdpconnectiontest.cpp`.
 
 
+### VNC encryption and certificates
+
+- KRDC refuses the VNC servers that show a certificate. Remora checks it against the
+  authorities of the system, or against a chosen one. An unknown certificate is refused.
+- A host can require encryption with a certificate. Remora then refuses the other types
+  of security before it sends a password or shows the desktop.
+- A client certificate can be set for the servers that ask for one. This adds
+  `vnc/vncclientcertificate`.
+- Files changed: the top-level `CMakeLists.txt`, those of `vnc/` and `autotests/`, and in
+  `vnc/`: `vncclientthread`, `vnchostsettings` and `vncview`.
+- The tests are Remora's own: `vncencryptiontest.cpp`, `fakevencryptserver` and
+  `testcertificates`, in `autotests/`.
+
+
 ## KRDC bugs fixed in Remora
 
 

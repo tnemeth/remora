@@ -34,6 +34,13 @@
 // Default VNC port, and the base of display numbers (:1 is port 5901)
 static constexpr int DEFAULT_VNC_PORT = 5900;
 
+// The certificate authorities of the system. libvncclient needs a file: it has no default.
+static QString systemAuthorityFile()
+{
+    const QString file = qEnvironmentVariable("SSL_CERT_FILE"); // As for OpenSSL
+    return file.isEmpty() ? QStringLiteral("/etc/ssl/certs/ca-certificates.crt") : file;
+}
+
 // The XT scan code of an XKB keycode (evdev + 8), encoded for QEMU extended key events (E0 xx as 0x80 | xx)
 static quint32 qemuKeycode(quint32 xkbKeycode)
 {
@@ -231,6 +238,14 @@ bool VncView::startConnection()
     m_vncThread->setHost(m_host);
     const VncQualityPreset preset = m_hostSettings->qualityPreset();
     m_vncThread->setQualitySettings(m_hostSettings->resolvedColorDepth(), m_hostSettings->effectiveQualitySettings());
+    m_vncThread->setEncryptionSettings({
+        .required = m_hostSettings->requireEncryption(),
+        .authorityFile = m_hostSettings->serverVerification() == VncHostSettings::ServerVerification::ChosenAuthorityOnly
+            ? m_hostSettings->certificateAuthority()
+            : systemAuthorityFile(),
+        .clientCertificateFile = m_hostSettings->clientCertificate(),
+        .clientKeyFile = m_hostSettings->clientKey(),
+    });
     m_scrollMultiplier = m_hostSettings->scrollMultiplier();
 
     // set local cursor on by default because low quality mostly means slow internet connection
@@ -332,6 +347,27 @@ void VncView::askForPassword(bool includingUsername)
     dialog->open();
 }
 
+static ConnectionError serverCertificateError(const QString &message, const QString &details)
+{
+    ConnectionError error = ConnectionError::create(ConnectionError::Stage::Security, message, details);
+    error.title = i18nc("@title connection error", "Server certificate refused");
+    error.steps = {
+        i18nc("@info", "Ask the administrator of the server which certificate it uses. Someone may be intercepting the connection."),
+        i18nc("@info", "Check that the address is the one the certificate was issued for."),
+        i18nc("@info", "If the certificate comes from a private authority, choose the file of this authority in the security settings for this host."),
+    };
+    return error;
+}
+
+static ConnectionError clientCertificateError(const QString &message, const QString &step, const QString &details)
+{
+    ConnectionError error = ConnectionError::create(ConnectionError::Stage::Security, message, details);
+    error.title = i18nc("@title connection error", "Client certificate not usable");
+    error.steps = {step};
+    error.actions = ConnectionError::EditSettings;
+    return error;
+}
+
 void VncView::outputErrorMessage(VncClientThread::FailureReason reason, const QString &details)
 {
     if (m_quitFlag) {
@@ -396,6 +432,71 @@ void VncView::outputErrorMessage(VncClientThread::FailureReason reason, const QS
         break;
     case Reason::ConnectionInterrupted:
         error = ConnectionError::create(ConnectionError::Stage::ConnectionLost, QString(), details);
+        break;
+    case Reason::EncryptionNotOffered:
+        error = ConnectionError::create(ConnectionError::Stage::Security,
+                                        i18nc("@label", "This host requires encryption with certificates, which the server does not offer."),
+                                        details);
+        error.steps = {
+            i18nc("@info", "Turn on encryption with certificates on the server. The security types to allow start with X509."),
+            i18nc("@info", "If you trust the network, stop requiring encryption in the security settings for this host."),
+        };
+        break;
+    case Reason::CertificateNotOffered:
+        error = ConnectionError::create(ConnectionError::Stage::Security,
+                                        i18nc("@label", "The server chose an encryption without a certificate, so nothing proves who it is."),
+                                        details);
+        error.steps = {
+            i18nc("@info", "On the server, put the security types that start with X509 before those that start with TLS, or only allow the former."),
+            i18nc("@info", "If you trust the network, stop requiring encryption in the security settings for this host."),
+        };
+        break;
+    case Reason::EncryptionFailed:
+        error = ConnectionError::create(ConnectionError::Stage::Security, i18nc("@label", "The encryption could not be set up with the server."), details);
+        error.steps = {
+            i18nc("@info", "If the server requires a client certificate, check the one in the security settings for this host."),
+            i18nc("@info", "Check the log of the server for why it refused the connection."),
+        };
+        break;
+    case Reason::AuthorityUnreadable:
+        error = ConnectionError::create(ConnectionError::Stage::Security, i18nc("@label", "The file of the certificate authority cannot be used."), details);
+        if (m_hostSettings->serverVerification() == VncHostSettings::ServerVerification::ChosenAuthorityOnly) {
+            error.steps = {i18nc("@info", "Choose another file in the security settings for this host. It must be in PEM format.")};
+        } else {
+            error.steps = {i18nc("@info", "Install the certificate authorities of the system, from the package ca-certificates.")};
+        }
+        break;
+    case Reason::UnknownCertificate:
+        error = serverCertificateError(i18nc("@label", "It was not issued by a trusted authority."), details);
+        break;
+    case Reason::WrongCertificateName:
+        error = serverCertificateError(i18nc("@label", "It was issued for another name or address."), details);
+        break;
+    case Reason::ExpiredCertificate:
+        error = serverCertificateError(i18nc("@label", "It has expired."), details);
+        break;
+    case Reason::CertificateNotYetValid:
+        error = serverCertificateError(i18nc("@label", "It is not valid yet."), details);
+        break;
+    case Reason::ClientCertificateUnreadable:
+        error = clientCertificateError(i18nc("@label", "The file of the client certificate cannot be read, or has no certificate."),
+                                       i18nc("@info", "Choose another file in the security settings for this host. It must be in PEM format."),
+                                       details);
+        break;
+    case Reason::ClientKeyUnreadable:
+        error = clientCertificateError(i18nc("@label", "The file of the client key cannot be read, or has no private key."),
+                                       i18nc("@info", "Choose another file in the security settings for this host. It must be in PEM format."),
+                                       details);
+        break;
+    case Reason::ClientKeyEncrypted:
+        error = clientCertificateError(i18nc("@label", "The client key is protected by a passphrase, which Remora does not support for VNC."),
+                                       i18nc("@info", "Use a copy of the key without a passphrase, in a file that only you can read."),
+                                       details);
+        break;
+    case Reason::ClientKeyMismatch:
+        error = clientCertificateError(i18nc("@label", "The client key does not belong to the client certificate."),
+                                       i18nc("@info", "Choose the key that was made with this certificate."),
+                                       details);
         break;
     case Reason::AppleCompatibility:
         Q_UNREACHABLE();

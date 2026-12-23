@@ -6,8 +6,10 @@
 
 #include "vncclientthread.h"
 #include "krdc_debug.h"
+#include "vncclientcertificate.h"
 
 #include <QDeadlineTimer>
+#include <QFile>
 #include <QUrl>
 #include <cerrno>
 #include <csignal>
@@ -224,6 +226,11 @@ static void applyQualityToClient(rfbClient *cl, const VncQualitySettings &settin
 
 rfbBool VncClientThread::newclient()
 {
+    // Servers without a password get here without any other check
+    if (!checkEncryption()) {
+        return false;
+    }
+
     // 8bit color hack for Intel(r) AMT KVM "classic vnc" = vnc server built in in Intel Vpro chipsets.
     if (INTEL_AMT_KVM_STRING == QLatin1String(cl->desktopName)) {
         qCDebug(KRDC) << "Intel(R) AMT KVM: switching to 8 bit color depth (workaround, recent libvncserver needed)";
@@ -378,6 +385,32 @@ void VncClientThread::cuttext(const char *text, int textlen, bool utf8)
     }
 }
 
+bool VncClientThread::isEncryptedWithCertificate() const
+{
+    if (!cl->tlsSession || cl->authScheme != rfbVeNCrypt) {
+        return false;
+    }
+    switch (cl->subAuthScheme) {
+    case rfbVeNCryptX509None:
+    case rfbVeNCryptX509VNC:
+    case rfbVeNCryptX509Plain:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool VncClientThread::checkEncryption()
+{
+    if (!m_encryptionSettings.required || isEncryptedWithCertificate()) {
+        return true;
+    }
+    // Old servers impose their choice, and VeNCrypt also has types without encryption or certificate
+    setPendingFailure(cl->tlsSession ? FailureReason::CertificateNotOffered : FailureReason::EncryptionNotOffered,
+                      QStringLiteral("Security type %1, subtype %2").arg(cl->authScheme).arg(cl->subAuthScheme));
+    return false;
+}
+
 bool VncClientThread::waitForCredentials(bool includingUsername, QString &password, QString &username)
 {
     std::unique_lock locker(m_credentialMutex);
@@ -410,6 +443,10 @@ char *VncClientThread::passwdHandler()
 {
     qCDebug(KRDC) << "password request";
 
+    if (!checkEncryption()) {
+        return nullptr;
+    }
+
     QString password;
     QString username;
     if (!waitForCredentials(false, password, username)) {
@@ -429,7 +466,12 @@ rfbCredential *VncClientThread::credentialHandler(int credentialType)
     rfbCredential *cred = nullptr;
 
     switch (credentialType) {
+    case rfbCredentialTypeX509:
+        return certificateCredential();
     case rfbCredentialTypeUser: {
+        if (!checkEncryption()) {
+            break;
+        }
         QString password;
         QString username;
         if (!waitForCredentials(true, password, username)) {
@@ -456,6 +498,55 @@ rfbCredential *VncClientThread::credentialHandler(int credentialType)
     return cred;
 }
 
+rfbCredential *VncClientThread::certificateCredential()
+{
+    using Problem = VncClientCertificate::Problem;
+
+    if (cl->subAuthScheme != rfbVeNCryptX509None && cl->subAuthScheme != rfbVeNCryptX509VNC && cl->subAuthScheme != rfbVeNCryptX509Plain) {
+        setPendingFailure(FailureReason::UnsupportedAuthenticationType, QStringLiteral("VeNCrypt type %1").arg(cl->subAuthScheme));
+        return nullptr;
+    }
+
+    if (!VncClientCertificate::hasCertificate(m_encryptionSettings.authorityFile)) {
+        setPendingFailure(FailureReason::AuthorityUnreadable, m_encryptionSettings.authorityFile);
+        return nullptr;
+    }
+
+    const QString &certificate = m_encryptionSettings.clientCertificateFile;
+    const QString &key = m_encryptionSettings.clientKeyFile.isEmpty() ? certificate : m_encryptionSettings.clientKeyFile;
+    const bool withClientCertificate = !key.isEmpty(); // libvncclient would silently ignore a key without a certificate
+    if (withClientCertificate) {
+        switch (VncClientCertificate::check(certificate, key)) {
+        case Problem::None:
+            break;
+        case Problem::CertificateUnreadable:
+            setPendingFailure(FailureReason::ClientCertificateUnreadable, certificate);
+            return nullptr;
+        case Problem::KeyUnreadable:
+            setPendingFailure(FailureReason::ClientKeyUnreadable, key);
+            return nullptr;
+        case Problem::KeyEncrypted:
+            setPendingFailure(FailureReason::ClientKeyEncrypted, key);
+            return nullptr;
+        case Problem::KeyMismatch:
+            setPendingFailure(FailureReason::ClientKeyMismatch, key);
+            return nullptr;
+        }
+    }
+
+    // libvncclient frees all of it
+    auto *cred = static_cast<rfbCredential *>(std::calloc(1, sizeof(rfbCredential)));
+    if (!cred) {
+        return nullptr;
+    }
+    cred->x509Credential.x509CACertFile = strdup(QFile::encodeName(m_encryptionSettings.authorityFile).constData());
+    if (withClientCertificate) {
+        cred->x509Credential.x509ClientCertFile = strdup(QFile::encodeName(certificate).constData());
+        cred->x509Credential.x509ClientKeyFile = strdup(QFile::encodeName(key).constData());
+    }
+    return cred;
+}
+
 void VncClientThread::outputHandler(const char *format, va_list args)
 {
     auto message = QString::vasprintf(format, args);
@@ -475,14 +566,36 @@ void VncClientThread::outputHandler(const char *format, va_list args)
 
     // Also matches "Unknown VeNCrypt authentication scheme from VNC server".
     if (message.contains(QLatin1String("authentication scheme from VNC server"))) {
-        setPendingFailure(FailureReason::UnsupportedAuthenticationType, message);
+        // Only VeNCrypt is accepted when encryption is required
+        const bool notOffered = m_encryptionSettings.required && message.startsWith(QLatin1String("Unknown authentication scheme"));
+        setPendingFailure(notOffered ? FailureReason::EncryptionNotOffered : FailureReason::UnsupportedAuthenticationType, message);
+    }
+
+    // The first message may be followed by a more precise one.
+    if (message.contains(QLatin1String("The certificate is not trusted")) || message.contains(QLatin1String("The certificate hasn't got a known issuer"))) {
+        setPendingFailure(FailureReason::UnknownCertificate, message);
+    } else if (message.contains(QLatin1String("The certificate has expired"))) {
+        setPendingFailure(FailureReason::ExpiredCertificate, message);
+    } else if (message.contains(QLatin1String("The certificate is not yet activated"))) {
+        setPendingFailure(FailureReason::CertificateNotYetValid, message);
+    } else if (message.contains(QLatin1String("The certificate's owner does not match hostname"))) {
+        setPendingFailure(FailureReason::WrongCertificateName, message);
+    } else if (message.contains(QLatin1String("Cannot load CA credentials"))) {
+        setPendingFailure(FailureReason::AuthorityUnreadable, m_encryptionSettings.authorityFile + QLatin1String(": ") + message);
+    } else if (message.contains(QLatin1String("TLS handshake failed"))) {
+        if (!isFailureSet()) {
+            setPendingFailure(FailureReason::EncryptionFailed, message);
+        }
+    } else if (message.contains(QLatin1String("Error reading from TLS")) && message.contains(QLatin1String("alert"))) {
+        // With TLS 1.3, the server refuses the client certificate after the handshake
+        setPendingFailure(FailureReason::EncryptionFailed, message);
     }
 
     if (message.contains(QLatin1String("VNC server closed connection"))) {
         setPendingFailure(FailureReason::ServerClosedConnection, message);
     }
 
-    if (message.contains(QLatin1String("read ("))) {
+    if (message.contains(QLatin1String("read (")) && !isFailureSet()) { // Follows TLS errors, without saying more
         setPendingFailure(FailureReason::ConnectionInterrupted, message);
     }
 
@@ -510,6 +623,12 @@ void VncClientThread::setPendingFailure(FailureReason reason, const QString &det
     m_pendingFailure = reason;
     m_pendingFailureDetails = details;
     m_failureSet = true;
+}
+
+bool VncClientThread::isFailureSet()
+{
+    std::scoped_lock locker(m_failureMutex);
+    return m_failureSet;
 }
 
 void VncClientThread::checkOutputErrorMessage()
@@ -586,6 +705,11 @@ void VncClientThread::updateQualitySettings(const VncQualitySettings &settings)
     if (isRunning()) {
         m_eventQueue.push_back(std::make_unique<UpdateQualityEvent>(settings));
     }
+}
+
+void VncClientThread::setEncryptionSettings(const EncryptionSettings &settings)
+{
+    m_encryptionSettings = settings;
 }
 
 void VncClientThread::setColorDepth(ColorDepth colorDepth)
@@ -812,6 +936,10 @@ bool VncClientThread::clientCreate()
 #endif
     cl->GotCursorShape = cursorShapeHandlerStatic;
     rfbClientSetClientData(cl, nullptr, this);
+    if (m_encryptionSettings.required) {
+        const uint32_t schemes[] = {rfbVeNCrypt};
+        SetClientAuthSchemes(cl, schemes, 1);
+    }
 
     QString host;
     int port = 0;

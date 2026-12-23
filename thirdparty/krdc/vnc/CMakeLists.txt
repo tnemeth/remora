@@ -5,6 +5,7 @@ target_sources(krdc_vncplugin PRIVATE
     vnchostsettingsdialog.cpp
     vnchostsettings.cpp
     vncclientthread.cpp
+    vncclientcertificate.cpp
     vncviewfactory.cpp
     vncview.cpp
 )
@@ -27,6 +28,7 @@ target_link_libraries(krdc_vncplugin
     KF6::XmlGui
     Qt::Gui
     PkgConfig::VNCCLIENT
+    OpenSSL::Crypto
     krdccore
 )
 

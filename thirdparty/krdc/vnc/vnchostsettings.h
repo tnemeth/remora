@@ -41,6 +41,27 @@ public:
 
     int scrollMultiplier() const;
     void setScrollMultiplier(int multiplier);
+
+    /** Whether to refuse sessions that are not encrypted with a server certificate. */
+    bool requireEncryption() const;
+    void setRequireEncryption(bool required);
+
+    /** How to check the server certificate, whenever there is one. Same values as for RDP. */
+    enum class ServerVerification {
+        RefuseIfUnknown = 1,
+        ChosenAuthorityOnly = 2, // Ignores the authorities of the system
+    };
+    ServerVerification serverVerification() const;
+    void setServerVerification(ServerVerification value);
+
+    QString certificateAuthority() const;
+    void setCertificateAuthority(const QString &file);
+
+    /** Shown to servers that ask for one. The key may be in the same file, then clientKey() is empty. */
+    QString clientCertificate() const;
+    void setClientCertificate(const QString &file);
+    QString clientKey() const;
+    void setClientKey(const QString &file);
 };
 
 /**

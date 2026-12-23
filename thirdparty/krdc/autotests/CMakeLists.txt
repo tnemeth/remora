@@ -100,4 +100,11 @@ if(WITH_VNC)
         target_compile_definitions(vnctest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")
         add_dependencies(vnctest krdc_vncplugin)
     endif()
+
+    # Remora: encryption with certificates, which libvncserver does not offer
+    krdc_add_test(vncencryptiontest fakevencryptserver.cpp testcertificates.cpp)
+    kde_target_enable_exceptions(vncencryptiontest PRIVATE)
+    target_link_libraries(vncencryptiontest Qt::Network OpenSSL::SSL OpenSSL::Crypto Threads::Threads)
+    target_compile_definitions(vncencryptiontest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")
+    add_dependencies(vncencryptiontest krdc_vncplugin)
 endif()

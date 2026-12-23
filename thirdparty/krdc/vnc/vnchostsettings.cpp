@@ -119,3 +119,54 @@ void VncHostSettings::setScrollMultiplier(int multiplier)
 {
     m_configGroup.writeEntry(scroll_multiplier_config_key, qBound(scroll_multiplier_min, multiplier, scroll_multiplier_max));
 }
+
+bool VncHostSettings::requireEncryption() const
+{
+    return m_configGroup.readEntry("requireEncryption", false);
+}
+
+void VncHostSettings::setRequireEncryption(bool required)
+{
+    m_configGroup.writeEntry("requireEncryption", required);
+}
+
+VncHostSettings::ServerVerification VncHostSettings::serverVerification() const
+{
+    const int value = m_configGroup.readEntry("serverVerification", int(ServerVerification::RefuseIfUnknown));
+    return value == int(ServerVerification::ChosenAuthorityOnly) ? ServerVerification::ChosenAuthorityOnly : ServerVerification::RefuseIfUnknown;
+}
+
+void VncHostSettings::setServerVerification(ServerVerification value)
+{
+    m_configGroup.writeEntry("serverVerification", int(value));
+}
+
+QString VncHostSettings::certificateAuthority() const
+{
+    return m_configGroup.readEntry("certificateAuthority", QString());
+}
+
+void VncHostSettings::setCertificateAuthority(const QString &file)
+{
+    m_configGroup.writeEntry("certificateAuthority", file);
+}
+
+QString VncHostSettings::clientCertificate() const
+{
+    return m_configGroup.readEntry("clientCertificate", QString());
+}
+
+void VncHostSettings::setClientCertificate(const QString &file)
+{
+    m_configGroup.writeEntry("clientCertificate", file);
+}
+
+QString VncHostSettings::clientKey() const
+{
+    return m_configGroup.readEntry("clientKey", QString());
+}
+
+void VncHostSettings::setClientKey(const QString &file)
+{
+    m_configGroup.writeEntry("clientKey", file);
+}

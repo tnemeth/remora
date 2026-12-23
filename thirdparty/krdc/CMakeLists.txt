@@ -82,6 +82,7 @@ if (BUILD_TESTING)
         rdpkeyboardtest
         sshtunneltest
         typetexttest
+        vncencryptiontest
         vnctest
     )
         if (NOT TARGET ${test})
