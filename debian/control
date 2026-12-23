@@ -1,0 +1,34 @@
+Source: remora
+Section: net
+Priority: optional
+Maintainer: Thomas Nemeth <tnemeth@free.fr>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ extra-cmake-modules (>= 6.25~),
+ gettext,
+ libkf6colorscheme-dev (>= 6.25~),
+ libkf6configwidgets-dev (>= 6.25~),
+ libkf6coreaddons-dev (>= 6.25~),
+ libkf6crash-dev (>= 6.25~),
+ libkf6i18n-dev (>= 6.25~),
+ libkf6iconthemes-dev (>= 6.25~),
+ libkf6widgetsaddons-dev (>= 6.25~),
+ libkf6xmlgui-dev (>= 6.25~),
+ ninja-build,
+ qt6-base-dev (>= 6.6~),
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: remora
+Architecture: amd64
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ breeze-icon-theme,
+Description: remote desktop manager for RDP and VNC
+ Remora keeps a list of remote machines, with their settings, and opens each
+ session in its own window. It is made for KDE Plasma.
+ .
+ This early version only shows an empty main window.
