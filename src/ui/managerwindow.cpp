@@ -292,7 +292,7 @@ void ManagerWindow::newMachine()
 {
     Machine machine;
     machine.group = m_list->currentGroup();
-    auto *dialog = new MachineDialog(machine, m_store->groups(), this);
+    auto *dialog = new MachineDialog(machine, m_store->groups(), otherNames(QString()), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
         m_list->select(m_store->add(dialog->machine()));
@@ -306,7 +306,7 @@ void ManagerWindow::configureMachine()
     if (!machine) {
         return;
     }
-    auto *dialog = new MachineDialog(*machine, m_store->groups(), this);
+    auto *dialog = new MachineDialog(*machine, m_store->groups(), otherNames(machine->id), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
         m_store->update(dialog->machine());
@@ -316,9 +316,16 @@ void ManagerWindow::configureMachine()
 
 void ManagerWindow::duplicateMachine()
 {
-    if (const auto machine = m_store->machine(m_list->currentId())) {
-        m_list->select(m_store->duplicate(machine->id, i18nc("@item name of a duplicated machine", "%1 (copy)", machine->name)));
+    const auto machine = m_store->machine(m_list->currentId());
+    if (!machine) {
+        return;
     }
+    const QStringList taken = otherNames(QString());
+    QString name = i18nc("@item name of a duplicated machine", "%1 (copy)", machine->name);
+    for (int copy = 2; taken.contains(name, Qt::CaseInsensitive); ++copy) {
+        name = i18nc("@item name of a duplicated machine, %2 is a number from 2", "%1 (copy %2)", machine->name, copy);
+    }
+    m_list->select(m_store->duplicate(machine->id, name));
 }
 
 void ManagerWindow::removeMachine()
@@ -450,6 +457,18 @@ void ManagerWindow::quickConnect()
         }
     });
     dialog->open();
+}
+
+QStringList ManagerWindow::otherNames(const QString &id) const
+{
+    QStringList names;
+    const QList<Machine> machines = m_store->machines();
+    for (const Machine &machine : machines) {
+        if (machine.id != id) {
+            names.append(machine.name);
+        }
+    }
+    return names;
 }
 
 RemoteViewFactory *ManagerWindow::factoryFor(const QUrl &url) const

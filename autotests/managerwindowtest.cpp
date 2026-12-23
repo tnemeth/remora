@@ -283,6 +283,51 @@ private Q_SLOTS:
         QVERIFY(ok->isEnabled());
     }
 
+    void refusesANameAlreadyTaken()
+    {
+        MachineDialog dialog(example(QStringLiteral("Server")), QStringList{}, {QStringLiteral("Desktop")});
+        const auto *problems = dialog.findChild<KMessageWidget *>(QStringLiteral("problems"));
+        const QPushButton *ok = dialog.button(QDialogButtonBox::Ok);
+        QVERIFY(ok->isEnabled());
+
+        field(&dialog, "name")->setText(QStringLiteral(" desktop "));
+        QVERIFY(!ok->isEnabled());
+        QVERIFY(!problems->text().isEmpty());
+        QVERIFY(!problems->text().startsWith(QStringLiteral("•"))); // Only one message
+
+        field(&dialog, "name")->setText(QStringLiteral("Desktop 2"));
+        QVERIFY(ok->isEnabled());
+        QVERIFY(problems->text().isEmpty());
+    }
+
+    void configuresWithoutChangingTheName()
+    {
+        addMachines({QStringLiteral("A"), QStringLiteral("B")});
+        ManagerWindow window(openConfig());
+        trigger(window, "configure_machine");
+        const auto *dialog = window.findChild<MachineDialog *>();
+        QVERIFY(dialog);
+        const QPushButton *ok = dialog->button(QDialogButtonBox::Ok);
+        QVERIFY(ok->isEnabled()); // Its own name is not taken
+        field(dialog, "name")->setText(QStringLiteral("B"));
+        QVERIFY(!ok->isEnabled());
+    }
+
+    void namesEachCopyDifferently()
+    {
+        addMachines({QStringLiteral("A")});
+        ManagerWindow window(openConfig());
+        auto *list = window.findChild<MachineList *>();
+        const QString id = list->currentId();
+        trigger(window, "duplicate_machine");
+        list->select(id);
+        trigger(window, "duplicate_machine");
+
+        QStringList result = names(window.findChild<MachineModel *>());
+        result.sort();
+        QCOMPARE(result, QStringList({QStringLiteral("A"), QStringLiteral("A (copy 2)"), QStringLiteral("A (copy)")}));
+    }
+
     void editsThePort()
     {
         Machine machine = example(QStringLiteral("Server"));

@@ -53,6 +53,8 @@ private:
     void quickConnect();
     void forgetPasswords();
 
+    /** The names of all the machines but one. */
+    QStringList otherNames(const QString &id) const;
     RemoteViewFactory *factoryFor(const QUrl &url) const;
     /** Null if no plugin supports the address. */
     SessionWindow *createSession(const QUrl &url, const KConfigGroup &settings) const;

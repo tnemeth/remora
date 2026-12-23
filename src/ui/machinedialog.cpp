@@ -20,9 +20,10 @@
 
 #include <algorithm>
 
-MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, QWidget *parent)
+MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, const QStringList &takenNames, QWidget *parent)
     : KPageDialog(parent)
     , m_id(machine.id)
+    , m_takenNames(takenNames)
 {
     setWindowTitle(machine.name.isEmpty() ? i18nc("@title:window", "New Machine") : i18nc("@title:window %1 is a machine", "%1 – Settings", machine.name));
     setFaceType(KPageDialog::Auto); // A list of pages, once there are several
@@ -172,6 +173,10 @@ void MachineDialog::updateProblems()
     if (problems.testFlag(Machine::NameMissing) && m_name->isModified()) {
         messages.append(i18nc("@info", "Give this machine a name."));
     }
+    const bool nameTaken = m_takenNames.contains(m_name->text().trimmed(), Qt::CaseInsensitive);
+    if (nameTaken) {
+        messages.append(i18nc("@info", "Another machine already has this name."));
+    }
     if (problems.testFlag(Machine::AddressInvalid) && m_address->isModified()) {
         messages.append(m_address->text().trimmed().isEmpty()
                             ? i18nc("@info", "Enter the address of the server.")
@@ -187,7 +192,7 @@ void MachineDialog::updateProblems()
     }
     m_problems->setText(messages.join(QLatin1Char('\n')));
     m_problems->setVisible(!messages.isEmpty());
-    button(QDialogButtonBox::Ok)->setEnabled(!problems);
+    button(QDialogButtonBox::Ok)->setEnabled(!problems && !nameTaken);
 }
 
 void MachineDialog::updateDefaultPort()

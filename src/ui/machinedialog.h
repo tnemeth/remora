@@ -19,8 +19,11 @@ class MachineDialog : public KPageDialog
     Q_OBJECT
 
 public:
-    /** @p groups are those to choose from. The user can also type a new one. */
-    MachineDialog(const Machine &machine, const QStringList &groups, QWidget *parent = nullptr);
+    /**
+     * @p groups are those to choose from. The user can also type a new one.
+     * @p takenNames are the names of the other machines, which this one cannot have.
+     */
+    MachineDialog(const Machine &machine, const QStringList &groups, const QStringList &takenNames = {}, QWidget *parent = nullptr);
 
     /** The machine as edited, with its original id. */
     Machine machine() const;
@@ -32,6 +35,7 @@ private:
     void updateDefaultPort();
 
     const QString m_id;
+    const QStringList m_takenNames;
     QLineEdit *m_uri = nullptr;
     QLineEdit *m_name = nullptr;
     QComboBox *m_group = nullptr;
