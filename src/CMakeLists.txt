@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+add_library(remora_ui STATIC
+    ui/managerwindow.cpp
+    ui/managerwindow.h
+)
+target_include_directories(remora_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(remora_ui PUBLIC
+    Qt6::Widgets
+    KF6::ConfigWidgets
+    KF6::I18n
+    KF6::XmlGui
+)
+# KDE Frameworks 6 still looks for this prefix
+qt_add_resources(remora_ui "remora_ui_resources"
+    PREFIX "/kxmlgui5/remora"
+    BASE ui
+    FILES ui/remoraui.rc
+)
+
+add_executable(remora app/main.cpp)
+target_compile_definitions(remora PRIVATE REMORA_VERSION="${PROJECT_VERSION}")
+target_link_libraries(remora PRIVATE
+    remora_ui
+    KF6::ColorScheme
+    KF6::CoreAddons
+    KF6::Crash
+    KF6::IconThemes
+)
+install(TARGETS remora ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
