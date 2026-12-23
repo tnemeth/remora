@@ -14,6 +14,7 @@
 #include "ui/managerwindow.h"
 #include "ui/quickconnectdialog.h"
 #include "ui/securityform.h"
+#include "ui/sharesform.h"
 
 #include <KAboutData>
 #include <KActionCollection>
@@ -695,6 +696,57 @@ private Q_SLOTS:
         }
     }
 
+    void savesTheShares()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        SharesForm form;
+        auto *clipboard = form.findChild<QCheckBox *>(QStringLiteral("clipboard"));
+        auto *blockPasswords = form.findChild<QCheckBox *>(QStringLiteral("blockPasswords"));
+        auto *folder = form.findChild<QComboBox *>(QStringLiteral("sharedFolder"));
+        auto *sound = form.findChild<QComboBox *>(QStringLiteral("sound"));
+        QVERIFY(clipboard && blockPasswords && folder && sound);
+        QVERIFY(folder->findData(QStringLiteral("DynamicDrives")) >= 0); // The removable drives
+        for (const bool rdp : {true, false}) {
+            form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
+            QCOMPARE(folder->isVisibleTo(&form), rdp);
+            QCOMPARE(sound->isVisibleTo(&form), rdp);
+            QCOMPARE(blockPasswords->isVisibleTo(&form), !rdp);
+            form.save(group);
+            QVERIFY(group.keyList().isEmpty()); // Only defaults
+        }
+
+        const QString path = QStringLiteral("/srv/a folder");
+        QVERIFY(folder->setProperty("folder", path));
+        sound->setCurrentIndex(sound->findData(2)); // None
+        blockPasswords->setChecked(true);
+        clipboard->setChecked(false);
+        QVERIFY(!blockPasswords->isEnabled());
+        const QMap<QString, QString> expectedVnc{
+            {QStringLiteral("clipboardSharing"), QStringLiteral("false")},
+            {QStringLiteral("dont_copy_passwords"), QStringLiteral("true")},
+        };
+        const QMap<QString, QString> expectedRdp{
+            {QStringLiteral("clipboardSharing"), QStringLiteral("false")},
+            {QStringLiteral("shareMedia"), path},
+            {QStringLiteral("sound"), QStringLiteral("2")},
+        };
+        for (const bool rdp : {false, true}) {
+            const QString protocol = rdp ? QStringLiteral("rdp") : QStringLiteral("vnc");
+            const auto &expected = rdp ? expectedRdp : expectedVnc;
+            form.setProtocol(protocol);
+            form.save(group); // Also removes the settings of the other protocol
+            QCOMPARE(group.entryMap(), expected);
+
+            SharesForm loaded;
+            loaded.setProtocol(protocol);
+            loaded.load(group);
+            KConfigGroup copy = config.group(QStringLiteral("copy"));
+            loaded.save(copy);
+            QCOMPARE(copy.entryMap(), expected);
+        }
+    }
+
     void savesAllPages()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -702,6 +754,7 @@ private Q_SLOTS:
         group.writeEntry("resolution", 4);
         group.writeEntry("keyboardLayout", 12);
         group.writeEntry("viewOnly", true);
+        group.writeEntry("sound", 2);
         const QMap<QString, QString> expected = group.entryMap();
 
         MachineDialog dialog(example(QStringLiteral("Server")), QStringList{});

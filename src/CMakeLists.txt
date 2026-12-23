@@ -38,11 +38,18 @@ add_library(remora_ui STATIC
     ui/securityform.h
     ui/sessionwindow.cpp
     ui/sessionwindow.h
+    ui/sharesform.cpp
+    ui/sharesform.h
     # Also part of the plugins, which the window cannot link to
     ${PROJECT_SOURCE_DIR}/thirdparty/krdc/rdp/rdpkeyboard.cpp
+    ${PROJECT_SOURCE_DIR}/thirdparty/krdc/rdp/sharedfolderfield.cpp
     ${PROJECT_SOURCE_DIR}/thirdparty/krdc/vnc/vncclientcertificate.cpp
 )
-target_compile_definitions(remora_ui PRIVATE TRANSLATION_DOMAIN="remora")
+target_compile_definitions(remora_ui PRIVATE
+    TRANSLATION_DOMAIN="remora"
+    # The RDP plugin can share removable drives, so offer them
+    HAVE_RDPDR_HOTPLUG
+)
 target_include_directories(remora_ui
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
     PRIVATE

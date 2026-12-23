@@ -16,6 +16,7 @@ class ProblemList;
 class QComboBox;
 class QLineEdit;
 class SecurityForm;
+class SharesForm;
 
 /** Edits a machine. The caller saves it once the dialog is accepted. */
 class MachineDialog : public KPageDialog
@@ -54,5 +55,6 @@ private:
     ProblemList *m_problems = nullptr;
     DisplayForm *m_display = nullptr;
     InputForm *m_input = nullptr;
+    SharesForm *m_shares = nullptr;
     SecurityForm *m_security = nullptr;
 };

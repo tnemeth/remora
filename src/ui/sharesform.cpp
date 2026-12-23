@@ -1,0 +1,107 @@
+/*
+    SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#include "sharesform.h"
+
+#include "sharedfolderfield.h"
+
+#include <KConfigGroup>
+#include <KLocalizedString>
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QFormLayout>
+
+#include <algorithm>
+
+// "sound", as the RDP plugin reads it. The window cannot link to the plugin.
+static constexpr int SoundHere = 0; // Default
+static constexpr int SoundThere = 1;
+static constexpr int NoSound = 2;
+
+SharesForm::SharesForm(QWidget *parent)
+    : QWidget(parent)
+{
+    m_clipboard = new QCheckBox(i18nc("@option:check", "Share the clipboard"), this);
+    m_clipboard->setObjectName(QStringLiteral("clipboard"));
+    m_clipboard->setChecked(true);
+    m_clipboard->setToolTip(i18nc("@info:tooltip", "What you copy on one side can be pasted on the other. View only sessions never share it."));
+
+    m_blockPasswords = new QCheckBox(i18nc("@option:check", "Except passwords from password managers"), this);
+    m_blockPasswords->setObjectName(QStringLiteral("blockPasswords"));
+    m_blockPasswords->setToolTip(i18nc("@info:tooltip", "Only works with the password managers that mark what they copy, such as KeePassXC."));
+
+    m_folder = new SharedFolderField(this);
+    m_folder->setObjectName(QStringLiteral("sharedFolder"));
+    m_folder->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    // A long path must not widen the window
+    m_folder->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_folder->setMinimumContentsLength(25);
+    m_folder->setToolTip(i18nc("@info:tooltip", "The remote desktop can read and change the files of this folder."));
+
+    m_sound = new QComboBox(this);
+    m_sound->setObjectName(QStringLiteral("sound"));
+    m_sound->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    m_sound->addItem(i18nc("@item:inlistbox sound", "On this computer"), SoundHere);
+    m_sound->addItem(i18nc("@item:inlistbox sound", "On the remote computer"), SoundThere);
+    m_sound->addItem(i18nc("@item:inlistbox sound", "None"), NoSound);
+    m_sound->setToolTip(i18nc("@info:tooltip", "Where the sound of the remote desktop is played. \"On this computer\" also lets the remote desktop use your microphone."));
+
+    m_layout = new QFormLayout(this);
+    m_layout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
+    m_layout->addRow(i18nc("@label", "Clipboard:"), m_clipboard);
+    m_layout->addRow(QString(), m_blockPasswords);
+    m_layout->addRow(i18nc("@label:listbox", "Shared folder:"), m_folder);
+    m_layout->addRow(i18nc("@label:listbox", "Sound:"), m_sound);
+
+    m_blockPasswords->setEnabled(m_clipboard->isChecked());
+    connect(m_clipboard, &QCheckBox::toggled, m_blockPasswords, &QWidget::setEnabled);
+    setProtocol(QStringLiteral("rdp"));
+}
+
+void SharesForm::setProtocol(const QString &protocol)
+{
+    m_protocol = protocol;
+    m_layout->setRowVisible(m_blockPasswords, !isRdp());
+    m_layout->setRowVisible(m_folder, isRdp());
+    m_layout->setRowVisible(m_sound, isRdp());
+}
+
+void SharesForm::load(const KConfigGroup &group)
+{
+    m_clipboard->setChecked(group.readEntry("clipboardSharing", true));
+    m_blockPasswords->setChecked(group.readEntry("dont_copy_passwords", false));
+    m_folder->setFolder(group.readEntry("shareMedia", QString()));
+    m_sound->setCurrentIndex(std::max(0, m_sound->findData(group.readEntry("sound", SoundHere))));
+}
+
+void SharesForm::save(KConfigGroup &group) const
+{
+    for (const char *key : {"clipboardSharing", "dont_copy_passwords", "shareMedia", "sound"}) {
+        group.deleteEntry(key);
+    }
+
+    if (!m_clipboard->isChecked()) {
+        group.writeEntry("clipboardSharing", false);
+    }
+    if (!isRdp()) {
+        // Kept without the clipboard, so that sharing it again does not send passwords
+        if (m_blockPasswords->isChecked()) {
+            group.writeEntry("dont_copy_passwords", true);
+        }
+        return;
+    }
+    if (const QString folder = m_folder->folder(); !folder.isEmpty()) {
+        group.writeEntry("shareMedia", folder);
+    }
+    if (const int sound = m_sound->currentData().toInt(); sound != SoundHere) {
+        group.writeEntry("sound", sound);
+    }
+}
+
+bool SharesForm::isRdp() const
+{
+    return m_protocol == QLatin1String("rdp");
+}

@@ -10,6 +10,7 @@
 #include "problemlist.h"
 #include "quickconnectdialog.h"
 #include "securityform.h"
+#include "sharesform.h"
 
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -40,6 +41,9 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     m_input = new InputForm(this);
     KPageWidgetItem *input = addPage(m_input, i18nc("@title:tab", "Keyboard and Mouse"));
     input->setIcon(QIcon::fromTheme(QStringLiteral("input-keyboard")));
+    m_shares = new SharesForm(this);
+    KPageWidgetItem *shares = addPage(m_shares, i18nc("@title:tab", "Shares"));
+    shares->setIcon(QIcon::fromTheme(QStringLiteral("folder-network")));
     m_security = new SecurityForm(this);
     KPageWidgetItem *security = addPage(m_security, i18nc("@title:tab", "Security"));
     security->setIcon(QIcon::fromTheme(QStringLiteral("security-high")));
@@ -83,6 +87,7 @@ void MachineDialog::loadSettings(const KConfigGroup &settings)
 {
     m_display->load(settings);
     m_input->load(settings);
+    m_shares->load(settings);
     m_security->load(settings);
 }
 
@@ -90,6 +95,7 @@ void MachineDialog::saveSettings(KConfigGroup &settings) const
 {
     m_display->save(settings);
     m_input->save(settings);
+    m_shares->save(settings);
     m_security->save(settings);
 }
 
@@ -208,6 +214,7 @@ void MachineDialog::updateProtocol()
     const QString protocol = m_protocol->currentData().toString();
     m_display->setProtocol(protocol);
     m_input->setProtocol(protocol);
+    m_shares->setProtocol(protocol);
     m_security->setProtocol(protocol);
     const int port = Machine::defaultPort(protocol);
     m_port->setPlaceholderText(i18nc("@info:placeholder %1 is a port number", "Default (%1)", QString::number(port)));
