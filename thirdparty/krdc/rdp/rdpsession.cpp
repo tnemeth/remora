@@ -756,10 +756,10 @@ bool RdpSession::setTunnelSettings(rdpContext *context)
 
 static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &preferences)
 {
-    const auto proxyHostAddress = QUrl::fromUserInput(preferences.proxyHost());
-    if (!preferences.useProxy() || proxyHostAddress.isEmpty()) {
+    if (!preferences.useProxy()) {
         return true;
     }
+    const auto proxyHostAddress = RdpHostSettings::parseServerAddress(preferences.proxyHost());
 
     UINT32 proxyType = PROXY_TYPE_NONE;
     int defaultPort = 8080;
@@ -781,10 +781,10 @@ static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &prefe
 
 static bool setGatewaySettings(rdpSettings *settings, const RdpHostSettings &preferences, const QString &password)
 {
-    const auto gatewayServerAddress = QUrl::fromUserInput(preferences.gatewayServer());
-    if (!preferences.useGateway() || gatewayServerAddress.isEmpty()) {
+    if (!preferences.useGateway()) {
         return true;
     }
+    const auto gatewayServerAddress = RdpHostSettings::parseServerAddress(preferences.gatewayServer());
 
     QString gatewayUser = preferences.gatewayUsername();
     QString gatewayDomain = preferences.gatewayDomain();

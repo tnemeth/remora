@@ -63,6 +63,8 @@ private Q_SLOTS:
     void connectWithoutTls();
     void wrongPassword();
     void serverNotRunning();
+    void invalidServerAddress_data();
+    void invalidServerAddress();
     void closedDuringSetup();
     void disconnectedByServer_data();
     void disconnectedByServer();
@@ -102,6 +104,9 @@ void RdpConnectionTest::init()
     group.deleteEntry("requireEncryption");
     group.deleteEntry("serverVerification");
     group.deleteEntry("certificateAuthority");
+    for (const char *key : {"useGateway", "gatewayServer", "useProxy", "proxyHost"}) {
+        group.deleteEntry(key);
+    }
 }
 
 void RdpConnectionTest::cleanup()
@@ -398,6 +403,38 @@ void RdpConnectionTest::serverNotRunning()
 
     QCOMPARE(error.stage, ConnectionError::Stage::Network);
     QVERIFY(error.transient);
+}
+
+void RdpConnectionTest::invalidServerAddress_data()
+{
+    QTest::addColumn<QString>("option");
+    QTest::addColumn<QString>("addressKey");
+    QTest::addColumn<QString>("address");
+
+    for (const QString &address : {QStringLiteral("server:99999"), QString()}) {
+        const char *problem = address.isEmpty() ? "missing" : "invalid";
+        QTest::addRow("gateway, %s", problem) << QStringLiteral("useGateway") << QStringLiteral("gatewayServer") << address;
+        QTest::addRow("proxy, %s", problem) << QStringLiteral("useProxy") << QStringLiteral("proxyHost") << address;
+    }
+}
+
+// Connecting directly instead would send the login around the gateway or proxy
+void RdpConnectionTest::invalidServerAddress()
+{
+    QFETCH(const QString, option);
+    QFETCH(const QString, addressKey);
+    QFETCH(const QString, address);
+    KConfigGroup group = m_config.group(QStringLiteral("host"));
+    group.writeEntry(option, true);
+    group.writeEntry(addressKey, address);
+    const QSignalSpy connections(m_server.get(), &QTcpServer::newConnection);
+    createView();
+
+    const ConnectionError error = failToConnect();
+
+    QVERIFY(!error.message.isEmpty());
+    QVERIFY(error.message.contains(address));
+    QVERIFY(connections.isEmpty());
 }
 
 void RdpConnectionTest::closedDuringSetup()

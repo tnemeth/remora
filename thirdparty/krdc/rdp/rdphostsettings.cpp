@@ -315,6 +315,12 @@ void RdpHostSettings::setProxyHost(const QString &value)
     m_configGroup.writeEntry("proxyHost", value);
 }
 
+QUrl RdpHostSettings::parseServerAddress(const QString &address)
+{
+    const QUrl url = QUrl::fromUserInput(address);
+    return url.host().isEmpty() || url.port() == 0 ? QUrl() : url;
+}
+
 // Gateway settings
 bool RdpHostSettings::useGateway() const
 {

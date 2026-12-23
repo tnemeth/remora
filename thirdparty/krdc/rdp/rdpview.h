@@ -125,6 +125,7 @@ private:
     void readOutputScaleFactors();
     void readGatewayPassword();
     void startSession();
+    void refuseServerAddress(const QString &message);
     void askForLogin(bool savedPasswordRejected = false);
     void confirmCertificate(const QString &title, const QString &question, const QString &details);
     void cancelConnection();

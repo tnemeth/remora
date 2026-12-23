@@ -138,6 +138,12 @@ public:
     QString proxyHost() const;
     void setProxyHost(const QString &value);
 
+    /**
+     * Parses the address of a gateway or proxy server. Returns an empty URL if it can't be used, as
+     * FreeRDP connects directly if the host name is missing.
+     */
+    static QUrl parseServerAddress(const QString &address);
+
     // Gateway settings
     bool useGateway() const;
     void setUseGateway(bool value);

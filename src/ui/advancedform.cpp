@@ -94,10 +94,11 @@ static void saveUnlessEmpty(KConfigGroup &group, const char *key, const QLineEdi
     }
 }
 
-/** Reads the address as the engine does, which ignores a server that it cannot read. */
+/** Reads the address as the engine does, which refuses to connect if it cannot use it. */
 static bool isServer(const QString &text)
 {
-    return !QUrl::fromUserInput(text.trimmed()).host().isEmpty();
+    const QUrl url = QUrl::fromUserInput(text.trimmed());
+    return !url.host().isEmpty() && url.port() != 0;
 }
 
 AdvancedForm::AdvancedForm(QWidget *parent)
@@ -418,7 +419,6 @@ void AdvancedForm::updateProblems()
     const bool gateway = isRdp() && m_gateway->isChecked();
     const bool proxy = isRdp() && m_proxy->isChecked();
     QStringList errors;
-    // The engine would connect directly, without a word
     if (gateway && !isServer(m_gatewayServer->text())) {
         errors.append(i18nc("@info", "Enter the address of the gateway, such as gateway.example.org or gateway.example.org:443."));
     }

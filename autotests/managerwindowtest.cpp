@@ -1655,8 +1655,10 @@ private Q_SLOTS:
 
         gateway->setChecked(true);
         QVERIFY(problems->isVisibleTo(&form)); // No server
-        server->setText(QStringLiteral("gateway:99999"));
-        QVERIFY(problems->isVisibleTo(&form));
+        for (const QString &invalid : {QStringLiteral("gateway:99999"), QStringLiteral("gateway:0")}) {
+            server->setText(invalid);
+            QVERIFY(problems->isVisibleTo(&form));
+        }
         server->setText(QStringLiteral("gateway:4443"));
         QVERIFY(!problems->isVisibleTo(&form));
 
