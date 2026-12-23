@@ -5,6 +5,7 @@
 
 #include "machinedialog.h"
 
+#include "displayform.h"
 #include "problemlist.h"
 #include "quickconnectdialog.h"
 #include "securityform.h"
@@ -32,6 +33,9 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
 
     KPageWidgetItem *general = addPage(createGeneralPage(groups), i18nc("@title:tab", "General"));
     general->setIcon(QIcon::fromTheme(QStringLiteral("computer")));
+    m_display = new DisplayForm(this);
+    KPageWidgetItem *display = addPage(m_display, i18nc("@title:tab", "Display"));
+    display->setIcon(QIcon::fromTheme(QStringLiteral("video-display")));
     m_security = new SecurityForm(this);
     KPageWidgetItem *security = addPage(m_security, i18nc("@title:tab", "Security"));
     security->setIcon(QIcon::fromTheme(QStringLiteral("security-high")));
@@ -73,11 +77,13 @@ Machine MachineDialog::machine() const
 
 void MachineDialog::loadSettings(const KConfigGroup &settings)
 {
+    m_display->load(settings);
     m_security->load(settings);
 }
 
 void MachineDialog::saveSettings(KConfigGroup &settings) const
 {
+    m_display->save(settings);
     m_security->save(settings);
 }
 
@@ -194,6 +200,7 @@ void MachineDialog::updateProblems()
 void MachineDialog::updateProtocol()
 {
     const QString protocol = m_protocol->currentData().toString();
+    m_display->setProtocol(protocol);
     m_security->setProtocol(protocol);
     const int port = Machine::defaultPort(protocol);
     m_port->setPlaceholderText(i18nc("@info:placeholder %1 is a port number", "Default (%1)", QString::number(port)));

@@ -5,6 +5,7 @@
 
 #include "savedpasswords.h"
 #include "testcertificates.h"
+#include "ui/displayform.h"
 #include "ui/machinedetails.h"
 #include "ui/machinedialog.h"
 #include "ui/machinelist.h"
@@ -31,6 +32,7 @@
 #include <QMimeData>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QSpinBox>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -551,6 +553,101 @@ private Q_SLOTS:
         QFETCH(const QString, address);
         QFETCH(const QString, expected);
         QCOMPARE(QuickConnectDialog::parseAddress(address), QUrl(expected));
+    }
+
+    void displayFollowsTheProtocol()
+    {
+        DisplayForm form;
+        auto *resolution = form.findChild<QComboBox *>(QStringLiteral("resolution"));
+        const auto *quality = form.findChild<QComboBox *>(QStringLiteral("quality"));
+        const auto *scale = form.findChild<QCheckBox *>(QStringLiteral("scale"));
+        const auto *width = form.findChild<QSpinBox *>(QStringLiteral("width"));
+        QVERIFY(resolution && quality && scale && width);
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+
+        for (const bool rdp : {true, false}) {
+            form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
+            QCOMPARE(resolution->isVisibleTo(&form), rdp);
+            QCOMPARE(quality->isVisibleTo(&form), !rdp);
+            QCOMPARE(scale->isChecked(), rdp);
+            form.save(group);
+            QVERIFY(group.keyList().isEmpty()); // Only defaults
+        }
+
+        QVERIFY(!width->isEnabled());
+        resolution->setCurrentIndex(resolution->findData(5)); // Custom
+        QVERIFY(width->isEnabled());
+    }
+
+    void savesTheDisplayOfRdp()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        DisplayForm form;
+        form.setProtocol(QStringLiteral("rdp"));
+        const auto choose = [&form](const char *name, int value) {
+            auto *choice = form.findChild<QComboBox *>(QLatin1String(name));
+            choice->setCurrentIndex(choice->findData(value));
+        };
+        choose("resolution", 5);
+        form.findChild<QSpinBox *>(QStringLiteral("width"))->setValue(1000);
+        form.findChild<QSpinBox *>(QStringLiteral("height"))->setValue(700);
+        choose("rdpColors", 3);
+        choose("desktopScale", 2);
+        form.findChild<QSpinBox *>(QStringLiteral("customDesktopScale"))->setValue(150);
+        form.findChild<QCheckBox *>(QStringLiteral("scale"))->setChecked(false);
+        form.save(group);
+        const QMap<QString, QString> expected{
+            {QStringLiteral("resolution"), QStringLiteral("5")},
+            {QStringLiteral("width"), QStringLiteral("1000")},
+            {QStringLiteral("height"), QStringLiteral("700")},
+            {QStringLiteral("scaleToSize"), QStringLiteral("false")},
+            {QStringLiteral("colorDepth"), QStringLiteral("3")},
+            {QStringLiteral("acceleration"), QStringLiteral("3")}, // Fewer colors need it off
+            {QStringLiteral("desktopScaleFactor"), QStringLiteral("2")},
+            {QStringLiteral("desktopScaleFactorCustom"), QStringLiteral("150")},
+        };
+        QCOMPARE(group.entryMap(), expected);
+
+        DisplayForm loaded;
+        loaded.setProtocol(QStringLiteral("rdp"));
+        loaded.load(group);
+        KConfigGroup copy = config.group(QStringLiteral("copy"));
+        loaded.save(copy);
+        QCOMPARE(copy.entryMap(), expected);
+
+        // Nothing is left of RDP, whose colors have other values
+        loaded.setProtocol(QStringLiteral("vnc"));
+        loaded.save(copy);
+        QCOMPARE(copy.keyList(), QStringList{QStringLiteral("windowedScale")});
+    }
+
+    void savesTheDisplayOfVnc()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        DisplayForm form;
+        form.setProtocol(QStringLiteral("vnc"));
+        auto *quality = form.findChild<QComboBox *>(QStringLiteral("quality"));
+        auto *colors = form.findChild<QComboBox *>(QStringLiteral("vncColors"));
+        quality->setCurrentIndex(quality->findData(3));
+        colors->setCurrentIndex(colors->findData(2));
+        form.findChild<QCheckBox *>(QStringLiteral("scale"))->setChecked(true);
+        form.save(group);
+        const QMap<QString, QString> expected{
+            {QStringLiteral("quality"), QStringLiteral("3")},
+            {QStringLiteral("colorDepth"), QStringLiteral("2")},
+            {QStringLiteral("windowedScale"), QStringLiteral("true")},
+        };
+        QCOMPARE(group.entryMap(), expected);
+
+        DisplayForm loaded;
+        loaded.setProtocol(QStringLiteral("vnc"));
+        loaded.load(group);
+        KConfigGroup copy = config.group(QStringLiteral("copy"));
+        loaded.save(copy);
+        QCOMPARE(copy.entryMap(), expected);
     }
 
     void securityDefaultsFollowTheProtocol()

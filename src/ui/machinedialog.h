@@ -9,6 +9,7 @@
 
 #include <KPageDialog>
 
+class DisplayForm;
 class KConfigGroup;
 class ProblemList;
 class QComboBox;
@@ -50,5 +51,6 @@ private:
     QLineEdit *m_port = nullptr;
     QLineEdit *m_account = nullptr;
     ProblemList *m_problems = nullptr;
+    DisplayForm *m_display = nullptr;
     SecurityForm *m_security = nullptr;
 };

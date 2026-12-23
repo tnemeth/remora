@@ -14,6 +14,8 @@ target_link_libraries(remora_model PUBLIC
 )
 
 add_library(remora_ui STATIC
+    ui/displayform.cpp
+    ui/displayform.h
     ui/machinedetails.cpp
     ui/machinedetails.h
     ui/machinedialog.cpp
