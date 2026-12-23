@@ -36,6 +36,7 @@ RUN apt-get update \
         xterm \
     && rm -rf /var/lib/apt/lists/*
 COPY xsession /etc/skel/.xsession
+COPY menu.xml /etc/skel/.config/openbox/menu.xml
 # A normal account and an administrator, to try several accounts on one machine
 RUN useradd --create-home --shell /bin/bash alice \
     && useradd --create-home --shell /bin/bash admin \

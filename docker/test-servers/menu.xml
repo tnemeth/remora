@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="Remora test">
+    <item label="Terminal">
+      <action name="Execute"><command>xterm</command></action>
+    </item>
+    <item label="Text Editor">
+      <action name="Execute"><command>mousepad</command></action>
+    </item>
+    <separator />
+    <!-- Without confirmation, to try disconnections quickly -->
+    <item label="Exit">
+      <action name="Exit"><prompt>no</prompt></action>
+    </item>
+  </menu>
+</openbox_menu>
