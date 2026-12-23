@@ -6,6 +6,7 @@
 #include "savedpasswords.h"
 #include "testcertificates.h"
 #include "ui/displayform.h"
+#include "ui/inputform.h"
 #include "ui/machinedetails.h"
 #include "ui/machinedialog.h"
 #include "ui/machinelist.h"
@@ -647,6 +648,66 @@ private Q_SLOTS:
         loaded.load(group);
         KConfigGroup copy = config.group(QStringLiteral("copy"));
         loaded.save(copy);
+        QCOMPARE(copy.entryMap(), expected);
+    }
+
+    void savesTheKeyboardAndMouse()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        InputForm form;
+        auto *layout = form.findChild<QComboBox *>(QStringLiteral("keyboardLayout"));
+        auto *wheelSpeed = form.findChild<QSpinBox *>(QStringLiteral("wheelSpeed"));
+        auto *viewOnly = form.findChild<QCheckBox *>(QStringLiteral("viewOnly"));
+        QVERIFY(layout && wheelSpeed && viewOnly);
+        for (const bool rdp : {true, false}) {
+            form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
+            QCOMPARE(layout->isVisibleTo(&form), rdp);
+            QCOMPARE(wheelSpeed->isVisibleTo(&form), !rdp);
+            form.save(group);
+            QVERIFY(group.keyList().isEmpty()); // Only defaults
+        }
+
+        layout->setCurrentIndex(layout->findData(12)); // French
+        wheelSpeed->setValue(4);
+        viewOnly->setChecked(true);
+        const QMap<QString, QString> expectedVnc{
+            {QStringLiteral("scroll_multiplier"), QStringLiteral("4")},
+            {QStringLiteral("viewOnly"), QStringLiteral("true")},
+        };
+        const QMap<QString, QString> expectedRdp{
+            {QStringLiteral("keyboardLayout"), QStringLiteral("12")},
+            {QStringLiteral("viewOnly"), QStringLiteral("true")},
+        };
+        for (const bool rdp : {false, true}) {
+            const QString protocol = rdp ? QStringLiteral("rdp") : QStringLiteral("vnc");
+            const auto &expected = rdp ? expectedRdp : expectedVnc;
+            form.setProtocol(protocol);
+            form.save(group); // Also removes the setting of the other protocol
+            QCOMPARE(group.entryMap(), expected);
+
+            InputForm loaded;
+            loaded.setProtocol(protocol);
+            loaded.load(group);
+            KConfigGroup copy = config.group(QStringLiteral("copy"));
+            loaded.save(copy);
+            QCOMPARE(copy.entryMap(), expected);
+        }
+    }
+
+    void savesAllPages()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        group.writeEntry("resolution", 4);
+        group.writeEntry("keyboardLayout", 12);
+        group.writeEntry("viewOnly", true);
+        const QMap<QString, QString> expected = group.entryMap();
+
+        MachineDialog dialog(example(QStringLiteral("Server")), QStringList{});
+        dialog.loadSettings(group);
+        KConfigGroup copy = config.group(QStringLiteral("copy"));
+        dialog.saveSettings(copy);
         QCOMPARE(copy.entryMap(), expected);
     }
 

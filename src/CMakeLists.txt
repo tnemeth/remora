@@ -16,6 +16,8 @@ target_link_libraries(remora_model PUBLIC
 add_library(remora_ui STATIC
     ui/displayform.cpp
     ui/displayform.h
+    ui/inputform.cpp
+    ui/inputform.h
     ui/machinedetails.cpp
     ui/machinedetails.h
     ui/machinedialog.cpp
@@ -36,14 +38,19 @@ add_library(remora_ui STATIC
     ui/securityform.h
     ui/sessionwindow.cpp
     ui/sessionwindow.h
-    # Also part of the VNC plugin, which the window cannot link to
+    # Also part of the plugins, which the window cannot link to
+    ${PROJECT_SOURCE_DIR}/thirdparty/krdc/rdp/rdpkeyboard.cpp
     ${PROJECT_SOURCE_DIR}/thirdparty/krdc/vnc/vncclientcertificate.cpp
 )
 target_compile_definitions(remora_ui PRIVATE TRANSLATION_DOMAIN="remora")
 target_include_directories(remora_ui
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
-    PRIVATE ${PROJECT_SOURCE_DIR}/thirdparty/krdc/vnc
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/thirdparty/krdc/rdp
+        ${PROJECT_SOURCE_DIR}/thirdparty/krdc/vnc
 )
+# Only for the numbers of the keyboard layouts. SYSTEM hides the warnings of these headers.
+target_include_directories(remora_ui SYSTEM PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR})
 target_link_libraries(remora_ui PUBLIC
     Qt6::Widgets
     KF6::ConfigWidgets

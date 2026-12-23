@@ -32,6 +32,8 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
 )
 
 find_package(OpenSSL 3 REQUIRED)
+find_package(FreeRDP 3.27 REQUIRED)
+find_package(WinPR 3.27 REQUIRED)
 
 add_subdirectory(thirdparty/krdc)
 add_subdirectory(src)
