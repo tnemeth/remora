@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                          http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <include>krdccore_export.h</include>
+  <kcfgfile name="krdcrc"/>
+  <group name="General">
+    <entry name="RememberSessions" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="RememberHistory" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="OpenSessions" type="StringList" key="Items">
+      <label>Sessions</label>
+    </entry>
+    <entry name="NormalUrlInputLine" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="ShowPreferencesForNewConnections" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="ResizeOnConnect" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="FullscreenOnConnect" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="HostKey" type="Enum">
+      <label>Key that switches the keyboard between the remote desktop and this computer.</label>
+      <choices>
+        <choice name="RightCtrl"/>
+        <choice name="RightAlt"/>
+        <choice name="RightMeta"/>
+        <choice name="NoHostKey"/>
+      </choices>
+      <default>RightCtrl</default>
+    </entry>
+    <entry name="BackgroundColor" type="Color">
+      <default>#00417F</default>
+    </entry>
+    <entry name="WalletSupport" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="AutoReconnect" type="Bool">
+      <label>Reconnect automatically when a connection is lost. Hosts can override it.</label>
+      <default>false</default>
+    </entry>
+    <entry name="SystemTrayIcon" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="KeepAspectRatio" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="TabCloseButton" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="TabMiddleClick" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="TabPosition" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="ShowTabBar" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="ShowStatusBar" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="ConnectionListSortColumn" type="Int">
+      <default>2</default>
+    </entry>
+    <entry name="ConnectionListSortOrder" type="Int">
+      <default>1</default>
+    </entry>
+    <entry name="ConnectionListHiddenColumns" type="IntList">
+      <!-- Created and Source -->
+      <default>4,5</default>
+    </entry>
+    <entry name="DefaultProtocol" type="String">
+      <default>vnc</default>
+    </entry>
+  </group>
+  <group name="VNC">
+    <entry name="Quality" type="Int">
+      <default>1</default>
+    </entry>
+    <entry name="Scaling" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="ScrollMultiplier" type="Int">
+      <default>1</default>
+      <min>1</min>
+      <max>128</max>
+    </entry>
+    <entry name="DontCopyPasswords" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="VncColorDepth" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="VncCompressLevel" type="Int">
+      <default>5</default>
+      <min>0</min>
+      <max>9</max>
+    </entry>
+    <entry name="VncEnableJpeg" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="VncJpegQuality" type="Int">
+      <default>7</default>
+      <min>0</min>
+      <max>9</max>
+    </entry>
+  </group>
+  <group name="SPICE">
+    <entry name="SpiceResolution" type="Int">
+      <!-- Resize to fit window, SpiceHostSettings::Resolution::MatchWindow -->
+      <default>3</default>
+    </entry>
+    <entry name="SpiceWidth" type="Int">
+      <default>1920</default>
+    </entry>
+    <entry name="SpiceHeight" type="Int">
+      <default>1080</default>
+    </entry>
+    <entry name="SpiceScaleToWindow" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="SpiceEnableAudio" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="SpiceEnableMicrophone" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="SpiceImageCompression" type="Int">
+      <!-- Server default, SPICE_IMAGE_COMPRESSION_INVALID -->
+      <default>0</default>
+    </entry>
+  </group>
+  <group name="RDP">
+    <entry name="Width" type="Int">
+      <default>1920</default>
+    </entry>
+    <entry name="Height" type="Int">
+      <default>1080</default>
+    </entry>
+    <entry name="KeyboardLayout" type="Int">
+      <!-- Same as this computer, RdpKeyboard::AutoLayout -->
+      <default>37</default>
+    </entry>
+    <entry name="Resolution" type="Int">
+      <default>3</default>
+    </entry>
+    <entry name="Acceleration" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="ColorDepth" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="DesktopScaleFactor" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="DesktopScaleFactorCustom" type="Int">
+      <default>100</default>
+    </entry>
+    <entry name="DeviceScaleFactor" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="Sound" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="DefaultRdpUserName" type="String">
+      <default></default>
+    </entry>
+    <entry name="RecognizeLdapLogins" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="ShareMedia" type="String">
+    </entry>
+    <entry name="ScaleToSize" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="ConsoleMode" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="PreventSessionLock" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="TlsSecLevel" type="Int">
+      <default>1</default>
+    </entry>
+    <entry name="UseProxy" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="ProxyProtocol" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="ProxyUsername" type="String">
+    </entry>
+    <entry name="ProxyPassword" type="String">
+    </entry>
+    <entry name="ProxyHost" type="String">
+    </entry>
+    <entry name="UseGateway" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="GatewayTransportType" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="GatewayUsername" type="String">
+    </entry>
+    <entry name="GatewayPassword" type="String">
+    </entry>
+    <entry name="GatewayServer" type="String">
+    </entry>
+    <entry name="GatewayDomain" type="String">
+    </entry>
+    <entry name="SmartcardName" type="String">
+    </entry>
+    <entry name="SecurityNLA" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="SecurityTLS" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="SecurityRDP" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="SecurityEXT" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="AuthPkgKerberos" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="AuthPkgNtlm" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="AuthPkgU2u" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="UseDefaultKerberosRealm" type="Bool">
+      <default>false</default>
+    </entry>
+  </group>
+  <group name="NX">
+    <entry name="NxWidth" type="Int">
+      <default>800</default>
+    </entry>
+    <entry name="NxHeight" type="Int">
+      <default>600</default>
+    </entry>
+    <entry name="NxDesktopType" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="NxKeyboardLayout" type="Int">
+      <default>7</default>
+    </entry>
+    <entry name="NxPrivateKey" type="String">
+      <default>default</default>
+    </entry>
+  </group>
+</kcfg>

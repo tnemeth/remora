@@ -1,0 +1,99 @@
+include(ECMAddTests)
+
+find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)
+
+# krdc_add_test(<name> <sources>...): <name>.cpp is added to the sources.
+function(krdc_add_test name)
+    ecm_add_test(${name}.cpp ${ARGN}
+        TEST_NAME ${name}
+        LINK_LIBRARIES Qt::Test krdccore
+        ENVIRONMENT QT_QPA_PLATFORM=offscreen
+    )
+endfunction()
+
+krdc_add_test(keyboardcapturetest)
+krdc_add_test(typetexttest)
+
+krdc_add_test(bookmarkstoretest ../bookmarkstore.cpp)
+target_compile_definitions(bookmarkstoretest PRIVATE TRANSLATION_DOMAIN="krdc")
+target_link_libraries(bookmarkstoretest KF6::Bookmarks)
+ecm_qt_declare_logging_category(bookmarkstoretest HEADER krdc_debug.h IDENTIFIER KRDC CATEGORY_NAME KRDC)
+
+# Qt's offscreen clipboard always returns ownsClipboard() == false, which RemoteView's echo/loop checks rely on.
+find_program(XVFB_RUN xvfb-run)
+find_program(XAUTH xauth)
+if(XVFB_RUN AND XAUTH)
+    execute_process(COMMAND ${XVFB_RUN} --help OUTPUT_VARIABLE _xvfb_run_help ERROR_QUIET)
+    if(_xvfb_run_help MATCHES "--auto-display")
+        add_executable(clipboardtest clipboardtest.cpp)
+        ecm_mark_as_test(clipboardtest)
+        target_link_libraries(clipboardtest PRIVATE Qt::Test krdccore)
+        add_test(NAME clipboardtest COMMAND ${XVFB_RUN} -d -w 0 $<TARGET_FILE:clipboardtest>)
+    endif()
+endif()
+
+# The fake server needs libssh built with WITH_SERVER (the flatpak turns it off)
+if(LIBSSH_FOUND AND EXISTS "${LIBSSH_INCLUDE_DIR}/libssh/server.h")
+    krdc_add_test(sshtunneltest fakesshserver.cpp)
+    target_include_directories(sshtunneltest PRIVATE ${LIBSSH_INCLUDE_DIR})
+    target_link_libraries(sshtunneltest Qt::Network ${LIBSSH_LIBRARIES} ${CMAKE_DL_LIBS})
+endif()
+
+if(WITH_RDP)
+    set(rdp_plugin_tests rdpfiletest)
+    krdc_add_test(rdpfiletest)
+
+    # Creates the fake server's certificate
+    find_package(OpenSSL 3)
+    set_package_properties(OpenSSL PROPERTIES
+        PURPOSE "Tests of RDP connections"
+        TYPE OPTIONAL
+    )
+    if(OpenSSL_FOUND)
+        foreach(test rdpconnectiontest rdpinputtest rdpkeyboardtest)
+            list(APPEND rdp_plugin_tests ${test})
+            krdc_add_test(${test} fakerdpserver.cpp)
+            target_include_directories(${test} PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR})
+            target_link_libraries(${test} Qt::Network freerdp winpr OpenSSL::Crypto)
+        endforeach()
+
+        find_package(FreeRDP-Server 3.27)
+        set_package_properties(FreeRDP-Server PROPERTIES
+            PURPOSE "Tests of RDP clipboard and display resize channels"
+            TYPE OPTIONAL
+        )
+        if(FreeRDP-Server_FOUND)
+            foreach(test rdpclipboardtest rdpdisplaytest)
+                list(APPEND rdp_plugin_tests ${test})
+                krdc_add_test(${test} fakerdpserver.cpp)
+                target_compile_definitions(${test} PRIVATE HAVE_FREERDP_SERVER)
+                target_include_directories(${test} PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR})
+                target_link_libraries(${test} Qt::Network freerdp freerdp-server winpr OpenSSL::Crypto)
+            endforeach()
+        endif()
+    endif()
+
+    foreach(test ${rdp_plugin_tests})
+        # Loaded by path, so the test uses this build's plugin and not an installed one.
+        target_compile_definitions(${test} PRIVATE RDP_PLUGIN_FILE="$<TARGET_FILE:krdc_rdpplugin>")
+        add_dependencies(${test} krdc_rdpplugin)
+    endforeach()
+endif()
+
+if(WITH_SPICE)
+    krdc_add_test(spicefiletest)
+    # Loaded by path, so the test uses this build's plugin and not an installed one.
+    target_compile_definitions(spicefiletest PRIVATE SPICE_PLUGIN_FILE="$<TARGET_FILE:krdc_spiceplugin>")
+    add_dependencies(spicefiletest krdc_spiceplugin)
+endif()
+
+if(WITH_VNC)
+    pkg_check_modules(VNCSERVER libvncserver QUIET IMPORTED_TARGET)
+    if(VNCSERVER_FOUND)
+        krdc_add_test(vnctest fakevncserver.cpp)
+        target_link_libraries(vnctest Qt::Network Qt::GuiPrivate KF6::XmlGui PkgConfig::VNCSERVER)
+        # Loaded by path, so the test uses this build's plugin and not an installed one.
+        target_compile_definitions(vnctest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")
+        add_dependencies(vnctest krdc_vncplugin)
+    endif()
+endif()

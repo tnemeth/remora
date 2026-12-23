@@ -1,0 +1,230 @@
+/*
+    SPDX-FileCopyrightText: 2026 Tony Murray <murraytony@gmail.com>
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#include "connectionerror.h"
+#include "fakerdpserver.h"
+#include "remoteviewfactory.h"
+
+#include <KConfig>
+#include <KConfigGroup>
+#include <KMessageDialog>
+#include <KPluginFactory>
+#include <KPluginMetaData>
+
+#include <QApplication>
+#include <QFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QThreadPool>
+
+#include <freerdp/error.h>
+
+#include <chrono>
+#include <memory>
+
+// Only reached when something is broken, so long enough for a busy machine
+static constexpr std::chrono::seconds Timeout{30};
+
+// The server's certificate is for localhost only
+static constexpr QLatin1String UntrustedHost("127.0.0.1");
+
+class RdpConnectionTest : public QObject
+{
+    Q_OBJECT
+
+private Q_SLOTS:
+    void initTestCase();
+    void init();
+    void cleanup();
+
+    void quitDuringLogin();
+    void refuseCertificate();
+    void acceptCertificate_data();
+    void acceptCertificate();
+    void disconnectedByServer_data();
+    void disconnectedByServer();
+
+private:
+    void createView(QLatin1String host = QLatin1String("localhost"));
+    KMessageDialog *waitForCertificateDialog();
+    bool waitForStopped();
+
+    RemoteViewFactory *m_factory = nullptr;
+    KConfig m_config{QString(), KConfig::SimpleConfig}; // In memory
+    std::unique_ptr<FakeRdpServer> m_server;
+    std::unique_ptr<RemoteView> m_view;
+    bool m_loggedIn = false;
+};
+
+void RdpConnectionTest::initTestCase()
+{
+    const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
+    QVERIFY2(result, qPrintable(result.errorText));
+    m_factory = result.plugin;
+
+    KConfigGroup group = m_config.group(QStringLiteral("host"));
+    group.writeEntry("resolution", 0); // Fixed size, whatever the screen
+    group.writeEntry("sound", 2); // Disabled
+    group.writeEntry("securityNLA", false);
+}
+
+void RdpConnectionTest::init()
+{
+    m_server = std::make_unique<FakeRdpServer>();
+    m_loggedIn = false;
+}
+
+void RdpConnectionTest::cleanup()
+{
+    if (m_view) {
+        m_view->startQuitting();
+    }
+    m_server.reset();
+    QThreadPool::globalInstance()->waitForDone();
+    m_view.reset();
+}
+
+void RdpConnectionTest::createView(QLatin1String host)
+{
+    const QUrl url(QStringLiteral("rdp://user:password@%1:%2").arg(host).arg(m_server->serverPort()));
+    m_view.reset(m_factory->createView(nullptr, url, m_config.group(QStringLiteral("host"))));
+}
+
+KMessageDialog *RdpConnectionTest::waitForCertificateDialog()
+{
+    const auto finished = [this] {
+        return m_view->findChild<KMessageDialog *>() || m_view->status() == RemoteView::Connected;
+    };
+    return QTest::qWaitFor(finished, Timeout) ? m_view->findChild<KMessageDialog *>() : nullptr;
+}
+
+// RdpView stops the session in the global thread pool
+bool RdpConnectionTest::waitForStopped()
+{
+    return QTest::qWaitFor(
+        [] {
+            return QThreadPool::globalInstance()->waitForDone(0);
+        },
+        Timeout);
+}
+
+// FreeRDP reconnects after some errors, which logged in again without a tab
+void RdpConnectionTest::quitDuringLogin()
+{
+    const QSignalSpy connections(m_server.get(), &QTcpServer::newConnection);
+    createView();
+    m_server->onLogin = [this] {
+        m_view->startQuitting();
+    };
+    QVERIFY(m_view->start());
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->isQuitting(), Timeout);
+
+    // After the session has stopped, only a connection that waits to be accepted can be left.
+    const auto finished = [&connections] {
+        return connections.size() > 1 || QThreadPool::globalInstance()->waitForDone(0);
+    };
+    QVERIFY(QTest::qWaitFor(finished, Timeout));
+    m_server->waitForNewConnection(0);
+    QCOMPARE(connections.size(), 1);
+}
+
+void RdpConnectionTest::refuseCertificate()
+{
+    m_server->onLogin = [this] {
+        m_loggedIn = true;
+    };
+    createView(UntrustedHost);
+    QVERIFY(m_view->start());
+    KMessageDialog *dialog = waitForCertificateDialog();
+    QVERIFY(dialog);
+
+    dialog->reject();
+
+    QVERIFY(waitForStopped());
+    QVERIFY(!m_loggedIn);
+    QVERIFY(m_view->isQuitting());
+    QVERIFY(m_view->canceledByUser()); // or the tab offers to connect again
+}
+
+void RdpConnectionTest::acceptCertificate_data()
+{
+    QTest::addColumn<bool>("remember");
+
+    QTest::newRow("once") << false;
+    QTest::newRow("remember") << true;
+}
+
+void RdpConnectionTest::acceptCertificate()
+{
+    QFETCH(bool, remember);
+
+    createView(UntrustedHost);
+    QVERIFY(m_view->start());
+    KMessageDialog *dialog = waitForCertificateDialog();
+    QVERIFY(dialog);
+    dialog->setDontAskAgainChecked(remember);
+    dialog->done(KMessageDialog::PrimaryAction);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    m_view->startQuitting();
+    QVERIFY(waitForStopped());
+
+    createView(UntrustedHost);
+    QVERIFY(m_view->start());
+    QCOMPARE(waitForCertificateDialog() == nullptr, remember);
+}
+
+void RdpConnectionTest::disconnectedByServer_data()
+{
+    QTest::addColumn<quint32>("errorInfo");
+    QTest::addColumn<bool>("isError");
+    QTest::addColumn<bool>("reconnects");
+
+    // Reconnecting would take the session back from the other user
+    QTest::newRow("taken over by another user") << quint32(ERRINFO_DISCONNECTED_BY_OTHER_CONNECTION) << true << false;
+    QTest::newRow("user signed out") << quint32(ERRINFO_LOGOFF_BY_USER) << false << false;
+    QTest::newRow("connection lost") << quint32(ERRINFO_SUCCESS) << true << true;
+}
+
+void RdpConnectionTest::disconnectedByServer()
+{
+    QFETCH(quint32, errorInfo);
+    QFETCH(bool, isError);
+    QFETCH(bool, reconnects);
+
+    createView();
+    QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    const QSignalSpy disconnected(m_view.get(), &RemoteView::disconnected);
+    QVERIFY(m_view->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+
+    m_server->disconnectClient(errorInfo);
+
+    QTRY_COMPARE_WITH_TIMEOUT(disconnected.size(), 1, Timeout);
+    QCOMPARE(errors.size(), isError ? 1 : 0);
+    QCOMPARE(m_view->canceledByUser(), !isError);
+    if (isError) {
+        QCOMPARE(errors.first().first().value<ConnectionError>().transient, reconnects);
+    }
+}
+
+int main(int argc, char *argv[])
+{
+    // FreeRDP finds the user's files without QStandardPaths, so test mode is not enough
+    QTemporaryDir home;
+    for (const char *variable : {"HOME", "XDG_CONFIG_HOME", "XDG_CONFIG_DIRS", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR"}) {
+        qputenv(variable, QFile::encodeName(home.path()));
+    }
+    qputenv("DBUS_SESSION_BUS_ADDRESS", "disabled:");
+    qputenv("no_proxy", "*");
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+
+    QApplication app(argc, argv);
+    RdpConnectionTest test;
+    return QTest::qExec(&test, argc, argv);
+}
+
+#include "rdpconnectiontest.moc"

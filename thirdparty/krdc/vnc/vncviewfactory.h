@@ -1,0 +1,30 @@
+/*
+    SPDX-FileCopyrightText: 2008 Urs Wolfer <uwolfer@kde.org>
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#ifndef VNCVIEWFACTORY_H
+#define VNCVIEWFACTORY_H
+
+#include "remoteviewfactory.h"
+#include "vncpreferences.h"
+#include "vncview.h"
+
+class VncViewFactory : public RemoteViewFactory
+{
+    Q_OBJECT
+
+public:
+    explicit VncViewFactory(QObject *parent, const QVariantList &args);
+
+    bool supportsUrl(const QUrl &url) const override;
+
+    RemoteView *createView(QWidget *parent, const QUrl &url, KConfigGroup configGroup) override;
+
+    HostSettingsDialog *createHostSettingsDialog(KConfigGroup configGroup, QWidget *parent) override;
+
+    QString scheme() const override;
+};
+
+#endif // VNCVIEWFACTORY_H

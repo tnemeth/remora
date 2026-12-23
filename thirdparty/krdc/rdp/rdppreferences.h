@@ -1,0 +1,31 @@
+/*
+    SPDX-FileCopyrightText: 2008 Urs Wolfer <uwolfer@kde.org>
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#ifndef RDPPREFERENCES_H
+#define RDPPREFERENCES_H
+
+#include "ui_rdppreferences.h"
+
+#include <KCModule>
+
+class RdpPreferences : public KCModule
+{
+    Q_OBJECT
+
+public:
+    explicit RdpPreferences(QObject *parent);
+
+    void save() override;
+    void load() override;
+    void defaults() override;
+
+private:
+    void updateUnmanagedState();
+
+    Ui::RdpPreferences m_ui;
+};
+
+#endif // RDPPREFERENCES_H
