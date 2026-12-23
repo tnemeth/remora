@@ -70,7 +70,10 @@ SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const 
     m_view->showLocalCursor(hostSettings->showLocalCursor() ? RemoteView::CursorOn : RemoteView::CursorOff);
     m_view->setViewOnly(hostSettings->viewOnly());
     m_view->setZoomFactor(hostSettings->zoomFactor() / 100.0);
-    m_view->enableScaling(hostSettings->windowedScale());
+    // The RDP view has its own setting, which it already follows. This call would overwrite it.
+    if (!m_view->scaling()) {
+        m_view->enableScaling(hostSettings->windowedScale());
+    }
     m_area->setWidget(m_view);
 
     connect(m_view, &RemoteView::statusChanged, this, &SessionWindow::updateStatus);

@@ -103,6 +103,32 @@ private Q_SLOTS:
         verifyShowsError(openWindow(port), QStringLiteral("Connection refused"));
     }
 
+    void keepsTheScalingOfRdp()
+    {
+        const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
+        QVERIFY2(result, qPrintable(result.errorText));
+        KConfigGroup group = m_config.group(QStringLiteral("rdp"));
+        {
+            const SessionWindow window(result.plugin, QUrl(QStringLiteral("rdp://127.0.0.1")), group); // Never connects
+            QVERIFY(window.view()->scaling()); // The default
+        }
+        QVERIFY(group.readEntry("scaleToSize", true));
+
+        group.writeEntry("scaleToSize", false);
+        const SessionWindow window(result.plugin, QUrl(QStringLiteral("rdp://127.0.0.1")), group);
+        QVERIFY(!window.view()->scaling());
+    }
+
+    void followsTheScalingOfVnc()
+    {
+        for (const bool scale : {false, true}) {
+            KConfigGroup group = m_config.group(QStringLiteral("scaling"));
+            group.writeEntry("windowedScale", scale);
+            const SessionWindow window(m_factory, QUrl(QStringLiteral("vnc://127.0.0.1")), group); // Never connects
+            QCOMPARE(window.view()->scaling(), scale);
+        }
+    }
+
     void warnsAboutSecurity_data()
     {
         QTest::addColumn<FakeVeNCryptServer::SecurityType>("type");

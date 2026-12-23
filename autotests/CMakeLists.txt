@@ -34,9 +34,12 @@ ecm_add_test(sessionwindowtest.cpp
 )
 kde_target_enable_exceptions(sessionwindowtest PRIVATE)
 target_include_directories(sessionwindowtest PRIVATE ${KRDC_TESTS_DIR})
-# Loaded by path, so the test uses this build's plugin and not an installed one
-target_compile_definitions(sessionwindowtest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")
-add_dependencies(sessionwindowtest krdc_vncplugin)
+# Loaded by path, so the test uses this build's plugins and not installed ones
+target_compile_definitions(sessionwindowtest PRIVATE
+    RDP_PLUGIN_FILE="$<TARGET_FILE:krdc_rdpplugin>"
+    VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>"
+)
+add_dependencies(sessionwindowtest krdc_rdpplugin krdc_vncplugin)
 set_tests_properties(sessionwindowtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # They can write to the same settings file: never at the same time
