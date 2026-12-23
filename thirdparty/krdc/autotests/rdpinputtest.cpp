@@ -16,6 +16,7 @@
 #include <QFile>
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QResizeEvent>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -60,6 +61,7 @@ private Q_SLOTS:
     void wheel_data();
     void wheel();
     void viewOnlySuppressesMouseAndWheel();
+    void viewOnlyKeepsTheLocalPointer();
     void cleanupTestCase();
 
 private:
@@ -236,6 +238,22 @@ void RdpInputTest::viewOnlySuppressesMouseAndWheel()
 
     QVERIFY(flushEvents());
     QCOMPARE(m_server->mouseEvents, QStringList{});
+}
+
+void RdpInputTest::viewOnlyKeepsTheLocalPointer()
+{
+    m_server->hidePointer();
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->cursor().shape(), Qt::BlankCursor, Timeout);
+
+    m_view->setViewOnly(true);
+    QCOMPARE(m_view->cursor().shape(), Qt::ArrowCursor);
+    // Applies the server's pointer again
+    QResizeEvent resize(m_view->size(), m_view->size());
+    QCoreApplication::sendEvent(m_view.get(), &resize);
+    QCOMPARE(m_view->cursor().shape(), Qt::ArrowCursor);
+
+    m_view->setViewOnly(false);
+    QCOMPARE(m_view->cursor().shape(), Qt::BlankCursor);
 }
 
 int main(int argc, char *argv[])

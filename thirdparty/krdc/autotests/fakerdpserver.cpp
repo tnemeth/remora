@@ -13,6 +13,8 @@
 #include <freerdp/crypto/privatekey.h>
 #include <freerdp/freerdp.h>
 #include <freerdp/input.h>
+#include <freerdp/pointer.h>
+#include <freerdp/update.h>
 
 #include <openssl/evp.h>
 #include <openssl/pem.h>
@@ -261,6 +263,15 @@ void FakeRdpServer::renewCertificate()
 {
     if (!writeCertificate(m_certificate.constData())) {
         qFatal("Cannot create a certificate");
+    }
+}
+
+void FakeRdpServer::hidePointer()
+{
+    POINTER_SYSTEM_UPDATE pointer = {};
+    pointer.type = SYSPTR_NULL;
+    if (!m_peer->context->update->pointer->PointerSystem(m_peer->context, &pointer)) {
+        qFatal("Cannot hide the pointer");
     }
 }
 

@@ -98,6 +98,9 @@ VncView::VncView(QWidget *parent, const QUrl &url, KConfigGroup configGroup)
             return;
         }
         m_hasRemoteCursor = true;
+        if (m_viewOnly) {
+            return; // The pointer does nothing in the remote desktop, so it does not take its shape
+        }
         setCursor(QCursor(QPixmap::fromImage(image), hotspot.x(), hotspot.y()));
     });
 
@@ -604,7 +607,7 @@ void VncView::updateImage()
         setAttribute(Qt::WA_OpaquePaintEvent);
 
         if (!m_hasRemoteCursor) {
-            setCursor(((m_localCursorState == CursorOn) || m_forceLocalCursor) ? localDefaultCursor() : Qt::BlankCursor);
+            setCursor(((m_localCursorState == CursorOn) || m_forceLocalCursor || m_viewOnly) ? localDefaultCursor() : Qt::BlankCursor);
         }
 
         setFocusPolicy(Qt::WheelFocus);
@@ -639,7 +642,7 @@ void VncView::showLocalCursor(LocalCursorState state)
     RemoteView::showLocalCursor(state);
     m_hasRemoteCursor = false;
 
-    if (state == CursorOn) {
+    if (state == CursorOn || m_viewOnly) {
         // show local cursor, hide remote one
         setCursor(localDefaultCursor());
     } else {

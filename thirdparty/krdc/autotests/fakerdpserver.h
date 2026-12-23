@@ -59,6 +59,9 @@ public:
     /** Makes a new certificate for localhost, for the next connections. */
     void renewCertificate();
 
+    /** Hides the pointer of the client. */
+    void hidePointer();
+
     /** Closes the connection, after telling the client why if @p errorInfo is one of the ERRINFO_ codes. */
     void disconnectClient(quint32 errorInfo = 0);
 

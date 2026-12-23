@@ -886,6 +886,12 @@ void RdpView::setRemoteCursorPosition(QPoint position)
 
 void RdpView::updateRemoteCursor()
 {
+    if (m_viewOnly) {
+        // The pointer does nothing in the remote desktop, so it does not take its shape
+        setCursor(localDefaultCursor());
+        return;
+    }
+
     // When the server has moved its cursor and told where it is, the cursor is
     // painted there, see paintEvent(). Otherwise, and for a cursor that is no
     // image, the local cursor has the remote cursor's shape.

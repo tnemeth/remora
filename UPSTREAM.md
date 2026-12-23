@@ -172,6 +172,14 @@ update its own menus. This changes `vnc/vncview.cpp`, and `autotests/vnctest.cpp
 checks it.
 
 
+### Pointer when only viewing
+
+When a session is view only, KRDC shows the normal pointer, but the server then replaces
+or hides it. The normal pointer now stays. A VNC server may still draw the pointer of the
+remote desktop in its image. This changes `rdp/rdpview.cpp` and `vnc/vncview.cpp`. In
+`autotests/`, `rdpinputtest.cpp` checks it, with an addition to `fakerdpserver`.
+
+
 ## Bringing over a KRDC fix
 
 Paths in `thirdparty/krdc/` are the same as in KRDC, so most fixes should apply as they

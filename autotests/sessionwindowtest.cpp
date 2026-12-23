@@ -129,6 +129,20 @@ private Q_SLOTS:
         }
     }
 
+    void showsThePointerWhenOnlyViewing()
+    {
+        for (const bool viewOnly : {false, true}) {
+            m_config.group(QStringLiteral("host")).writeEntry("viewOnly", viewOnly);
+            FakeVncServer server;
+            const QPointer<SessionWindow> window = openWindow(server.serverPort());
+            m_config.deleteGroup(QStringLiteral("host"));
+            QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+            QCOMPARE(window->view()->cursor().shape(), viewOnly ? Qt::ArrowCursor : Qt::BlankCursor);
+            window->close();
+            QTRY_VERIFY(!window);
+        }
+    }
+
     void warnsAboutSecurity_data()
     {
         QTest::addColumn<FakeVeNCryptServer::SecurityType>("type");
