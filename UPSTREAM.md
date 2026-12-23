@@ -99,7 +99,15 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 
 ## KRDC bugs fixed in Remora
 
-None yet.
+
+### VNC crash with low quality
+
+With the "Low" quality, the VNC plugin looks for a menu action in KRDC's main window. The
+application crashes when that window or action does not exist, as in Remora.
+
+The plugin now only turns on the local cursor. The application can read this state to
+update its own menus. This changes `vnc/vncview.cpp`, and `autotests/vnctest.cpp`
+checks it.
 
 
 ## Bringing over a KRDC fix

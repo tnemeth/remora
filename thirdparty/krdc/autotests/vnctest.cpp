@@ -11,7 +11,6 @@
 
 #include <KConfig>
 #include <KConfigGroup>
-#include <KMainWindow>
 #include <KPasswordDialog>
 #include <KPluginFactory>
 #include <KPluginMetaData>
@@ -496,12 +495,6 @@ void VncTest::colorDepthAndQuality()
     QFETCH(int, expectedBpp);
     QFETCH(bool, expectedTight);
 
-    // VncView::startConnection() indexes KMainWindow::memberList().at(0) when preset is Low
-    std::unique_ptr<KMainWindow> mainWindow;
-    if (quality == QualityLow) {
-        mainWindow = std::make_unique<KMainWindow>();
-    }
-
     FakeVncServer::Options options;
     options.desktopName = desktopName;
     QVERIFY(connectView(options, [quality, colorDepth](KConfigGroup &group) {
@@ -512,6 +505,8 @@ void VncTest::colorDepthAndQuality()
     const FakeVncServer::EncodingState state = m_server->encodingState();
     QCOMPARE(state.bitsPerPixel, expectedBpp);
     QCOMPARE(state.preferredEncoding == rfbEncodingTight, expectedTight);
+    // Remora: there is no KRDC main window here, which used to crash the Low preset
+    QCOMPARE(m_view->localCursorState() == RemoteView::CursorOn, quality == QualityLow);
 }
 
 void VncTest::liveQualityUpdate()

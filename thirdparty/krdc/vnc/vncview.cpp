@@ -21,11 +21,8 @@
 #include <QTimer>
 
 #include "settings.h"
-#include <KActionCollection>
 #include <KLocalizedString>
-#include <KMainWindow>
 #include <KPasswordDialog>
-#include <KXMLGUIClient>
 
 // Definition of key modifier mask constants
 #define KMOD_Alt_R 0x01
@@ -239,11 +236,6 @@ bool VncView::startConnection()
     // set local cursor on by default because low quality mostly means slow internet connection
     if (preset == VncQualityPreset::Low) {
         showLocalCursor(RemoteView::CursorOn);
-        // KRDC does always just have one main window, so at(0) is safe
-        KXMLGUIClient *mainWindow = dynamic_cast<KXMLGUIClient *>(KMainWindow::memberList().at(0));
-        if (mainWindow) {
-            mainWindow->actionCollection()->action(QLatin1String("show_local_cursor"))->setChecked(true);
-        }
     }
 
     setStatus(Connecting);
