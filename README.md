@@ -22,6 +22,9 @@ Docker is the only tool you need.
 | `scripts/test-servers.sh` | Starts or stops the test servers        |
 | `scripts/clean.sh`        | Deletes the generated files             |
 
+`scripts/package.sh` does not run the tests, to be faster. Before giving the package to
+someone, use `scripts/package.sh --full`, which stops if a test fails.
+
 Run `scripts/image.sh` again before creating a package for another machine. This keeps the
 image up to date with Debian testing.
 

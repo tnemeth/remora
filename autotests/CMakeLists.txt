@@ -36,3 +36,6 @@ target_include_directories(sessionwindowtest PRIVATE ${KRDC_TESTS_DIR})
 target_compile_definitions(sessionwindowtest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")
 add_dependencies(sessionwindowtest krdc_vncplugin)
 set_tests_properties(sessionwindowtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# They can write to the same settings file: never at the same time
+set_tests_properties(managerwindowtest savedpasswordstest sessionwindowtest PROPERTIES RESOURCE_LOCK settings)

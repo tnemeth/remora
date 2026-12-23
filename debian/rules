@@ -12,5 +12,8 @@ override_dh_auto_configure:
 override_dh_makeshlibs:
 	dh_makeshlibs --no-scripts
 
+# The tests mostly wait: run them together, as debhelper does not ask ctest for it
+TEST_JOBS = $(or $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS))),1)
+
 override_dh_auto_test:
-	QT_QPA_PLATFORM=offscreen dh_auto_test
+	QT_QPA_PLATFORM=offscreen CTEST_PARALLEL_LEVEL=$(TEST_JOBS) dh_auto_test
