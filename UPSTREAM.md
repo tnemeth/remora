@@ -24,7 +24,18 @@ responsible for these adaptations.
 | Version              | 27.03.70                                   |
 | Original commit      | `19d4a73e651c1b3bf038c88cc958a142f85df51f` |
 | Date of that commit  | 22 December 2026                           |
-| Last commit reviewed | `19d4a73e`                                 |
+| Last commit reviewed | `77ec682f`                                 |
+
+
+### Commits brought over since
+
+| KRDC commit | Subject                                                             |
+|-------------|---------------------------------------------------------------------|
+| `a6045791`  | Test how RDP connections fail                                       |
+| `77ec682f`  | RDP: Stop clipboard exchange when sharing is off or view only is on |
+
+`e894c450` (RDP: Move the error messages out of RdpView) is left for the update to KRDC
+27.04. It changes nothing for users and conflicts with the changes made for Remora.
 
 
 ## Imported files
@@ -121,7 +132,7 @@ are.
 1. In a KRDC clone, list the new commits:
 
    ```sh
-   git log 19d4a73e..origin/master -- core rdp vnc autotests cmake
+   git log 77ec682f..origin/master -- core rdp vnc autotests cmake
    ```
 
 2. Export the chosen fix, limited to the imported code:
@@ -143,7 +154,7 @@ are.
    ```
 
 5. Run `scripts/test.sh`.
-6. Update the last commit reviewed in this file.
+6. Update the last commit reviewed in this file, here and in [Origin](#origin).
 
 
 ## Licenses
