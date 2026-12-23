@@ -9,6 +9,11 @@ ecm_add_test(managerwindowtest.cpp
 )
 set_tests_properties(managerwindowtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+ecm_add_test(savedpasswordstest.cpp
+    TEST_NAME savedpasswordstest
+    LINK_LIBRARIES krdccore Qt6::Test
+)
+
 # Uses the fake server of the KRDC tests
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(VNCSERVER REQUIRED IMPORTED_TARGET libvncserver)

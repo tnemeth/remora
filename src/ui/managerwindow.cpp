@@ -6,6 +6,7 @@
 #include "managerwindow.h"
 
 #include "remoteviewfactory.h"
+#include "savedpasswords.h"
 #include "sessionwindow.h"
 #include "settings.h"
 
@@ -17,6 +18,7 @@
 #include <KPluginMetaData>
 #include <KStandardAction>
 
+#include <QAction>
 #include <QApplication>
 #include <QComboBox>
 #include <QFormLayout>
@@ -31,6 +33,9 @@ ManagerWindow::ManagerWindow(QWidget *parent)
     setCentralWidget(createForm());
     // Also closes the session windows
     KStandardAction::quit(qApp, &QApplication::closeAllWindows, actionCollection());
+    auto *forgetAction = new QAction(QIcon::fromTheme(QStringLiteral("edit-clear-history")), i18nc("@action:inmenu", "Forget Saved Passwords…"), this);
+    connect(forgetAction, &QAction::triggered, this, &ManagerWindow::forgetPasswords);
+    actionCollection()->addAction(QStringLiteral("forget_passwords"), forgetAction);
     setupGUI(QSize(900, 600), Keys | StatusBar | Save | Create, QStringLiteral("remoraui.rc"));
 }
 
@@ -104,4 +109,28 @@ void ManagerWindow::openSession()
         }
     }
     KMessageBox::error(this, i18nc("@info", "Remora does not support the “%1” protocol.", url.scheme()));
+}
+
+void ManagerWindow::forgetPasswords()
+{
+    const QStringList keys = SavedPasswords::keys();
+    if (keys.isEmpty()) {
+        KMessageBox::information(this, i18nc("@info", "Remora has no saved passwords."));
+        return;
+    }
+
+    const auto answer = KMessageBox::warningContinueCancelList(this,
+                                                               i18nc("@info", "Remora will forget the passwords of these connections:"),
+                                                               keys,
+                                                               i18nc("@title:window", "Forget Saved Passwords"),
+                                                               KGuiItem(i18nc("@action:button", "Forget"), QStringLiteral("edit-delete")));
+    if (answer != KMessageBox::Continue) {
+        return;
+    }
+
+    SavedPasswords::forgetAll(this, [this](const SavedPasswords::Result &result) {
+        if (!result.errors.isEmpty()) {
+            KMessageBox::errorList(this, i18nc("@info", "Some passwords could not be deleted from the keychain:"), result.errors);
+        }
+    });
 }

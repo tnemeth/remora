@@ -31,6 +31,7 @@ private:
     QWidget *createForm();
     void loadProtocols();
     void openSession();
+    void forgetPasswords();
 
     QComboBox *m_protocol = nullptr;
     QLineEdit *m_address = nullptr;

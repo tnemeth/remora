@@ -14,6 +14,7 @@ target_sources(krdccore PRIVATE
     hostsettingsdialog.cpp
     hostsettings.cpp
     connectionerror.cpp
+    savedpasswords.cpp
 )
 
 kconfig_add_kcfg_files(krdccore settings.kcfgc)

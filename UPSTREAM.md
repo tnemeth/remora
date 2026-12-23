@@ -92,6 +92,9 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - The gateway password is asked for when connecting. It can then be saved in the keychain,
   as KRDC already does.
 - Proxies that need a password are not supported.
+- Remora keeps the list of its keychain entries in its settings, without the passwords, so
+  it can delete them all. This adds `core/savedpasswords`, called from
+  `core/remoteview.cpp`.
 - Files changed: `core/krdc.kcfg`, and in `rdp/`: `rdphostsettings`,
   `rdphostsettingsdialog.cpp`, `rdppreferences.ui`, `rdpsession.cpp`, `rdpsettingsform.h`,
   `rdpview.cpp` and `rdpviewfactory.cpp`.

@@ -63,7 +63,7 @@ sudo apt install ./remora_*.deb
 
 ```sh
 ./uninstall.sh          # removes the package
-./uninstall.sh --data   # also removes the settings and the cache
+./uninstall.sh --data   # also removes the passwords, settings and cache
 ```
 
 

@@ -8,6 +8,7 @@
 
 #include "remoteview.h"
 #include "krdc_debug.h"
+#include "savedpasswords.h"
 #include "settings.h"
 
 #include <KPasswordDialog>
@@ -197,8 +198,6 @@ void RemoteView::sendKeys(const QList<NativeKey> &keys)
 
 // Tags clipboard data krdc sets with the RemoteView that received it
 static constexpr const char s_clipboardSourceMime[] = "application/x-remora-source-view";
-
-static constexpr QLatin1StringView KEYCHAIN_SERVICE_NAME{"Remora"};
 
 // Digest of the shareable content of clipboard data, ignoring krdc's tags
 static QByteArray clipboardFingerprint(const QMimeData *data)
@@ -668,7 +667,7 @@ void RemoteView::readWalletPasswordForKey(const QString &key, std::function<void
     }
 
     // Not a child of the view: QtKeychain backends may not support deleting a running job.
-    auto *job = new QKeychain::ReadPasswordJob(KEYCHAIN_SERVICE_NAME, qApp);
+    auto *job = new QKeychain::ReadPasswordJob(SavedPasswords::serviceName, qApp);
     job->setKey(key);
     connect(job, &QKeychain::Job::finished, this, [this, job, onRead = std::move(onRead)]() {
         if (isQuitting()) {
@@ -680,6 +679,7 @@ void RemoteView::readWalletPasswordForKey(const QString &key, std::function<void
         case QKeychain::NoError:
             qCDebug(KRDC) << "Password read OK";
             password = job->textData();
+            SavedPasswords::add(job->key());
             break;
         case QKeychain::EntryNotFound:
             qCDebug(KRDC) << "Password not found";
@@ -701,12 +701,13 @@ void RemoteView::saveWalletPasswordForKey(const QString &key, const QString &pas
 
     // Let an authenticated credential finish saving even if its view is closed.
     // QtKeychain deletes the job after emitting finished().
-    auto *job = new QKeychain::WritePasswordJob(KEYCHAIN_SERVICE_NAME, qApp);
+    auto *job = new QKeychain::WritePasswordJob(SavedPasswords::serviceName, qApp);
     job->setKey(key);
     job->setTextData(password);
     connect(job, &QKeychain::Job::finished, job, [job]() {
         if (job->error() == QKeychain::NoError) {
             qCDebug(KRDC) << "Password write OK";
+            SavedPasswords::add(job->key());
         } else {
             qCDebug(KRDC) << "QtKeychain write error:" << job->errorString();
         }
@@ -731,11 +732,12 @@ void RemoteView::deleteWalletPasswordForKey(const QString &key)
     }
 
     // Not in a nested event loop: the caller's view could be deleted while it runs.
-    auto *job = new QKeychain::DeletePasswordJob(KEYCHAIN_SERVICE_NAME, qApp);
+    auto *job = new QKeychain::DeletePasswordJob(SavedPasswords::serviceName, qApp);
     job->setKey(key);
     connect(job, &QKeychain::Job::finished, job, [job]() {
         if (job->error() == QKeychain::NoError) {
             qCDebug(KRDC) << "Password delete OK";
+            SavedPasswords::remove(job->key());
         } else {
             qCDebug(KRDC) << "QtKeychain delete error:" << job->errorString();
         }

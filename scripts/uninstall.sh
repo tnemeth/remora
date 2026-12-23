@@ -2,8 +2,17 @@
 # SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Removes Remora from the machine where the package was installed.
-# With --data, also deletes its settings and cache. Standalone: copied to dist/.
+# With --data, also deletes its passwords, settings and cache. Standalone: copied to dist/.
 set -euo pipefail
+
+# Before removing the package: only Remora knows its keychain entries
+if [ "${1:-}" = --data ] && command -v remora >/dev/null; then
+    read -r -p "Forget the passwords saved by Remora? [y/N] " answer
+    if [ "$answer" = y ] && ! remora --forget-passwords; then
+        echo "Some passwords are still in the keychain. Nothing was removed." >&2
+        exit 1
+    fi
+fi
 
 if dpkg-query -W -f='${db:Status-Status}' remora >/dev/null 2>&1; then
     # apt lists the packages it will remove and asks for confirmation

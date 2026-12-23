@@ -3,6 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include "savedpasswords.h"
 #include "ui/managerwindow.h"
 
 #include <KAboutData>
@@ -14,6 +15,8 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QIcon>
+
+#include <cstdio>
 
 namespace
 {
@@ -64,6 +67,18 @@ void addKrdcCredits(KAboutData &about)
                     QStringLiteral("libvncserver-common@lists.sf.net"),
                     QStringLiteral("http://libvncserver.sourceforge.net/"));
 }
+
+int forgetPasswords()
+{
+    SavedPasswords::forgetAll(qApp, [](const SavedPasswords::Result &result) {
+        std::printf("%s\n", qPrintable(i18np("%1 password forgotten.", "%1 passwords forgotten.", result.forgotten)));
+        for (const QString &error : result.errors) {
+            std::fprintf(stderr, "%s\n", qPrintable(error));
+        }
+        QCoreApplication::exit(result.errors.isEmpty() ? 0 : 1);
+    });
+    return QApplication::exec();
+}
 }
 
 int main(int argc, char *argv[])
@@ -88,9 +103,15 @@ int main(int argc, char *argv[])
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("preferences-desktop-remote-desktop")));
 
     QCommandLineParser parser;
+    const QCommandLineOption forgetOption(QStringLiteral("forget-passwords"), i18n("Delete all passwords saved by Remora, then exit."));
+    parser.addOption(forgetOption);
     about.setupCommandLine(&parser);
     parser.process(app);
     about.processCommandLine(&parser);
+
+    if (parser.isSet(forgetOption)) {
+        return forgetPasswords();
+    }
 
     // KMainWindow deletes itself on close
     auto *window = new ManagerWindow;
