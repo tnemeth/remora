@@ -35,19 +35,28 @@ JOBS=8 BUILD_MEMORY=8g scripts/build.sh
 
 ## Test servers
 
-Two containers provide an RDP server and a VNC server to try Remora on:
+Containers provide RDP and VNC servers to try Remora on:
 
 ```sh
-scripts/test-servers.sh start    # builds and starts both servers
+scripts/test-servers.sh start    # builds and starts the servers
 scripts/test-servers.sh status   # shows whether they are running
 scripts/test-servers.sh stop     # stops and deletes them
 ```
 
-| Server | Address                 | Account | Password     |
-|--------|-------------------------|---------|--------------|
-| RDP    | `rdp://127.0.0.1:13389` | `alice` | `alice-test` |
-| RDP    | `rdp://127.0.0.1:13389` | `admin` | `admin-test` |
-| VNC    | `vnc://127.0.0.1:15900` | none    | `vnc-test`   |
+| Address                 | Encryption         | Account | Password     |
+|-------------------------|--------------------|---------|--------------|
+| `rdp://127.0.0.1:13389` | TLS                | `alice` | `alice-test` |
+| `rdp://127.0.0.1:13390` | RDP's own security | `alice` | `alice-test` |
+| `vnc://127.0.0.1:15900` | none               | none    | `vnc-test`   |
+| `vnc://127.0.0.1:15901` | TLS                | `alice` | `alice-test` |
+| `vnc://127.0.0.1:15902` | none               | `alice` | `alice-test` |
+
+The RDP servers also have the account `admin`, with the password `admin-test`.
+
+A test authority signs the certificates of the TLS servers. The script copies it to
+`dist/remora-test-authority.pem`.
+
+Each server is limited to 512 MB of memory. A VNC desktop takes about 50 MB.
 
 These passwords are public, so the servers only listen on the local machine. To use them
 from another one, forward their ports when connecting with SSH:
@@ -55,6 +64,8 @@ from another one, forward their ports when connecting with SSH:
 ```sh
 ssh -L 13389:127.0.0.1:13389 -L 15900:127.0.0.1:15900 <build machine>
 ```
+
+Add one `-L` option for each of the other ports you need.
 
 
 ## Install on Debian testing

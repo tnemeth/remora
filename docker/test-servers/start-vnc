@@ -1,8 +1,26 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
 # SPDX-License-Identifier: GPL-2.0-or-later
+# start-vnc password|tls|accounts
+#   password   a password without account, not encrypted
+#   tls        accounts, encrypted with a certificate
+#   accounts   accounts, not encrypted: the password is readable on the network
 set -e
 export DISPLAY=:1
+
+case $1 in
+password)
+    set -- -SecurityTypes VncAuth -PasswordFile /home/alice/vnc-password
+    ;;
+tls)
+    set -- -SecurityTypes X509Plain -PlainUsers alice -PAMService remora-test \
+        -X509Cert /etc/remora-test/server.pem -X509Key /etc/remora-test/server.key
+    ;;
+accounts)
+    set -- -SecurityTypes Plain -PlainUsers alice -PAMService remora-test
+    ;;
+*) echo "Unknown mode: $1" >&2; exit 2 ;;
+esac
 
 # Leaving the desktop stops the server, which disconnects the clients, as on a
 # real machine. A new desktop then starts for the next connection.
@@ -11,8 +29,7 @@ while true; do
     Xtigervnc "$DISPLAY" \
         -rfbport 5900 \
         -localhost=0 \
-        -SecurityTypes VncAuth \
-        -PasswordFile /home/alice/vnc-password \
+        "$@" \
         -BlacklistThreshold 1000 \
         -AlwaysShared \
         -desktop "Remora test" \

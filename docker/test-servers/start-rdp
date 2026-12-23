@@ -1,7 +1,17 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
 # SPDX-License-Identifier: GPL-2.0-or-later
+# start-rdp tls|old. "old" only offers RDP's own security, as servers did before TLS.
 set -e
+case $1 in
+tls) ;;
+old)
+    sed -i 's/^security_layer=.*/security_layer=rdp/' /etc/xrdp/xrdp.ini
+    grep -qx 'security_layer=rdp' /etc/xrdp/xrdp.ini
+    ;;
+*) echo "Unknown mode: $1" >&2; exit 2 ;;
+esac
+
 mkdir -p /run/xrdp
 xrdp-sesman
 exec xrdp --nodaemon

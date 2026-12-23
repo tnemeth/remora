@@ -6,7 +6,13 @@
 source "$(dirname "$0")/common.sh"
 
 RDP_PORT=${RDP_PORT:-13389}
+RDP_OLD_PORT=${RDP_OLD_PORT:-13390}
 VNC_PORT=${VNC_PORT:-15900}
+VNC_TLS_PORT=${VNC_TLS_PORT:-15901}
+VNC_ACCOUNTS_PORT=${VNC_ACCOUNTS_PORT:-15902}
+SERVERS=(rdp rdp-old vnc vnc-tls vnc-accounts)
+# Limit for each server. A VNC desktop takes about 50 MB.
+SERVER_MEMORY=${SERVER_MEMORY:-512m}
 
 usage() {
     echo "Usage: $0 start|stop|status" >&2
@@ -20,31 +26,36 @@ stop_server() {
     fi
 }
 
-# start_server NAME HOST_PORT CONTAINER_PORT
-start_server() {
-    local name=$TEST_PREFIX-$1
+build_image() {
     docker build \
         --build-arg "BASE_IMAGE=$BASE_IMAGE" \
         --target "$1" \
-        --tag "$name" \
+        --tag "$TEST_PREFIX-$1" \
         "$ROOT/docker/test-servers"
-    stop_server "$1"
+}
+
+# start_server NAME HOST_PORT IMAGE CONTAINER_PORT COMMAND...
+start_server() {
+    local name=$TEST_PREFIX-$1 server=$1 host_port=$2 image=$TEST_PREFIX-$3 port=$4
+    shift 4
+    stop_server "$server"
     docker run --detach --init \
         --name "$name" \
         --hostname "$name" \
+        --memory "$SERVER_MEMORY" --memory-swap "$SERVER_MEMORY" \
         --shm-size 256m \
-        --publish "127.0.0.1:$2:$3" \
-        "$name" >/dev/null
+        --publish "127.0.0.1:$host_port:$port" \
+        "$image" "$@" >/dev/null
 
     # Checked from inside: Docker accepts connections before the server is ready
     for _ in {1..30}; do
-        if docker exec "$name" bash -c ": </dev/tcp/127.0.0.1/$3" 2>/dev/null; then
-            echo "Started: $1"
+        if docker exec "$name" bash -c ": </dev/tcp/127.0.0.1/$port" 2>/dev/null; then
+            echo "Started: $server"
             return
         fi
         sleep 0.5
     done
-    echo "FAILED: the $1 server does not answer. Its log:" >&2
+    echo "FAILED: the $server server does not answer. Its log:" >&2
     docker logs --tail 30 "$name" >&2
     return 1
 }
@@ -52,20 +63,31 @@ start_server() {
 [ $# -eq 1 ] || usage
 case $1 in
 start)
-    start_server rdp "$RDP_PORT" 3389
-    start_server vnc "$VNC_PORT" 5900
+    build_image rdp
+    build_image vnc
+    start_server rdp "$RDP_PORT" rdp 3389 start-rdp tls
+    start_server rdp-old "$RDP_OLD_PORT" rdp 3389 start-rdp old
+    start_server vnc "$VNC_PORT" vnc 5900 start-vnc password
+    start_server vnc-tls "$VNC_TLS_PORT" vnc 5900 start-vnc tls
+    start_server vnc-accounts "$VNC_ACCOUNTS_PORT" vnc 5900 start-vnc accounts
+
+    mkdir -p "$ROOT/dist"
+    docker cp --quiet "$TEST_PREFIX-rdp:/etc/remora-test/authority.pem" "$ROOT/dist/remora-test-authority.pem"
     cat <<EOF
 
-RDP: rdp://127.0.0.1:$RDP_PORT   accounts: alice / alice-test, admin / admin-test
-VNC: vnc://127.0.0.1:$VNC_PORT   password: vnc-test
+rdp://127.0.0.1:$RDP_PORT   TLS             alice / alice-test, admin / admin-test
+rdp://127.0.0.1:$RDP_OLD_PORT   without TLS     alice / alice-test, admin / admin-test
+vnc://127.0.0.1:$VNC_PORT   not encrypted   vnc-test
+vnc://127.0.0.1:$VNC_TLS_PORT   TLS             alice / alice-test
+vnc://127.0.0.1:$VNC_ACCOUNTS_PORT   not encrypted   alice / alice-test
 
-To reach them from another machine, connect to this one from there with:
-    ssh -L $RDP_PORT:127.0.0.1:$RDP_PORT -L $VNC_PORT:127.0.0.1:$VNC_PORT <this machine>
+Authority of the TLS servers: dist/remora-test-authority.pem
 EOF
     ;;
 stop)
-    stop_server rdp
-    stop_server vnc
+    for server in "${SERVERS[@]}"; do
+        stop_server "$server"
+    done
     ;;
 status)
     docker ps --all --filter "name=^$TEST_PREFIX-" --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
