@@ -13,6 +13,7 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QScrollBar>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -65,6 +66,12 @@ MachineDetails::MachineDetails(const QList<QAction *> &actions, QWidget *parent)
     layout->addWidget(general);
     layout->addStretch();
     setWidget(content);
+}
+
+QSize MachineDetails::minimumSizeHint() const
+{
+    const int width = widget()->minimumSizeHint().width() + verticalScrollBar()->sizeHint().width();
+    return {width, QScrollArea::minimumSizeHint().height()};
 }
 
 void MachineDetails::showMachine(const Machine &machine)

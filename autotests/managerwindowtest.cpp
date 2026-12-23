@@ -125,6 +125,24 @@ private Q_SLOTS:
                               QStringLiteral("remove_machine")}));
     }
 
+    void keepsButtonsVisibleWhenNarrow()
+    {
+        addMachines({QStringLiteral("A")});
+        ManagerWindow window(openConfig());
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        window.resize(1, window.height());
+        QCoreApplication::processEvents();
+
+        const auto *details = window.findChild<MachineDetails *>();
+        const auto children = details->widget()->findChildren<QToolButton *>();
+        QCOMPARE(children.size(), 4);
+        for (const QToolButton *button : children) {
+            const QRect place(button->mapTo(details, QPoint()), button->size());
+            QVERIFY2(details->rect().contains(place), qPrintable(button->text()));
+        }
+    }
+
     void duplicatesAndMoves()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});

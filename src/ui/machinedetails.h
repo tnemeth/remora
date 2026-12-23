@@ -22,6 +22,9 @@ public:
 
     void showMachine(const Machine &machine);
 
+    /** Wide enough for all the buttons. */
+    QSize minimumSizeHint() const override;
+
 private:
     QLabel *m_name = nullptr;
     QLabel *m_protocol = nullptr;
