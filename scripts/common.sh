@@ -18,10 +18,17 @@ in_build() {
         echo "Missing image: run scripts/image.sh first." >&2
         return 1
     fi
+    # The caller has no account in the image, and libssh finds the home folder
+    # through it.
+    mkdir -p "$ROOT/.cache"
+    printf '%s\n' \
+        "root:x:0:0:root:/root:/bin/bash" \
+        "builder:x:$(id -u):$(id -g)::/tmp:/bin/bash" >"$ROOT/.cache/passwd"
     docker run --rm "${tty[@]}" \
         --user "$(id -u):$(id -g)" \
         --env HOME=/tmp \
         --env LANG=C.UTF-8 \
         --volume "$ROOT:/src" \
+        --volume "$ROOT/.cache/passwd:/etc/passwd:ro" \
         "$BUILD_IMAGE" "$@"
 }
