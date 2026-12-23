@@ -285,6 +285,11 @@ void RemoteView::setCanceledByUser()
     m_canceledByUser = true;
 }
 
+RemoteView::Encryption RemoteView::encryption() const
+{
+    return Encryption::Unknown;
+}
+
 bool RemoteView::canceledByUser() const
 {
     return m_canceledByUser;

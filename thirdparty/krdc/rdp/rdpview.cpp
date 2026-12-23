@@ -182,6 +182,15 @@ bool RdpView::isQuitting() const
     return m_quitting;
 }
 
+RemoteView::Encryption RdpView::encryption() const
+{
+    if (!m_session || status() != Connected) {
+        return Encryption::Unknown;
+    }
+    // With TLS, the certificate was checked, or accepted by the user
+    return m_session->usesTls() ? Encryption::Encrypted : Encryption::NotSecure;
+}
+
 // Hosts whose saved gateway login the gateway refused, so that connecting again asks for a new one
 // instead of repeating it, which could lock the account.
 static QSet<QString> s_refusedGatewayLogins;

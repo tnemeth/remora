@@ -1005,7 +1005,13 @@ bool VncClientThread::clientCreate()
         return false;
     }
 
-    Q_EMIT clientConnected();
+    RemoteView::Encryption encryption = RemoteView::Encryption::NotSecure;
+    if (isEncryptedWithCertificate()) {
+        encryption = RemoteView::Encryption::Encrypted;
+    } else if (cl->tlsSession) {
+        encryption = RemoteView::Encryption::ServerNotVerified;
+    }
+    Q_EMIT clientConnected(encryption);
     clientSetKeepalive();
     return true;
 }

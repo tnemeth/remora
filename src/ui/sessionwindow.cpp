@@ -10,12 +10,14 @@
 
 #include <KConfigGroup>
 #include <KLocalizedString>
+#include <KMessageWidget>
 
 #include <QCloseEvent>
 #include <QLabel>
 #include <QResizeEvent>
 #include <QScrollArea>
 #include <QStatusBar>
+#include <QVBoxLayout>
 
 #include <utility>
 
@@ -69,7 +71,20 @@ SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const 
 
     m_area->setFrameStyle(QFrame::NoFrame);
     m_area->setAlignment(Qt::AlignCenter);
-    setCentralWidget(m_area);
+
+    m_securityWarning = new KMessageWidget(this);
+    m_securityWarning->setMessageType(KMessageWidget::Warning);
+    m_securityWarning->setPosition(KMessageWidget::Header);
+    m_securityWarning->setWordWrap(true);
+    m_securityWarning->hide();
+
+    auto *content = new QWidget(this);
+    auto *layout = new QVBoxLayout(content);
+    layout->setContentsMargins({});
+    layout->setSpacing(0);
+    layout->addWidget(m_securityWarning);
+    layout->addWidget(m_area, 1);
+    setCentralWidget(content);
 
     const HostSettings *hostSettings = m_view->hostSettings();
     m_view->showLocalCursor(hostSettings->showLocalCursor() ? RemoteView::CursorOn : RemoteView::CursorOff);
@@ -123,8 +138,27 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
         m_wasConnected = true;
         // Warnings from the connection phase do not explain a later disconnection
         m_error.reset();
+        showSecurity();
     }
     statusBar()->showMessage(statusText(status));
+}
+
+void SessionWindow::showSecurity()
+{
+    switch (m_view->encryption()) {
+    case RemoteView::Encryption::Unknown:
+    case RemoteView::Encryption::Encrypted:
+        return;
+    case RemoteView::Encryption::NotSecure:
+        m_securityWarning->setText(
+            i18nc("@info", "This session is not secure. Others on the network could see the remote desktop and what you type, or change them."));
+        break;
+    case RemoteView::Encryption::ServerNotVerified:
+        m_securityWarning->setText(
+            i18nc("@info", "This session is encrypted, but nothing proves that this is the right server. Someone could be intercepting the connection."));
+        break;
+    }
+    m_securityWarning->show();
 }
 
 void SessionWindow::handleError(const ConnectionError &error)
@@ -195,7 +229,8 @@ void SessionWindow::endWithError(const ConnectionError &error)
     label->setAlignment(Qt::AlignCenter);
     label->setWordWrap(true);
     label->setMargin(24);
-    setCentralWidget(label);
+    setCentralWidget(label); // Deletes the previous one
+    m_securityWarning = nullptr;
     m_area = nullptr;
     statusBar()->showMessage(statusText(RemoteView::Disconnected));
 }

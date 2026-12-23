@@ -13,6 +13,7 @@
 #include "remoteview.h"
 
 class KConfigGroup;
+class KMessageWidget;
 class QScrollArea;
 class RemoteViewFactory;
 
@@ -37,12 +38,14 @@ protected:
 
 private:
     void updateStatus(RemoteView::RemoteStatus status);
+    void showSecurity();
     void handleError(const ConnectionError &error);
     void handleDisconnected();
     void endWithError(const ConnectionError &error);
     void releaseView();
 
     const QString m_name;
+    KMessageWidget *m_securityWarning = nullptr;
     QScrollArea *m_area = nullptr;
     RemoteView *m_view = nullptr;
     std::optional<ConnectionError> m_error;

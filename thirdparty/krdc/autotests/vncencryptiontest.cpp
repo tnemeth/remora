@@ -205,6 +205,7 @@ void VncEncryptionTest::connectEncrypted()
     createView({.veNCryptType = type, .certificateFile = m_dir.filePath(certificate)});
 
     QVERIFY(connectView());
+    QCOMPARE(m_view->encryption(), RemoteView::Encryption::Encrypted);
 
     const auto login = m_server->login();
     QCOMPARE(login.has_value(), type != Server::X509None);
@@ -323,6 +324,7 @@ void VncEncryptionTest::encryptionIsOptional()
 
     QVERIFY(connectView());
     QVERIFY(!m_view->findChild<KMessageDialog *>());
+    QCOMPARE(m_view->encryption(), securityType == Server::VeNCrypt ? RemoteView::Encryption::ServerNotVerified : RemoteView::Encryption::NotSecure);
 }
 
 void VncEncryptionTest::confirmReadableLogin_data()

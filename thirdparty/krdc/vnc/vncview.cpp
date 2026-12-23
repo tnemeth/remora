@@ -83,10 +83,11 @@ VncView::VncView(QWidget *parent, const QUrl &url, KConfigGroup configGroup)
     connect(m_vncThread, &VncClientThread::gotCut, this, &VncView::setCut);
     connect(m_vncThread, &VncClientThread::passwordRequest, this, &VncView::requestPassword);
     connect(m_vncThread, &VncClientThread::outputErrorMessage, this, &VncView::outputErrorMessage);
-    connect(m_vncThread, &VncClientThread::clientConnected, this, [this]() {
+    connect(m_vncThread, &VncClientThread::clientConnected, this, [this](Encryption encryption) {
         if (m_quitFlag) {
             return;
         }
+        m_encryption = encryption;
         if (status() >= Connecting && status() < Preparing) {
             // The handshake is done; the view becomes Connected on the first framebuffer update.
             setStatus(Preparing);
@@ -231,6 +232,11 @@ void VncView::startQuittingConnection()
 bool VncView::isQuitting() const
 {
     return m_quitFlag;
+}
+
+RemoteView::Encryption VncView::encryption() const
+{
+    return m_encryption;
 }
 
 bool VncView::startConnection()

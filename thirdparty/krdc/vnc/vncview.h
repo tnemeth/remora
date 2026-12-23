@@ -35,6 +35,7 @@ public:
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
     bool isQuitting() const override;
+    Encryption encryption() const override;
     bool supportsScaling() const override;
     bool supportsLocalCursor() const override;
     bool supportsViewOnly() const override;
@@ -82,6 +83,7 @@ private:
     QPointer<KPasswordDialog> m_passwordDialog;
     QPointer<KMessageDialog> m_readableLoginDialog;
     bool m_readableLoginAccepted = false;
+    Encryption m_encryption = Encryption::Unknown;
     qreal m_horizontalFactor;
     qreal m_verticalFactor;
     QSize m_framebufferSize; // latest remote framebuffer size in pixels

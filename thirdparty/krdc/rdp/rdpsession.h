@@ -97,6 +97,9 @@ public:
     State state() const;
     Q_SIGNAL void stateChanged();
 
+    /** Whether TLS protects the session, instead of RDP's own security. Known from the Connected state on. */
+    bool usesTls() const;
+
     QString host() const;
     void setHost(const QString &newHost);
 
@@ -296,6 +299,7 @@ private:
 #endif
 
     std::atomic<State> m_state = State::Initial;
+    std::atomic_bool m_usesTls = false;
 
     std::mutex m_promptMutex;
     std::condition_variable m_promptCondition;

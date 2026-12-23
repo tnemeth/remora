@@ -228,6 +228,8 @@ BOOL RdpSession::postConnect(freerdp *rdp)
     auto settings = ctx->settings;
     WINPR_ASSERT(settings);
 
+    // Zero is RDP's own security. FreeRDP_UseRdpSecurityLayer is also false when the server chose not to encrypt at all.
+    session->m_usesTls = freerdp_settings_get_uint32(settings, FreeRDP_SelectedProtocol) != 0;
     session->setState(State::Connected);
 
     auto &buffer = session->m_videoBuffer;
@@ -1623,6 +1625,11 @@ bool RdpSession::syncKeyState()
 
     qCDebug(KRDC) << "Sync key state: " << flags;
     return freerdp_input_send_synchronize_event(input, flags);
+}
+
+bool RdpSession::usesTls() const
+{
+    return m_usesTls;
 }
 
 void RdpSession::setState(RdpSession::State newState)

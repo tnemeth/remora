@@ -60,6 +60,7 @@ private Q_SLOTS:
     void chosenAuthorityOnly_data();
     void chosenAuthorityOnly();
     void refuseWithoutTls();
+    void connectWithoutTls();
     void wrongPassword();
     void serverNotRunning();
     void closedDuringSetup();
@@ -98,6 +99,7 @@ void RdpConnectionTest::init()
     group.writeEntry("sound", 2); // Disabled
     group.writeEntry("securityNLA", false);
     group.writeEntry("authPkgKerberos", false); // Would look for a domain controller
+    group.deleteEntry("requireEncryption");
     group.deleteEntry("serverVerification");
     group.deleteEntry("certificateAuthority");
 }
@@ -300,6 +302,7 @@ void RdpConnectionTest::chosenAuthority()
     createView();
     QVERIFY(m_view->start());
     QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    QCOMPARE(m_view->encryption(), RemoteView::Encryption::Encrypted);
 }
 
 void RdpConnectionTest::chosenAuthorityOnly_data()
@@ -356,6 +359,16 @@ void RdpConnectionTest::refuseWithoutTls()
     m_view->startQuitting();
     QVERIFY(waitForStopped());
     QVERIFY(!m_loggedIn);
+}
+
+void RdpConnectionTest::connectWithoutTls()
+{
+    m_server->withoutTls = true;
+    m_config.group(QStringLiteral("host")).writeEntry("requireEncryption", false);
+    createView();
+    QVERIFY(m_view->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    QCOMPARE(m_view->encryption(), RemoteView::Encryption::NotSecure);
 }
 
 // Repeating a wrong password by reconnecting automatically could lock the account

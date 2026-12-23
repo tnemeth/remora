@@ -205,7 +205,7 @@ Q_SIGNALS:
     void passwordRequest(bool includingUsername, bool readable);
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
 
-    void clientConnected();
+    void clientConnected(RemoteView::Encryption encryption);
 
 public Q_SLOTS:
     void mouseEvent(int x, int y, int buttonMask);

@@ -143,6 +143,14 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `testcertificates`, in `autotests/`.
 
 
+### Encryption state
+
+- The engine tells the application how well a session is protected. Remora can then warn
+  the user. This adds `encryption()` to `core/remoteview`.
+- Files changed: in `rdp/`: `rdpsession` and `rdpview`. In `vnc/`: `vncclientthread` and
+  `vncview`. In `autotests/`: `rdpconnectiontest.cpp`.
+
+
 ## KRDC bugs fixed in Remora
 
 

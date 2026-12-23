@@ -14,14 +14,18 @@ ecm_add_test(savedpasswordstest.cpp
     LINK_LIBRARIES krdccore Qt6::Test
 )
 
-# Uses the fake server of the KRDC tests
+# Uses the fake servers of the engine's tests
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(VNCSERVER REQUIRED IMPORTED_TARGET libvncserver)
 set(KRDC_TESTS_DIR ${PROJECT_SOURCE_DIR}/thirdparty/krdc/autotests)
-ecm_add_test(sessionwindowtest.cpp ${KRDC_TESTS_DIR}/fakevncserver.cpp
+ecm_add_test(sessionwindowtest.cpp
+    ${KRDC_TESTS_DIR}/fakevencryptserver.cpp
+    ${KRDC_TESTS_DIR}/fakevncserver.cpp
+    ${KRDC_TESTS_DIR}/testcertificates.cpp
     TEST_NAME sessionwindowtest
-    LINK_LIBRARIES remora_ui Qt6::Network Qt6::Test PkgConfig::VNCSERVER
+    LINK_LIBRARIES remora_ui Qt6::Network Qt6::Test PkgConfig::VNCSERVER OpenSSL::SSL OpenSSL::Crypto Threads::Threads
 )
+kde_target_enable_exceptions(sessionwindowtest PRIVATE)
 target_include_directories(sessionwindowtest PRIVATE ${KRDC_TESTS_DIR})
 # Loaded by path, so the test uses this build's plugin and not an installed one
 target_compile_definitions(sessionwindowtest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")

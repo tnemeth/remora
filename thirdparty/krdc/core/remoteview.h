@@ -108,6 +108,15 @@ public:
     };
     Q_ENUM(RemoteStatus)
 
+    /** How well the session is protected from others on the network. */
+    enum class Encryption {
+        Unknown, ///< Not connected yet, or the backend cannot tell
+        NotSecure, ///< Not encrypted, or in a way that is easy to break
+        ServerNotVerified, ///< Encrypted, but nothing proves who the server is
+        Encrypted,
+    };
+    Q_ENUM(Encryption)
+
     ~RemoteView() override;
 
     /**
@@ -324,6 +333,9 @@ public:
      * @see setStatus()
      */
     RemoteStatus status() const;
+
+    /** Known from the Connected status on. The default implementation returns Unknown. */
+    virtual Encryption encryption() const;
 
     /** Whether the user canceled a backend prompt. @see setCanceledByUser() */
     bool canceledByUser() const;

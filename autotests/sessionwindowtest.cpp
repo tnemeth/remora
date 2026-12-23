@@ -3,19 +3,24 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include "fakevencryptserver.h"
 #include "fakevncserver.h"
 #include "remoteviewfactory.h"
 #include "settings.h"
+#include "testcertificates.h"
 #include "ui/sessionwindow.h"
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <KMessageWidget>
 #include <KPluginFactory>
 #include <KPluginMetaData>
 
+#include <QFile>
 #include <QLabel>
 #include <QPointer>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
 
 static constexpr int Timeout = 20000;
@@ -86,6 +91,43 @@ private Q_SLOTS:
             port = server.serverPort();
         }
         verifyShowsError(openWindow(port));
+    }
+
+    void warnsAboutSecurity_data()
+    {
+        QTest::addColumn<FakeVeNCryptServer::SecurityType>("type");
+        QTest::addColumn<QString>("warning"); // Empty if there is none
+
+        QTest::newRow("not encrypted") << FakeVeNCryptServer::NoAuth << QStringLiteral("not secure");
+        QTest::newRow("no certificate") << FakeVeNCryptServer::TlsNone << QStringLiteral("right server");
+        QTest::newRow("certificate") << FakeVeNCryptServer::X509None << QString();
+    }
+
+    void warnsAboutSecurity()
+    {
+        QFETCH(FakeVeNCryptServer::SecurityType, type);
+        QFETCH(QString, warning);
+
+        const QTemporaryDir dir;
+        const Certificate certificate = createCertificate("server", "IP:127.0.0.1", nullptr);
+        QFile file(dir.filePath(QStringLiteral("server.pem")));
+        QVERIFY(file.open(QFile::WriteOnly));
+        file.write(certificate.pem() + certificate.keyPem());
+        file.close();
+        KConfigGroup group = m_config.group(QStringLiteral("host"));
+        group.writeEntry("serverVerification", 2); // Chosen authority only
+        group.writeEntry("certificateAuthority", file.fileName());
+
+        FakeVeNCryptServer server({.veNCryptType = type, .certificateFile = file.fileName()});
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+
+        const auto *widget = window->findChild<KMessageWidget *>();
+        QVERIFY(widget);
+        QCOMPARE(widget->isVisible(), !warning.isEmpty());
+        QVERIFY2(widget->text().contains(warning), qPrintable(widget->text()));
+        window->close();
+        QTRY_VERIFY(!window);
     }
 
 private:
