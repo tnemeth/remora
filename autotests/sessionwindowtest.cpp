@@ -9,16 +9,20 @@
 #include "settings.h"
 #include "testcertificates.h"
 #include "ui/managerwindow.h"
+#include "ui/questions.h"
 #include "ui/sessionbar.h"
 #include "ui/sessionwindow.h"
 
 #include <KAboutData>
+#include <KActionCollection>
 #include <KConfig>
 #include <KConfigGroup>
+#include <KMessageDialog>
 #include <KMessageWidget>
 #include <KPluginFactory>
 #include <KPluginMetaData>
 
+#include <QAction>
 #include <QApplication>
 #include <QDir>
 #include <QEnterEvent>
@@ -48,16 +52,123 @@ private Q_SLOTS:
         Settings::setWalletSupport(false); // Never use the keychain
     }
 
-    void closingEndsTheSession()
+    void init()
+    {
+        Questions::restoreAll();
+    }
+
+    void asksBeforeClosing()
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
         QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        const QSignalSpy stopped(window, &SessionWindow::questionStopped);
+
+        QVERIFY(!window->close());
+        const QPointer<KMessageDialog> dialog = window->findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        QVERIFY(!window->close()); // Not a second question
+        QCOMPARE(window->findChildren<KMessageDialog *>().size(), 1);
+        dialog->setDontAskAgainChecked(true);
+        dialog->reject();
+        QTRY_VERIFY(!dialog);
+        QVERIFY(window->isVisible());
         QVERIFY(server.hasClient());
+        QVERIFY(!Questions::anyStopped()); // Canceling does not remember the check box
 
         window->close();
+        auto *again = window->findChild<KMessageDialog *>();
+        QVERIFY(again);
+        again->done(KMessageDialog::PrimaryAction);
         QTRY_VERIFY(!window);
         QTRY_VERIFY_WITH_TIMEOUT(!server.hasClient(), Timeout);
+        QVERIFY(!Questions::anyStopped());
+        QCOMPARE(stopped.size(), 0);
+    }
+
+    void closesWithoutAskingAgain()
+    {
+        FakeVncServer server;
+        QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        const QSignalSpy stopped(window, &SessionWindow::questionStopped);
+        window->close();
+        auto *dialog = window->findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        dialog->setDontAskAgainChecked(true);
+        dialog->done(KMessageDialog::PrimaryAction);
+        QCOMPARE(stopped.size(), 1);
+        QTRY_VERIFY(!window);
+        QVERIFY(!Questions::isAsked(Questions::Question::CloseSession));
+        QVERIFY(Questions::isAsked(Questions::Question::Quit)); // Another question
+
+        window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QVERIFY(window->close());
+        QTRY_VERIFY(!window);
+    }
+
+    void closesTheQuestionWithTheSession()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        window->close();
+        const QPointer<KMessageDialog> dialog = window->findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        QTRY_VERIFY(!dialog);
+        verifyShowsError(window, QStringLiteral("Network connection interrupted"));
+    }
+
+    void asksOnceBeforeQuitting()
+    {
+        // The manager looks for the plugins in a folder with this name
+        const QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("remora")));
+        QVERIFY(QFile::link(QStringLiteral(VNC_PLUGIN_FILE), dir.filePath(QStringLiteral("remora/vncplugin.so"))));
+        QApplication::addLibraryPath(dir.path());
+        FakeVncServer first;
+        FakeVncServer second;
+        ManagerWindow manager(KSharedConfig::openConfig(dir.filePath(QStringLiteral("machines")), KConfig::SimpleConfig));
+        QApplication::removeLibraryPath(dir.path());
+        manager.present();
+        const QSignalSpy finished(&manager, &ManagerWindow::finished);
+        QAction *quit = manager.actionCollection()->action(QStringLiteral("file_quit"));
+        QAction *restore = manager.actionCollection()->action(QStringLiteral("restore_questions"));
+        QVERIFY(quit);
+        QVERIFY(restore);
+        QVERIFY(!restore->isEnabled());
+
+        for (const FakeVncServer *server : {&first, &second}) {
+            manager.connectToServer(QStringLiteral("vnc://127.0.0.1:%1").arg(server->serverPort()));
+        }
+        const QList<SessionWindow *> windows = sessionWindows();
+        QCOMPARE(windows.size(), 2);
+        for (const SessionWindow *window : windows) {
+            QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        }
+
+        quit->trigger();
+        const QPointer<KMessageDialog> dialog = manager.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        dialog->reject();
+        QTRY_VERIFY(!dialog);
+        QCOMPARE(sessionWindows().size(), 2);
+
+        quit->trigger();
+        auto *again = manager.findChild<KMessageDialog *>();
+        QVERIFY(again);
+        again->setDontAskAgainChecked(true);
+        again->done(KMessageDialog::PrimaryAction);
+        QTRY_VERIFY(!finished.isEmpty());
+        QVERIFY(sessionWindows().isEmpty());
+
+        QVERIFY(restore->isEnabled());
+        restore->trigger();
+        QVERIFY(!restore->isEnabled());
+        QVERIFY(Questions::isAsked(Questions::Question::Quit));
     }
 
     void takesScreenshotsWhileConnected()
@@ -162,7 +273,7 @@ private Q_SLOTS:
             m_config.deleteGroup(QStringLiteral("host"));
             QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
             QCOMPARE(window->view()->cursor().shape(), viewOnly ? Qt::ArrowCursor : Qt::BlankCursor);
-            window->close();
+            window->endSession();
             QTRY_VERIFY(!window);
         }
     }
@@ -245,7 +356,7 @@ private Q_SLOTS:
         QVERIFY(window);
         QCOMPARE(finished.size(), 0); // There is still a session
 
-        window->close();
+        window->endSession();
         QTRY_VERIFY(!window);
         QTRY_COMPARE(finished.size(), 1);
     }
@@ -283,7 +394,7 @@ private Q_SLOTS:
         QVERIFY(widget);
         QCOMPARE(widget->isVisible(), !warning.isEmpty());
         QVERIFY2(widget->text().contains(warning), qPrintable(widget->text()));
-        window->close();
+        window->endSession();
         QTRY_VERIFY(!window);
     }
 

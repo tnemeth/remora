@@ -137,6 +137,15 @@ If the server is already connected, `--connect` shows its window.
 Servers that are already in the list with the same settings are left as they are.
 
 
+## Close a session
+
+Closing the window of a connected session asks for confirmation. Quitting Remora asks only
+once for all the sessions. **Disconnect** does not ask.
+
+Check **Do not ask again** to hide one of these questions. To see them all again, use
+**Settings > Restore Hidden Questions**.
+
+
 ## Uninstall
 
 ```sh

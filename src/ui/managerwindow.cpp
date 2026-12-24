@@ -10,6 +10,7 @@
 #include "machinedialog.h"
 #include "machinelist.h"
 #include "machinemodel.h"
+#include "questions.h"
 #include "quickconnectdialog.h"
 #include "rememberedcertificates.h"
 #include "remoteviewfactory.h"
@@ -209,8 +210,7 @@ QAction *ManagerWindow::createAction(const QString &name, const QString &icon, c
 void ManagerWindow::createActions()
 {
     KActionCollection *actions = actionCollection();
-    // Also closes the session windows
-    KStandardAction::quit(qApp, &QApplication::closeAllWindows, actions);
+    KStandardAction::quit(this, &ManagerWindow::quit, actions);
 
     QAction *newAction =
         createAction(QStringLiteral("new_machine"), QStringLiteral("list-add"), i18nc("@action", "New Server…"), &ManagerWindow::newMachine);
@@ -260,6 +260,11 @@ void ManagerWindow::createActions()
                  QStringLiteral("edit-clear-history"),
                  i18nc("@action:inmenu", "Forget Passwords and Certificates…"),
                  &ManagerWindow::forget);
+    createAction(QStringLiteral("restore_questions"),
+                 QStringLiteral("edit-undo"),
+                 i18nc("@action:inmenu", "Restore Hidden Questions"),
+                 &ManagerWindow::restoreQuestions);
+    updateQuestionsAction();
 
     m_showPreviews = new QAction(QIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@option:check", "Show Previews"), this);
     m_showPreviews->setCheckable(true);
@@ -762,7 +767,7 @@ void ManagerWindow::connectMachine()
 void ManagerWindow::disconnectMachine()
 {
     if (SessionWindow *window = m_sessions.value(m_list->currentId())) {
-        window->close();
+        window->endSession();
     }
 }
 
@@ -866,6 +871,7 @@ SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup 
     auto *window = new SessionWindow(factory, url, settings);
     m_windows.insert(window, url);
     connect(window, &SessionWindow::statusChanged, this, &ManagerWindow::updateSummary);
+    connect(window, &SessionWindow::questionStopped, this, &ManagerWindow::updateQuestionsAction);
     connect(window, &SessionWindow::managerRequested, this, [this, id] {
         present(id);
     });
@@ -881,6 +887,61 @@ bool ManagerWindow::isActive(const QString &id) const
 {
     const SessionWindow *window = m_sessions.value(id);
     return window && window->view();
+}
+
+void ManagerWindow::quit()
+{
+    QStringList connected;
+    for (auto it = m_windows.keyBegin(); it != m_windows.keyEnd(); ++it) {
+        const RemoteView *view = (*it)->view();
+        if (view && view->status() == RemoteView::Connected) {
+            connected.append((*it)->windowTitle());
+        }
+    }
+    if (connected.isEmpty() || !Questions::isAsked(Questions::Question::Quit)) {
+        closeEverything();
+        return;
+    }
+    connected.sort(Qt::CaseInsensitive);
+
+    auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel, i18nc("@info", "Quit Remora and disconnect from these servers?"), this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setCaption(i18nc("@title:window", "Quit Remora"));
+    dialog->setListWidgetItems(connected);
+    dialog->setButtons(KStandardGuiItem::quit(), KGuiItem(), KStandardGuiItem::cancel());
+    dialog->setDontAskAgainText(i18nc("@option:check", "Do not ask again"));
+    connect(dialog, &QDialog::finished, this, [this, dialog](int result) {
+        if (result != KMessageDialog::PrimaryAction) {
+            return;
+        }
+        if (dialog->isDontAskAgainChecked()) {
+            Questions::stopAsking(Questions::Question::Quit);
+            updateQuestionsAction();
+        }
+        closeEverything();
+    });
+    openDialog(dialog);
+}
+
+void ManagerWindow::closeEverything()
+{
+    const QList<SessionWindow *> windows = m_windows.keys();
+    for (SessionWindow *window : windows) {
+        window->endSession();
+    }
+    close(); // The program exits once the last session window is deleted
+}
+
+void ManagerWindow::restoreQuestions()
+{
+    Questions::restoreAll();
+    updateQuestionsAction();
+    statusBar()->showMessage(i18nc("@info:status", "Remora will ask all its questions again."), 5000);
+}
+
+void ManagerWindow::updateQuestionsAction()
+{
+    actionCollection()->action(QStringLiteral("restore_questions"))->setEnabled(Questions::anyStopped());
 }
 
 void ManagerWindow::forget()

@@ -85,6 +85,12 @@ private:
     void quickConnect();
     /** Lets the user choose which passwords and certificates to forget. */
     void forget();
+    /** Asks again the questions that the user turned off. */
+    void restoreQuestions();
+    void updateQuestionsAction();
+    /** Asks once for all the connected sessions, then closes everything. */
+    void quit();
+    void closeEverything();
 
     /** Adds machines, or replaces those of the same name, and selects the first one. See loadFile(). */
     void addLoaded(const QList<MachineFile::Entry> &entries, bool replace, const QString &connectTo);

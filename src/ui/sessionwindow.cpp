@@ -6,13 +6,17 @@
 #include "sessionwindow.h"
 
 #include "hostsettings.h"
+#include "questions.h"
 #include "remoteviewfactory.h"
 #include "sessionbar.h"
 
 #include <KConfigGroup>
 #include <KLocalizedString>
+#include <KMessageDialog>
 #include <KMessageWidget>
+#include <KStandardGuiItem>
 
+#include <QApplication>
 #include <QCloseEvent>
 #include <QResizeEvent>
 #include <QScrollArea>
@@ -103,6 +107,12 @@ void SessionWindow::open()
     m_view->start();
 }
 
+void SessionWindow::endSession()
+{
+    releaseView(); // Nothing is left to confirm
+    close();
+}
+
 RemoteView *SessionWindow::view() const
 {
     return m_view;
@@ -134,8 +144,40 @@ QString SessionWindow::statusText(RemoteView::RemoteStatus status)
 
 void SessionWindow::closeEvent(QCloseEvent *event)
 {
+    // Never holds back the end of the desktop session
+    if (m_view && m_view->status() == RemoteView::Connected && !qApp->isSavingSession() && Questions::isAsked(Questions::Question::CloseSession)) {
+        event->ignore();
+        confirmClosing();
+        return;
+    }
     releaseView();
     QMainWindow::closeEvent(event);
+}
+
+void SessionWindow::confirmClosing()
+{
+    if (m_closeQuestion) {
+        return;
+    }
+    auto *dialog =
+        new KMessageDialog(KMessageDialog::WarningContinueCancel, xi18nc("@info", "Disconnect from <resource>%1</resource>?", windowTitle()), this);
+    m_closeQuestion = dialog;
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setCaption(i18nc("@title:window", "Close Session"));
+    dialog->setButtons(KGuiItem(i18nc("@action:button", "Disconnect"), QStringLiteral("network-disconnect")), KGuiItem(), KStandardGuiItem::cancel());
+    dialog->setDontAskAgainText(i18nc("@option:check", "Do not ask again"));
+    connect(dialog, &QDialog::finished, this, [this, dialog](int result) {
+        if (result != KMessageDialog::PrimaryAction) {
+            return;
+        }
+        if (dialog->isDontAskAgainChecked()) {
+            Questions::stopAsking(Questions::Question::CloseSession);
+            Q_EMIT questionStopped();
+        }
+        // The dialog, a child of this window, is still emitting this signal
+        QMetaObject::invokeMethod(this, &SessionWindow::endSession, Qt::QueuedConnection);
+    });
+    dialog->open();
 }
 
 void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
@@ -194,7 +236,7 @@ void SessionWindow::handleError(const ConnectionError &error)
                     return;
                 }
                 if (loggedOut) {
-                    close();
+                    endSession();
                 } else {
                     endWithError(error);
                 }
@@ -215,7 +257,7 @@ void SessionWindow::handleDisconnected()
                 return;
             }
             if (m_view->canceledByUser()) {
-                close();
+                endSession();
             } else if (m_error && m_error->fatal) {
                 // handleError() already deals with it
             } else if (m_error) {
@@ -258,6 +300,9 @@ void SessionWindow::releaseView()
     RemoteView *view = std::exchange(m_view, nullptr);
     if (!view) {
         return;
+    }
+    if (m_closeQuestion) {
+        m_closeQuestion->reject(); // The session ended before the answer
     }
     if (!view->isQuitting()) {
         view->startQuitting();

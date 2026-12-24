@@ -40,6 +40,8 @@ add_library(remora_ui STATIC
     ui/problemlist.h
     ui/protocolicon.cpp
     ui/protocolicon.h
+    ui/questions.cpp
+    ui/questions.h
     ui/quickconnectdialog.cpp
     ui/quickconnectdialog.h
     ui/rememberedcertificates.cpp
