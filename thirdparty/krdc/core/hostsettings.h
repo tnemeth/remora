@@ -29,10 +29,6 @@ public:
     bool showConfigAgain() const;
     void setShowConfigAgain(bool show);
 
-    // Default for the remember checkbox; saved credentials can still be used.
-    bool walletSupport() const;
-    void setWalletSupport(bool value);
-
     /** Whether scaling is enabled when session is full screen */
     bool fullscreenScale() const;
     void setFullscreenScale(bool scale);

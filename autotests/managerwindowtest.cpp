@@ -3,7 +3,6 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "hostsettings.h"
 #include "savedpasswords.h"
 #include "testcertificates.h"
 #include "ui/advancedform.h"
@@ -1023,17 +1022,6 @@ private Q_SLOTS:
         };
         const MachineDialog dialog(machine, {QStringLiteral("Home"), QStringLiteral("Office")});
         QCOMPARE(dialog.machine(), machine);
-    }
-
-    void savesPasswordsOnlyWhenAsked()
-    {
-        KConfig config(QString(), KConfig::SimpleConfig); // In memory
-        HostSettings settings(config.group(QStringLiteral("host")));
-        QVERIFY(!settings.walletSupport());
-        config.group(QStringLiteral("host")).writeEntry("walletSupport", true); // Of an older version
-        QVERIFY(!settings.walletSupport());
-        settings.setWalletSupport(true); // Remembers the last choice
-        QVERIFY(settings.walletSupport());
     }
 
     void findsPasswordsOfAServer()

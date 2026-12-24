@@ -336,6 +336,7 @@ void VncView::requestPassword(bool includingUsername, bool readable)
             return;
         }
         m_firstPasswordTry = false;
+        m_keepPassword = !walletPassword.isNull();
         m_username = m_url.userName();
         m_password = password;
         m_vncThread->provideCredentials(m_password, m_username);
@@ -423,7 +424,7 @@ void VncView::askForPassword(bool includingUsername)
                                            | (passwordStorageEnabled() ? KPasswordDialog::ShowKeepPassword : KPasswordDialog::NoFlags));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     m_passwordDialog = dialog;
-    initializePasswordDialog(*dialog);
+    initializePasswordDialog(*dialog, m_keepPassword);
     if (!m_firstPasswordTry) {
         dialog->setPrompt(i18nc("@label", "The VNC server refused this login. Please try again."));
     } else if (includingUsername) {
@@ -441,6 +442,7 @@ void VncView::askForPassword(bool includingUsername)
         if (result == KPasswordDialog::Accepted) {
             m_firstPasswordTry = false;
             m_savePassword = acceptPasswordDialog(*dialog);
+            m_keepPassword = m_savePassword;
             m_password = dialog->password();
             m_username = includingUsername ? dialog->username() : urlUsername;
             m_vncThread->provideCredentials(m_password, m_username);

@@ -79,6 +79,7 @@ private:
     bool m_quitFlag;
     bool m_firstPasswordTry;
     bool m_savePassword = false;
+    bool m_keepPassword = false; // last state of the box that saves it, for the next try
     QString m_username;
     QString m_password;
     QPointer<KPasswordDialog> m_passwordDialog;

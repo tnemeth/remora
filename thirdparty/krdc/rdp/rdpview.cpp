@@ -402,7 +402,7 @@ void RdpView::askForLogin(bool savedPasswordRejected)
                                            | (passwordStorageEnabled() ? KPasswordDialog::ShowKeepPassword : KPasswordDialog::NoFlags));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     m_prompt = dialog;
-    initializePasswordDialog(*dialog);
+    initializePasswordDialog(*dialog, savedPasswordRejected);
     // Without its own user name, the gateway uses this login too.
     const bool sharedWithGateway = m_hostSettings->useGateway() && m_hostSettings->gatewayUsername().isEmpty();
     dialog->setPrompt(sharedWithGateway ? i18nc("@label", "Access to the gateway and this system requires a username and password.")
@@ -411,7 +411,6 @@ void RdpView::askForLogin(bool savedPasswordRejected)
     dialog->setDomain(m_domain);
     dialog->setPassword(m_password);
     if (savedPasswordRejected) {
-        dialog->setKeepPassword(true);
         dialog->showErrorMessage(i18nc("@info", "The saved password was not accepted."), KPasswordDialog::PasswordError);
     }
 
@@ -475,7 +474,7 @@ void RdpView::onGatewayAuthRequested(const QString &user, const QString &domain)
                                            | (passwordStorageEnabled() ? KPasswordDialog::ShowKeepPassword : KPasswordDialog::NoFlags));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     m_prompt = dialog;
-    initializePasswordDialog(*dialog);
+    initializePasswordDialog(*dialog, s_refusedGatewayLogins.contains(gatewayPasswordKey()));
     dialog->setPrompt(i18nc("@label %1 is a server address", "Access to the gateway %1 requires a username and password.", m_hostSettings->gatewayServer()));
     dialog->setUsername(user);
     dialog->setDomain(domain);

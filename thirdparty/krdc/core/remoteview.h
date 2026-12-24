@@ -571,7 +571,9 @@ protected:
 #endif
 
     bool passwordStorageEnabled() const;
-    void initializePasswordDialog(KPasswordDialog &dialog);
+    // The box that saves the password is only checked to replace a saved password that was refused
+    void initializePasswordDialog(KPasswordDialog &dialog, bool savedPasswordRefused = false);
+    // Whether to save the password
     bool acceptPasswordDialog(const KPasswordDialog &dialog);
 
     void readWalletPassword(std::function<void(const QString &)> onRead, bool fromUserNameOnly = false);
@@ -618,7 +620,7 @@ private:
 
     void readWalletSshPassword(std::function<void(const QString &)> onRead);
     void saveWalletSshPassword();
-    void askForSshPassword();
+    void askForSshPassword(bool savedPasswordRefused = false);
 
 private Q_SLOTS:
     void sshConfirmHostKey(const QString &host, int port, const QString &fingerprint);

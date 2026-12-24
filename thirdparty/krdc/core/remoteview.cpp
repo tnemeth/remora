@@ -643,19 +643,14 @@ bool RemoteView::passwordStorageEnabled() const
     return Settings::walletSupport();
 }
 
-void RemoteView::initializePasswordDialog(KPasswordDialog &dialog)
+void RemoteView::initializePasswordDialog(KPasswordDialog &dialog, bool savedPasswordRefused)
 {
-    dialog.setKeepPassword(passwordStorageEnabled() && hostSettings()->walletSupport());
+    dialog.setKeepPassword(passwordStorageEnabled() && savedPasswordRefused);
 }
 
 bool RemoteView::acceptPasswordDialog(const KPasswordDialog &dialog)
 {
-    // Disabling storage globally must not overwrite the host's preferred default.
-    if (!passwordStorageEnabled()) {
-        return false;
-    }
-    hostSettings()->setWalletSupport(dialog.keepPassword());
-    return dialog.keepPassword();
+    return passwordStorageEnabled() && dialog.keepPassword();
 }
 
 void RemoteView::readWalletPassword(std::function<void(const QString &)> onRead, bool fromUserNameOnly)
@@ -1119,7 +1114,7 @@ void RemoteView::sshRequestPassword(SshTunnelThread::PasswordRequestFlags flags)
     m_saveSshPassword = false;
 
     if ((flags & SshTunnelThread::IgnoreWallet) == SshTunnelThread::IgnoreWallet) {
-        askForSshPassword();
+        askForSshPassword(true);
         return;
     }
     readWalletSshPassword([this](const QString &walletPassword) {
@@ -1131,12 +1126,12 @@ void RemoteView::sshRequestPassword(SshTunnelThread::PasswordRequestFlags flags)
     });
 }
 
-void RemoteView::askForSshPassword()
+void RemoteView::askForSshPassword(bool savedPasswordRefused)
 {
     const QPointer<SshTunnelThread> tunnel(m_sshTunnelThread);
     auto *dialog = new KPasswordDialog(this, passwordStorageEnabled() ? KPasswordDialog::ShowKeepPassword : KPasswordDialog::NoFlags);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    initializePasswordDialog(*dialog);
+    initializePasswordDialog(*dialog, savedPasswordRefused);
     const QString account = hostSettings()->sshTunnelUserName();
     dialog->setPrompt(account.isEmpty() ? i18nc("@label %1 is a server address", "Enter your password on the SSH server %1.", m_url.host())
                                         : i18nc("@label %1 is an account, %2 a server address", "Enter the password of %1 on the SSH server %2.", account, m_url.host()));

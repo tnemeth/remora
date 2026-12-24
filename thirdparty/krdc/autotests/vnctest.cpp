@@ -22,6 +22,7 @@
 #include <QKeyEvent>
 #include <QMimeData>
 #include <QMouseEvent>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -97,6 +98,7 @@ private Q_SLOTS:
 
     void rejectedPasswordAsksAgain();
     void cancelPassword();
+    void savesPasswordOnlyWhenAsked();
     void shortPortExpansion_data();
     void shortPortExpansion();
     void keyboardEvents_data();
@@ -233,6 +235,38 @@ void VncTest::cancelPassword()
         Timeout));
     QCOMPARE(m_server->connectionCount(), connections);
     QCOMPARE(errors.size(), 0);
+}
+
+void VncTest::savesPasswordOnlyWhenAsked()
+{
+    // Nothing is written to the keychain: no password of this test is accepted
+    Settings::setWalletSupport(true);
+    const auto restore = qScopeGuard([] {
+        Settings::setWalletSupport(false);
+    });
+
+    QVERIFY(startWithWrongPassword());
+    KPasswordDialog *dialog = waitForPasswordDialog();
+    QVERIFY(dialog);
+    QVERIFY(!dialog->keepPassword());
+    dialog->setKeepPassword(true);
+    dialog->setPassword(QStringLiteral("typo"));
+    dialog->accept();
+
+    // The choice stays for the next try
+    dialog = waitForPasswordDialog();
+    QVERIFY(dialog);
+    QVERIFY(dialog->keepPassword());
+    dialog->reject();
+    m_view.reset();
+    QTRY_VERIFY_WITH_TIMEOUT(!m_server->hasClient(), Timeout);
+
+    // But not for the next connection to the same host
+    QVERIFY(startWithWrongPassword());
+    dialog = waitForPasswordDialog();
+    QVERIFY(dialog);
+    QVERIFY(!dialog->keepPassword());
+    dialog->reject();
 }
 
 // Ends the input with a synthetic F12 so we know when the server has received every prior key

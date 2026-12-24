@@ -106,9 +106,9 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - Remora keeps the list of its keychain entries in its settings, without the passwords, so
   it can delete them all, or only those of one server. This adds `core/savedpasswords`,
   called from `core/remoteview.cpp`.
-- The box that saves a password is not checked at first. The last choice is saved as
-  `savePassword`, and KRDC's `walletSupport` is ignored. This changes
-  `core/hostsettings.cpp`.
+- The box that saves a password is not checked, unless a saved password was refused. KRDC
+  remembers the last choice for each host, in the setting `walletSupport`, which is removed.
+  This changes `core/hostsettings`, `core/remoteview`, `rdp/rdpview.cpp` and `vnc/vncview`.
 - Files changed: `core/krdc.kcfg`, and in `rdp/`: `rdphostsettings`,
   `rdphostsettingsdialog.cpp`, `rdppreferences.ui`, `rdpsession.cpp`, `rdpsettingsform.h`,
   `rdpview.cpp` and `rdpviewfactory.cpp`.
