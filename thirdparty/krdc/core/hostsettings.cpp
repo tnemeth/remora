@@ -55,7 +55,7 @@ void HostSettings::setWalletSupport(bool value)
 
 bool HostSettings::walletSupport() const
 {
-    return m_configGroup.readEntry("walletSupport", true);
+    return m_configGroup.readEntry("walletSupport", false);
 }
 
 void HostSettings::setHeight(int value)
