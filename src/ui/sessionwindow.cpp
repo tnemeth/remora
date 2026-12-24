@@ -6,6 +6,7 @@
 #include "sessionwindow.h"
 
 #include "hostsettings.h"
+#include "model/machine.h"
 #include "remoteviewfactory.h"
 #include "sessionbar.h"
 
@@ -68,6 +69,7 @@ SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const 
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(url.toDisplayString(QUrl::StripTrailingSlash));
     resize(1024, 768);
+    createStatusBar();
     createView();
 }
 
@@ -76,6 +78,8 @@ void SessionWindow::createView()
     m_area = new SessionArea(this);
     m_view = m_factory->createView(this, m_url, m_settings);
     m_urlReplaced = false;
+    m_protocolLabel->setText(m_url.scheme().toUpper());
+    m_serverLabel->setText(Machine::serverOf(m_url).authority());
 
     m_area->setFrameStyle(QFrame::NoFrame);
     m_area->setAlignment(Qt::AlignCenter);
@@ -109,6 +113,8 @@ void SessionWindow::createView()
     connect(m_view, &RemoteView::statusChanged, this, &SessionWindow::updateStatus);
     connect(m_view, &RemoteView::connectionError, this, &SessionWindow::handleError);
     connect(m_view, &RemoteView::disconnected, this, &SessionWindow::handleDisconnected);
+    connect(m_view, &RemoteView::remoteResolutionChanged, this, &SessionWindow::showResolution);
+    connect(m_view, &RemoteView::keyboardCapturedChanged, m_keyboardLabel, &QWidget::setVisible);
     connect(m_view, &RemoteView::keyboardReleaseRequested, this, [this] {
         setFocus(Qt::OtherFocusReason);
     });
@@ -161,6 +167,39 @@ void SessionWindow::createBar()
         action->setEnabled(false);
     }
     new SessionBar(m_area, {manager, fit, ctrlAltDel, screenshot, end});
+}
+
+void SessionWindow::createStatusBar()
+{
+    const auto createLabel = [this](const char *name) {
+        auto *label = new QLabel(this);
+        label->setObjectName(QLatin1String(name));
+        label->setTextFormat(Qt::PlainText);
+        return label;
+    };
+    m_statusLabel = createLabel("status");
+    m_keyboardLabel = createLabel("keyboard");
+    m_resolutionLabel = createLabel("resolution");
+    m_protocolLabel = createLabel("protocol");
+    m_serverLabel = createLabel("server");
+
+    m_keyboardLabel->setText(i18nc("@info:status", "Keyboard captured"));
+    const QString captured = i18nc("@info:tooltip", "All the keys go to the remote desktop, even the shortcuts of this computer.");
+    const QString hostKey = RemoteView::hostKeyName();
+    m_keyboardLabel->setToolTip(hostKey.isEmpty() ? captured
+                                                  : i18nc("@info:tooltip %1 is the previous sentence, %2 a key",
+                                                          "%1 To use them here, press %2 alone.",
+                                                          captured,
+                                                          hostKey));
+    m_resolutionLabel->setToolTip(i18nc("@info:tooltip", "Resolution of the remote desktop"));
+
+    statusBar()->addWidget(m_statusLabel, 1);
+    // Those that come and go are first, so that the others stay in place
+    for (QLabel *label : {m_keyboardLabel, m_resolutionLabel, m_protocolLabel, m_serverLabel}) {
+        statusBar()->addPermanentWidget(label);
+    }
+    m_keyboardLabel->hide();
+    m_resolutionLabel->hide();
 }
 
 SessionWindow::~SessionWindow()
@@ -270,6 +309,15 @@ void SessionWindow::saveScreenshot()
     dialog->open();
 }
 
+void SessionWindow::showResolution(const QSize &resolution)
+{
+    // As strings, to have no thousands separators
+    const QString width = QString::number(resolution.width());
+    const QString height = QString::number(resolution.height());
+    m_resolutionLabel->setText(i18nc("@info:status width and height in pixels", "%1 × %2", width, height));
+    m_resolutionLabel->show();
+}
+
 QString SessionWindow::statusText(RemoteView::RemoteStatus status)
 {
     switch (status) {
@@ -342,7 +390,7 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
     for (QAction *action : std::as_const(m_connectedActions)) {
         action->setEnabled(status == RemoteView::Connected);
     }
-    statusBar()->showMessage(statusText(status));
+    m_statusLabel->setText(statusText(status));
     Q_EMIT statusChanged(status);
 }
 
@@ -463,7 +511,7 @@ void SessionWindow::handleError(const ConnectionError &error)
             },
             Qt::QueuedConnection);
     } else {
-        statusBar()->showMessage(error.title);
+        m_statusLabel->setText(error.title);
     }
 }
 
@@ -532,7 +580,9 @@ void SessionWindow::endWithError(const ConnectionError &error)
     m_securityWarning = nullptr;
     m_area = nullptr;
     m_connectedActions.clear();
-    statusBar()->showMessage(statusText(RemoteView::Disconnected));
+    m_keyboardLabel->hide();
+    m_resolutionLabel->hide();
+    m_statusLabel->setText(statusText(RemoteView::Disconnected));
     Q_EMIT statusChanged(RemoteView::Disconnected);
 }
 

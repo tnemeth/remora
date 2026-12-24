@@ -277,6 +277,19 @@ void ManagerWindow::createActions()
         options.sync();
         updatePreview();
     });
+
+    m_showSessionStatusBars = new QAction(i18nc("@option:check", "Show Status Bar in Sessions"), this);
+    m_showSessionStatusBars->setCheckable(true);
+    m_showSessionStatusBars->setChecked(optionsGroup().readEntry("ShowSessionStatusBars", true));
+    actions->addAction(QStringLiteral("show_session_status_bars"), m_showSessionStatusBars);
+    connect(m_showSessionStatusBars, &QAction::toggled, this, [this](bool shown) {
+        KConfigGroup options = optionsGroup();
+        options.writeEntry("ShowSessionStatusBars", shown);
+        options.sync();
+        for (auto it = m_windows.keyBegin(); it != m_windows.keyEnd(); ++it) {
+            (*it)->statusBar()->setVisible(shown);
+        }
+    });
 }
 
 QWidget *ManagerWindow::createContent()
@@ -875,6 +888,7 @@ SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup 
     }
     // Without parent, to have its own place in the task bar
     auto *window = new SessionWindow(factory, url, settings);
+    window->statusBar()->setVisible(m_showSessionStatusBars->isChecked());
     m_windows.insert(window, url);
     connect(window, &SessionWindow::statusChanged, this, &ManagerWindow::updateSummary);
     connect(window, &SessionWindow::questionStopped, this, &ManagerWindow::updateQuestionsAction);

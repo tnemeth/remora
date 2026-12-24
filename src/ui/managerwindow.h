@@ -129,6 +129,7 @@ private:
     QHash<SessionWindow *, QUrl> m_windows;
 
     QAction *m_showPreviews = nullptr;
+    QAction *m_showSessionStatusBars = nullptr;
     QStackedWidget *m_pages = nullptr;
     QSplitter *m_splitter = nullptr;
     MachineList *m_list = nullptr;

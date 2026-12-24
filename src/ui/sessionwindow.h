@@ -21,6 +21,7 @@
 class KMessageDialog;
 class KMessageWidget;
 class QAction;
+class QLabel;
 class QScrollArea;
 class QToolButton;
 class RemoteViewFactory;
@@ -75,10 +76,12 @@ private:
     void start();
     /** Adds the bar at the top of the remote desktop. */
     void createBar();
+    void createStatusBar();
     void fitToWindow(bool fit);
     void sendCtrlAltDel();
     /** Takes a screenshot now, then asks where to save it. */
     void saveScreenshot();
+    void showResolution(const QSize &resolution);
     void confirmClosing();
     void updateStatus(RemoteView::RemoteStatus status);
     void showSecurity();
@@ -103,6 +106,11 @@ private:
     QScrollArea *m_area = nullptr;
     RemoteView *m_view = nullptr;
     QList<QAction *> m_connectedActions; ///< Those of the bar that need a connected session
+    QLabel *m_statusLabel = nullptr;
+    QLabel *m_keyboardLabel = nullptr;
+    QLabel *m_resolutionLabel = nullptr;
+    QLabel *m_protocolLabel = nullptr;
+    QLabel *m_serverLabel = nullptr;
     std::optional<ConnectionError> m_error;
     bool m_wasConnected = false;
     QDateTime m_retriedAt; ///< The last reconnect(), until it succeeds

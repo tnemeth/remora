@@ -148,6 +148,13 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 - **Screenshot** saves the remote desktop to a PNG file, at its actual size;
 - **Disconnect** ends the session.
 
+The status bar shows the protocol, the server and the resolution. "Keyboard captured" means
+that all the keys go to the remote desktop. To use the shortcuts of your computer again,
+press the right Ctrl key alone.
+
+To hide this status bar, uncheck **Settings > Show Status Bar in Sessions** in the main
+window.
+
 
 ## Close and reconnect
 

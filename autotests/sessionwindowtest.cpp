@@ -451,6 +451,34 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+    void showsTheStateOfTheSession()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        const auto label = [&window](const char *name) {
+            return window->statusBar()->findChild<QLabel *>(QLatin1String(name));
+        };
+        QCOMPARE(label("protocol")->text(), QStringLiteral("VNC"));
+        QCOMPARE(label("server")->text(), QStringLiteral("127.0.0.1:%1").arg(server.serverPort()));
+        QVERIFY(!label("resolution")->isVisible());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QCOMPARE(label("status")->text(), QStringLiteral("Connected"));
+        QVERIFY(label("resolution")->isVisible());
+        QCOMPARE(label("resolution")->text(), QStringLiteral("100 × 100"));
+
+        Q_EMIT window->view()->keyboardCapturedChanged(true);
+        QVERIFY(label("keyboard")->isVisible());
+        Q_EMIT window->view()->keyboardCapturedChanged(false);
+        QVERIFY(!label("keyboard")->isVisible());
+
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        QTRY_VERIFY(!window->view());
+        QCOMPARE(label("status")->text(), QStringLiteral("Disconnected"));
+        QVERIFY(!label("resolution")->isVisible());
+        window->close();
+        QTRY_VERIFY(!window);
+    }
+
     void hidesTheTextsOfANarrowBar()
     {
         SessionWindow window(m_factory, QUrl(QStringLiteral("vnc://127.0.0.1")), m_config.group(QStringLiteral("host"))); // Never connects
@@ -497,6 +525,14 @@ private Q_SLOTS:
         QCOMPARE(sessionWindows().size(), 1);
         const QPointer<SessionWindow> window = sessionWindows().first();
         QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+
+        QAction *showStatusBars = manager.actionCollection()->action(QStringLiteral("show_session_status_bars"));
+        QVERIFY(showStatusBars);
+        QVERIFY(window->statusBar()->isVisible());
+        showStatusBars->trigger();
+        QVERIFY(!window->statusBar()->isVisible());
+        showStatusBars->trigger();
+        QVERIFY(window->statusBar()->isVisible());
 
         manager.connectToServer(address); // Only shows the session again
         QCOMPARE(sessionWindows(), QList<SessionWindow *>{window});
