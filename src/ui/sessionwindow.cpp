@@ -106,6 +106,11 @@ RemoteView *SessionWindow::view() const
     return m_view;
 }
 
+QPixmap SessionWindow::screenshot() const
+{
+    return m_view && m_view->status() == RemoteView::Connected ? m_view->takeScreenshot() : QPixmap();
+}
+
 QString SessionWindow::statusText(RemoteView::RemoteStatus status)
 {
     switch (status) {

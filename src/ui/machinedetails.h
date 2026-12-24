@@ -10,7 +10,9 @@
 
 struct Machine;
 class QAction;
+class QGroupBox;
 class QLabel;
+class QPixmap;
 
 /** Shows the main settings of a machine, and buttons to act on it. */
 class MachineDetails : public QScrollArea
@@ -22,6 +24,9 @@ public:
     explicit MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent = nullptr);
 
     void showMachine(const Machine &machine);
+    /** Shows @p screenshot at a small size, or a short text if it is null. */
+    void setPreview(const QPixmap &screenshot);
+    void setPreviewVisible(bool visible);
 
     /** Wide enough for all the buttons. */
     QSize minimumSizeHint() const override;
@@ -32,4 +37,6 @@ private:
     QLabel *m_address = nullptr;
     QLabel *m_port = nullptr;
     QLabel *m_account = nullptr;
+    QGroupBox *m_previewGroup = nullptr;
+    QLabel *m_preview = nullptr;
 };

@@ -38,10 +38,17 @@
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <chrono>
 #include <utility>
+
+using namespace std::chrono_literals;
+
+static constexpr auto PreviewInterval = 10s;
+static constexpr auto FirstPreviewDelay = 1s;
 
 /** Why a file cannot be loaded. The text can be formatted. */
 static QString explain(const MachineFile::Content &content, const QString &path)
@@ -83,6 +90,11 @@ static KConfigGroup stateGroup()
     return KSharedConfig::openStateConfig()->group(QStringLiteral("ManagerWindow"));
 }
 
+static KConfigGroup optionsGroup()
+{
+    return KSharedConfig::openConfig()->group(QStringLiteral("ManagerWindow"));
+}
+
 /** The entries of the keychain for a machine, unless another machine has the same server. */
 static QStringList savedPasswords(const MachineStore &store, const Machine &machine)
 {
@@ -122,6 +134,10 @@ ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
             KMessageBox::error(this, i18nc("@info", "Remora could not save the list of servers. Check the free space and the permissions of your settings folder."));
         },
         Qt::QueuedConnection);
+
+    auto *previewTimer = new QTimer(this);
+    connect(previewTimer, &QTimer::timeout, this, &ManagerWindow::updatePreview);
+    previewTimer->start(PreviewInterval);
 
     m_list->selectFirst();
     updateCurrent();
@@ -209,6 +225,17 @@ void ManagerWindow::createActions()
                  QStringLiteral("edit-clear-history"),
                  i18nc("@action:inmenu", "Forget Saved Passwords…"),
                  &ManagerWindow::forgetPasswords);
+
+    m_showPreviews = new QAction(QIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@option:check", "Show Previews"), this);
+    m_showPreviews->setCheckable(true);
+    m_showPreviews->setChecked(optionsGroup().readEntry("ShowPreviews", true));
+    actions->addAction(QStringLiteral("show_previews"), m_showPreviews);
+    connect(m_showPreviews, &QAction::toggled, this, [this](bool shown) {
+        KConfigGroup options = optionsGroup();
+        options.writeEntry("ShowPreviews", shown);
+        options.sync();
+        updatePreview();
+    });
 }
 
 QWidget *ManagerWindow::createContent()
@@ -280,6 +307,15 @@ void ManagerWindow::updateCurrent()
         m_detailPages->setCurrentIndex(0);
     }
     updateActions();
+    updatePreview();
+}
+
+void ManagerWindow::updatePreview()
+{
+    const bool shown = m_showPreviews->isChecked();
+    const SessionWindow *window = m_sessions.value(m_list->currentId());
+    m_details->setPreviewVisible(shown);
+    m_details->setPreview(shown && window ? window->screenshot() : QPixmap());
 }
 
 void ManagerWindow::updateActions()
@@ -633,6 +669,12 @@ void ManagerWindow::connectMachine()
         m_model->setStatus(id, status);
         updateActions();
         updateSummary();
+        if (status == RemoteView::Connected) {
+            // The remote desktop is not drawn yet
+            QTimer::singleShot(FirstPreviewDelay, this, &ManagerWindow::updatePreview);
+        } else {
+            updatePreview();
+        }
     });
     connect(window, &QObject::destroyed, this, [this, id, window] {
         if (m_sessions.value(id) != window) {
@@ -642,6 +684,7 @@ void ManagerWindow::connectMachine()
         m_model->setStatus(id, RemoteView::Disconnected);
         updateActions();
         updateSummary();
+        updatePreview();
     });
     window->open();
 }

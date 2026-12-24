@@ -51,6 +51,21 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!server.hasClient(), Timeout);
     }
 
+    void takesScreenshotsWhileConnected()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QVERIFY(window->screenshot().isNull());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_VERIFY(!window->screenshot().isNull());
+
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        QTRY_VERIFY(!window->view());
+        QVERIFY(window->screenshot().isNull());
+        window->close();
+        QTRY_VERIFY(!window);
+    }
+
     void explainsALostConnection()
     {
         FakeVncServer server;

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QMainWindow>
+#include <QPixmap>
 #include <QUrl>
 
 #include <optional>
@@ -32,6 +33,9 @@ public:
 
     /** Null once the session has ended. */
     RemoteView *view() const;
+
+    /** The remote desktop as it is now. Null when not connected. */
+    QPixmap screenshot() const;
 
     static QString statusText(RemoteView::RemoteStatus status);
 

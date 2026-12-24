@@ -48,6 +48,8 @@ private:
     void updateCurrent();
     void updateActions();
     void updateSummary();
+    /** Shows the session of the selected machine as it is now. The image is never kept elsewhere. */
+    void updatePreview();
     void showMenu(const QPoint &globalPosition);
 
     void newMachine();
@@ -92,6 +94,7 @@ private:
     /** By machine. A session that failed keeps its window, to explain why. */
     QHash<QString, SessionWindow *> m_sessions;
 
+    QAction *m_showPreviews = nullptr;
     QStackedWidget *m_pages = nullptr;
     QSplitter *m_splitter = nullptr;
     MachineList *m_list = nullptr;

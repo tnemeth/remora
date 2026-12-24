@@ -32,9 +32,12 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QGroupBox>
+#include <QImage>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenuBar>
 #include <QMimeData>
+#include <QPixmap>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSpinBox>
@@ -158,6 +161,46 @@ private Q_SLOTS:
         for (const QToolButton *button : children) {
             const QRect place(button->mapTo(details, QPoint()), button->size());
             QVERIFY2(details->rect().contains(place), qPrintable(button->text()));
+        }
+    }
+
+    void showsAPreview()
+    {
+        MachineDetails details({});
+        const auto *preview = details.findChild<QLabel *>(QStringLiteral("preview"));
+        QVERIFY(preview);
+        QVERIFY(!preview->text().isEmpty());
+
+        QPixmap screenshot(1000, 1000);
+        screenshot.fill(Qt::red);
+        details.setPreview(screenshot);
+        const QSizeF size = preview->pixmap().deviceIndependentSize();
+        QCOMPARE(size.width(), size.height()); // Not distorted
+        QCOMPARE(size.height(), preview->height());
+
+        // The pixels of a VNC session, whose unused byte is zero
+        QImage image(1000, 1000, QImage::Format_ARGB32_Premultiplied);
+        image.fill(0x002f5d7cU);
+        details.setPreview(QPixmap::fromImage(image));
+        const QImage shown = preview->pixmap().toImage();
+        QCOMPARE(shown.pixelColor(shown.rect().center()), QColor(0x2f, 0x5d, 0x7c));
+
+        details.setPreview({});
+        QVERIFY(preview->pixmap().isNull());
+        QVERIFY(!preview->text().isEmpty());
+    }
+
+    void hidesPreviews()
+    {
+        addMachines({QStringLiteral("A")});
+        for (const bool shown : {true, false}) {
+            ManagerWindow window(openConfig());
+            window.show();
+            const auto *preview = window.findChild<QLabel *>(QStringLiteral("preview"));
+            QVERIFY(preview);
+            QCOMPARE(preview->isVisible(), shown); // Remembered from the previous window
+            trigger(window, "show_previews");
+            QCOMPARE(preview->isVisible(), !shown);
         }
     }
 
