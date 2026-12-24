@@ -101,6 +101,19 @@ void SharesForm::save(KConfigGroup &group) const
     }
 }
 
+FormSummary::Lines SharesForm::summary() const
+{
+    using FormSummary::line;
+    FormSummary::Lines lines{line(m_clipboard)};
+    if (isRdp()) {
+        lines.append(line(m_folder, m_folder->currentText()));
+        lines.append(line(m_sound, m_sound->currentText()));
+    } else if (m_clipboard->isChecked()) {
+        lines.append(line(m_blockPasswords, FormSummary::Level::Detail));
+    }
+    return lines;
+}
+
 bool SharesForm::isRdp() const
 {
     return m_protocol == QLatin1String("rdp");

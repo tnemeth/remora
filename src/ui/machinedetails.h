@@ -9,12 +9,13 @@
 #include <QScrollArea>
 
 struct Machine;
+class KConfigGroup;
 class QAction;
 class QGroupBox;
 class QLabel;
 class QPixmap;
 
-/** Shows the main settings of a machine, and buttons to act on it. */
+/** Shows all the settings of a machine, and buttons to act on it. */
 class MachineDetails : public QScrollArea
 {
     Q_OBJECT
@@ -23,7 +24,8 @@ public:
     /** Shows a button for each action, with a line between the groups. */
     explicit MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent = nullptr);
 
-    void showMachine(const Machine &machine);
+    /** @p settings are those of the engine. */
+    void showMachine(const Machine &machine, const KConfigGroup &settings);
     /** Shows @p screenshot at a small size, or a short text if it is null. */
     void setPreview(const QPixmap &screenshot);
     void setPreviewVisible(bool visible);
@@ -33,10 +35,13 @@ public:
 
 private:
     QLabel *m_name = nullptr;
-    QLabel *m_protocol = nullptr;
-    QLabel *m_address = nullptr;
-    QLabel *m_port = nullptr;
-    QLabel *m_account = nullptr;
+    // One for each page of the settings
+    QGroupBox *m_general = nullptr;
+    QGroupBox *m_display = nullptr;
+    QGroupBox *m_input = nullptr;
+    QGroupBox *m_shares = nullptr;
+    QGroupBox *m_advanced = nullptr;
+    QGroupBox *m_security = nullptr;
     QGroupBox *m_previewGroup = nullptr;
     QLabel *m_preview = nullptr;
 };

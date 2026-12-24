@@ -5,15 +5,24 @@
 
 #include "machinedetails.h"
 
+#include "advancedform.h"
+#include "displayform.h"
+#include "formsummary.h"
+#include "inputform.h"
 #include "model/machine.h"
+#include "securityform.h"
+#include "sharesform.h"
 
+#include <KConfigGroup>
 #include <KLocalizedString>
 
-#include <QFormLayout>
+#include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QImage>
 #include <QLabel>
+#include <QLineEdit>
+#include <QPalette>
 #include <QPixmap>
 #include <QScrollBar>
 #include <QToolButton>
@@ -21,13 +30,66 @@
 
 static constexpr QSize PreviewSize(240, 135);
 
-static QLabel *createValue(QWidget *parent)
+static QLabel *createLabel(const FormSummary::Line &line, QWidget *parent)
 {
-    auto *label = new QLabel(parent);
+    auto *label = new QLabel(line.label, parent);
     label->setTextFormat(Qt::PlainText);
-    label->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     label->setWordWrap(true);
+    if (line.level == FormSummary::Level::Detail) {
+        label->setIndent(3 * label->fontMetrics().averageCharWidth());
+    }
+    // The length of the text must not change the width of the column, only that of the longest word
+    label->setMinimumWidth(label->minimumSizeHint().width());
+    QSizePolicy policy = label->sizePolicy();
+    policy.setHorizontalPolicy(QSizePolicy::Ignored);
+    label->setSizePolicy(policy);
     return label;
+}
+
+/** A grey field, whose text can be copied but not changed. */
+static QLineEdit *createValue(const FormSummary::Line &line, QWidget *parent)
+{
+    auto *value = new QLineEdit(line.value, parent);
+    value->setReadOnly(true);
+    value->setFocusPolicy(Qt::ClickFocus); // Too many fields for the Tab key
+    value->setAccessibleName(line.label);
+    value->setCursorPosition(0); // Shows the start of a long text
+    QPalette palette = value->palette();
+    palette.setBrush(QPalette::Base, palette.window());
+    value->setPalette(palette);
+
+    // Only long texts, such as paths, may be cut
+    const int textWidth = value->fontMetrics().horizontalAdvance(line.value);
+    const int maximum = 25 * value->fontMetrics().averageCharWidth();
+    value->setMinimumWidth(value->minimumSizeHint().width() + qMin(textWidth, maximum));
+    if (textWidth > maximum) {
+        value->setToolTip(QLatin1String("<qt>") + line.value.toHtmlEscaped() + QLatin1String("</qt>"));
+    }
+    return value;
+}
+
+/** Replaces the content of @p group. */
+static void fill(QGroupBox *group, const FormSummary::Lines &lines)
+{
+    delete group->layout();
+    qDeleteAll(group->findChildren<QWidget *>(Qt::FindDirectChildrenOnly));
+
+    auto *layout = new QGridLayout(group);
+    // The same in all the groups, to align their values
+    layout->setColumnStretch(0, 2);
+    layout->setColumnStretch(1, 3);
+    int row = 0;
+    for (const FormSummary::Line &line : lines) {
+        QLabel *label = createLabel(line, group);
+        QLineEdit *value = createValue(line, group);
+        layout->addWidget(label, row, 0);
+        layout->addWidget(value, row, 1);
+        // Otherwise the layout only counts them later
+        label->show();
+        value->show();
+        ++row;
+    }
+    layout->setRowStretch(row, 1);
 }
 
 MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent)
@@ -37,7 +99,10 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
     setFrameStyle(QFrame::NoFrame);
 
     auto *content = new QWidget(this);
-    m_name = createValue(content);
+    m_name = new QLabel(content);
+    m_name->setTextFormat(Qt::PlainText);
+    m_name->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    m_name->setWordWrap(true);
     QFont font = m_name->font();
     font.setPointSizeF(font.pointSizeF() * 1.4);
     font.setBold(true);
@@ -60,16 +125,17 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
     }
     buttons->addStretch();
 
-    auto *general = new QGroupBox(i18nc("@title:group", "General"), content);
-    m_protocol = createValue(general);
-    m_address = createValue(general);
-    m_port = createValue(general);
-    m_account = createValue(general);
-    auto *generalLayout = new QFormLayout(general);
-    generalLayout->addRow(i18nc("@label", "Protocol:"), m_protocol);
-    generalLayout->addRow(i18nc("@label", "Host:"), m_address);
-    generalLayout->addRow(i18nc("@label", "Port:"), m_port);
-    generalLayout->addRow(i18nc("@label", "Account:"), m_account);
+    const auto createGroup = [content](const char *name, const QString &title) {
+        auto *group = new QGroupBox(title, content);
+        group->setObjectName(QLatin1String(name));
+        return group;
+    };
+    m_general = createGroup("general", i18nc("@title:group", "General"));
+    m_display = createGroup("display", i18nc("@title:group", "Display"));
+    m_input = createGroup("input", i18nc("@title:group", "Keyboard and Mouse"));
+    m_shares = createGroup("shares", i18nc("@title:group", "Shares"));
+    m_advanced = createGroup("advanced", i18nc("@title:group", "Advanced"));
+    m_security = createGroup("security", i18nc("@title:group", "Security"));
 
     m_previewGroup = new QGroupBox(i18nc("@title:group", "Preview"), content);
     m_preview = new QLabel(m_previewGroup);
@@ -81,14 +147,17 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
     previewLayout->addWidget(m_preview);
     setPreview({});
 
-    auto *groups = new QHBoxLayout;
-    groups->addWidget(general, 1);
-    groups->addWidget(m_previewGroup);
+    auto *top = new QHBoxLayout;
+    top->addWidget(m_general, 1);
+    top->addWidget(m_previewGroup);
 
     auto *layout = new QVBoxLayout(content);
     layout->addWidget(m_name);
     layout->addLayout(buttons);
-    layout->addLayout(groups);
+    layout->addLayout(top);
+    for (QGroupBox *group : {m_display, m_input, m_shares, m_advanced, m_security}) {
+        layout->addWidget(group);
+    }
     layout->addStretch();
     setWidget(content);
 }
@@ -99,13 +168,38 @@ QSize MachineDetails::minimumSizeHint() const
     return {width, QScrollArea::minimumSizeHint().height()};
 }
 
-void MachineDetails::showMachine(const Machine &machine)
+void MachineDetails::showMachine(const Machine &machine, const KConfigGroup &settings)
 {
     m_name->setText(machine.name);
-    m_protocol->setText(machine.protocol.toUpper());
-    m_address->setText(machine.address);
-    m_port->setText(QString::number(machine.port > 0 ? machine.port : Machine::defaultPort(machine.protocol)));
-    m_account->setText(machine.account.isEmpty() ? i18nc("@info account of a server", "Asked when connecting") : machine.account);
+    const int port = machine.port > 0 ? machine.port : Machine::defaultPort(machine.protocol);
+    fill(m_general,
+         {
+             {.label = i18nc("@label", "Group:"), .value = machine.group.isEmpty() ? i18nc("@info group of a server", "None") : machine.group},
+             {.label = i18nc("@label", "Protocol:"), .value = machine.protocol.toUpper()},
+             {.label = i18nc("@label", "Host:"), .value = machine.address},
+             {.label = i18nc("@label", "Port:"), .value = QString::number(port)},
+             {.label = i18nc("@label", "Account:"),
+              .value = machine.account.isEmpty() ? i18nc("@info account of a server", "Asked when connecting") : machine.account},
+         });
+
+    // The forms know the meaning and the default of each setting. They are never shown here.
+    DisplayForm display;
+    InputForm input;
+    SharesForm shares;
+    AdvancedForm advanced;
+    SecurityForm security;
+    connect(&display, &DisplayForm::customQualityChanged, &advanced, &AdvancedForm::setCustomQuality);
+    const auto showForm = [&machine, &settings](auto &form, QGroupBox *group) {
+        form.setProtocol(machine.protocol);
+        form.load(settings);
+        fill(group, form.summary());
+    };
+    showForm(display, m_display); // Before the advanced settings, which depend on the quality
+    showForm(input, m_input);
+    showForm(shares, m_shares);
+    showForm(advanced, m_advanced);
+    showForm(security, m_security);
+    updateGeometry();
 }
 
 void MachineDetails::setPreview(const QPixmap &screenshot)

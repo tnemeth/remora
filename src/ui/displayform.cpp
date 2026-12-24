@@ -241,6 +241,30 @@ void DisplayForm::save(KConfigGroup &group) const
     }
 }
 
+FormSummary::Lines DisplayForm::summary() const
+{
+    using FormSummary::line;
+    if (!isRdp()) {
+        const bool custom = m_quality->currentData().toInt() == CustomQuality;
+        return {
+            line(m_scale),
+            line(m_quality, custom ? i18nc("@info quality", "Custom") : m_quality->currentText()),
+            line(m_vncColors, m_vncColors->currentText()),
+        };
+    }
+
+    FormSummary::Lines lines{line(m_resolution, m_resolution->currentText())};
+    if (m_resolution->currentData().toInt() == CustomSize) {
+        const QString size = i18nc("@info %1 is a width and %2 a height, in pixels", "%1 × %2", m_width->text(), m_height->text());
+        lines.append(line(m_customSize, size, FormSummary::Level::Detail));
+    }
+    lines.append(line(m_scale));
+    lines.append(line(m_rdpColors, m_rdpColors->currentText()));
+    const bool customScale = m_desktopScale->currentData().toInt() == CustomDesktopScale;
+    lines.append(line(m_desktopScaleRow, customScale ? m_customDesktopScale->text() : m_desktopScale->currentText()));
+    return lines;
+}
+
 bool DisplayForm::isRdp() const
 {
     return m_protocol == QLatin1String("rdp");

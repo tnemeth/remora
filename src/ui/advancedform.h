@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "formsummary.h"
+
 #include <QWidget>
 
 class KConfigGroup;
@@ -31,6 +33,8 @@ public:
     void load(const KConfigGroup &group);
     /** Writes them. A setting at its default, unused, or of the other protocol, is removed. */
     void save(KConfigGroup &group) const;
+    /** The settings that have an effect. */
+    FormSummary::Lines summary() const;
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

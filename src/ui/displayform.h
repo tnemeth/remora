@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "formsummary.h"
+
 #include <QWidget>
 
 #include <optional>
@@ -30,6 +32,8 @@ public:
     void load(const KConfigGroup &group);
     /** Writes them. A setting at its default, or of the other protocol, is removed. */
     void save(KConfigGroup &group) const;
+    /** The settings that have an effect. */
+    FormSummary::Lines summary() const;
 
 Q_SIGNALS:
     /** The settings of the custom quality are in another form. */

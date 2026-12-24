@@ -355,6 +355,49 @@ void AdvancedForm::save(KConfigGroup &group) const
     }
 }
 
+FormSummary::Lines AdvancedForm::summary() const
+{
+    using FormSummary::line;
+    using FormSummary::text;
+    constexpr auto Detail = FormSummary::Level::Detail;
+    const QString missing = i18nc("@info a server that the user did not enter", "Not given");
+
+    FormSummary::Lines lines;
+    if (isRdp()) {
+        lines.append(line(m_console));
+        lines.append(line(m_preventLock));
+        lines.append(line(m_gateway));
+        if (m_gateway->isChecked()) {
+            lines.append(line(m_gatewayServer, text(m_gatewayServer, missing), Detail));
+            lines.append(line(m_gatewayAccount, text(m_gatewayAccount, m_gatewayAccount->placeholderText()), Detail));
+            if (const QString domain = text(m_gatewayDomain, QString()); !domain.isEmpty()) {
+                lines.append(line(m_gatewayDomain, domain, Detail));
+            }
+            lines.append(line(m_gatewayTransport, m_gatewayTransport->currentText(), Detail));
+        }
+        lines.append(line(m_proxy));
+        if (m_proxy->isChecked()) {
+            lines.append(line(m_proxyType, m_proxyType->currentText(), Detail));
+            lines.append(line(m_proxyServer, text(m_proxyServer, missing), Detail));
+            lines.append(line(m_proxyAccount, text(m_proxyAccount, m_proxyAccount->placeholderText()), Detail));
+        }
+    } else if (m_customQuality) {
+        lines.append(line(m_compressionLevel, m_compressionLevel->text()));
+        lines.append(line(m_jpeg));
+        if (m_jpeg->isChecked()) {
+            lines.append(line(m_jpegQuality, m_jpegQuality->text(), Detail));
+        }
+    }
+
+    lines.append(line(m_tunnel));
+    if (m_tunnel->isChecked()) {
+        lines.append(line(m_tunnelAccount, text(m_tunnelAccount, m_tunnelAccount->placeholderText()), Detail));
+        lines.append(line(m_tunnelPort, m_tunnelPort->text(), Detail));
+        lines.append(line(m_tunnelLoopback, Detail));
+    }
+    return lines;
+}
+
 bool AdvancedForm::eventFilter(QObject *watched, QEvent *event)
 {
     if (event->type() == QEvent::Wheel && watched->isWidgetType() && !static_cast<QWidget *>(watched)->hasFocus()) {

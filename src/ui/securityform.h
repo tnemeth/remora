@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "formsummary.h"
+
 #include <QWidget>
 
 #include <optional>
@@ -32,6 +34,8 @@ public:
     void load(const KConfigGroup &group);
     /** Writes them. A setting without effect, or that the user left at its default, is removed. */
     void save(KConfigGroup &group) const;
+    /** The settings that have an effect. */
+    FormSummary::Lines summary() const;
 
 private:
     /** A line to type or choose a file. */

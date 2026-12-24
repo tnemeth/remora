@@ -184,6 +184,28 @@ void SecurityForm::save(KConfigGroup &group) const
     saveChoice(group, "clientKey", pathToSave(client, m_clientKey.path()));
 }
 
+FormSummary::Lines SecurityForm::summary() const
+{
+    using FormSummary::line;
+    using FormSummary::text;
+    FormSummary::Lines lines{line(m_required)};
+    if (!m_required->isChecked()) {
+        return lines;
+    }
+    lines.append(line(m_verification, m_verification->currentText()));
+    if (usesChosenAuthority()) {
+        const QString authority = text(m_authority.edit, i18nc("@info a file that the user did not choose", "Not given"));
+        lines.append(line(m_authority.row, authority, FormSummary::Level::Detail));
+    }
+    if (hasClientCertificate()) {
+        lines.append(line(m_clientCertificate.row, text(m_clientCertificate.edit, i18nc("@info client certificate", "None"))));
+        if (!m_clientCertificate.path().isEmpty() || !m_clientKey.path().isEmpty()) {
+            lines.append(line(m_clientKey.row, text(m_clientKey.edit, m_clientKey.edit->placeholderText()), FormSummary::Level::Detail));
+        }
+    }
+    return lines;
+}
+
 bool SecurityForm::hasClientCertificate() const
 {
     return m_protocol == QLatin1String("vnc");

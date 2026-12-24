@@ -80,6 +80,15 @@ void InputForm::save(KConfigGroup &group) const
     }
 }
 
+FormSummary::Lines InputForm::summary() const
+{
+    using FormSummary::line;
+    return {
+        isRdp() ? line(m_keyboardLayout, m_keyboardLayout->currentText()) : line(m_wheelSpeed, m_wheelSpeed->text()),
+        line(m_viewOnly),
+    };
+}
+
 bool InputForm::isRdp() const
 {
     return m_protocol == QLatin1String("rdp");

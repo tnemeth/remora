@@ -306,7 +306,7 @@ QWidget *ManagerWindow::createContent()
 void ManagerWindow::updateCurrent()
 {
     if (const auto machine = m_store->machine(m_list->currentId())) {
-        m_details->showMachine(*machine);
+        m_details->showMachine(*machine, m_store->settings(machine->id));
         m_detailPages->setCurrentIndex(1);
     } else {
         m_detailPages->setCurrentIndex(0);
@@ -390,6 +390,7 @@ void ManagerWindow::newMachine()
         dialog->saveSettings(settings);
         settings.sync();
         m_list->select(id);
+        updateCurrent(); // It can be selected since before its settings were known
     });
     dialog->open();
 }
@@ -687,9 +688,8 @@ void ManagerWindow::connectMachine()
         }
         m_sessions.remove(id);
         m_model->setStatus(id, RemoteView::Disconnected);
-        updateActions();
+        updateCurrent(); // The session can change the scaling
         updateSummary();
-        updatePreview();
     });
     window->open();
 }

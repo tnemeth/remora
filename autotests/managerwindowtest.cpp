@@ -42,6 +42,7 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QSet>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -51,6 +52,10 @@
 #include <QTreeView>
 
 #include <memory>
+#include <utility>
+
+/** Keys and values, as in the settings file. */
+using RawSettings = QList<std::pair<const char *, const char *>>;
 
 class ManagerWindowTest : public QObject
 {
@@ -164,6 +169,207 @@ private Q_SLOTS:
             const QRect place(button->mapTo(details, QPoint()), button->size());
             QVERIFY2(details->rect().contains(place), qPrintable(button->text()));
         }
+    }
+
+    void showsAllSettings_data()
+    {
+        QTest::addColumn<QString>("protocol");
+        QTest::addColumn<RawSettings>("settings");
+        QTest::addColumn<QString>("group");
+        QTest::addColumn<QStringList>("expected");
+        const QString rdp = QStringLiteral("rdp");
+        const QString vnc = QStringLiteral("vnc");
+        const QString display = QStringLiteral("display");
+        const QString input = QStringLiteral("input");
+        const QString shares = QStringLiteral("shares");
+        const QString advanced = QStringLiteral("advanced");
+        const QString security = QStringLiteral("security");
+
+        QTest::newRow("RDP display") << rdp << RawSettings{} << display
+                                     << QStringList{QStringLiteral("Resolution: Follow the size of the window"),
+                                                    QStringLiteral("Scale the image to fit the window: Yes"),
+                                                    QStringLiteral("Colors: Best available"),
+                                                    QStringLiteral("Size of texts and windows: Automatic")};
+        QTest::newRow("RDP custom display") << rdp
+                                            << RawSettings{{"resolution", "5"},
+                                                        {"width", "1000"},
+                                                        {"height", "700"},
+                                                        {"scaleToSize", "false"},
+                                                        {"desktopScaleFactor", "2"},
+                                                        {"desktopScaleFactorCustom", "150"}}
+                                            << display
+                                            << QStringList{QStringLiteral("Resolution: Custom"),
+                                                           QStringLiteral("Custom size: 1000 × 700"),
+                                                           QStringLiteral("Scale the image to fit the window: No"),
+                                                           QStringLiteral("Colors: Best available"),
+                                                           QStringLiteral("Size of texts and windows: 150 %")};
+        QTest::newRow("VNC display") << vnc << RawSettings{{"quality", "4"}} << display
+                                     << QStringList{QStringLiteral("Scale the image to fit the window: No"),
+                                                    QStringLiteral("Quality: Custom"),
+                                                    QStringLiteral("Colors: Depends on the quality")};
+        QTest::newRow("RDP input") << rdp << RawSettings{{"viewOnly", "true"}} << input
+                                   << QStringList{QStringLiteral("Keyboard layout: Same as This Computer"), QStringLiteral("View only: Yes")};
+        QTest::newRow("VNC input") << vnc << RawSettings{{"scroll_multiplier", "4"}} << input
+                                   << QStringList{QStringLiteral("Mouse wheel speed: 4 ×"), QStringLiteral("View only: No")};
+        QTest::newRow("RDP shares") << rdp << RawSettings{{"shareMedia", "/srv/a folder"}, {"sound", "2"}} << shares
+                                    << QStringList{QStringLiteral("Share the clipboard: Yes"),
+                                                   QStringLiteral("Shared folder: a folder (/srv/a folder)"),
+                                                   QStringLiteral("Sound: None")};
+        QTest::newRow("VNC shares") << vnc << RawSettings{} << shares
+                                    << QStringList{QStringLiteral("Share the clipboard: Yes"), QStringLiteral("Except passwords from password managers: No")};
+        QTest::newRow("VNC without clipboard") << vnc << RawSettings{{"clipboardSharing", "false"}} << shares
+                                               << QStringList{QStringLiteral("Share the clipboard: No")};
+        // The server of a gateway that is not used has no effect
+        QTest::newRow("RDP advanced") << rdp << RawSettings{{"gatewayServer", "gateway"}} << advanced
+                                      << QStringList{QStringLiteral("Connect to the console (administration) session: No"),
+                                                     QStringLiteral("Keep the remote session from locking: No"),
+                                                     QStringLiteral("Connect through a Remote Desktop Gateway: No"),
+                                                     QStringLiteral("Connect through a proxy server: No"),
+                                                     QStringLiteral("Connect through an SSH tunnel: No")};
+        QTest::newRow("RDP routes") << rdp
+                                    << RawSettings{{"useGateway", "true"}, {"gatewayServer", "gateway:4443"}, {"useProxy", "true"}, {"proxyProtocol", "1"}}
+                                    << advanced
+                                    << QStringList{QStringLiteral("Connect to the console (administration) session: No"),
+                                                   QStringLiteral("Keep the remote session from locking: No"),
+                                                   QStringLiteral("Connect through a Remote Desktop Gateway: Yes"),
+                                                   QStringLiteral("Server: gateway:4443"),
+                                                   QStringLiteral("Account: Same as for the remote desktop"),
+                                                   QStringLiteral("Transport: Automatic"),
+                                                   QStringLiteral("Connect through a proxy server: Yes"),
+                                                   QStringLiteral("Type: SOCKS"),
+                                                   QStringLiteral("Server: Not given"),
+                                                   QStringLiteral("Account: None"),
+                                                   QStringLiteral("Connect through an SSH tunnel: No")};
+        QTest::newRow("VNC advanced") << vnc << RawSettings{{"compressLevel", "8"}} << advanced
+                                      << QStringList{QStringLiteral("Connect through an SSH tunnel: No")};
+        QTest::newRow("VNC custom quality and tunnel") << vnc
+                                                       << RawSettings{{"quality", "4"},
+                                                                   {"compressLevel", "8"},
+                                                                   {"enableJpeg", "false"},
+                                                                   {"use_ssh_tunnel", "true"},
+                                                                   {"ssh_tunnel_port", "2222"}}
+                                                       << advanced
+                                                       << QStringList{QStringLiteral("Compression level: 8"),
+                                                                      QStringLiteral("Allow JPEG compression, which loses details: No"),
+                                                                      QStringLiteral("Connect through an SSH tunnel: Yes"),
+                                                                      QStringLiteral("SSH account: Same name as on this computer"),
+                                                                      QStringLiteral("SSH port: 2222"),
+                                                                      QStringLiteral("The remote desktop only accepts local connections: No")};
+        QTest::newRow("RDP security") << rdp << RawSettings{} << security
+                                      << QStringList{QStringLiteral("Encrypted connection with certificates: Yes"), QStringLiteral("Unknown certificate: Ask")};
+        QTest::newRow("VNC security") << vnc << RawSettings{{"certificateAuthority", "/a.pem"}} << security
+                                      << QStringList{QStringLiteral("Encrypted connection with certificates: No")};
+        QTest::newRow("VNC certificates") << vnc
+                                          << RawSettings{{"requireEncryption", "true"},
+                                                      {"serverVerification", "2"},
+                                                      {"certificateAuthority", "/a.pem"},
+                                                      {"clientCertificate", "/c.pem"}}
+                                          << security
+                                          << QStringList{QStringLiteral("Encrypted connection with certificates: Yes"),
+                                                         QStringLiteral("Unknown certificate: Only accept the authority below"),
+                                                         QStringLiteral("Authority: /a.pem"),
+                                                         QStringLiteral("Client certificate: /c.pem"),
+                                                         QStringLiteral("Client key: In the file of the certificate")};
+    }
+
+    void showsAllSettings()
+    {
+        QFETCH(const QString, protocol);
+        QFETCH(const RawSettings, settings);
+        QFETCH(const QString, group);
+        QFETCH(const QStringList, expected);
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup saved = config.group(QStringLiteral("host"));
+        for (const auto &[key, value] : settings) {
+            saved.writeEntry(key, QString::fromLatin1(value));
+        }
+        Machine machine = example(QStringLiteral("Server"));
+        machine.protocol = protocol;
+
+        MachineDetails details({});
+        details.showMachine(machine, saved);
+        QCOMPARE(shownLines(details, group), expected);
+        details.showMachine(machine, saved); // Replaces the lines
+        QCOMPARE(shownLines(details, group), expected);
+    }
+
+    void showsTheGeneralSettings()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        const KConfigGroup settings = config.group(QStringLiteral("host"));
+        MachineDetails details({});
+        details.showMachine(example(QStringLiteral("Server")), settings);
+        QCOMPARE(shownLines(details, QStringLiteral("general")),
+                 QStringList({QStringLiteral("Group: None"),
+                              QStringLiteral("Protocol: RDP"),
+                              QStringLiteral("Host: 192.0.2.1"),
+                              QStringLiteral("Port: 3389"),
+                              QStringLiteral("Account: Asked when connecting")}));
+    }
+
+    void alignsTheSettings()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup settings = config.group(QStringLiteral("host"));
+        settings.writeEntry("requireEncryption", true);
+        settings.writeEntry("serverVerification", 2);
+        settings.writeEntry("certificateAuthority", QString(QLatin1Char('/') + QString(300, QLatin1Char('a'))));
+        settings.writeEntry("use_ssh_tunnel", true);
+        Machine machine = example(QStringLiteral("Server"));
+        machine.protocol = QStringLiteral("vnc");
+
+        MachineDetails details({});
+        details.showMachine(machine, settings);
+        details.resize(800, 600);
+        details.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&details));
+        QCOMPARE(details.widget()->width(), details.viewport()->width()); // Despite the long path
+
+        QSet<int> positions;
+        for (const char *name : {"display", "input", "shares", "advanced", "security"}) {
+            const auto values = details.findChild<QGroupBox *>(QLatin1String(name))->findChildren<QLineEdit *>();
+            QVERIFY(!values.isEmpty());
+            for (const QLineEdit *value : values) {
+                QVERIFY(value->isReadOnly());
+                positions.insert(value->mapTo(details.widget(), QPoint()).x());
+            }
+        }
+        QCOMPARE(positions.size(), 1);
+    }
+
+    void updatesTheSettingsShown()
+    {
+        ManagerWindow window(openConfig());
+        window.show();
+        const auto *details = window.findChild<MachineDetails *>();
+        const auto isViewOnly = [details] {
+            return shownLines(*details, QStringLiteral("input")).contains(QStringLiteral("View only: Yes"));
+        };
+        const auto accept = [&window](bool viewOnly) {
+            auto *dialog = window.findChild<MachineDialog *>();
+            dialog->findChild<QCheckBox *>(QStringLiteral("viewOnly"))->setChecked(viewOnly);
+            dialog->button(QDialogButtonBox::Ok)->click();
+            QCoreApplication::sendPostedEvents(dialog, QEvent::DeferredDelete);
+        };
+
+        trigger(window, "new_machine");
+        auto *dialog = window.findChild<MachineDialog *>();
+        QVERIFY(dialog);
+        field(dialog, "name")->setText(QStringLiteral("A"));
+        field(dialog, "address")->setText(QStringLiteral("server"));
+        accept(true);
+        QVERIFY(isViewOnly());
+
+        trigger(window, "configure_machine");
+        QVERIFY(window.findChild<MachineDialog *>());
+        accept(false);
+        QVERIFY(!isViewOnly());
+
+        trigger(window, "configure_machine");
+        QVERIFY(window.findChild<MachineDialog *>());
+        accept(true);
+        trigger(window, "duplicate_machine");
+        QVERIFY(isViewOnly());
     }
 
     void showsAPreview()
@@ -1376,6 +1582,19 @@ private:
             if (action && button->isVisible() && window.actionCollection()->actions().contains(action)) {
                 result.append(action->objectName());
             }
+        }
+        return result;
+    }
+
+    /** The lines of a group of settings, such as "Port: 3389". */
+    static QStringList shownLines(const MachineDetails &details, const QString &group)
+    {
+        QStringList result;
+        const auto *box = details.findChild<QGroupBox *>(group);
+        const auto labels = box->findChildren<QLabel *>();
+        const auto values = box->findChildren<QLineEdit *>();
+        for (qsizetype i = 0; i < qMin(labels.size(), values.size()); ++i) {
+            result.append(labels.at(i)->text() + QLatin1Char(' ') + values.at(i)->text());
         }
         return result;
     }
