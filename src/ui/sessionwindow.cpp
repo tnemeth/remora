@@ -10,7 +10,6 @@
 #include "remoteviewfactory.h"
 #include "sessionbar.h"
 
-#include <KConfigGroup>
 #include <KLocalizedString>
 #include <KMessageDialog>
 #include <KMessageWidget>
@@ -18,15 +17,25 @@
 
 #include <QApplication>
 #include <QCloseEvent>
+#include <QLabel>
+#include <QLocale>
+#include <QPushButton>
 #include <QResizeEvent>
 #include <QScrollArea>
 #include <QStatusBar>
+#include <QTimer>
 #include <QVBoxLayout>
 
+#include <chrono>
 #include <utility>
+
+using namespace std::chrono_literals;
 
 namespace
 {
+/** A new attempt can fail at once, with the same message. It goes away this long to be noticed. */
+constexpr std::chrono::milliseconds RetryNotice = 500ms;
+
 /** Tells the view how much room it has, so it can scale or change the remote resolution. */
 class SessionArea : public QScrollArea
 {
@@ -46,13 +55,21 @@ protected:
 
 SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const KConfigGroup &settings, QWidget *parent)
     : QMainWindow(parent)
-    , m_name(url.toDisplayString(QUrl::StripTrailingSlash))
-    , m_area(new SessionArea(this))
-    , m_view(factory->createView(this, url, settings))
+    , m_factory(factory)
+    , m_settings(settings)
+    , m_url(url)
 {
     setAttribute(Qt::WA_DeleteOnClose);
-    setWindowTitle(m_name);
+    setWindowTitle(url.toDisplayString(QUrl::StripTrailingSlash));
     resize(1024, 768);
+    createView();
+}
+
+void SessionWindow::createView()
+{
+    m_area = new SessionArea(this);
+    m_view = m_factory->createView(this, m_url, m_settings);
+    m_urlReplaced = false;
 
     m_area->setFrameStyle(QFrame::NoFrame);
     m_area->setAlignment(Qt::AlignCenter);
@@ -102,6 +119,11 @@ SessionWindow::~SessionWindow()
 void SessionWindow::open()
 {
     show();
+    start();
+}
+
+void SessionWindow::start()
+{
     m_view->setFocus(Qt::OtherFocusReason);
     updateStatus(m_view->status());
     m_view->start();
@@ -111,6 +133,28 @@ void SessionWindow::endSession()
 {
     releaseView(); // Nothing is left to confirm
     close();
+}
+
+void SessionWindow::reconnect()
+{
+    if (m_view) {
+        return;
+    }
+    m_error.reset();
+    m_wasConnected = false;
+    m_retriedAt = QDateTime::currentDateTime();
+    createView();
+    // The engine needs the final size, which Qt would only give to the new widgets later
+    centralWidget()->show();
+    layout()->activate();
+    centralWidget()->layout()->activate();
+    start();
+}
+
+void SessionWindow::setNextUrl(const QUrl &url)
+{
+    m_url = url;
+    m_urlReplaced = true;
 }
 
 RemoteView *SessionWindow::view() const
@@ -187,6 +231,7 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
     }
     if (status == RemoteView::Connected) {
         m_wasConnected = true;
+        m_retriedAt = {};
         // Warnings from the connection phase do not explain a later disconnection
         m_error.reset();
         showSecurity();
@@ -231,9 +276,9 @@ void SessionWindow::handleError(const ConnectionError &error)
         // The view is still emitting this signal: release it later
         QMetaObject::invokeMethod(
             this,
-            [this, error, loggedOut] {
-                if (!m_view) {
-                    return;
+            [this, view = m_view, error, loggedOut] {
+                if (!m_view || m_view != view) {
+                    return; // Already over, or replaced by reconnect()
                 }
                 if (loggedOut) {
                     endSession();
@@ -252,9 +297,9 @@ void SessionWindow::handleDisconnected()
     // The reason may arrive just after this signal
     QMetaObject::invokeMethod(
         this,
-        [this] {
-            if (!m_view) {
-                return;
+        [this, view = m_view] {
+            if (!m_view || m_view != view) {
+                return; // Already over, or replaced by reconnect()
             }
             if (m_view->canceledByUser()) {
                 endSession();
@@ -282,12 +327,33 @@ void SessionWindow::endWithError(const ConnectionError &error)
     message->setIcon(QIcon::fromTheme(QStringLiteral("dialog-error")));
     message->setCloseButtonVisible(false);
     message->setWordWrap(true);
+    auto *reconnectButton = new QPushButton(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:button", "Reconnect"), content);
+    reconnectButton->setObjectName(QStringLiteral("reconnect"));
+    reconnectButton->setAutoDefault(true); // Enter also presses it
+    connect(reconnectButton, &QPushButton::clicked, this, &SessionWindow::reconnect);
     auto *layout = new QVBoxLayout(content);
     layout->setContentsMargins(24, 24, 24, 24);
+    layout->setSpacing(24);
     layout->addStretch();
     layout->addWidget(message);
+    layout->addWidget(reconnectButton, 0, Qt::AlignHCenter);
+    if (m_retriedAt.isValid()) {
+        auto *retried = new QLabel(i18nc("@info %1 is a time", "Last attempt at %1", QLocale().toString(m_retriedAt.time(), QStringLiteral("HH:mm:ss"))), content);
+        retried->setObjectName(QStringLiteral("retried"));
+        layout->addWidget(retried, 0, Qt::AlignHCenter);
+
+        const std::chrono::milliseconds elapsed(m_retriedAt.msecsTo(QDateTime::currentDateTime()));
+        if (elapsed < RetryNotice) {
+            QSizePolicy policy = message->sizePolicy();
+            policy.setRetainSizeWhenHidden(true); // The button stays in place
+            message->setSizePolicy(policy);
+            message->hide();
+            QTimer::singleShot(RetryNotice, message, &QWidget::show);
+        }
+    }
     layout->addStretch();
     setCentralWidget(content); // Deletes the previous one
+    reconnectButton->setFocus(Qt::OtherFocusReason);
     m_securityWarning = nullptr;
     m_area = nullptr;
     statusBar()->showMessage(statusText(RemoteView::Disconnected));
@@ -296,10 +362,14 @@ void SessionWindow::endWithError(const ConnectionError &error)
 
 void SessionWindow::releaseView()
 {
-    // Cleared first: quitting emits signals that must find the session already ended
     RemoteView *view = std::exchange(m_view, nullptr);
     if (!view) {
         return;
+    }
+    // Quitting emits signals, which must not reach the next session
+    view->disconnect(this);
+    if (!m_urlReplaced) {
+        m_url = view->url(); // With the account that the user typed, if any
     }
     if (m_closeQuestion) {
         m_closeQuestion->reject(); // The session ended before the answer

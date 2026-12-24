@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <KConfigGroup>
+
+#include <QDateTime>
 #include <QMainWindow>
 #include <QPixmap>
 #include <QPointer>
@@ -14,7 +17,6 @@
 
 #include "remoteview.h"
 
-class KConfigGroup;
 class KMessageDialog;
 class KMessageWidget;
 class QScrollArea;
@@ -22,7 +24,7 @@ class RemoteViewFactory;
 
 /**
  * Shows one remote session. Closing it asks for confirmation while connected, then ends the
- * session and deletes the window. After an error, it stays open to explain it.
+ * session and deletes the window. After an error, it stays open to explain it and to reconnect.
  */
 class SessionWindow : public QMainWindow
 {
@@ -38,6 +40,12 @@ public:
 
     /** Ends the session and closes the window, without asking. */
     void endSession();
+
+    /** Connects again in this window, with the account of the last session. Only after it has ended. */
+    void reconnect();
+
+    /** The address for the next reconnect(), when the user has changed it. */
+    void setNextUrl(const QUrl &url);
 
     /** Null once the session has ended. */
     RemoteView *view() const;
@@ -58,6 +66,10 @@ protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
+    /** Creates the view for m_url, and what surrounds it. */
+    void createView();
+    /** Connects. The window must be visible. */
+    void start();
     void confirmClosing();
     void updateStatus(RemoteView::RemoteStatus status);
     void showSecurity();
@@ -66,11 +78,15 @@ private:
     void endWithError(const ConnectionError &error);
     void releaseView();
 
-    const QString m_name;
+    RemoteViewFactory *const m_factory;
+    const KConfigGroup m_settings;
+    QUrl m_url;
+    bool m_urlReplaced = false; ///< By setNextUrl(), since the session started
     QPointer<KMessageDialog> m_closeQuestion;
     KMessageWidget *m_securityWarning = nullptr;
     QScrollArea *m_area = nullptr;
     RemoteView *m_view = nullptr;
     std::optional<ConnectionError> m_error;
     bool m_wasConnected = false;
+    QDateTime m_retriedAt; ///< The last reconnect(), until it succeeds
 };

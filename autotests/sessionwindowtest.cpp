@@ -27,7 +27,9 @@
 #include <QDir>
 #include <QEnterEvent>
 #include <QFile>
+#include <QLabel>
 #include <QPointer>
+#include <QPushButton>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -120,6 +122,65 @@ private Q_SLOTS:
         Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         QTRY_VERIFY(!dialog);
         verifyShowsError(window, QStringLiteral("Network connection interrupted"));
+    }
+
+    void reconnects()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        for (int connection = 1; connection <= 3; ++connection) {
+            QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->status() == RemoteView::Connected, Timeout);
+            QVERIFY(window->view()); // Not ended by a late signal of the previous session
+            QCOMPARE(server.connectionCount(), connection);
+            Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+            QTRY_VERIFY(!window->view());
+            auto *button = window->centralWidget()->findChild<QPushButton *>(QStringLiteral("reconnect"));
+            QVERIFY(button);
+            button->click();
+            QVERIFY(window->view());
+            QCOMPARE(window->view()->parentWidget()->width(), window->width()); // Known before connecting
+        }
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+    void showsThatItTriedAgain()
+    {
+        quint16 port = 0;
+        {
+            const FakeVncServer server;
+            port = server.serverPort();
+        }
+        const QPointer<SessionWindow> window = openWindow(port);
+        QTRY_VERIFY_WITH_TIMEOUT(!window->view(), Timeout);
+        QVERIFY(!window->findChild<QLabel *>(QStringLiteral("retried"))); // Only the first attempt
+
+        window->reconnect();
+        QVERIFY(window->view());
+        QTRY_VERIFY_WITH_TIMEOUT(!window->view(), Timeout);
+        const auto *retried = window->centralWidget()->findChild<QLabel *>(QStringLiteral("retried"));
+        QVERIFY(retried);
+        QTRY_VERIFY(retried->isVisible());
+        verifyShowsError(window, QStringLiteral("Connection refused")); // Even if it was hidden for a moment
+    }
+
+    void reconnectsToTheNewAddress()
+    {
+        FakeVncServer first;
+        FakeVncServer second;
+        const QPointer<SessionWindow> window = openWindow(first.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        window->setNextUrl(QUrl(QStringLiteral("vnc://127.0.0.1:%1").arg(second.serverPort())));
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        QTRY_VERIFY(!window->view());
+
+        window->reconnect();
+        QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->status() == RemoteView::Connected, Timeout);
+        QVERIFY(window->view());
+        QCOMPARE(first.connectionCount(), 1);
+        QCOMPARE(second.connectionCount(), 1);
+        window->endSession();
+        QTRY_VERIFY(!window);
     }
 
     void asksOnceBeforeQuitting()

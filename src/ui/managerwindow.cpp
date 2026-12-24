@@ -443,7 +443,12 @@ void ManagerWindow::configureMachine()
         const Machine edited = dialog->machine();
         KConfigGroup settings = m_store->settings(edited.id);
         dialog->saveSettings(settings);
+        const auto previous = m_store->machine(edited.id);
         m_store->update(edited); // Also writes the settings to the disk
+        SessionWindow *window = m_sessions.value(edited.id);
+        if (window && previous && previous->url() != edited.url()) {
+            window->setNextUrl(edited.url());
+        }
     });
     dialog->open();
 }
