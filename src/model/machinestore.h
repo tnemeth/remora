@@ -6,6 +6,7 @@
 #pragma once
 
 #include "machine.h"
+#include "machinefile.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -39,9 +40,11 @@ public:
     std::optional<Machine> machine(const QString &id) const;
 
     /** Adds a machine at the end of its group and returns its new id. */
-    QString add(Machine machine);
+    QString add(Machine machine, const MachineFile::Settings &settings = {});
     /** Replaces the machine with the same id. Returns false if there is none. */
     bool update(const Machine &machine);
+    /** The same, and also replaces all the settings of the machine. */
+    bool replace(const Machine &machine, const MachineFile::Settings &settings);
     /** Copies a machine and its settings, just after it. Returns the new id, empty if @p id is unknown. */
     QString duplicate(const QString &id, const QString &name);
     bool remove(const QString &id);
@@ -62,6 +65,7 @@ private:
     void load();
     void save();
     void writeMachine(const Machine &machine);
+    void writeSettings(const QString &id, const MachineFile::Settings &settings);
     void updateGroups();
     KConfigGroup machineConfig(const QString &id) const;
     qsizetype indexOf(const QString &id) const;

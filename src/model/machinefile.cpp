@@ -1,0 +1,240 @@
+/*
+    SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#include "machinefile.h"
+
+#include <KConfig>
+#include <KConfigGroup>
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
+#include <QTemporaryDir>
+
+#include <algorithm>
+#include <utility>
+
+static constexpr int CurrentFormat = 1;
+static constexpr qint64 MaximumSize = 1024 * 1024;
+static constexpr char HeaderGroup[] = "Remora";
+static constexpr char ServersGroup[] = "Servers";
+static constexpr char SettingsGroup[] = "Settings";
+static constexpr char SharedFolderKey[] = "shareMedia";
+/** The value of the engine for the removable drives, in place of a folder. */
+static constexpr char RemovableDrives[] = "DynamicDrives";
+
+/** The settings that the pages of a machine can change. */
+static const QStringList &knownKeys()
+{
+    static const QStringList keys{
+        // Display
+        QStringLiteral("resolution"),
+        QStringLiteral("width"),
+        QStringLiteral("height"),
+        QStringLiteral("scaleToSize"),
+        QStringLiteral("windowedScale"),
+        QStringLiteral("colorDepth"),
+        QStringLiteral("acceleration"),
+        QStringLiteral("desktopScaleFactor"),
+        QStringLiteral("desktopScaleFactorCustom"),
+        QStringLiteral("quality"),
+        // Keyboard and mouse
+        QStringLiteral("keyboardLayout"),
+        QStringLiteral("scroll_multiplier"),
+        QStringLiteral("viewOnly"),
+        // Shares
+        QStringLiteral("clipboardSharing"),
+        QStringLiteral("dont_copy_passwords"),
+        QLatin1String(SharedFolderKey),
+        QStringLiteral("sound"),
+        // Security
+        QStringLiteral("requireEncryption"),
+        QStringLiteral("serverVerification"),
+        QStringLiteral("certificateAuthority"),
+        QStringLiteral("clientCertificate"),
+        QStringLiteral("clientKey"),
+        // Advanced
+        QStringLiteral("consoleMode"),
+        QStringLiteral("PreventSessionLock"),
+        QStringLiteral("useGateway"),
+        QStringLiteral("gatewayServer"),
+        QStringLiteral("gatewayUsername"),
+        QStringLiteral("gatewayDomain"),
+        QStringLiteral("gatewayTransportType"),
+        QStringLiteral("useProxy"),
+        QStringLiteral("proxyHost"),
+        QStringLiteral("proxyUsername"),
+        QStringLiteral("proxyProtocol"),
+        QStringLiteral("compressLevel"),
+        QStringLiteral("enableJpeg"),
+        QStringLiteral("jpegQuality"),
+        QStringLiteral("use_ssh_tunnel"),
+        QStringLiteral("ssh_tunnel_user_name"),
+        QStringLiteral("ssh_tunnel_port"),
+        QStringLiteral("use_ssh_tunnel_loopback"),
+    };
+    return keys;
+}
+
+static bool isPath(const QString &key, const QString &value)
+{
+    if (value.isEmpty()) {
+        return false;
+    }
+    if (key == QLatin1String(SharedFolderKey)) {
+        return value != QLatin1String(RemovableDrives);
+    }
+    return key == QLatin1String("certificateAuthority") || key == QLatin1String("clientCertificate") || key == QLatin1String("clientKey");
+}
+
+/**
+ * Whether a key has an option, as in "Host[$e]". KConfig would then replace variables with
+ * values from the user's environment, which must not go to the server of someone else.
+ */
+static bool hasKeyOptions(const QByteArray &text)
+{
+    const QList<QByteArray> lines = text.split('\n');
+    return std::any_of(lines.begin(), lines.end(), [](const QByteArray &line) {
+        const QByteArray trimmed = line.trimmed();
+        return !trimmed.startsWith('#') && trimmed.left(trimmed.indexOf('=')).contains("[$");
+    });
+}
+
+static MachineFile::Content failure(MachineFile::Error error, const QString &name = QString())
+{
+    return {.entries = {}, .error = error, .invalidName = name};
+}
+
+QString MachineFile::Entry::sharedFolder() const
+{
+    return settings.value(QLatin1String(SharedFolderKey));
+}
+
+MachineFile::Settings MachineFile::knownSettings(const KConfigGroup &group)
+{
+    Settings settings;
+    for (const QString &key : knownKeys()) {
+        if (group.hasKey(key)) {
+            settings.insert(key, group.readEntry(key, QString()));
+        }
+    }
+    return settings;
+}
+
+MachineFile::Content MachineFile::read(const QString &path)
+{
+    const QFileInfo info(path);
+    QFile file(info.absoluteFilePath());
+    if (!info.isFile() || !file.open(QIODevice::ReadOnly)) {
+        return failure(Error::Unreadable);
+    }
+    const QByteArray text = file.read(MaximumSize + 1);
+    if (file.error() != QFileDevice::NoError) {
+        return failure(Error::Unreadable);
+    }
+    if (text.size() > MaximumSize || hasKeyOptions(text)) {
+        return failure(Error::UnknownFormat);
+    }
+
+    const KConfig config(info.absoluteFilePath(), KConfig::SimpleConfig);
+    const int format = config.group(QLatin1String(HeaderGroup)).readEntry("Format", 0);
+    if (format < 1) {
+        return failure(Error::UnknownFormat);
+    }
+    if (format > CurrentFormat) {
+        return failure(Error::NewerFormat);
+    }
+
+    const KConfigGroup servers = config.group(QLatin1String(ServersGroup));
+    QStringList sections = servers.groupList();
+    // By number: 10 comes after 9
+    std::sort(sections.begin(), sections.end(), [](const QString &a, const QString &b) {
+        return std::pair(a.toInt(), a) < std::pair(b.toInt(), b);
+    });
+    if (sections.isEmpty()) {
+        return failure(Error::Empty);
+    }
+
+    Content content;
+    QStringList names;
+    for (const QString &section : std::as_const(sections)) {
+        const KConfigGroup group = servers.group(section);
+        Entry entry;
+        entry.machine.name = group.readEntry("Name", QString()).trimmed();
+        entry.machine.group = group.readEntry("Group", QString()).trimmed();
+        entry.machine.protocol = group.readEntry("Protocol", QString()).trimmed().toLower();
+        entry.machine.address = group.readEntry("Host", QString()).trimmed();
+        entry.machine.account = group.readEntry("Account", QString()).trimmed();
+        bool isNumber = true;
+        if (const QString port = group.readEntry("Port", QString()).trimmed(); !port.isEmpty()) {
+            entry.machine.port = port.toInt(&isNumber);
+        }
+        const QString &name = entry.machine.name;
+        if (!isNumber || entry.machine.problems()) {
+            return failure(Error::InvalidMachine, name.isEmpty() ? section : name);
+        }
+        if (names.contains(name, Qt::CaseInsensitive)) {
+            return failure(Error::DuplicateName, name);
+        }
+        names.append(name);
+
+        entry.settings = knownSettings(group.group(QLatin1String(SettingsGroup)));
+        for (auto it = entry.settings.begin(); it != entry.settings.end(); ++it) {
+            if (isPath(it.key(), it.value())) {
+                it.value() = QDir::cleanPath(info.absoluteDir().absoluteFilePath(it.value()));
+            }
+        }
+        content.entries.append(entry);
+    }
+    return content;
+}
+
+bool MachineFile::write(const QString &path, const QList<Entry> &entries)
+{
+    // KConfig would keep the machines of a file that exists: only give it a new one
+    const QTemporaryDir directory;
+    if (!directory.isValid()) {
+        return false;
+    }
+    const QString temporaryPath = directory.filePath(QStringLiteral("servers"));
+    {
+        KConfig config(temporaryPath, KConfig::SimpleConfig);
+        config.group(QLatin1String(HeaderGroup)).writeEntry("Format", CurrentFormat);
+        KConfigGroup servers = config.group(QLatin1String(ServersGroup));
+        int number = 0;
+        for (const Entry &entry : entries) {
+            KConfigGroup group = servers.group(QString::number(++number));
+            group.writeEntry("Name", entry.machine.name);
+            group.writeEntry("Protocol", entry.machine.protocol);
+            group.writeEntry("Host", entry.machine.address);
+            // Without what is not set, to be easier to read
+            if (!entry.machine.group.isEmpty()) {
+                group.writeEntry("Group", entry.machine.group);
+            }
+            if (entry.machine.port != 0) {
+                group.writeEntry("Port", entry.machine.port);
+            }
+            if (!entry.machine.account.isEmpty()) {
+                group.writeEntry("Account", entry.machine.account);
+            }
+            KConfigGroup settings = group.group(QLatin1String(SettingsGroup));
+            for (auto it = entry.settings.cbegin(); it != entry.settings.cend(); ++it) {
+                settings.writeEntry(it.key(), it.value());
+            }
+        }
+        if (!config.sync()) {
+            return false;
+        }
+    }
+
+    QFile temporary(temporaryPath);
+    if (!temporary.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+    const QByteArray text = temporary.readAll();
+    QSaveFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(text) == text.size() && file.commit();
+}

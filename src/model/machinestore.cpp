@@ -63,11 +63,12 @@ std::optional<Machine> MachineStore::machine(const QString &id) const
     return index < 0 ? std::nullopt : std::optional(m_machines.at(index));
 }
 
-QString MachineStore::add(Machine machine)
+QString MachineStore::add(Machine machine, const MachineFile::Settings &settings)
 {
     cleanUp(machine);
     machine.id = newId();
     m_machines.append(machine);
+    writeSettings(machine.id, settings);
     writeMachine(machine);
     save();
     return machine.id;
@@ -91,6 +92,16 @@ bool MachineStore::update(const Machine &machine)
     writeMachine(updated);
     save();
     return true;
+}
+
+bool MachineStore::replace(const Machine &machine, const MachineFile::Settings &settings)
+{
+    if (indexOf(machine.id) < 0) {
+        return false;
+    }
+    this->settings(machine.id).deleteGroup();
+    writeSettings(machine.id, settings);
+    return update(machine); // Also writes the settings to the disk
 }
 
 QString MachineStore::duplicate(const QString &id, const QString &name)
@@ -226,6 +237,14 @@ void MachineStore::writeMachine(const Machine &machine)
     group.writeEntry("Address", machine.address);
     group.writeEntry("Port", machine.port);
     group.writeEntry("Account", machine.account);
+}
+
+void MachineStore::writeSettings(const QString &id, const MachineFile::Settings &settings)
+{
+    KConfigGroup group = this->settings(id);
+    for (auto it = settings.cbegin(); it != settings.cend(); ++it) {
+        group.writeEntry(it.key(), it.value());
+    }
 }
 
 void MachineStore::updateGroups()

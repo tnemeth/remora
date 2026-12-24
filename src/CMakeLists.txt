@@ -4,6 +4,8 @@
 add_library(remora_model STATIC
     model/machine.cpp
     model/machine.h
+    model/machinefile.cpp
+    model/machinefile.h
     model/machinestore.cpp
     model/machinestore.h
 )

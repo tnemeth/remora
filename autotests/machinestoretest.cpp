@@ -219,6 +219,25 @@ private Q_SLOTS:
         QCOMPARE(names(QStringLiteral("Work")), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
     }
 
+    void replacesAMachineAndItsSettings()
+    {
+        const QString id = m_store->add(example(QStringLiteral("A")), {{QStringLiteral("sound"), QStringLiteral("2")}});
+        m_store->add(example(QStringLiteral("B")));
+        QCOMPARE(m_store->settings(id).readEntry("sound", 0), 2);
+
+        Machine machine = example(QStringLiteral("A"));
+        machine.id = id;
+        machine.port = 3390;
+        QVERIFY(m_store->replace(machine, {{QStringLiteral("viewOnly"), QStringLiteral("true")}}));
+        machine.id = QStringLiteral("unknown");
+        QVERIFY(!m_store->replace(machine, {}));
+
+        reopen();
+        QCOMPARE(names(QString()), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
+        QCOMPARE(m_store->machine(id)->port, 3390);
+        QCOMPARE(m_store->settings(id).keyList(), QStringList{QStringLiteral("viewOnly")});
+    }
+
     void keepsMachinesMissingFromTheOrder()
     {
         const QString first = m_store->add(example(QStringLiteral("A")));
