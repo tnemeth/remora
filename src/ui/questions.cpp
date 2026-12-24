@@ -10,9 +10,9 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
-#include <QUrl>
+#include <QStringList>
 
-#include <algorithm>
+#include <utility>
 
 using Questions::Question;
 using Questions::Scope;
@@ -39,10 +39,14 @@ static const char *key(Question question)
     Q_UNREACHABLE_RETURN("");
 }
 
+static QString name(Warning warning)
+{
+    return warning == Warning::NotSecure ? QStringLiteral("NotSecure") : QStringLiteral("ServerNotVerified");
+}
+
 static QString key(Warning warning, const QUrl &url, Scope scope)
 {
-    const QString name = warning == Warning::NotSecure ? QStringLiteral("NotSecure") : QStringLiteral("ServerNotVerified");
-    return name + QLatin1Char(' ') + (scope == Scope::Server ? Machine::serverOf(url).toString() : url.scheme());
+    return name(warning) + QLatin1Char(' ') + (scope == Scope::Server ? Machine::serverOf(url).toString() : url.scheme());
 }
 
 bool Questions::isAsked(Question question)
@@ -70,16 +74,56 @@ void Questions::stopShowing(Warning warning, const QUrl &url, Scope scope)
     hidden.sync();
 }
 
-bool Questions::anyStopped()
+QList<Question> Questions::stoppedQuestions()
 {
-    const auto all = {Question::CloseSession, Question::Quit};
-    return !std::all_of(all.begin(), all.end(), isAsked) || !warningsGroup().keyList().isEmpty();
+    QList<Question> stopped;
+    for (const Question question : {Question::CloseSession, Question::Quit}) {
+        if (!isAsked(question)) {
+            stopped.append(question);
+        }
+    }
+    return stopped;
 }
 
-void Questions::restoreAll()
+QList<Questions::HiddenWarning> Questions::hiddenWarnings()
+{
+    QList<HiddenWarning> hidden;
+    QStringList keys = warningsGroup().keyList();
+    keys.sort();
+    for (const Warning warning : {Warning::NotSecure, Warning::ServerNotVerified}) {
+        const QString prefix = name(warning) + QLatin1Char(' ');
+        for (const QString &entry : std::as_const(keys)) {
+            if (!entry.startsWith(prefix)) {
+                continue;
+            }
+            const QString place = entry.mid(prefix.size());
+            if (place.contains(QLatin1String("://"))) {
+                hidden.append({.warning = warning, .url = QUrl(place), .scope = Scope::Server});
+            } else {
+                QUrl protocol;
+                protocol.setScheme(place);
+                hidden.append({.warning = warning, .url = protocol, .scope = Scope::Protocol});
+            }
+        }
+    }
+    return hidden;
+}
+
+bool Questions::anyStopped()
+{
+    return !stoppedQuestions().isEmpty() || !hiddenWarnings().isEmpty();
+}
+
+void Questions::askAgain(Question question)
 {
     KConfigGroup questions = group();
-    questions.deleteGroup();
-    warningsGroup().deleteGroup();
+    questions.deleteEntry(key(question));
     questions.sync();
+}
+
+void Questions::showAgain(const HiddenWarning &warning)
+{
+    KConfigGroup hidden = warningsGroup();
+    hidden.deleteEntry(key(warning.warning, warning.url, warning.scope));
+    hidden.sync();
 }

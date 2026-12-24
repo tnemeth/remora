@@ -14,6 +14,7 @@
 #include "quickconnectdialog.h"
 #include "rememberedcertificates.h"
 #include "remoteviewfactory.h"
+#include "restoredialog.h"
 #include "savedpasswords.h"
 #include "serversecrets.h"
 #include "sessionwindow.h"
@@ -262,7 +263,7 @@ void ManagerWindow::createActions()
                  &ManagerWindow::forget);
     createAction(QStringLiteral("restore_questions"),
                  QStringLiteral("edit-undo"),
-                 i18nc("@action:inmenu", "Restore Hidden Questions and Warnings"),
+                 i18nc("@action:inmenu", "Restore Hidden Questions and Warnings…"),
                  &ManagerWindow::restoreQuestions);
     updateQuestionsAction();
 
@@ -939,9 +940,21 @@ void ManagerWindow::closeEverything()
 
 void ManagerWindow::restoreQuestions()
 {
-    Questions::restoreAll();
-    updateQuestionsAction();
-    statusBar()->showMessage(i18nc("@info:status", "Remora will ask all its questions and show all its warnings again."), 5000);
+    auto *dialog = new RestoreDialog(Questions::stoppedQuestions(), Questions::hiddenWarnings(), m_store->machines(), this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &QDialog::accepted, this, [this, dialog] {
+        const auto questions = dialog->questions();
+        for (const Questions::Question question : questions) {
+            Questions::askAgain(question);
+        }
+        const auto warnings = dialog->warnings();
+        for (const Questions::HiddenWarning &warning : warnings) {
+            Questions::showAgain(warning);
+        }
+        updateQuestionsAction();
+        statusBar()->showMessage(i18nc("@info:status", "The chosen questions and warnings are restored."), 5000);
+    });
+    dialog->open();
 }
 
 void ManagerWindow::updateQuestionsAction()

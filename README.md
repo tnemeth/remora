@@ -142,8 +142,8 @@ Servers that are already in the list with the same settings are left as they are
 Closing the window of a connected session asks for confirmation. Quitting Remora asks only
 once for all the sessions. **Disconnect** does not ask.
 
-Check **Do not ask again** to hide one of these questions. To see them all again, use
-**Settings > Restore Hidden Questions and Warnings**.
+Check **Do not ask again** to hide one of these questions. To choose which ones to see
+again, use **Settings > Restore Hidden Questions and Warnings**.
 
 A bar warns about a session that is not encrypted, or whose server is not verified.
 **Do Not Show Again** hides this warning for this server, or for all the servers with the

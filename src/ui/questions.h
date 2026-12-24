@@ -5,7 +5,8 @@
 
 #pragma once
 
-class QUrl;
+#include <QList>
+#include <QUrl>
 
 /**
  * The questions that the user can turn off with "Do not ask again", and the warnings about the
@@ -37,8 +38,19 @@ bool isShown(Warning warning, const QUrl &url);
 /** Hides only this warning: the other one is still shown for the same servers. */
 void stopShowing(Warning warning, const QUrl &url, Scope scope);
 
-/** Whether the user turned off at least one question or warning. */
+struct HiddenWarning {
+    Warning warning;
+    QUrl url; ///< The server, or only its protocol
+    Scope scope;
+
+    bool operator==(const HiddenWarning &other) const = default;
+};
+
+/** What the user turned off. */
+QList<Question> stoppedQuestions();
+QList<HiddenWarning> hiddenWarnings();
 bool anyStopped();
-/** Asks all the questions and shows all the warnings again. */
-void restoreAll();
+
+void askAgain(Question question);
+void showAgain(const HiddenWarning &warning);
 }

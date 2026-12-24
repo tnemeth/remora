@@ -46,6 +46,8 @@ add_library(remora_ui STATIC
     ui/quickconnectdialog.h
     ui/rememberedcertificates.cpp
     ui/rememberedcertificates.h
+    ui/restoredialog.cpp
+    ui/restoredialog.h
     ui/securityform.cpp
     ui/securityform.h
     ui/serversecrets.cpp

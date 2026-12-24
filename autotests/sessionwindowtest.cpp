@@ -10,6 +10,7 @@
 #include "testcertificates.h"
 #include "ui/managerwindow.h"
 #include "ui/questions.h"
+#include "ui/restoredialog.h"
 #include "ui/sessionbar.h"
 #include "ui/sessionwindow.h"
 
@@ -28,6 +29,7 @@
 #include <QEnterEvent>
 #include <QFile>
 #include <QLabel>
+#include <QListWidget>
 #include <QMenu>
 #include <QPointer>
 #include <QPushButton>
@@ -57,7 +59,7 @@ private Q_SLOTS:
 
     void init()
     {
-        Questions::restoreAll();
+        restoreEverything();
     }
 
     void asksBeforeClosing()
@@ -229,6 +231,9 @@ private Q_SLOTS:
 
         QVERIFY(restore->isEnabled());
         restore->trigger();
+        auto *restoreDialog = manager.findChild<RestoreDialog *>();
+        QVERIFY(restoreDialog);
+        restoreDialog->accept(); // Everything is checked in advance
         QVERIFY(!restore->isEnabled());
         QVERIFY(Questions::isAsked(Questions::Question::Quit));
     }
@@ -423,6 +428,57 @@ private Q_SLOTS:
         QTRY_COMPARE(finished.size(), 1);
     }
 
+    void choosesWhatToRestore()
+    {
+        using Questions::Scope;
+        using Questions::Warning;
+        const QUrl named(QStringLiteral("vnc://alice@srv1"));
+        Questions::stopAsking(Questions::Question::CloseSession);
+        Questions::stopAsking(Questions::Question::Quit);
+        Questions::stopShowing(Warning::NotSecure, named, Scope::Server);
+        Questions::stopShowing(Warning::NotSecure, QUrl(QStringLiteral("rdp://[::1]:13389")), Scope::Server);
+        Questions::stopShowing(Warning::ServerNotVerified, named, Scope::Protocol);
+        Machine machine;
+        machine.name = QStringLiteral("Office");
+        machine.protocol = QStringLiteral("vnc");
+        machine.address = QStringLiteral("srv1");
+
+        RestoreDialog dialog(Questions::stoppedQuestions(), Questions::hiddenWarnings(), {machine});
+        auto *list = dialog.findChild<QListWidget *>();
+        const auto *restore = dialog.findChild<QPushButton *>(QStringLiteral("restore"));
+        QVERIFY(list);
+        QVERIFY(restore);
+        QStringList shown;
+        for (int row = 0; row < list->count(); ++row) {
+            shown.append(list->item(row)->text());
+        }
+        QCOMPARE(shown,
+                 QStringList({
+                     QStringLiteral("Confirm before closing a session"),
+                     QStringLiteral("Confirm before quitting"),
+                     QStringLiteral("Session not secure: [::1]:13389 (RDP)"),
+                     QStringLiteral("Session not secure: Office"),
+                     QStringLiteral("Server not verified: all VNC servers"),
+                 }));
+        QCOMPARE(dialog.questions(), Questions::stoppedQuestions());
+        QCOMPARE(dialog.warnings(), Questions::hiddenWarnings());
+        QVERIFY(restore->isEnabled());
+
+        for (int row = 0; row < list->count(); ++row) {
+            list->item(row)->setCheckState(Qt::Unchecked);
+        }
+        QVERIFY(!restore->isEnabled());
+        list->item(1)->setCheckState(Qt::Checked);
+        list->item(3)->setCheckState(Qt::Checked);
+        QVERIFY(restore->isEnabled());
+        QCOMPARE(dialog.questions(), QList<Questions::Question>{Questions::Question::Quit});
+        QCOMPARE(dialog.warnings().size(), 1);
+        Questions::showAgain(dialog.warnings().first());
+        QVERIFY(Questions::isShown(Warning::NotSecure, named));
+        QVERIFY(!Questions::isShown(Warning::ServerNotVerified, named)); // The rest stays hidden
+        QCOMPARE(Questions::hiddenWarnings().size(), 2);
+    }
+
     void hidesSecurityWarnings_data()
     {
         QTest::addColumn<QString>("choice");
@@ -481,7 +537,7 @@ private Q_SLOTS:
         QVERIFY(Questions::isShown(Questions::Warning::NotSecure, QUrl(QStringLiteral("rdp://127.0.0.1"))));
 
         QVERIFY(Questions::anyStopped());
-        Questions::restoreAll();
+        restoreEverything();
         QVERIFY(!Questions::anyStopped());
         QVERIFY(isWarned(server));
     }
@@ -524,6 +580,18 @@ private Q_SLOTS:
     }
 
 private:
+    static void restoreEverything()
+    {
+        const auto questions = Questions::stoppedQuestions();
+        for (const Questions::Question question : questions) {
+            Questions::askAgain(question);
+        }
+        const auto warnings = Questions::hiddenWarnings();
+        for (const Questions::HiddenWarning &warning : warnings) {
+            Questions::showAgain(warning);
+        }
+    }
+
     static QList<SessionWindow *> sessionWindows()
     {
         QList<SessionWindow *> windows;
