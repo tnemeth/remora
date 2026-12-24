@@ -24,6 +24,7 @@
 #include <QLineEdit>
 #include <QPalette>
 #include <QPixmap>
+#include <QScrollArea>
 #include <QScrollBar>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -93,13 +94,9 @@ static void fill(QGroupBox *group, const FormSummary::Lines &lines)
 }
 
 MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent)
-    : QScrollArea(parent)
+    : QWidget(parent)
 {
-    setWidgetResizable(true);
-    setFrameStyle(QFrame::NoFrame);
-
-    auto *content = new QWidget(this);
-    m_name = new QLabel(content);
+    m_name = new QLabel(this);
     m_name->setTextFormat(Qt::PlainText);
     m_name->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     m_name->setWordWrap(true);
@@ -109,21 +106,27 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
     m_name->setFont(font);
 
     auto *buttons = new QHBoxLayout;
-    for (const QList<QAction *> &actions : actionGroups) {
-        if (buttons->count() > 0) {
-            auto *line = new QFrame(content);
+    for (qsizetype i = 0; i < actionGroups.size(); ++i) {
+        if (i == actionGroups.size() - 1) {
+            buttons->addStretch(); // Moves the last group to the right edge
+        } else if (i > 0) {
+            auto *line = new QFrame(this);
             line->setFrameStyle(QFrame::VLine | QFrame::Sunken);
             buttons->addWidget(line);
         }
-        for (QAction *action : actions) {
-            auto *button = new QToolButton(content);
+        for (QAction *action : actionGroups.at(i)) {
+            auto *button = new QToolButton(this);
             button->setDefaultAction(action);
             button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
             button->setAutoRaise(true);
             buttons->addWidget(button);
         }
     }
-    buttons->addStretch();
+
+    m_scrollArea = new QScrollArea(this);
+    m_scrollArea->setWidgetResizable(true);
+    m_scrollArea->setFrameStyle(QFrame::NoFrame);
+    auto *content = new QWidget(m_scrollArea);
 
     const auto createGroup = [content](const char *name, const QString &title) {
         auto *group = new QGroupBox(title, content);
@@ -151,21 +154,33 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
     top->addWidget(m_general, 1);
     top->addWidget(m_previewGroup);
 
-    auto *layout = new QVBoxLayout(content);
-    layout->addWidget(m_name);
-    layout->addLayout(buttons);
-    layout->addLayout(top);
+    auto *contentLayout = new QVBoxLayout(content);
+    contentLayout->addLayout(top);
     for (QGroupBox *group : {m_display, m_input, m_shares, m_advanced, m_security}) {
-        layout->addWidget(group);
+        contentLayout->addWidget(group);
     }
-    layout->addStretch();
-    setWidget(content);
+    contentLayout->addStretch();
+    m_scrollArea->setWidget(content);
+
+    // The margins are around the header and inside the scroll area, whose bar stays at the edge
+    auto *header = new QVBoxLayout;
+    QMargins margins = contentLayout->contentsMargins();
+    margins.setBottom(0);
+    header->setContentsMargins(margins);
+    header->addWidget(m_name);
+    header->addLayout(buttons);
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins({});
+    layout->setSpacing(0);
+    layout->addLayout(header);
+    layout->addWidget(m_scrollArea, 1);
 }
 
 QSize MachineDetails::minimumSizeHint() const
 {
-    const int width = widget()->minimumSizeHint().width() + verticalScrollBar()->sizeHint().width();
-    return {width, QScrollArea::minimumSizeHint().height()};
+    const QSize size = QWidget::minimumSizeHint();
+    const int width = m_scrollArea->widget()->minimumSizeHint().width() + m_scrollArea->verticalScrollBar()->sizeHint().width();
+    return {qMax(size.width(), width), size.height()};
 }
 
 void MachineDetails::showMachine(const Machine &machine, const KConfigGroup &settings)

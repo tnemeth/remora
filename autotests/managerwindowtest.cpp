@@ -43,6 +43,8 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QSet>
 #include <QSpinBox>
 #include <QStandardPaths>
@@ -154,21 +156,48 @@ private Q_SLOTS:
                               QStringLiteral("remove_machine")}));
     }
 
-    void keepsButtonsVisibleWhenNarrow()
+    void keepsDeleteAtTheRightEdge()
     {
         addMachines({QStringLiteral("A")});
         ManagerWindow window(openConfig());
         window.show();
         QVERIFY(QTest::qWaitForWindowExposed(&window));
-        window.resize(1, window.height());
+
+        const auto *details = window.findChild<MachineDetails *>();
+        const auto children = details->findChildren<QToolButton *>();
+        QCOMPARE(children.size(), 4);
+        const QToolButton *first = children.first();
+        const QToolButton *last = children.last();
+        QCOMPARE(last->defaultAction()->objectName(), QStringLiteral("remove_machine"));
+        for (const QSize &size : {QSize(1, 1), QSize(1400, 700)}) {
+            window.resize(size);
+            QCoreApplication::processEvents();
+            const int leftMargin = first->mapTo(details, QPoint()).x();
+            const int rightMargin = details->width() - last->mapTo(details, QPoint()).x() - last->width();
+            QCOMPARE(rightMargin, leftMargin);
+        }
+    }
+
+    void keepsButtonsVisibleWhenSmall()
+    {
+        addMachines({QStringLiteral("A")});
+        ManagerWindow window(openConfig());
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        window.resize(1, 1);
         QCoreApplication::processEvents();
 
         const auto *details = window.findChild<MachineDetails *>();
-        const auto children = details->widget()->findChildren<QToolButton *>();
+        const auto children = details->findChildren<QToolButton *>();
         QCOMPARE(children.size(), 4);
+        const auto *scrollArea = details->findChild<QScrollArea *>();
+        QVERIFY(scrollArea);
+        QVERIFY(scrollArea->verticalScrollBar()->maximum() > 0);
+        QCOMPARE(scrollArea->horizontalScrollBar()->maximum(), 0);
         for (const QToolButton *button : children) {
             const QRect place(button->mapTo(details, QPoint()), button->size());
             QVERIFY2(details->rect().contains(place), qPrintable(button->text()));
+            QVERIFY(!scrollArea->isAncestorOf(button));
         }
     }
 
@@ -324,7 +353,9 @@ private Q_SLOTS:
         details.resize(800, 600);
         details.show();
         QVERIFY(QTest::qWaitForWindowExposed(&details));
-        QCOMPARE(details.widget()->width(), details.viewport()->width()); // Despite the long path
+        const auto *scrollArea = details.findChild<QScrollArea *>();
+        QVERIFY(scrollArea);
+        QCOMPARE(scrollArea->widget()->width(), scrollArea->viewport()->width()); // Despite the long path
 
         QSet<int> positions;
         for (const char *name : {"display", "input", "shares", "advanced", "security"}) {
@@ -332,7 +363,7 @@ private Q_SLOTS:
             QVERIFY(!values.isEmpty());
             for (const QLineEdit *value : values) {
                 QVERIFY(value->isReadOnly());
-                positions.insert(value->mapTo(details.widget(), QPoint()).x());
+                positions.insert(value->mapTo(&details, QPoint()).x());
             }
         }
         QCOMPARE(positions.size(), 1);
