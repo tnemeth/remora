@@ -134,6 +134,13 @@ void SessionWindow::createBar()
         createAction("showManager", "view-list-details", i18nc("@action:button", "Show Servers"), i18nc("@info:tooltip", "Open the main window of Remora"));
     connect(manager, &QAction::triggered, this, &SessionWindow::managerRequested);
 
+    m_fullScreenAction = createAction("fullScreen", "view-fullscreen", QString(), QString());
+    // The first one is the main Enter key, the other one is on the numeric keypad
+    m_fullScreenAction->setShortcuts({Qt::CTRL | Qt::ALT | Qt::Key_Return, Qt::CTRL | Qt::ALT | Qt::Key_Enter});
+    connect(m_fullScreenAction, &QAction::triggered, this, &SessionWindow::toggleFullScreen);
+    addAction(m_fullScreenAction); // The bar can be folded
+    m_view->setLocalAction(m_fullScreenAction);
+
     QAction *fit = createAction("fitToWindow",
                                 "zoom-fit-best",
                                 i18nc("@action:button", "Fit to Window"),
@@ -154,11 +161,15 @@ void SessionWindow::createBar()
                                        i18nc("@info:tooltip", "Save an image of the remote desktop to a file"));
     connect(screenshot, &QAction::triggered, this, &SessionWindow::saveScreenshot);
 
+    m_minimizeAction =
+        createAction("minimize", "window-minimize", i18nc("@action:button", "Minimize"), i18nc("@info:tooltip", "Minimize this window"));
+    connect(m_minimizeAction, &QAction::triggered, this, &QWidget::showMinimized);
+
     QAction *end =
         createAction("disconnect", "network-disconnect", i18nc("@action:button", "Disconnect"), i18nc("@info:tooltip", "End the session and close this window"));
     connect(end, &QAction::triggered, this, &SessionWindow::endSession);
 
-    m_connectedActions = {fit, screenshot};
+    m_connectedActions = {m_fullScreenAction, fit, screenshot};
     ctrlAltDel->setEnabled(false);
     if (!m_view->viewOnly()) {
         m_connectedActions.append(ctrlAltDel);
@@ -166,7 +177,8 @@ void SessionWindow::createBar()
     for (QAction *action : std::as_const(m_connectedActions)) {
         action->setEnabled(false);
     }
-    new SessionBar(m_area, {manager, fit, ctrlAltDel, screenshot, end});
+    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, ctrlAltDel, screenshot, m_minimizeAction, end});
+    updateFullScreen();
 }
 
 void SessionWindow::createStatusBar()
@@ -335,6 +347,57 @@ QString SessionWindow::statusText(RemoteView::RemoteStatus status)
         return i18nc("@info:status", "Disconnected");
     }
     return {};
+}
+
+void SessionWindow::setStatusBarShown(bool shown)
+{
+    m_statusBarShown = shown;
+    statusBar()->setVisible(shown && !isFullScreen());
+}
+
+void SessionWindow::toggleFullScreen()
+{
+    setWindowState(windowState() ^ Qt::WindowFullScreen);
+}
+
+void SessionWindow::updateFullScreen()
+{
+    m_isFullScreen = isFullScreen();
+    statusBar()->setVisible(m_statusBarShown && !m_isFullScreen);
+    if (!m_view) {
+        return;
+    }
+
+    const QString shortcut = m_fullScreenAction->shortcuts().last().toString(QKeySequence::NativeText);
+    if (m_isFullScreen) {
+        m_fullScreenAction->setText(i18nc("@action:button", "Leave Full Screen"));
+        m_fullScreenAction->setIcon(QIcon::fromTheme(QStringLiteral("view-restore")));
+        m_fullScreenAction->setToolTip(i18nc("@info:tooltip %1 is a shortcut", "Go back to a window (%1)", shortcut));
+    } else {
+        m_fullScreenAction->setText(i18nc("@action:button", "Full Screen"));
+        m_fullScreenAction->setIcon(QIcon::fromTheme(QStringLiteral("view-fullscreen")));
+        m_fullScreenAction->setToolTip(i18nc("@info:tooltip %1 is a shortcut", "Show the remote desktop on the whole screen (%1)", shortcut));
+    }
+    m_minimizeAction->setVisible(m_isFullScreen); // Otherwise, the title bar has it
+
+    // The user has already seen it, and it would push the remote desktop down
+    if (m_isFullScreen && !m_securityWarning->isHidden()) {
+        m_securityWarning->hide();
+        m_warningSetAside = true;
+    } else if (!m_isFullScreen && std::exchange(m_warningSetAside, false)) {
+        m_securityWarning->show();
+    }
+    m_bar->setFullScreen(m_isFullScreen);
+    m_view->switchFullscreen(m_isFullScreen);
+}
+
+void SessionWindow::changeEvent(QEvent *event)
+{
+    QMainWindow::changeEvent(event);
+    // Also when the window manager does it. Minimizing does not leave the full screen.
+    if (event->type() == QEvent::WindowStateChange && m_isFullScreen != isFullScreen()) {
+        updateFullScreen();
+    }
 }
 
 void SessionWindow::closeEvent(QCloseEvent *event)
@@ -579,7 +642,14 @@ void SessionWindow::endWithError(const ConnectionError &error)
     reconnectButton->setFocus(Qt::OtherFocusReason);
     m_securityWarning = nullptr;
     m_area = nullptr;
+    m_bar = nullptr;
+    m_fullScreenAction = nullptr;
+    m_minimizeAction = nullptr;
+    m_warningSetAside = false;
     m_connectedActions.clear();
+    if (isFullScreen()) {
+        toggleFullScreen(); // The bar that leaves it is gone
+    }
     m_keyboardLabel->hide();
     m_resolutionLabel->hide();
     m_statusLabel->setText(statusText(RemoteView::Disconnected));

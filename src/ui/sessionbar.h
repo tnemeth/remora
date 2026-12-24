@@ -10,10 +10,12 @@
 #include <QTimer>
 
 class QAction;
+class QLabel;
 
 /**
  * A bar over the top of a remote desktop. Only a thin line is visible: it unfolds when the mouse
- * stays over it, and folds again when the mouse leaves.
+ * stays over it, and folds again when the mouse leaves. In full screen, it also shows the title
+ * of the window, and can be pinned to stay unfolded.
  */
 class SessionBar : public QFrame
 {
@@ -22,9 +24,12 @@ class SessionBar : public QFrame
 public:
     /**
      * Stays at the top of @p area, above its other children. Each of the @p actions has a button
-     * with the same object name.
+     * with the same object name, shown while the action is visible.
      */
     SessionBar(QWidget *area, const QList<QAction *> &actions);
+
+    /** Entering full screen unfolds the bar for a moment, to show how to leave it. */
+    void setFullScreen(bool fullScreen);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -32,11 +37,20 @@ protected:
     void leaveEvent(QEvent *event) override;
 
 private:
+    void addButton(QAction *action);
+    bool isUnfolded() const;
     void setUnfolded(bool unfolded);
+    /** Unless it is pinned. */
+    void fold();
+    /** Follows the content of the bar and the size of the area. */
+    void arrange();
     /** Without the texts if they do not fit in the area. */
     void sizeButtons();
-    void place();
 
     QWidget *m_buttons = nullptr;
+    QAction *m_pin = nullptr;
+    QLabel *m_title = nullptr;
+    bool m_fullScreen = false;
     QTimer m_unfoldTimer;
+    QTimer m_foldTimer; ///< Only in full screen
 };

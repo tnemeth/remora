@@ -451,6 +451,69 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+    void entersFullScreen()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        auto *bar = window->findChild<SessionBar *>();
+        const auto button = [bar](const char *name) {
+            return bar->findChild<QToolButton *>(QLatin1String(name));
+        };
+        const auto *warning = window->findChild<KMessageWidget *>();
+        QVERIFY(warning->isVisible());
+        QEvent leave(QEvent::Leave);
+        QEnterEvent enter(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1));
+
+        QApplication::sendEvent(bar, &enter);
+        QTRY_VERIFY(button("fullScreen")->isVisible());
+        QVERIFY(!button("pin")->isVisible());
+        QVERIFY(!button("minimize")->isVisible());
+
+        button("fullScreen")->click();
+        QVERIFY(window->isFullScreen());
+        QVERIFY(!window->statusBar()->isVisible());
+        QVERIFY(!warning->isVisible());
+        QVERIFY(button("pin")->isVisible()); // Unfolded for a moment
+        QVERIFY(button("minimize")->isVisible());
+        QCOMPARE(bar->findChild<QLabel *>(QStringLiteral("title"))->text(), window->windowTitle());
+        window->setStatusBarShown(true);
+        QVERIFY(!window->statusBar()->isVisible());
+
+        QApplication::sendEvent(bar, &leave);
+        QVERIFY(button("pin")->isVisible()); // Not folded at once
+        QTRY_VERIFY(!button("pin")->isVisible());
+
+        QApplication::sendEvent(bar, &enter);
+        QTRY_VERIFY(button("pin")->isVisible());
+        button("pin")->click();
+        QApplication::sendEvent(bar, &leave);
+        QTest::qWait(1200);
+        QVERIFY(button("pin")->isVisible());
+
+        // Even while the keyboard is captured
+        window->activateWindow();
+        window->view()->setFocus();
+        QTRY_VERIFY(window->view()->keyboardCaptured());
+        QTest::keyClick(window->view(), Qt::Key_Return, Qt::ControlModifier | Qt::AltModifier);
+        QTRY_VERIFY(!window->isFullScreen());
+        QVERIFY(window->statusBar()->isVisible());
+        QVERIFY(warning->isVisible());
+        QVERIFY(!button("fullScreen")->isVisible()); // The pin is only for full screen
+        QTest::keyClick(window->view(), Qt::Key_Enter, Qt::ControlModifier | Qt::AltModifier | Qt::KeypadModifier);
+        QTRY_VERIFY(window->isFullScreen());
+
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        QTRY_VERIFY(!window->view());
+        QVERIFY(!window->isFullScreen());
+        QVERIFY(window->statusBar()->isVisible());
+        window->reconnect();
+        QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->status() == RemoteView::Connected, Timeout);
+        QVERIFY(window->view());
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
     void showsTheStateOfTheSession()
     {
         FakeVncServer server;

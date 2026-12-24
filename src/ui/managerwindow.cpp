@@ -287,7 +287,7 @@ void ManagerWindow::createActions()
         options.writeEntry("ShowSessionStatusBars", shown);
         options.sync();
         for (auto it = m_windows.keyBegin(); it != m_windows.keyEnd(); ++it) {
-            (*it)->statusBar()->setVisible(shown);
+            (*it)->setStatusBarShown(shown);
         }
     });
 }
@@ -888,7 +888,7 @@ SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup 
     }
     // Without parent, to have its own place in the task bar
     auto *window = new SessionWindow(factory, url, settings);
-    window->statusBar()->setVisible(m_showSessionStatusBars->isChecked());
+    window->setStatusBarShown(m_showSessionStatusBars->isChecked());
     m_windows.insert(window, url);
     connect(window, &SessionWindow::statusChanged, this, &ManagerWindow::updateSummary);
     connect(window, &SessionWindow::questionStopped, this, &ManagerWindow::updateQuestionsAction);

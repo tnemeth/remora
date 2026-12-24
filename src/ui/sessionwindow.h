@@ -25,6 +25,7 @@ class QLabel;
 class QScrollArea;
 class QToolButton;
 class RemoteViewFactory;
+class SessionBar;
 
 /**
  * Shows one remote session. Closing it asks for confirmation while connected, then ends the
@@ -57,6 +58,9 @@ public:
     /** The remote desktop as it is now. Null when not connected. */
     QPixmap screenshot() const;
 
+    /** Full screen never has a status bar. */
+    void setStatusBarShown(bool shown);
+
     static QString statusText(RemoteView::RemoteStatus status);
 
 Q_SIGNALS:
@@ -67,6 +71,7 @@ Q_SIGNALS:
     void questionStopped();
 
 protected:
+    void changeEvent(QEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
 
 private:
@@ -77,6 +82,10 @@ private:
     /** Adds the bar at the top of the remote desktop. */
     void createBar();
     void createStatusBar();
+    /** Uses the screen where the window is. */
+    void toggleFullScreen();
+    /** Adapts the content to the state of the window. */
+    void updateFullScreen();
     void fitToWindow(bool fit);
     void sendCtrlAltDel();
     /** Takes a screenshot now, then asks where to save it. */
@@ -105,6 +114,12 @@ private:
     KMessageWidget *m_securityWarning = nullptr;
     QScrollArea *m_area = nullptr;
     RemoteView *m_view = nullptr;
+    SessionBar *m_bar = nullptr;
+    QAction *m_fullScreenAction = nullptr;
+    QAction *m_minimizeAction = nullptr;
+    bool m_isFullScreen = false; ///< What the content is adapted to
+    bool m_warningSetAside = false; ///< Until the end of the full screen
+    bool m_statusBarShown = true;
     QList<QAction *> m_connectedActions; ///< Those of the bar that need a connected session
     QLabel *m_statusLabel = nullptr;
     QLabel *m_keyboardLabel = nullptr;
