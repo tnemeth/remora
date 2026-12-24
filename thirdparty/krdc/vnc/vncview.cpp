@@ -884,10 +884,8 @@ void VncView::handleMouseEvent(QMouseEvent *e)
     }
 
     const auto dpr = devicePixelRatioF();
-    QPointF screenPos = e->globalPosition();
     // We need to restore mouse position in device coordinates.
-    // QMouseEvent::localPos() can be rounded (bug in Qt), but QMouseEvent::screenPos() is not.
-    QPointF pos = (e->pos() + (screenPos - screenPos.toPoint())) * dpr;
+    const QPointF pos = e->position() * dpr;
     // The framebuffer pixel under the pointer; the epsilon stops exact pixel positions rounding down.
     const int x = std::floor(pos.x() / m_horizontalFactor + 1e-6);
     const int y = std::floor(pos.y() / m_verticalFactor + 1e-6);
