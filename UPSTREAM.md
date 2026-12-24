@@ -176,6 +176,16 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - `autotests/tunnelcertificatetest.cpp` is Remora's own.
 
 
+### Resolution and screenshots
+
+- The engine tells the application the resolution of the remote desktop, even when the image
+  is scaled to the window. This adds the signal `remoteResolutionChanged()` to
+  `core/remoteview.h`.
+- A screenshot of a VNC session has the resolution of the remote desktop, as with RDP. KRDC
+  gives the image as the window shows it.
+- Files changed: `core/remoteview.h`, `rdp/rdpview.cpp` and `vnc/vncview`.
+
+
 ### Failure messages
 
 - Remora only shows one short sentence when a connection fails. The messages that needed

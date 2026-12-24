@@ -48,6 +48,7 @@ public:
     void enableScaling(bool scale) override;
 
     void updateConfiguration() override;
+    QPixmap takeScreenshot() override;
 
 public Q_SLOTS:
     void scaleResize(int w, int h) override;

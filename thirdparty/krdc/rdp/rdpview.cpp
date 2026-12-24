@@ -223,6 +223,7 @@ bool RdpView::startConnection()
             && m_hostSettings->resolution() != RdpHostSettings::Resolution::FixedWindow) {
             Q_EMIT framebufferSizeChanged(width(), height());
         }
+        Q_EMIT remoteResolutionChanged(m_session->size());
     });
     connect(m_session.get(), &RdpSession::rectangleUpdated, this, &RdpView::onRectangleUpdated);
     connect(m_session.get(), &RdpSession::stateChanged, this, [this]() {

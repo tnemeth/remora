@@ -662,7 +662,10 @@ void VncView::updateImage()
         return;
     }
 
-    m_framebufferSize = frameUpdate.size;
+    if (m_framebufferSize != frameUpdate.size) {
+        m_framebufferSize = frameUpdate.size;
+        Q_EMIT remoteResolutionChanged(m_framebufferSize);
+    }
 
     if (!m_initDone) {
         if (!m_username.isEmpty()) {
@@ -717,6 +720,18 @@ void VncView::showLocalCursor(LocalCursorState state)
     if (m_vncThread) {
         m_vncThread->setShowLocalCursor(state == CursorOn);
     }
+}
+
+QPixmap VncView::takeScreenshot()
+{
+    // At the actual size, even if the view shows it larger or smaller
+    QImage image;
+    if (m_vncThread && !m_quitFlag) {
+        m_vncThread->withImage([&image](const QImage &frame) {
+            image = frame.copy();
+        });
+    }
+    return QPixmap::fromImage(image);
 }
 
 void VncView::enableScaling(bool scale)

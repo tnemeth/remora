@@ -429,6 +429,13 @@ Q_SIGNALS:
     void framebufferSizeChanged(int w, int h);
 
     /**
+     * Emitted when the resolution of the remote desktop changes, also while scaling, and
+     * when it is known for the first time.
+     * @param resolution in pixels of the remote desktop
+     */
+    void remoteResolutionChanged(const QSize &resolution);
+
+    /**
      * Emitted when the view connected successfully.
      */
     void connected();
