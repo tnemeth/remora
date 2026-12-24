@@ -3,7 +3,7 @@
     SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
     SPDX-License-Identifier: GPL-2.0-or-later
 -->
-<gui name="remora" version="5"
+<gui name="remora" version="6"
      xmlns="http://www.kde.org/standards/kxmlgui/1.0"
      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
      xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0 http://www.kde.org/standards/kxmlgui/1.0/kxmlgui.xsd">
@@ -11,6 +11,9 @@
     <Menu name="file">
       <Action name="new_machine"/>
       <Action name="quick_connect"/>
+      <Separator/>
+      <Action name="load_machines"/>
+      <Action name="save_all_machines"/>
     </Menu>
     <Menu name="machine">
       <text context="@title:menu">&amp;Server</text>
@@ -19,6 +22,7 @@
       <Separator/>
       <Action name="configure_machine"/>
       <Action name="duplicate_machine"/>
+      <Action name="save_machine"/>
       <Action name="remove_machine"/>
       <Separator/>
       <Action name="move_up"/>

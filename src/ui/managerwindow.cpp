@@ -29,6 +29,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QFileDialog>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
@@ -41,6 +42,41 @@
 
 #include <algorithm>
 #include <utility>
+
+/** Why a file cannot be loaded. The text can be formatted. */
+static QString explain(const MachineFile::Content &content, const QString &path)
+{
+    switch (content.error) {
+    case MachineFile::Error::None:
+        break;
+    case MachineFile::Error::Unreadable:
+        return xi18nc("@info", "The file <filename>%1</filename> cannot be read.", path);
+    case MachineFile::Error::UnknownFormat:
+        return xi18nc("@info", "The file <filename>%1</filename> is not a valid file of Remora.", path);
+    case MachineFile::Error::NewerFormat:
+        return xi18nc("@info", "The file <filename>%1</filename> comes from a newer version of Remora.", path);
+    case MachineFile::Error::Empty:
+        return xi18nc("@info", "The file <filename>%1</filename> does not contain any server.", path);
+    case MachineFile::Error::InvalidMachine:
+        return xi18nc("@info",
+                      "<para>Nothing was loaded from <filename>%1</filename>.</para>"
+                      "<para>Check the name, protocol, host and port of the server <resource>%2</resource>.</para>",
+                      path,
+                      content.invalidName);
+    case MachineFile::Error::DuplicateName:
+        return xi18nc("@info",
+                      "<para>Nothing was loaded from <filename>%1</filename>.</para>"
+                      "<para>It has several servers with the name <resource>%2</resource>.</para>",
+                      path,
+                      content.invalidName);
+    }
+    return {};
+}
+
+static QString fileFilter()
+{
+    return i18nc("@item:inlistbox file type", "Remora servers (*.remora)");
+}
 
 static KConfigGroup stateGroup()
 {
@@ -133,6 +169,15 @@ void ManagerWindow::createActions()
         createAction(QStringLiteral("quick_connect"), QStringLiteral("network-connect"), i18nc("@action", "Quick Connection…"), &ManagerWindow::quickConnect);
     quickAction->setEnabled(!m_factories.isEmpty());
 
+    QAction *loadAction =
+        createAction(QStringLiteral("load_machines"), QStringLiteral("document-open"), i18nc("@action", "Load Servers…"), &ManagerWindow::loadMachines);
+    actions->setDefaultShortcut(loadAction, QKeySequence::Open);
+    createAction(QStringLiteral("save_all_machines"),
+                 QStringLiteral("document-save-all"),
+                 i18nc("@action", "Save All Servers…"),
+                 &ManagerWindow::saveAllMachines);
+    createAction(QStringLiteral("save_machine"), QStringLiteral("document-save-as"), i18nc("@action", "Save to a File…"), &ManagerWindow::saveMachine);
+
     QAction *configureAction =
         createAction(QStringLiteral("configure_machine"), QStringLiteral("configure"), i18nc("@action", "Configure…"), &ManagerWindow::configureMachine);
     configureAction->setIconText(i18nc("@action:button", "Configure"));
@@ -185,10 +230,13 @@ QWidget *ManagerWindow::createContent()
     welcomeText->setWordWrap(true);
     auto *newButton = new QPushButton(QIcon::fromTheme(QStringLiteral("list-add")), i18nc("@action:button", "New Server…"), welcome);
     connect(newButton, &QPushButton::clicked, this, &ManagerWindow::newMachine);
+    auto *loadButton = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open")), i18nc("@action:button", "Load Servers…"), welcome);
+    connect(loadButton, &QPushButton::clicked, this, &ManagerWindow::loadMachines);
     auto *welcomeLayout = new QVBoxLayout(welcome);
     welcomeLayout->addStretch();
     welcomeLayout->addWidget(welcomeText);
     welcomeLayout->addWidget(newButton, 0, Qt::AlignHCenter);
+    welcomeLayout->addWidget(loadButton, 0, Qt::AlignHCenter);
     welcomeLayout->addStretch();
 
     m_splitter = new QSplitter(content);
@@ -252,6 +300,7 @@ void ManagerWindow::updateActions()
     };
     enable("configure_machine", selected);
     enable("duplicate_machine", selected);
+    enable("save_machine", selected);
     enable("remove_machine", selected && !active);
     enable("move_up", selected && position > 0);
     enable("move_down", selected && position < last);
@@ -271,6 +320,7 @@ void ManagerWindow::updateSummary()
                              i18ncp("@info:status", "%1 server", "%1 servers", machines),
                              i18ncp("@info:status", "%1 connected", "%1 connected", connected)));
     m_pages->setCurrentIndex(machines == 0 ? 0 : 1);
+    actionCollection()->action(QStringLiteral("save_all_machines"))->setEnabled(machines > 0);
 }
 
 void ManagerWindow::showMenu(const QPoint &globalPosition)
@@ -327,12 +377,147 @@ void ManagerWindow::duplicateMachine()
     if (!machine) {
         return;
     }
-    const QStringList taken = otherNames(QString());
-    QString name = i18nc("@item name of a duplicated server", "%1 (copy)", machine->name);
-    for (int copy = 2; taken.contains(name, Qt::CaseInsensitive); ++copy) {
-        name = i18nc("@item name of a duplicated server, %2 is a number from 2", "%1 (copy %2)", machine->name, copy);
+    m_list->select(m_store->duplicate(machine->id, copyName(machine->name)));
+}
+
+void ManagerWindow::loadMachines()
+{
+    auto *dialog = new QFileDialog(this, i18nc("@title:window", "Load Servers"), QString(), fileFilter());
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::ExistingFile);
+    connect(dialog, &QFileDialog::fileSelected, this, &ManagerWindow::loadFile);
+    dialog->open();
+}
+
+void ManagerWindow::loadFile(const QString &path)
+{
+    const MachineFile::Content content = MachineFile::read(path);
+    if (content.error != MachineFile::Error::None) {
+        showError(explain(content, path));
+        return;
     }
-    m_list->select(m_store->duplicate(machine->id, name));
+
+    QStringList existing;
+    QStringList active;
+    QStringList sharedFolders;
+    for (const MachineFile::Entry &entry : content.entries) {
+        if (isUnchanged(entry)) {
+            continue;
+        }
+        if (const auto machine = machineNamed(entry.machine.name)) {
+            existing.append(machine->name);
+            if (isActive(machine->id)) {
+                active.append(machine->name);
+            }
+        }
+        if (!entry.sharedFolder().isEmpty()) {
+            sharedFolders.append(i18nc("@item:inlistbox %1 is a server, %2 a folder", "%1: %2", entry.machine.name, entry.sharedFolder()));
+        }
+    }
+
+    const auto add = [this, entries = content.entries, existing, active] {
+        if (existing.isEmpty()) {
+            addLoaded(entries, false);
+            return;
+        }
+        auto *dialog = new KMessageDialog(KMessageDialog::QuestionTwoActionsCancel,
+                                          i18nc("@info", "These servers are already in the list, with other settings. Replace them?"),
+                                          this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->setCaption(i18nc("@title:window", "Load Servers"));
+        dialog->setListWidgetItems(existing);
+        dialog->setButtons(KGuiItem(i18nc("@action:button", "Replace"), QStringLiteral("document-replace")),
+                           KGuiItem(i18nc("@action:button", "Keep Both"), QStringLiteral("edit-copy")),
+                           KStandardGuiItem::cancel());
+        connect(dialog, &QDialog::finished, this, [this, entries, active](int result) {
+            if (result == KMessageDialog::PrimaryAction && !active.isEmpty()) {
+                showError(i18nc("@info", "Nothing was loaded. Disconnect from these servers before replacing them:"), active);
+            } else if (result == KMessageDialog::PrimaryAction || result == KMessageDialog::SecondaryAction) {
+                addLoaded(entries, result == KMessageDialog::PrimaryAction);
+            }
+        });
+        dialog->open();
+    };
+
+    if (sharedFolders.isEmpty()) {
+        add();
+        return;
+    }
+    // The file can come from someone else
+    auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel,
+                                      i18nc("@info", "When connected, these servers will have access to folders of this computer. Load them?"),
+                                      this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setCaption(i18nc("@title:window", "Load Servers"));
+    dialog->setListWidgetItems(sharedFolders);
+    dialog->setButtons(KGuiItem(i18nc("@action:button", "Load"), QStringLiteral("document-open")), KGuiItem(), KStandardGuiItem::cancel());
+    connect(dialog, &QDialog::finished, this, [add](int result) {
+        if (result == KMessageDialog::PrimaryAction) {
+            add();
+        }
+    });
+    dialog->open();
+}
+
+void ManagerWindow::addLoaded(const QList<MachineFile::Entry> &entries, bool replace)
+{
+    QString first;
+    for (const MachineFile::Entry &entry : entries) {
+        Machine machine = entry.machine;
+        const auto existing = machineNamed(machine.name);
+        QString id;
+        if (existing && isUnchanged(entry)) {
+            id = existing->id;
+        } else if (existing && replace) {
+            id = existing->id;
+            if (SessionWindow *window = m_sessions.value(id)) {
+                window->close(); // Only showed why the last session ended
+            }
+            machine.id = id;
+            m_store->replace(machine, entry.settings);
+        } else {
+            if (existing) {
+                machine.name = copyName(machine.name);
+            }
+            id = m_store->add(machine, entry.settings);
+        }
+        if (first.isEmpty()) {
+            first = id;
+        }
+    }
+    m_list->select(first);
+}
+
+void ManagerWindow::saveMachine()
+{
+    if (const auto machine = m_store->machine(m_list->currentId())) {
+        QString name = machine->name;
+        saveToFile({*machine}, name.replace(QLatin1Char('/'), QLatin1Char('-')));
+    }
+}
+
+void ManagerWindow::saveAllMachines()
+{
+    saveToFile(m_store->machines(), i18nc("@item suggested file name", "servers"));
+}
+
+void ManagerWindow::saveToFile(const QList<Machine> &machines, const QString &name)
+{
+    auto *dialog = new QFileDialog(this, i18nc("@title:window", "Save Servers"), QString(), fileFilter());
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setDefaultSuffix(QStringLiteral("remora"));
+    dialog->selectFile(name + QLatin1String(".remora"));
+    connect(dialog, &QFileDialog::fileSelected, this, [this, machines](const QString &path) {
+        QList<MachineFile::Entry> entries;
+        for (const Machine &machine : machines) {
+            entries.append({.machine = machine, .settings = MachineFile::knownSettings(m_store->settings(machine.id))});
+        }
+        if (!MachineFile::write(path, entries)) {
+            showError(xi18nc("@info", "The file <filename>%1</filename> cannot be written.", path));
+        }
+    });
+    dialog->open();
 }
 
 void ManagerWindow::removeMachine()
@@ -476,6 +661,46 @@ QStringList ManagerWindow::otherNames(const QString &id) const
         }
     }
     return names;
+}
+
+std::optional<Machine> ManagerWindow::machineNamed(const QString &name) const
+{
+    const QList<Machine> machines = m_store->machines();
+    const auto it = std::find_if(machines.begin(), machines.end(), [&name](const Machine &machine) {
+        return machine.name.compare(name, Qt::CaseInsensitive) == 0;
+    });
+    return it == machines.end() ? std::nullopt : std::optional(*it);
+}
+
+QString ManagerWindow::copyName(const QString &name) const
+{
+    const QStringList taken = otherNames(QString());
+    QString copied = i18nc("@item name of a duplicated server", "%1 (copy)", name);
+    for (int copy = 2; taken.contains(copied, Qt::CaseInsensitive); ++copy) {
+        copied = i18nc("@item name of a duplicated server, %2 is a number from 2", "%1 (copy %2)", name, copy);
+    }
+    return copied;
+}
+
+bool ManagerWindow::isUnchanged(const MachineFile::Entry &entry) const
+{
+    auto machine = machineNamed(entry.machine.name);
+    if (!machine) {
+        return false;
+    }
+    const MachineFile::Settings settings = MachineFile::knownSettings(m_store->settings(machine->id));
+    machine->id.clear(); // The machines of a file have none
+    return *machine == entry.machine && settings == entry.settings;
+}
+
+void ManagerWindow::showError(const QString &message, const QStringList &names)
+{
+    auto *dialog = new KMessageDialog(KMessageDialog::Error, message, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    if (!names.isEmpty()) {
+        dialog->setListWidgetItems(names);
+    }
+    dialog->open();
 }
 
 RemoteViewFactory *ManagerWindow::factoryFor(const QUrl &url) const

@@ -12,6 +12,8 @@
 #include <QHash>
 #include <QUrl>
 
+#include <optional>
+
 class MachineDetails;
 class MachineList;
 class MachineModel;
@@ -30,6 +32,9 @@ public:
     explicit ManagerWindow(KSharedConfig::Ptr machines = MachineStore::defaultConfig(), QWidget *parent = nullptr);
     ~ManagerWindow() override;
 
+    /** Adds the machines of a file. Asks what to do with those that are already in the list. */
+    void loadFile(const QString &path);
+
 private:
     void loadProtocols();
     void createActions();
@@ -43,6 +48,9 @@ private:
     void newMachine();
     void configureMachine();
     void duplicateMachine();
+    void loadMachines();
+    void saveMachine();
+    void saveAllMachines();
     void removeMachine();
     void moveUp();
     void moveDown();
@@ -53,6 +61,17 @@ private:
     void quickConnect();
     void forgetPasswords();
 
+    /** Adds machines, or replaces those of the same name, and selects the first one. */
+    void addLoaded(const QList<MachineFile::Entry> &entries, bool replace);
+    /** Asks for a file, then saves these machines to it. @p name is the suggested file name. */
+    void saveToFile(const QList<Machine> &machines, const QString &name);
+    std::optional<Machine> machineNamed(const QString &name) const;
+    /** A name for a copy that no other machine has. */
+    QString copyName(const QString &name) const;
+    /** Whether a machine of the list is the same as @p entry, settings included. */
+    bool isUnchanged(const MachineFile::Entry &entry) const;
+    /** Does not wait for the user to close the message. */
+    void showError(const QString &message, const QStringList &names = {});
     /** The names of all the machines but one. */
     QStringList otherNames(const QString &id) const;
     RemoteViewFactory *factoryFor(const QUrl &url) const;

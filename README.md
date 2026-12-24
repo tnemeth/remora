@@ -80,6 +80,40 @@ sudo apt install ./remora_*.deb
 ```
 
 
+## Save and load servers
+
+Remora can save servers to a `.remora` file, with their group and settings. Use it to copy
+them to another computer:
+
+- **File > Save All Servers…** saves the whole list;
+- **Server > Save to a File…** saves the selected server;
+- **File > Load Servers…** adds the servers of a file to the list.
+
+The file never contains passwords. Certificates and keys are not copied either: the file
+only gives their paths.
+
+You can also write such a file by hand:
+
+```ini
+[Remora]
+Format=1
+
+[Servers][1]
+Name=Accounting
+Group=Office
+Protocol=rdp
+Host=accounting.example.org
+Port=3390
+Account=alice
+
+[Servers][1][Settings]
+certificateAuthority=authority.pem
+```
+
+`Group`, `Port`, `Account` and the settings are optional. A relative path starts from the
+folder of the file. To find the name of a setting, change it in Remora, then save the server.
+
+
 ## Uninstall
 
 ```sh

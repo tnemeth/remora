@@ -30,6 +30,7 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QFileDialog>
 #include <QGroupBox>
 #include <QLineEdit>
 #include <QMenuBar>
@@ -77,7 +78,15 @@ private Q_SLOTS:
         QVERIFY(window.actionCollection()->action(KStandardAction::name(KStandardAction::Quit)));
         QVERIFY(!window.findChild<MachineList *>()->isVisible()); // The welcome page is shown
         QVERIFY(isEnabled(window, "new_machine"));
-        for (const char *name : {"configure_machine", "duplicate_machine", "remove_machine", "move_up", "move_down", "rename_group", "disconnect_machine"}) {
+        for (const char *name : {"configure_machine",
+                                 "duplicate_machine",
+                                 "save_machine",
+                                 "save_all_machines",
+                                 "remove_machine",
+                                 "move_up",
+                                 "move_down",
+                                 "rename_group",
+                                 "disconnect_machine"}) {
             QVERIFY2(!isEnabled(window, name), name);
         }
     }
@@ -189,6 +198,110 @@ private Q_SLOTS:
         QVERIFY(dialog);
         dialog->done(KMessageDialog::PrimaryAction);
         QCOMPARE(names(model), QStringList{QStringLiteral("B")});
+    }
+
+    void savesAndLoadsAFile()
+    {
+        const QString path = m_dir->filePath(QStringLiteral("saved.remora"));
+        const MachineFile::Entry entry{.machine = example(QStringLiteral("A"), QStringLiteral("Office")),
+                                       .settings = {{QStringLiteral("viewOnly"), QStringLiteral("true")}}};
+        {
+            MachineStore store(openConfig());
+            store.add(entry.machine, entry.settings);
+            store.add(example(QStringLiteral("B"), QStringLiteral("Office")));
+        }
+        {
+            ManagerWindow window(openConfig());
+            chooseFile(window, "save_machine", path);
+            const MachineFile::Content saved = MachineFile::read(path);
+            QCOMPARE(saved.entries.size(), 1);
+            QCOMPARE(saved.entries.first().machine, entry.machine);
+            QCOMPARE(saved.entries.first().settings, entry.settings);
+
+            chooseFile(window, "save_all_machines", path);
+            QCOMPARE(MachineFile::read(path).entries.size(), 2);
+        }
+
+        ManagerWindow window(KSharedConfig::openConfig(m_dir->filePath(QStringLiteral("other")), KConfig::SimpleConfig));
+        QVERIFY(!isEnabled(window, "save_all_machines"));
+        chooseFile(window, "load_machines", path);
+        QVERIFY(!window.findChild<KMessageDialog *>());
+        QCOMPARE(loadedNames(window), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
+        const auto *store = window.findChild<MachineStore *>();
+        const QString id = window.findChild<MachineList *>()->currentId();
+        QCOMPARE(store->machine(id)->name, QStringLiteral("A"));
+        QCOMPARE(store->machine(id)->group, QStringLiteral("Office"));
+        QCOMPARE(store->settings(id).readEntry("viewOnly", false), true);
+
+        window.loadFile(path); // Nothing new: no question
+        QVERIFY(!window.findChild<KMessageDialog *>());
+        QCOMPARE(loadedNames(window), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
+    }
+
+    void asksBeforeReplacing_data()
+    {
+        QTest::addColumn<int>("answer");
+        QTest::addColumn<QStringList>("expected");
+        QTest::addColumn<int>("port"); // Of A
+        const QString a = QStringLiteral("A");
+        const QString c = QStringLiteral("C");
+        QTest::newRow("replace") << int(KMessageDialog::PrimaryAction) << QStringList({a, c}) << 3390;
+        QTest::newRow("keep both") << int(KMessageDialog::SecondaryAction) << QStringList({a, QStringLiteral("a (copy)"), c}) << 0;
+        QTest::newRow("cancel") << int(QDialog::Rejected) << QStringList{a} << 0;
+    }
+
+    void asksBeforeReplacing()
+    {
+        QFETCH(const int, answer);
+        QFETCH(const QStringList, expected);
+        QFETCH(const int, port);
+        MachineFile::Entry changed{.machine = example(QStringLiteral("a")), .settings = {}};
+        changed.machine.port = 3390;
+        const QString path = m_dir->filePath(QStringLiteral("changed.remora"));
+        QVERIFY(MachineFile::write(path, {changed, {.machine = example(QStringLiteral("C")), .settings = {}}}));
+
+        addMachines({QStringLiteral("A")});
+        ManagerWindow window(openConfig());
+        const auto *store = window.findChild<MachineStore *>();
+        const QString id = store->machines().first().id;
+        window.loadFile(path);
+        auto *dialog = window.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        QCOMPARE(store->machines().size(), 1); // Nothing before the answer
+        dialog->done(answer);
+
+        QStringList result = loadedNames(window);
+        result.sort(Qt::CaseInsensitive);
+        QCOMPARE(result.join(QLatin1Char('|')).toUpper(), expected.join(QLatin1Char('|')).toUpper());
+        QCOMPARE(store->machine(id)->port, port);
+    }
+
+    void asksBeforeSharingAFolder()
+    {
+        const QString path = m_dir->filePath(QStringLiteral("shared.remora"));
+        QVERIFY(MachineFile::write(path,
+                                   {{.machine = example(QStringLiteral("A")), .settings = {{QStringLiteral("shareMedia"), QStringLiteral("/home")}}}}));
+        ManagerWindow window(openConfig());
+        window.loadFile(path);
+        auto *dialog = window.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        dialog->reject();
+        QVERIFY(loadedNames(window).isEmpty());
+        QTRY_VERIFY(!window.findChild<KMessageDialog *>());
+
+        window.loadFile(path);
+        dialog = window.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        dialog->done(KMessageDialog::PrimaryAction);
+        QCOMPARE(loadedNames(window), QStringList{QStringLiteral("A")});
+    }
+
+    void refusesAnInvalidFile()
+    {
+        ManagerWindow window(openConfig());
+        window.loadFile(writeFile("bad.remora", "[Remora]\nFormat=1\n[Servers][1]\nName=A\nProtocol=rdp\nHost=server\n[Servers][2]\nName=B\n"));
+        QVERIFY(window.findChild<KMessageDialog *>());
+        QVERIFY(loadedNames(window).isEmpty());
     }
 
     void searches()
@@ -1141,6 +1254,21 @@ private:
             }
         }
         return result;
+    }
+
+    static QStringList loadedNames(const ManagerWindow &window)
+    {
+        return names(window.findChild<MachineModel *>());
+    }
+
+    /** Triggers an action that asks for a file, and chooses @p path. */
+    static void chooseFile(const ManagerWindow &window, const char *action, const QString &path)
+    {
+        trigger(window, action);
+        auto *dialog = window.findChild<QFileDialog *>();
+        QVERIFY(dialog);
+        Q_EMIT dialog->fileSelected(path);
+        delete dialog;
     }
 
     static QLineEdit *field(const MachineDialog *dialog, const char *name)
