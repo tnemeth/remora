@@ -950,16 +950,15 @@ bool VncClientThread::clientCreate()
         SetClientAuthSchemes(cl, schemes, 1);
     }
 
-    QString host;
     int port = 0;
     {
         std::scoped_lock locker(m_mutex);
         cl->appData.useRemoteCursor = m_showLocalCursor;
-        host = m_host;
         port = m_port;
     }
 
-    cl->serverHost = strdup(host.toUtf8().constData());
+    // Only checked against the certificate: connectToServer() uses m_host
+    cl->serverHost = strdup(m_encryptionSettings.serverName.toUtf8().constData());
 
     cl->serverPort = port;
 

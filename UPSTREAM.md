@@ -157,8 +157,14 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   server.
 - An SSH tunnel protects the connection. Remora then does not warn that a VNC session or
   password is readable on the network. This adds `usesSshTunnel()` to `core/remoteview`.
-- Files changed: `core/remoteview` and `vnc/vncview.cpp`. In `autotests/`:
-  `sshtunneltest.cpp` and `vnctest.cpp`.
+- KRDC checks the certificate of the server for `127.0.0.1`, the local end of the tunnel.
+  Remora checks it for the address of the server. A certificate that the user accepted for
+  an RDP server stays accepted, although the port of the tunnel changes each time.
+- With a tunnel, RDP connects to nothing else: a proxy set in the environment is ignored.
+- Files changed: the top-level `CMakeLists.txt`, `core/remoteview`, `rdp/rdpsession`,
+  `rdp/rdpview.cpp`, `vnc/vncclientthread` and `vnc/vncview.cpp`. In `autotests/`:
+  `CMakeLists.txt`, `sshtunneltest.cpp` and `vnctest.cpp`.
+- `autotests/tunnelcertificatetest.cpp` is Remora's own.
 
 
 ### Failure messages

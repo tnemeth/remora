@@ -169,6 +169,7 @@ public:
 
     struct EncryptionSettings {
         bool required = false; // With a server certificate
+        QString serverName; // The certificate is for this name, not for an SSH tunnel
         QString authorityFile;
         QString clientCertificateFile;
         QString clientKeyFile;

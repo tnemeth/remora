@@ -729,6 +729,29 @@ bool RdpSession::setCertificateSettings(rdpContext *context)
         && freerdp_settings_set_bool(context->settings, FreeRDP_ExternalCertificateManagement, chosenAuthority);
 }
 
+// All connections go to the tunnel, even if the server redirects to another one: none may leave without its protection.
+int RdpSession::connectToTunnel(rdpContext *context, rdpSettings *settings, const char * /*host*/, int /*port*/, DWORD timeout)
+{
+    const auto session = reinterpret_cast<RdpContext *>(context)->session;
+    return session->m_tcpConnect(context, settings, session->m_tunnelHost.constData(), session->m_tunnelPort, timeout);
+}
+
+bool RdpSession::setTunnelSettings(rdpContext *context)
+{
+    if (m_tunnelHost.isEmpty()) {
+        return true;
+    }
+    const rdpTransportIo *defaultIo = freerdp_get_io_callbacks(context);
+    if (!defaultIo || !defaultIo->TCPConnect) {
+        return false;
+    }
+    m_tcpConnect = defaultIo->TCPConnect;
+    rdpTransportIo io = *defaultIo;
+    io.TCPConnect = connectToTunnel;
+    // FreeRDP would otherwise look for a proxy in the environment
+    return freerdp_set_io_callbacks(context, &io) && freerdp_settings_set_uint32(context->settings, FreeRDP_ProxyType, PROXY_TYPE_IGNORE);
+}
+
 static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &preferences)
 {
     const auto proxyHostAddress = QUrl::fromUserInput(preferences.proxyHost());
@@ -873,6 +896,9 @@ int RdpSession::clientContextStart(rdpContext *context)
     }
     const QString gatewayPassword = session->m_ignoreSavedGatewayPassword ? QString() : session->m_savedGatewayPassword;
     if (!setGatewaySettings(settings, *preferences, gatewayPassword)) {
+        return -1;
+    }
+    if (!session->setTunnelSettings(context)) {
         return -1;
     }
 
@@ -1332,6 +1358,12 @@ void RdpSession::setPassword(const QString &newPassword)
 int RdpSession::port() const
 {
     return m_port;
+}
+
+void RdpSession::setTunnel(const QString &host, int port)
+{
+    m_tunnelHost = host.toUtf8();
+    m_tunnelPort = port;
 }
 
 void RdpSession::setPort(int port)

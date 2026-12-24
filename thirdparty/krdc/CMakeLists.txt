@@ -81,6 +81,7 @@ if (BUILD_TESTING)
         rdpinputtest
         rdpkeyboardtest
         sshtunneltest
+        tunnelcertificatetest
         typetexttest
         vncencryptiontest
         vnctest

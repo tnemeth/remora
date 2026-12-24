@@ -203,8 +203,14 @@ bool RdpView::startConnection()
     });
     m_session->setHostSettings(m_hostSettings.get());
     updateClipboardExchange();
-    m_session->setHost(m_host);
-    m_session->setPort(m_port);
+    if (usesSshTunnel()) {
+        m_session->setHost(m_url.host());
+        m_session->setPort(m_url.port(TCP_PORT_RDP));
+        m_session->setTunnel(m_host, m_port);
+    } else {
+        m_session->setHost(m_host);
+        m_session->setPort(m_port);
+    }
     m_session->setUser(m_user);
     m_session->setDomain(m_domain);
 

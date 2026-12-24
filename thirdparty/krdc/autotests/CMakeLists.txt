@@ -108,3 +108,18 @@ if(WITH_VNC)
     target_compile_definitions(vncencryptiontest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")
     add_dependencies(vncencryptiontest krdc_vncplugin)
 endif()
+
+# Remora: certificates of servers behind an SSH tunnel
+if(TARGET sshtunneltest AND TARGET rdpconnectiontest AND TARGET vncencryptiontest)
+    krdc_add_test(tunnelcertificatetest fakerdpserver.cpp fakesshserver.cpp fakevencryptserver.cpp testcertificates.cpp)
+    kde_target_enable_exceptions(tunnelcertificatetest PRIVATE)
+    target_include_directories(tunnelcertificatetest PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR} ${LIBSSH_INCLUDE_DIR})
+    target_link_libraries(tunnelcertificatetest
+        Qt::Network freerdp winpr OpenSSL::SSL OpenSSL::Crypto Threads::Threads ${LIBSSH_LIBRARIES} ${CMAKE_DL_LIBS}
+    )
+    target_compile_definitions(tunnelcertificatetest PRIVATE
+        RDP_PLUGIN_FILE="$<TARGET_FILE:krdc_rdpplugin>"
+        VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>"
+    )
+    add_dependencies(tunnelcertificatetest krdc_rdpplugin krdc_vncplugin)
+endif()

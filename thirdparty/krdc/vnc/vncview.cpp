@@ -253,6 +253,7 @@ bool VncView::startConnection()
     m_vncThread->setQualitySettings(m_hostSettings->resolvedColorDepth(), m_hostSettings->effectiveQualitySettings());
     m_vncThread->setEncryptionSettings({
         .required = m_hostSettings->requireEncryption(),
+        .serverName = m_url.host(),
         .authorityFile = m_hostSettings->serverVerification() == VncHostSettings::ServerVerification::ChosenAuthorityOnly
             ? m_hostSettings->certificateAuthority()
             : systemAuthorityFile(),

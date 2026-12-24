@@ -23,6 +23,7 @@
 #include <freerdp/client/cliprdr.h>
 #include <freerdp/client/disp.h>
 #include <freerdp/freerdp.h>
+#include <freerdp/transport_io.h>
 #include <freerdp/version.h>
 
 class RdpClipboard;
@@ -146,6 +147,9 @@ public:
     int port() const;
     void setPort(int port);
 
+    /** Connects to the local end of an SSH tunnel. host() and port() remain those of the server, for its certificate. */
+    void setTunnel(const QString &host, int port);
+
     bool start();
     void stop();
     /**
@@ -230,6 +234,7 @@ public:
                                             const char *,
                                             DWORD);
     static int verifyX509Certificate(freerdp *instance, const BYTE *data, size_t length, const char *host, UINT16 port, DWORD flags);
+    static int connectToTunnel(rdpContext *context, rdpSettings *settings, const char *host, int port, DWORD timeout);
     static BOOL endPaint(rdpContext *);
     static BOOL resizeDisplay(rdpContext *);
     static BOOL playSound(rdpContext *, const PLAY_SOUND_UPDATE *);
@@ -256,6 +261,7 @@ public:
     static bool initializeMultiMonitor(rdpSettings *settings, RdpSession *session);
     bool addDeviceChannels(rdpSettings *settings);
     bool setCertificateSettings(rdpContext *context);
+    bool setTunnelSettings(rdpContext *context);
 
     static RDP_CLIENT_ENTRY_POINTS RdpClientEntry();
 
@@ -313,6 +319,9 @@ private:
     QString m_password;
     QString m_host;
     int m_port = -1;
+    QByteArray m_tunnelHost; // Empty without a tunnel
+    int m_tunnelPort = -1;
+    pTCPConnect m_tcpConnect = nullptr;
     QSize m_size;
     bool m_firstPasswordTry;
 
