@@ -16,6 +16,7 @@ Docker is the only tool you need.
 | `scripts/build.sh`        | Compiles the application                |
 | `scripts/test.sh`         | Runs the tests                          |
 | `scripts/package.sh`      | Creates the Debian package in `dist/`   |
+| `scripts/manual-tests.sh` | Runs build, test and package in a row   |
 | `scripts/check.sh`        | Tests the package in a fresh container  |
 | `scripts/run.sh`          | Runs the application from the container |
 | `scripts/shell.sh`        | Opens a shell in the container          |
