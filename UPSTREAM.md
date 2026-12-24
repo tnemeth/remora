@@ -186,6 +186,13 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - Files changed: `core/remoteview.h`, `rdp/rdpview.cpp` and `vnc/vncview`.
 
 
+### Shortcut of the full screen
+
+- One action of the application can keep its shortcuts while the keyboard is captured. Remora
+  uses it to enter and leave the full screen. This adds `setLocalAction()` to
+  `core/remoteview`.
+
+
 ### Failure messages
 
 - Remora only shows one short sentence when a connection fails. The messages that needed

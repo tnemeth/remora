@@ -246,6 +246,9 @@ public:
     /** Sets the action whose shortcuts stay local while captured if the host key is disabled. */
     void setFocusControlsAction(QAction *action);
 
+    /** Sets the action whose shortcuts always stay local, even while the keyboard is captured. */
+    void setLocalAction(QAction *action);
+
     /**
      * Returns the resolution of the remote framebuffer.
      * It should return a null @ref QSize when the size
@@ -606,6 +609,7 @@ private:
     bool m_keyboardCaptured = false; // last state reported by keyboardCapturedChanged()
     bool m_keyboardIsGrabbed = false;
     QPointer<QAction> m_focusControlsAction;
+    QPointer<QAction> m_localAction;
     // Host key press, held back until we know if it is a tap or a modifier
     std::unique_ptr<QKeyEvent> m_pendingHostKey;
     struct PressedKey {

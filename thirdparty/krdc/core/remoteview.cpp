@@ -585,6 +585,11 @@ void RemoteView::setFocusControlsAction(QAction *action)
     m_focusControlsAction = action;
 }
 
+void RemoteView::setLocalAction(QAction *action)
+{
+    m_localAction = action;
+}
+
 QPixmap RemoteView::takeScreenshot()
 {
     return grab();
@@ -856,6 +861,13 @@ bool RemoteView::eventFilter(QObject *obj, QEvent *event)
             if (std::ranges::any_of(m_focusControlsAction->shortcuts(), [key](const QKeySequence &shortcut) {
                     return !shortcut.isEmpty() && shortcut[0] == key;
                 })) {
+                return false;
+            }
+        }
+        if (m_localAction && m_localAction->isEnabled()) {
+            const auto *keyEvent = static_cast<const QKeyEvent *>(event);
+            const QKeySequence pressed(QKeyCombination(keyEvent->modifiers() & ~Qt::KeypadModifier, Qt::Key(keyEvent->key())));
+            if (m_localAction->shortcuts().contains(pressed)) {
                 return false;
             }
         }
