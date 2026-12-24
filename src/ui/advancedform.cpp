@@ -232,13 +232,13 @@ QGroupBox *AdvancedForm::createProxy()
 QGroupBox *AdvancedForm::createTunnel()
 {
     QGroupBox *group = createRoute(QStringLiteral("tunnel"), i18nc("@title:group", "Connect through an SSH tunnel"), this);
-    group->setToolTip(i18nc("@info:tooltip", "Encrypts the connection with the SSH server of the remote computer. The SSH server uses the address given on the General page."));
+    group->setToolTip(i18nc("@info:tooltip", "Encrypts the connection with the SSH server of the remote computer. The SSH server uses the host given on the General page."));
     m_tunnelAccount = createText(QStringLiteral("tunnelAccount"), i18nc("@info:placeholder", "Same name as on this computer"), group);
     m_tunnelPort = createNumber(QStringLiteral("tunnelPort"), 1, 65535, DefaultSshPort, group);
     m_tunnelPort->setToolTip(i18nc("@info:tooltip", "The port of the SSH server, usually 22. The port of the remote desktop is on the General page."));
     m_tunnelLoopback = new QCheckBox(i18nc("@option:check", "The remote desktop only accepts local connections"), group);
     m_tunnelLoopback->setObjectName(QStringLiteral("tunnelLoopback"));
-    m_tunnelLoopback->setToolTip(i18nc("@info:tooltip", "At the end of the tunnel, connects to 127.0.0.1 instead of the address given on the General page."));
+    m_tunnelLoopback->setToolTip(i18nc("@info:tooltip", "At the end of the tunnel, connects to 127.0.0.1 instead of the host given on the General page."));
 
     QFormLayout *layout = createLayout(group);
     layout->addRow(i18nc("@label:textbox", "SSH account:"), m_tunnelAccount);

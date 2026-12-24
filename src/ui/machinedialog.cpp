@@ -135,7 +135,7 @@ QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
 
     m_address = new QLineEdit(page);
     m_address->setObjectName(QStringLiteral("address"));
-    m_address->setPlaceholderText(i18nc("@info:placeholder", "Server name or IP address"));
+    m_address->setPlaceholderText(i18nc("@info:placeholder", "Host name or IP address"));
 
     m_port = new QLineEdit(page);
     m_port->setObjectName(QStringLiteral("port"));
@@ -163,7 +163,7 @@ QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
     layout->addRow(i18nc("@label:textbox", "Name:"), m_name);
     layout->addRow(i18nc("@label:listbox", "Group:"), m_group);
     layout->addRow(i18nc("@label:listbox", "Protocol:"), m_protocol);
-    layout->addRow(i18nc("@label:textbox", "Address:"), m_address);
+    layout->addRow(i18nc("@label:textbox", "Host:"), m_address);
     layout->addRow(i18nc("@label:textbox", "Port:"), m_port);
     layout->addRow(i18nc("@label:textbox", "Account:"), m_account);
     layout->addRow(m_problems);
@@ -206,8 +206,8 @@ void MachineDialog::updateProblems()
     }
     if (problems.testFlag(Machine::AddressInvalid) && m_address->isModified()) {
         messages.append(m_address->text().trimmed().isEmpty()
-                            ? i18nc("@info", "Enter the address of the server.")
-                            : i18nc("@info", "The address must only be a server name or an IP address. The port and the account have their own fields."));
+                            ? i18nc("@info", "Enter the host name or IP address of the server.")
+                            : i18nc("@info", "The host must only be a name or an IP address. The port and the account have their own fields."));
     }
     if (problems.testFlag(Machine::PortInvalid)) {
         messages.append(i18nc("@info", "The port must be between 1 and 65535."));

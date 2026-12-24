@@ -63,7 +63,7 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
     m_account = createValue(general);
     auto *generalLayout = new QFormLayout(general);
     generalLayout->addRow(i18nc("@label", "Protocol:"), m_protocol);
-    generalLayout->addRow(i18nc("@label", "Address:"), m_address);
+    generalLayout->addRow(i18nc("@label", "Host:"), m_address);
     generalLayout->addRow(i18nc("@label", "Port:"), m_port);
     generalLayout->addRow(i18nc("@label", "Account:"), m_account);
 
