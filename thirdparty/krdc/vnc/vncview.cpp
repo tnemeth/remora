@@ -77,12 +77,14 @@ VncView::VncView(QWidget *parent, const QUrl &url, KConfigGroup configGroup)
     if (m_port < 100) { // the user most likely used the short form (e.g. :1)
         m_port += DEFAULT_VNC_PORT;
     }
+    m_serverPort = m_port;
 
     // Queued calls posted before disconnect() still arrive after quitting; slots guard on m_quitFlag.
     connect(m_vncThread, &VncClientThread::imageUpdated, this, &VncView::updateImage);
     connect(m_vncThread, &VncClientThread::gotCut, this, &VncView::setCut);
     connect(m_vncThread, &VncClientThread::passwordRequest, this, &VncView::requestPassword);
-    connect(m_vncThread, &VncClientThread::outputErrorMessage, this, &VncView::outputErrorMessage);
+    connect(m_vncThread, &VncClientThread::certificateRequest, this, &VncView::confirmCertificate);
+    connect(m_vncThread, &VncClientThread::outputErrorMessage,this, &VncView::outputErrorMessage);
     connect(m_vncThread, &VncClientThread::clientConnected, this, [this](Encryption encryption) {
         if (m_quitFlag) {
             return;
@@ -198,6 +200,9 @@ void VncView::startQuittingConnection()
     if (m_passwordDialog) {
         m_passwordDialog->close();
     }
+    if (m_certificateDialog) {
+        m_certificateDialog->close();
+    }
     if (m_readableLoginDialog) {
         m_readableLoginDialog->close();
     }
@@ -251,14 +256,17 @@ bool VncView::startConnection()
     m_vncThread->setHost(m_host);
     const VncQualityPreset preset = m_hostSettings->qualityPreset();
     m_vncThread->setQualitySettings(m_hostSettings->resolvedColorDepth(), m_hostSettings->effectiveQualitySettings());
+    const VncHostSettings::ServerVerification verification = m_hostSettings->serverVerification();
+    const bool chosenAuthority = verification == VncHostSettings::ServerVerification::ChosenAuthorityOnly;
     m_vncThread->setEncryptionSettings({
         .required = m_hostSettings->requireEncryption(),
         .serverName = m_url.host(),
-        .authorityFile = m_hostSettings->serverVerification() == VncHostSettings::ServerVerification::ChosenAuthorityOnly
-            ? m_hostSettings->certificateAuthority()
-            : systemAuthorityFile(),
+        .authorityFile = chosenAuthority ? m_hostSettings->certificateAuthority() : systemAuthorityFile(),
         .clientCertificateFile = m_hostSettings->clientCertificate(),
         .clientKeyFile = m_hostSettings->clientKey(),
+        .askIfUnknown = verification == VncHostSettings::ServerVerification::AskIfUnknown,
+        .rememberedCertificate = chosenAuthority ? VncServerCertificate::Chain()
+                                                 : VncServerCertificate::read(VncServerCertificate::rememberedFile(m_url.host(), m_serverPort)),
     });
     m_scrollMultiplier = m_hostSettings->scrollMultiplier();
 
@@ -332,6 +340,51 @@ void VncView::requestPassword(bool includingUsername, bool readable)
         m_password = password;
         m_vncThread->provideCredentials(m_password, m_username);
     });
+}
+
+void VncView::confirmCertificate(const QByteArrayList &certificate)
+{
+    if (m_quitFlag || !m_vncThread) {
+        return;
+    }
+
+    // For the address the user knows, not for an SSH tunnel
+    const QString file = VncServerCertificate::rememberedFile(m_url.host(), m_serverPort);
+    const VncServerCertificate::Chain previous = VncServerCertificate::read(file);
+    QString title = i18nc("@title:dialog", "Verify Certificate");
+    QString question = i18nc("@label", "The certificate for this system is unknown. Do you wish to continue?");
+    QString details = VncServerCertificate::describe(certificate);
+    if (!previous.isEmpty()) {
+        title = i18nc("@title:dialog", "Certificate has Changed");
+        question = i18nc("@label", "The certificate for this system has changed. Do you wish to continue?");
+        details = i18nc("@label", "Previous certificate:\n%1\nNew Certificate:\n%2", VncServerCertificate::describe(previous), details);
+    } else if (!VncServerCertificate::isIssuedFor(certificate.value(0), m_url.host())) {
+        question = i18nc("@label", "The certificate for this system is unknown, and was issued for another name or address. Do you wish to continue?");
+    }
+
+    auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel, question, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    m_certificateDialog = dialog;
+    dialog->setCaption(title);
+    dialog->setDetails(details);
+    dialog->setDontAskAgainText(i18nc("@label", "Remember this certificate"));
+    dialog->setButtons(KStandardGuiItem::cont(), KGuiItem(), KStandardGuiItem::cancel());
+    connect(dialog, &QDialog::finished, this, [this, dialog, file, certificate](int result) {
+        if (m_quitFlag || !m_vncThread) {
+            return;
+        }
+        if (result != KMessageDialog::PrimaryAction) {
+            m_vncThread->provideCertificateAnswer(false);
+            setCanceledByUser();
+            startQuitting();
+            return;
+        }
+        if (dialog->isDontAskAgainChecked() && !VncServerCertificate::write(file, certificate)) {
+            qCWarning(KRDC) << "Cannot remember the certificate in" << file;
+        }
+        m_vncThread->provideCertificateAnswer(true);
+    });
+    dialog->open();
 }
 
 void VncView::confirmReadableLogin(bool includingUsername)
@@ -522,6 +575,9 @@ void VncView::outputErrorMessage(VncClientThread::FailureReason reason, const QS
         break;
     case Reason::UnknownCertificate:
         error = serverCertificateError(i18nc("@label", "The certificate was not issued by a trusted authority."), details);
+        break;
+    case Reason::ChangedCertificate:
+        error = serverCertificateError(i18nc("@label", "The certificate is not the one accepted before."), details);
         break;
     case Reason::WrongCertificateName:
         error = serverCertificateError(i18nc("@label", "The certificate was issued for another name or address."), details);

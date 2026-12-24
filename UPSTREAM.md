@@ -132,7 +132,13 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 ### VNC encryption and certificates
 
 - KRDC refuses the VNC servers that show a certificate. Remora checks it against the
-  authorities of the system, or against a chosen one. An unknown certificate is refused.
+  authorities of the system, or against a chosen one. An unknown certificate is either
+  refused, or accepted if the user agrees, as for RDP.
+- libvncclient cannot ask about a certificate. Remora takes it from the GnuTLS session when
+  libvncclient refuses it. If the user accepts, Remora connects again and trusts only this
+  certificate. This adds `vnc/vncservercertificate`, and a direct dependency on GnuTLS,
+  which libvncclient must use.
+- Accepted certificates are kept in Remora's data folder, in `vnc/server`.
 - A host can require encryption with a certificate. Remora then refuses the other types
   of security before it sends a password or shows the desktop.
 - A client certificate can be set for the servers that ask for one. This adds
@@ -160,8 +166,8 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - An SSH tunnel protects the connection. Remora then does not warn that a VNC session or
   password is readable on the network. This adds `usesSshTunnel()` to `core/remoteview`.
 - KRDC checks the certificate of the server for `127.0.0.1`, the local end of the tunnel.
-  Remora checks it for the address of the server. A certificate that the user accepted for
-  an RDP server stays accepted, although the port of the tunnel changes each time.
+  Remora checks it for the address of the server. A certificate that the user accepted stays
+  accepted, although the port of the tunnel changes each time.
 - With a tunnel, RDP connects to nothing else: a proxy set in the environment is ignored.
 - Files changed: the top-level `CMakeLists.txt`, `core/remoteview`, `rdp/rdpsession`,
   `rdp/rdpview.cpp`, `vnc/vncclientthread` and `vnc/vncview.cpp`. In `autotests/`:

@@ -29,7 +29,7 @@
 using namespace std::chrono_literals;
 
 // Values of "serverVerification", the same in the RDP and VNC settings
-static constexpr int AskIfUnknown = 0; // RDP only
+static constexpr int AskIfUnknown = 0;
 static constexpr int RefuseIfUnknown = 1;
 static constexpr int ChosenAuthorityOnly = 2;
 
@@ -225,12 +225,10 @@ void SecurityForm::updateChoices()
         const QSignalBlocker verificationBlocker(m_verification);
         m_required->setChecked(m_requiredChoice.value_or(rdp));
         m_verification->clear();
-        if (rdp) {
-            m_verification->addItem(i18nc("@item:inlistbox unknown certificate", "Ask"), AskIfUnknown);
-        }
+        m_verification->addItem(i18nc("@item:inlistbox unknown certificate", "Ask"), AskIfUnknown);
         m_verification->addItem(i18nc("@item:inlistbox unknown certificate", "Refuse"), RefuseIfUnknown);
         m_verification->addItem(i18nc("@item:inlistbox", "Only accept the authority below"), ChosenAuthorityOnly);
-        const int index = m_verification->findData(m_verificationChoice.value_or(rdp ? AskIfUnknown : RefuseIfUnknown));
+        const int index = m_verification->findData(m_verificationChoice.value_or(AskIfUnknown));
         // As the engine does with a value it does not know
         m_verification->setCurrentIndex(index >= 0 ? index : m_verification->findData(RefuseIfUnknown));
     }

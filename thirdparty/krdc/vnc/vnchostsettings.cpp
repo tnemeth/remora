@@ -132,8 +132,14 @@ void VncHostSettings::setRequireEncryption(bool required)
 
 VncHostSettings::ServerVerification VncHostSettings::serverVerification() const
 {
-    const int value = m_configGroup.readEntry("serverVerification", int(ServerVerification::RefuseIfUnknown));
-    return value == int(ServerVerification::ChosenAuthorityOnly) ? ServerVerification::ChosenAuthorityOnly : ServerVerification::RefuseIfUnknown;
+    const int value = m_configGroup.readEntry("serverVerification", int(ServerVerification::AskIfUnknown));
+    switch (ServerVerification(value)) {
+    case ServerVerification::AskIfUnknown:
+    case ServerVerification::RefuseIfUnknown:
+    case ServerVerification::ChosenAuthorityOnly:
+        return ServerVerification(value);
+    }
+    return ServerVerification::RefuseIfUnknown; // Not a value Remora writes: do not be lenient
 }
 
 void VncHostSettings::setServerVerification(ServerVerification value)

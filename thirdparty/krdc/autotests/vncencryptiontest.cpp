@@ -16,8 +16,10 @@
 #include <KPluginFactory>
 #include <KPluginMetaData>
 
+#include <QDir>
 #include <QFile>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -30,8 +32,19 @@ using Server = FakeVeNCryptServer;
 static constexpr std::chrono::seconds Timeout{30};
 
 // Values of VncHostSettings::ServerVerification
+static constexpr int AskIfUnknown = 0;
 static constexpr int RefuseIfUnknown = 1;
 static constexpr int ChosenAuthorityOnly = 2;
+
+static QString rememberedFolder()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/vnc/server");
+}
+
+static QStringList rememberedFiles()
+{
+    return QDir(rememberedFolder()).entryList(QDir::Files);
+}
 
 class VncEncryptionTest : public QObject
 {
@@ -46,6 +59,13 @@ private Q_SLOTS:
     void connectEncrypted();
     void refuseServerCertificate_data();
     void refuseServerCertificate();
+    void askAboutCertificate_data();
+    void askAboutCertificate();
+    void rememberCertificate_data();
+    void rememberCertificate();
+    void refuseChangedCertificate();
+    void replaceChangedCertificate();
+    void refuseCertificateOfTheSameAuthority();
     void requireEncryption_data();
     void requireEncryption();
     void encryptionIsOptional_data();
@@ -58,6 +78,10 @@ private Q_SLOTS:
 private:
     QString write(const QString &name, const QByteArray &content);
     void createView(const Server::Options &options);
+    void createViewForCertificate(const QString &certificate);
+    void useCertificate(const QString &name);
+    KMessageDialog *waitForQuestion();
+    void closeView();
     bool connectView();
     ConnectionError failToConnect();
     KConfigGroup group();
@@ -89,6 +113,7 @@ void VncEncryptionTest::initTestCase()
     QVERIFY2(result, qPrintable(result.errorText));
     m_factory = result.plugin;
     Settings::setWalletSupport(false); // Never use the keychain
+    QStandardPaths::setTestModeEnabled(true); // For the remembered certificates
 
     static constexpr char Address[] = "IP:127.0.0.1";
     const auto writeWithKey = [this](const QString &name, const Certificate &certificate) {
@@ -101,6 +126,15 @@ void VncEncryptionTest::initTestCase()
     write(QStringLiteral("text.pem"), "not a certificate\n");
     writeWithKey(QStringLiteral("system-server.pem"), createCertificate("server", Address, &systemRoot));
     writeWithKey(QStringLiteral("server.pem"), createCertificate("server", Address, &root));
+    writeWithKey(QStringLiteral("server-new.pem"), createCertificate("server", Address, &root));
+    // With its authority, which the server sends too
+    const Certificate chained = createCertificate("server", Address, &root);
+    write(QStringLiteral("chain.pem"), chained.pem() + root.pem() + chained.keyPem());
+    const Certificate chainedNew = createCertificate("server", Address, &root);
+    write(QStringLiteral("chain-new.pem"), chainedNew.pem() + root.pem() + chainedNew.keyPem());
+    writeWithKey(QStringLiteral("common-name.pem"), createCertificate("server.test", "email:admin@server.test", nullptr));
+    writeWithKey(QStringLiteral("wildcard.pem"), createCertificate("server", "DNS:*.other.test", nullptr));
+    writeWithKey(QStringLiteral("system-other-name.pem"), createCertificate("server", "DNS:other.test", &systemRoot));
     writeWithKey(QStringLiteral("other-name.pem"), createCertificate("server", "DNS:other.test,IP:192.0.2.1", &root));
     writeWithKey(QStringLiteral("expired.pem"), createCertificate("server", Address, &root, -2 * Day, -Day));
     writeWithKey(QStringLiteral("future.pem"), createCertificate("server", Address, &root, Day, 2 * Day));
@@ -123,14 +157,20 @@ void VncEncryptionTest::initTestCase()
 void VncEncryptionTest::init()
 {
     m_config.deleteGroup(QStringLiteral("host"));
+    QDir(rememberedFolder()).removeRecursively();
 }
 
-void VncEncryptionTest::cleanup()
+void VncEncryptionTest::closeView()
 {
     if (m_view) {
         m_view->startQuitting();
         m_view.reset();
     }
+}
+
+void VncEncryptionTest::cleanup()
+{
+    closeView();
     if (m_server) {
         QVERIFY(QTest::qWaitFor(
             [this] {
@@ -147,6 +187,35 @@ void VncEncryptionTest::createView(const Server::Options &options)
     m_server = std::make_unique<Server>(options);
     const QUrl url(QStringLiteral("vnc://user:password@127.0.0.1:%1").arg(m_server->serverPort()));
     m_view.reset(m_factory->createView(nullptr, url, group()));
+}
+
+void VncEncryptionTest::createViewForCertificate(const QString &certificate)
+{
+    write(QStringLiteral("current.pem"), {});
+    useCertificate(certificate);
+    createView({.veNCryptType = Server::X509Plain, .certificateFile = m_dir.filePath(QStringLiteral("current.pem"))});
+}
+
+// For the next connections to the same server, which reads its file each time
+void VncEncryptionTest::useCertificate(const QString &name)
+{
+    QFile file(m_dir.filePath(name));
+    if (!file.open(QFile::ReadOnly)) {
+        qFatal("Cannot read %s", qPrintable(file.fileName()));
+    }
+    write(QStringLiteral("current.pem"), file.readAll());
+}
+
+// Starts the connection. Returns nullptr if it ends without any question.
+KMessageDialog *VncEncryptionTest::waitForQuestion()
+{
+    const auto finished = [this] {
+        return m_view->findChild<KMessageDialog *>() || m_view->status() == RemoteView::Connected || m_view->isQuitting();
+    };
+    if (!m_view->start() || !QTest::qWaitFor(finished, Timeout)) {
+        return nullptr;
+    }
+    return m_view->findChild<KMessageDialog *>();
 }
 
 bool VncEncryptionTest::connectView()
@@ -233,6 +302,9 @@ void VncEncryptionTest::refuseServerCertificate_data()
     QTest::newRow("authority not used") << QStringLiteral("server.pem") << RefuseIfUnknown << root << unknown;
     QTest::newRow("wrong name") << QStringLiteral("other-name.pem") << ChosenAuthorityOnly << root << QStringLiteral("another name");
     QTest::newRow("expired") << QStringLiteral("expired.pem") << ChosenAuthorityOnly << root << QStringLiteral("expired");
+    // Without asking
+    QTest::newRow("unknown and expired") << QStringLiteral("expired.pem") << AskIfUnknown << QString() << QStringLiteral("expired");
+    QTest::newRow("unknown and not yet valid") << QStringLiteral("future.pem") << AskIfUnknown << QString() << QStringLiteral("not valid yet");
     QTest::newRow("not yet valid") << QStringLiteral("future.pem") << ChosenAuthorityOnly << root << QStringLiteral("not valid yet");
     const QString unusable = QStringLiteral("cannot be used");
     QTest::newRow("no authority") << QStringLiteral("server.pem") << ChosenAuthorityOnly << QString() << unusable;
@@ -259,6 +331,149 @@ void VncEncryptionTest::refuseServerCertificate()
     QCOMPARE(error.stage, ConnectionError::Stage::Security);
     QVERIFY2(error.message.contains(message), qPrintable(error.message + QLatin1String(" / ") + error.details));
     QVERIFY(!error.transient);
+    QVERIFY(!m_server->login());
+}
+
+void VncEncryptionTest::askAboutCertificate_data()
+{
+    QTest::addColumn<QString>("certificate");
+    QTest::addColumn<bool>("accept");
+
+    QTest::newRow("unknown authority") << QStringLiteral("server.pem") << true;
+    QTest::newRow("self-signed") << QStringLiteral("self-signed.pem") << true;
+    QTest::newRow("with its authority") << QStringLiteral("chain.pem") << true;
+    QTest::newRow("other name") << QStringLiteral("other-name.pem") << true;
+    QTest::newRow("known authority, other name") << QStringLiteral("system-other-name.pem") << true;
+    QTest::newRow("only a common name") << QStringLiteral("common-name.pem") << true;
+    QTest::newRow("wildcard") << QStringLiteral("wildcard.pem") << true;
+    QTest::newRow("cancel") << QStringLiteral("server.pem") << false;
+}
+
+void VncEncryptionTest::askAboutCertificate()
+{
+    QFETCH(QString, certificate);
+    QFETCH(bool, accept);
+
+    createViewForCertificate(certificate); // Asking is the default
+    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    auto *dialog = waitForQuestion();
+    QVERIFY(dialog);
+    QVERIFY(!m_server->login());
+
+    dialog->done(accept ? int(KMessageDialog::PrimaryAction) : int(QDialog::Rejected));
+
+    if (accept) {
+        QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+        QCOMPARE(m_view->encryption(), RemoteView::Encryption::Encrypted);
+        QCOMPARE(m_server->login()->password, QByteArray("password"));
+    } else {
+        QVERIFY(m_view->isQuitting());
+        QVERIFY(m_view->canceledByUser());
+        QVERIFY(!m_server->login());
+    }
+    QCOMPARE(errors.size(), 0);
+    QVERIFY(rememberedFiles().isEmpty());
+}
+
+void VncEncryptionTest::rememberCertificate_data()
+{
+    QTest::addColumn<QString>("certificate");
+    QTest::addColumn<int>("verification"); // Of the second connection
+    QTest::addColumn<bool>("accepted");
+
+    QTest::newRow("ask") << QStringLiteral("server.pem") << AskIfUnknown << true;
+    QTest::newRow("refuse unknown ones") << QStringLiteral("server.pem") << RefuseIfUnknown << true;
+    QTest::newRow("other name") << QStringLiteral("other-name.pem") << AskIfUnknown << true;
+    QTest::newRow("with its authority") << QStringLiteral("chain.pem") << AskIfUnknown << true;
+    QTest::newRow("chosen authority only") << QStringLiteral("server.pem") << ChosenAuthorityOnly << false;
+}
+
+void VncEncryptionTest::rememberCertificate()
+{
+    QFETCH(QString, certificate);
+    QFETCH(int, verification);
+    QFETCH(bool, accepted);
+
+    createViewForCertificate(certificate);
+    auto *dialog = waitForQuestion();
+    QVERIFY(dialog);
+    dialog->setDontAskAgainChecked(true);
+    dialog->done(KMessageDialog::PrimaryAction);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    QCOMPARE(rememberedFiles(), QStringList{QStringLiteral("127.0.0.1_%1.pem").arg(m_server->serverPort())});
+
+    const QUrl url = m_view->url();
+    closeView();
+    group().writeEntry("serverVerification", verification);
+    group().writeEntry("certificateAuthority", m_dir.filePath(QStringLiteral("system-root.pem")));
+    m_view.reset(m_factory->createView(nullptr, url, group()));
+    QVERIFY(!waitForQuestion());
+    QCOMPARE(m_view->status() == RemoteView::Connected, accepted);
+}
+
+void VncEncryptionTest::refuseChangedCertificate()
+{
+    createViewForCertificate(QStringLiteral("server.pem"));
+    auto *dialog = waitForQuestion();
+    QVERIFY(dialog);
+    dialog->setDontAskAgainChecked(true);
+    dialog->done(KMessageDialog::PrimaryAction);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+
+    const QUrl url = m_view->url();
+    closeView();
+    useCertificate(QStringLiteral("server-new.pem"));
+    group().writeEntry("serverVerification", RefuseIfUnknown);
+    m_view.reset(m_factory->createView(nullptr, url, group()));
+    const ConnectionError error = failToConnect();
+    QCOMPARE(error.stage, ConnectionError::Stage::Security);
+    QVERIFY2(error.message.contains(QLatin1String("accepted before")), qPrintable(error.message));
+    closeView();
+
+    // No question if an authority of the system issued the new one
+    useCertificate(QStringLiteral("system-server.pem"));
+    m_view.reset(m_factory->createView(nullptr, url, group()));
+    QVERIFY(!waitForQuestion());
+    QCOMPARE(m_view->status(), RemoteView::Connected);
+}
+
+void VncEncryptionTest::replaceChangedCertificate()
+{
+    createViewForCertificate(QStringLiteral("server.pem"));
+    const QUrl url = m_view->url();
+    for (const char *title : {"Verify Certificate", "Certificate has Changed"}) {
+        auto *dialog = waitForQuestion();
+        QVERIFY(dialog);
+        QVERIFY2(dialog->windowTitle().contains(QLatin1String(title)), qPrintable(dialog->windowTitle()));
+        dialog->setDontAskAgainChecked(true);
+        dialog->done(KMessageDialog::PrimaryAction);
+        QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+        closeView();
+        useCertificate(QStringLiteral("server-new.pem"));
+        m_view.reset(m_factory->createView(nullptr, url, group()));
+    }
+    QVERIFY(!waitForQuestion());
+    QCOMPARE(m_view->status(), RemoteView::Connected);
+}
+
+// Accepting a certificate does not accept the others from the authority that came with it
+void VncEncryptionTest::refuseCertificateOfTheSameAuthority()
+{
+    createViewForCertificate(QStringLiteral("chain.pem"));
+    auto *dialog = waitForQuestion();
+    QVERIFY(dialog);
+    dialog->setDontAskAgainChecked(true);
+    dialog->done(KMessageDialog::PrimaryAction);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+
+    const QUrl url = m_view->url();
+    closeView();
+    // The login of the first connection must not count below
+    QTRY_VERIFY_WITH_TIMEOUT(!m_server->isServing(), Timeout);
+    m_server->forgetLogin();
+    useCertificate(QStringLiteral("chain-new.pem"));
+    m_view.reset(m_factory->createView(nullptr, url, group()));
+    QVERIFY(waitForQuestion());
     QVERIFY(!m_server->login());
 }
 

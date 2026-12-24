@@ -14,6 +14,7 @@ RUN apt-get update \
         extra-cmake-modules \
         freerdp3-dev \
         gettext \
+        libgnutls28-dev \
         libkf6colorscheme-dev \
         libkf6completion-dev \
         libkf6config-dev \

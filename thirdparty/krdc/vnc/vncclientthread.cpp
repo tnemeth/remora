@@ -411,13 +411,100 @@ bool VncClientThread::isLoginReadable() const
 
 bool VncClientThread::checkEncryption()
 {
-    if (!m_encryptionSettings.required || isEncryptedWithCertificate()) {
+    if (isEncryptedWithCertificate()) {
+        return checkAcceptedCertificate();
+    }
+    if (!m_encryptionSettings.required) {
         return true;
     }
     // Old servers impose their choice, and VeNCrypt also has types without encryption or certificate
     setPendingFailure(cl->tlsSession ? FailureReason::CertificateNotOffered : FailureReason::EncryptionNotOffered,
                       QStringLiteral("Security type %1, subtype %2").arg(cl->authScheme).arg(cl->subAuthScheme));
     return false;
+}
+
+bool VncClientThread::checkAcceptedCertificate()
+{
+    if (m_acceptedCertificate.isEmpty()) {
+        return true; // libvncclient checked it against the authorities
+    }
+    // The file given to libvncclient may also have the authority of the certificate, which could issue others
+    const VncServerCertificate::Chain certificate = VncServerCertificate::received(cl->tlsSession);
+    if (!certificate.isEmpty() && certificate.first() == m_acceptedCertificate.first()) {
+        return true;
+    }
+    m_refusedCertificate = certificate;
+    setPendingFailure(FailureReason::UnknownCertificate, QStringLiteral("The certificate is not the accepted one."));
+    return false;
+}
+
+bool VncClientThread::reconsiderCertificate()
+{
+    using Validity = VncServerCertificate::Validity;
+
+    if (m_refusedCertificate.isEmpty() || isInterruptionRequested()) {
+        return false;
+    }
+    {
+        std::scoped_lock locker(m_failureMutex);
+        if (m_pendingFailure != FailureReason::UnknownCertificate && m_pendingFailure != FailureReason::WrongCertificateName) {
+            return false;
+        }
+    }
+
+    const QByteArray certificate = m_refusedCertificate.first();
+    if (!m_acceptedCertificate.isEmpty()) {
+        if (certificate == m_acceptedCertificate.first()) {
+            return false; // Accepting it again would not help
+        }
+        // The new certificate may come from an authority of the system
+        m_acceptedCertificate.clear();
+        dropPendingFailure();
+        return true;
+    }
+
+    // Not said by GnuTLS when the authority is unknown
+    const Validity validity = VncServerCertificate::validity(certificate);
+    if (validity != Validity::Valid) {
+        setPendingFailure(validity == Validity::Expired ? FailureReason::ExpiredCertificate : FailureReason::CertificateNotYetValid,
+                          VncServerCertificate::describe(m_refusedCertificate));
+        return false;
+    }
+
+    if (!m_encryptionSettings.askIfUnknown) {
+        if (!m_encryptionSettings.rememberedCertificate.isEmpty()) {
+            setPendingFailure(FailureReason::ChangedCertificate, VncServerCertificate::describe(m_refusedCertificate));
+        }
+        return false;
+    }
+    if (VncServerCertificate::issuedName(certificate).isEmpty()) {
+        return false; // libvncclient always checks a name
+    }
+
+    dropPendingFailure();
+    if (!waitForCertificateAnswer()) {
+        return false;
+    }
+    m_acceptedCertificate = m_refusedCertificate;
+    return true;
+}
+
+bool VncClientThread::waitForCertificateAnswer()
+{
+    std::unique_lock locker(m_credentialMutex);
+    if (isInterruptionRequested()) {
+        return false;
+    }
+    m_certificateAnswer.reset();
+    locker.unlock();
+
+    Q_EMIT certificateRequest(m_refusedCertificate);
+
+    locker.lock();
+    m_credentialCondition.wait(locker, [this]() {
+        return m_certificateAnswer.has_value() || isInterruptionRequested();
+    });
+    return !isInterruptionRequested() && m_certificateAnswer.value_or(false);
 }
 
 bool VncClientThread::waitForCredentials(bool includingUsername, bool readable, QString &password, QString &username)
@@ -516,8 +603,18 @@ rfbCredential *VncClientThread::certificateCredential()
         return nullptr;
     }
 
-    if (!VncClientCertificate::hasCertificate(m_encryptionSettings.authorityFile)) {
-        setPendingFailure(FailureReason::AuthorityUnreadable, m_encryptionSettings.authorityFile);
+    QString authorityFile = m_encryptionSettings.authorityFile;
+    if (!m_acceptedCertificate.isEmpty()) {
+        m_trustFile = std::make_unique<QTemporaryFile>();
+        const bool written = m_trustFile->open() && m_trustFile->write(VncServerCertificate::toPem(m_acceptedCertificate)) > 0 && m_trustFile->flush();
+        authorityFile = m_trustFile->fileName();
+        if (!written) {
+            setPendingFailure(FailureReason::EncryptionFailed, QStringLiteral("Cannot write a temporary file: ") + m_trustFile->errorString());
+            return nullptr;
+        }
+    }
+    if (!VncClientCertificate::hasCertificate(authorityFile)) {
+        setPendingFailure(FailureReason::AuthorityUnreadable, authorityFile);
         return nullptr;
     }
 
@@ -548,7 +645,7 @@ rfbCredential *VncClientThread::certificateCredential()
     if (!cred) {
         return nullptr;
     }
-    cred->x509Credential.x509CACertFile = strdup(QFile::encodeName(m_encryptionSettings.authorityFile).constData());
+    cred->x509Credential.x509CACertFile = strdup(QFile::encodeName(authorityFile).constData());
     if (withClientCertificate) {
         cred->x509Credential.x509ClientCertFile = strdup(QFile::encodeName(certificate).constData());
         cred->x509Credential.x509ClientKeyFile = strdup(QFile::encodeName(key).constData());
@@ -580,8 +677,14 @@ void VncClientThread::outputHandler(const char *format, va_list args)
         setPendingFailure(notOffered ? FailureReason::EncryptionNotOffered : FailureReason::UnsupportedAuthenticationType, message);
     }
 
+    // Sent while libvncclient checks the certificate: the session does not outlive the failure
+    const bool notTrusted = message.contains(QLatin1String("The certificate is not trusted"));
+    if ((notTrusted || message.contains(QLatin1String("The certificate's owner does not match hostname"))) && isEncryptedWithCertificate()) {
+        m_refusedCertificate = VncServerCertificate::received(cl->tlsSession);
+    }
+
     // The first message may be followed by a more precise one.
-    if (message.contains(QLatin1String("The certificate is not trusted")) || message.contains(QLatin1String("The certificate hasn't got a known issuer"))) {
+    if (notTrusted || message.contains(QLatin1String("The certificate hasn't got a known issuer"))) {
         setPendingFailure(FailureReason::UnknownCertificate, message);
     } else if (message.contains(QLatin1String("The certificate has expired"))) {
         setPendingFailure(FailureReason::ExpiredCertificate, message);
@@ -632,6 +735,13 @@ void VncClientThread::setPendingFailure(FailureReason reason, const QString &det
     m_pendingFailure = reason;
     m_pendingFailureDetails = details;
     m_failureSet = true;
+}
+
+void VncClientThread::dropPendingFailure()
+{
+    std::scoped_lock locker(m_failureMutex);
+    m_pendingFailure.reset();
+    m_pendingFailureDetails.clear();
 }
 
 bool VncClientThread::isFailureSet()
@@ -757,6 +867,13 @@ void VncClientThread::cancelCredentials()
     m_credentialCondition.notify_all();
 }
 
+void VncClientThread::provideCertificateAnswer(bool accepted)
+{
+    std::scoped_lock locker(m_credentialMutex);
+    m_certificateAnswer = accepted;
+    m_credentialCondition.notify_all();
+}
+
 void VncClientThread::stop()
 {
     {
@@ -791,8 +908,10 @@ void VncClientThread::shutdownWrite()
 
 bool VncClientThread::clientCreateWithRetries()
 {
+    m_acceptedCertificate = m_encryptionSettings.rememberedCertificate;
     while (!isInterruptionRequested()) { // try to connect as long as the server allows
         m_credentialsCanceled = false;
+        m_refusedCertificate.clear();
         {
             std::scoped_lock locker(m_failureMutex);
             m_passwordError = false;
@@ -800,6 +919,9 @@ bool VncClientThread::clientCreateWithRetries()
 
         if (clientCreate()) {
             break;
+        }
+        if (reconsiderCertificate()) {
+            continue;
         }
 
         {
@@ -957,8 +1079,10 @@ bool VncClientThread::clientCreate()
         port = m_port;
     }
 
-    // Only checked against the certificate: connectToServer() uses m_host
-    cl->serverHost = strdup(m_encryptionSettings.serverName.toUtf8().constData());
+    // Only checked against the certificate: connectToServer() uses m_host. The user may have accepted another name.
+    const QString serverName =
+        m_acceptedCertificate.isEmpty() ? m_encryptionSettings.serverName : VncServerCertificate::issuedName(m_acceptedCertificate.first());
+    cl->serverHost = strdup(serverName.toUtf8().constData());
 
     cl->serverPort = port;
 
@@ -985,7 +1109,9 @@ bool VncClientThread::clientCreate()
         m_failureSet = false;
     }
 
-    if (!rfbInitClient(cl, nullptr, nullptr)) {
+    const bool initialized = rfbInitClient(cl, nullptr, nullptr);
+    m_trustFile.reset();
+    if (!initialized) {
         closeStopSocket();
         // With listenSpecified, libvncclient says nothing when the server closes the connection
         // before sending its protocol version; that is still the server hanging up.

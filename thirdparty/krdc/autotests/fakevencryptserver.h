@@ -44,7 +44,7 @@ public:
         SecurityType securityType = VeNCrypt;
         /** Speaks RFB 3.3, where the server imposes the security type. */
         bool oldProtocol = false;
-        /** PEM file with the certificate and its key. */
+        /** PEM file with the certificate, any others to send with it, and its key. Read again for each client. */
         QString certificateFile = {};
         /** Requires a client certificate from this authority unless empty. */
         QString clientAuthorityFile = {};
@@ -60,6 +60,7 @@ public:
 
     /** What the last client sent to log in, if anything. */
     std::optional<Login> login();
+    void forgetLogin();
     bool isServing() const;
 
 protected:

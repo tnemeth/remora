@@ -13,19 +13,22 @@
 
 QStringList RememberedCertificates::files()
 {
-    // The RDP plugin gives "freerdp" to FreeRDP, which adds "server"
-    const QDir folder(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/freerdp/server"));
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QStringList result;
-    const QStringList names = folder.entryList({QStringLiteral("*.pem")}, QDir::Files, QDir::Name);
-    for (const QString &name : names) {
-        result.append(folder.filePath(name));
+    // The RDP plugin gives "freerdp" to FreeRDP, which adds "server"
+    for (const char *path : {"/freerdp/server", "/vnc/server"}) {
+        const QDir folder(data + QLatin1String(path));
+        const QStringList names = folder.entryList({QStringLiteral("*.pem")}, QDir::Files, QDir::Name);
+        for (const QString &name : names) {
+            result.append(folder.filePath(name));
+        }
     }
     return result;
 }
 
 QString RememberedCertificates::serverName(const QString &file)
 {
-    // FreeRDP names them "host_port.pem", with the host encoded as in a URL
+    // Named "host_port.pem", with the host encoded as in a URL
     const QString name = QFileInfo(file).completeBaseName();
     const qsizetype separator = name.lastIndexOf(QLatin1Char('_'));
     if (separator <= 0) {

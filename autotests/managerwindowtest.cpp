@@ -617,6 +617,8 @@ private Q_SLOTS:
         const QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/freerdp/server");
         QDir folder(path);
         folder.removeRecursively(); // Of an earlier run
+        const QString vncPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/vnc/server");
+        QDir(vncPath).removeRecursively();
         ManagerWindow window(openConfig());
 
         // Returns false unless exactly one dialog is open
@@ -651,6 +653,13 @@ private Q_SLOTS:
         QVERIFY(confirmed);
         QCOMPARE(RememberedCertificates::files().size(), 2);
         QVERIFY(closeDialog(QDialog::Accepted)); // The error
+
+        // Those of VNC servers too
+        QVERIFY(folder.mkpath(vncPath));
+        QFile vncFile(vncPath + QLatin1String("/c_5900.pem"));
+        QVERIFY(vncFile.open(QFile::WriteOnly));
+        vncFile.close();
+        QCOMPARE(RememberedCertificates::files().size(), 3);
 
         trigger(window, "forget_certificates");
         QVERIFY(closeDialog(KMessageDialog::PrimaryAction));
@@ -1384,8 +1393,7 @@ private Q_SLOTS:
         form.setProtocol(QStringLiteral("vnc"));
         QVERIFY(!required->isChecked());
         QVERIFY(!verification->isEnabled());
-        QCOMPARE(verification->currentData().toInt(), 1); // Refuse
-        QCOMPARE(verification->findData(0), -1);
+        QCOMPARE(verification->currentData().toInt(), 0); // Ask
         QVERIFY(clientKey->isVisibleTo(&form));
 
         // Nothing to save until the user chooses

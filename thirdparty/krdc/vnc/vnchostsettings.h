@@ -48,8 +48,9 @@ public:
 
     /** How to check the server certificate, whenever there is one. Same values as for RDP. */
     enum class ServerVerification {
+        AskIfUnknown = 0,
         RefuseIfUnknown = 1,
-        ChosenAuthorityOnly = 2, // Ignores the authorities of the system
+        ChosenAuthorityOnly = 2, // Ignores the authorities of the system and the certificates accepted before
     };
     ServerVerification serverVerification() const;
     void setServerVerification(ServerVerification value);

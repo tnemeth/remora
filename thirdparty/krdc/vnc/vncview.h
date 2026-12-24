@@ -73,6 +73,7 @@ private:
     void confirmReadableLogin(bool includingUsername);
 
     VncClientThread *m_vncThread;
+    int m_serverPort; // m_port becomes the local one of the SSH tunnel, which changes each time
     bool m_initDone;
     int m_buttonMask;
     bool m_quitFlag;
@@ -81,6 +82,7 @@ private:
     QString m_username;
     QString m_password;
     QPointer<KPasswordDialog> m_passwordDialog;
+    QPointer<KMessageDialog> m_certificateDialog;
     QPointer<KMessageDialog> m_readableLoginDialog;
     bool m_readableLoginAccepted = false;
     Encryption m_encryption = Encryption::Unknown;
@@ -104,6 +106,7 @@ private Q_SLOTS:
     void updateImage();
     void setCut(const QString &text);
     void requestPassword(bool includingUsername, bool readable);
+    void confirmCertificate(const QByteArrayList &certificate);
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
 };
 

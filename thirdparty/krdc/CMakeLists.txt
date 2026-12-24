@@ -40,6 +40,8 @@ find_package(FreeRDP-Client 3.27 REQUIRED)
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(VNCCLIENT REQUIRED IMPORTED_TARGET libvncclient>=0.9.15)
+# libvncclient must use it too: Remora reads the server certificate from its TLS session
+pkg_check_modules(GNUTLS REQUIRED IMPORTED_TARGET gnutls>=3.6)
 set(SUPPORT_UTF8_CLIPBOARD 1)
 
 # Version of the KRDC development branch the code comes from

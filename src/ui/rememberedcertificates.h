@@ -7,10 +7,10 @@
 
 #include <QStringList>
 
-/** The certificates of RDP servers that the user has accepted for good. VNC never remembers any. */
+/** The certificates of servers that the user has accepted for good. */
 namespace RememberedCertificates
 {
-/** The files where FreeRDP keeps them, one for each server and port. */
+/** The files where FreeRDP and the VNC plugin keep them, one for each server and port. */
 QStringList files();
 /** The server and port of one of these files, to show to the user. */
 QString serverName(const QString &file);

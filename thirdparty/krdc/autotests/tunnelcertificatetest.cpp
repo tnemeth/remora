@@ -73,10 +73,12 @@ private Q_SLOTS:
 
     void rdpRemembersTheCertificate();
     void rdpChecksTheName();
+    void vncRemembersTheCertificate();
     void vncChecksTheName_data();
     void vncChecksTheName();
 
 private:
+    QString writeCertificate(const QString &name, const Certificate &certificate);
     bool trustSshServer(const QString &host);
     bool start(RemoteViewFactory *factory, const QUrl &url);
     bool waitForEnd();
@@ -101,11 +103,24 @@ void TunnelCertificateTest::initTestCase()
     m_vnc = loadPlugin(QStringLiteral(VNC_PLUGIN_FILE), this);
     QVERIFY(m_rdp && m_vnc);
     Settings::setWalletSupport(false); // Never use the keychain
+    writeCertificate(QStringLiteral("system-root.pem"), createCertificate("System root", nullptr, nullptr));
+}
+
+QString TunnelCertificateTest::writeCertificate(const QString &name, const Certificate &certificate)
+{
+    QFile file(m_dir.filePath(name));
+    const QByteArray content = certificate.pem() + certificate.keyPem();
+    if (!file.open(QFile::WriteOnly) || file.write(content) != content.size()) {
+        qFatal("Cannot write %s", qPrintable(file.fileName()));
+    }
+    return file.fileName();
 }
 
 void TunnelCertificateTest::init()
 {
     m_ssh = std::make_unique<FakeSshServer>();
+    // Stands for the authorities of the system. FakeRdpServer replaces it with its own certificate.
+    qputenv("SSL_CERT_FILE", QFile::encodeName(m_dir.filePath(QStringLiteral("system-root.pem"))));
     m_config.deleteGroup(QStringLiteral("host"));
     m_group.writeEntry("use_ssh_tunnel", true);
     m_group.writeEntry("use_ssh_tunnel_loopback", true);
@@ -214,6 +229,35 @@ void TunnelCertificateTest::rdpChecksTheName()
     QTRY_VERIFY_WITH_TIMEOUT(QThreadPool::globalInstance()->waitForDone(0), Timeout);
 }
 
+void TunnelCertificateTest::vncRemembersTheCertificate()
+{
+    // Also for another name, as when the server only knows its own local address
+    const QString file = writeCertificate(QStringLiteral("server.pem"), createCertificate("server", "DNS:other.test", nullptr));
+    FakeVeNCryptServer server({.certificateFile = file});
+    const QUrl url(QStringLiteral("vnc://localhost:%1").arg(server.serverPort()));
+
+    QVERIFY(start(m_vnc, url));
+    QVERIFY(waitForEnd());
+    auto *dialog = m_view->findChild<KMessageDialog *>();
+    QVERIFY(dialog);
+    dialog->setDontAskAgainChecked(true);
+    dialog->done(KMessageDialog::PrimaryAction);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    m_view->startQuitting();
+    QTRY_VERIFY_WITH_TIMEOUT(!server.isServing(), Timeout);
+
+    QVERIFY(start(m_vnc, url));
+    QVERIFY(waitForEnd());
+    QVERIFY(!m_view->findChild<KMessageDialog *>());
+    QCOMPARE(m_view->status(), RemoteView::Connected);
+    // Before the question, after it, then the second session
+    const FakeSshServer::ForwardTarget target{QStringLiteral("127.0.0.1"), server.serverPort()};
+    QCOMPARE(m_ssh->forwardedTargets(), QList<FakeSshServer::ForwardTarget>({target, target, target}));
+
+    m_view->startQuitting();
+    QTRY_VERIFY_WITH_TIMEOUT(!server.isServing(), Timeout);
+}
+
 void TunnelCertificateTest::vncChecksTheName_data()
 {
     QTest::addColumn<QByteArray>("name");
@@ -228,15 +272,11 @@ void TunnelCertificateTest::vncChecksTheName()
     QFETCH(QByteArray, name);
     QFETCH(bool, accepted);
 
-    const Certificate certificate = createCertificate("server", name.constData(), nullptr);
-    QFile file(m_dir.filePath(QStringLiteral("server.pem")));
-    QVERIFY(file.open(QFile::WriteOnly | QFile::Truncate));
-    file.write(certificate.pem() + certificate.keyPem());
-    file.close();
-    FakeVeNCryptServer server({.certificateFile = file.fileName()});
+    const QString file = writeCertificate(QStringLiteral("server.pem"), createCertificate("server", name.constData(), nullptr));
+    FakeVeNCryptServer server({.certificateFile = file});
     m_group.writeEntry("requireEncryption", true);
     m_group.writeEntry("serverVerification", ChosenAuthorityOnly);
-    m_group.writeEntry("certificateAuthority", file.fileName());
+    m_group.writeEntry("certificateAuthority", file);
 
     QVERIFY(start(m_vnc, QUrl(QStringLiteral("vnc://localhost:%1").arg(server.serverPort()))));
     const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);

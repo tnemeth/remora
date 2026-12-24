@@ -84,7 +84,7 @@ public:
         bool ok = bool(m_context);
         if (ok && withCertificate) {
             const QByteArray file = QFile::encodeName(options.certificateFile);
-            ok = SSL_CTX_use_certificate_file(m_context.get(), file.constData(), SSL_FILETYPE_PEM) == 1
+            ok = SSL_CTX_use_certificate_chain_file(m_context.get(), file.constData()) == 1
                 && SSL_CTX_use_PrivateKey_file(m_context.get(), file.constData(), SSL_FILETYPE_PEM) == 1;
         } else if (ok) {
             // Anonymous encryption was removed from TLS 1.3
@@ -146,6 +146,12 @@ std::optional<FakeVeNCryptServer::Login> FakeVeNCryptServer::login()
 {
     const std::scoped_lock locker(m_mutex);
     return m_login;
+}
+
+void FakeVeNCryptServer::forgetLogin()
+{
+    const std::scoped_lock locker(m_mutex);
+    m_login.reset();
 }
 
 bool FakeVeNCryptServer::isServing() const

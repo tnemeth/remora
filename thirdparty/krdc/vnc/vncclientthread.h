@@ -9,10 +9,13 @@
 
 #include "remoteview.h"
 #include "vncquality.h"
+#include "vncservercertificate.h"
 
+#include <QByteArrayList>
 #include <QImage>
 #include <QPoint>
 #include <QRegion>
+#include <QTemporaryFile>
 #include <QThread>
 
 #include <condition_variable>
@@ -151,6 +154,7 @@ public:
         EncryptionFailed,
         AuthorityUnreadable,
         UnknownCertificate,
+        ChangedCertificate, // Not the one that the user accepted before
         WrongCertificateName,
         ExpiredCertificate,
         CertificateNotYetValid,
@@ -173,6 +177,8 @@ public:
         QString authorityFile;
         QString clientCertificateFile;
         QString clientKeyFile;
+        bool askIfUnknown = false; // With certificateRequest(), instead of refusing
+        VncServerCertificate::Chain rememberedCertificate; // Trusted whatever its authority and name
     };
 
     explicit VncClientThread(QObject *parent = nullptr);
@@ -194,6 +200,8 @@ public:
     void setEncryptionSettings(const EncryptionSettings &settings);
     void provideCredentials(const QString &password, const QString &username = QString());
     void cancelCredentials();
+    /** Answers certificateRequest(). */
+    void provideCertificateAnswer(bool accepted);
     void setShowLocalCursor(bool show);
 
     ColorDepth colorDepth() const;
@@ -204,6 +212,8 @@ Q_SIGNALS:
     void gotCursor(const QImage &image, const QPoint &hotspot);
     /** @p readable means that others on the network could read what is sent. */
     void passwordRequest(bool includingUsername, bool readable);
+    /** The server certificate, a VncServerCertificate::Chain, is unknown. */
+    void certificateRequest(const QByteArrayList &certificate);
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
 
     void clientConnected(RemoteView::Encryption encryption);
@@ -251,6 +261,11 @@ private:
     bool isLoginReadable() const;
     // Returns false, after reporting why, if the settings require more than what the server negotiated.
     bool checkEncryption();
+    // Returns false, after reporting why, if the server does not show the certificate that the user accepted.
+    bool checkAcceptedCertificate();
+    // After a failure. Returns true to try again, with the certificate just refused or without the one accepted before.
+    bool reconsiderCertificate();
+    bool waitForCertificateAnswer();
 
     enum class CredentialState {
         Idle,
@@ -277,6 +292,10 @@ private:
     QString m_password;
     QString m_username;
     bool m_credentialsCanceled = false;
+    std::optional<bool> m_certificateAnswer; // guarded by m_credentialMutex
+    VncServerCertificate::Chain m_acceptedCertificate; // the only one trusted, unless empty
+    VncServerCertificate::Chain m_refusedCertificate; // in the current connection attempt
+    std::unique_ptr<QTemporaryFile> m_trustFile; // libvncclient reads m_acceptedCertificate from it
     int m_port = 0;
     bool m_showLocalCursor = false;
     std::mutex m_mutex; // protects m_host, m_port, m_showLocalCursor, m_stopSocket, and m_eventQueue
@@ -296,7 +315,7 @@ private:
 
     // Initialise the VNC client library object.
     bool clientCreate();
-    // Run clientCreate(), again after each wrong password; returns false if it failed or was stopped.
+    // Run clientCreate(), again after each wrong password or accepted certificate; returns false if it failed or was stopped.
     bool clientCreateWithRetries();
     // Send the events queued by the GUI thread; returns false if one could not be sent.
     bool sendQueuedEvents();
@@ -310,6 +329,7 @@ private:
     // Wait for a non-blocking connect(); returns 0 or the errno it failed with.
     int waitForConnected(int sock, int timeoutSeconds);
     void setPendingFailure(FailureReason reason, const QString &details);
+    void dropPendingFailure();
     bool isFailureSet();
 
     // Uninitialise the VNC client library object.
