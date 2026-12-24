@@ -47,8 +47,9 @@ void RdpMonitorView::paintEvent(QPaintEvent *event)
         return;
     }
 
-    const QImage *buffer = m_session->videoBuffer();
-    if (!buffer || buffer->isNull()) {
+    // Kept until the end, as the session can replace its image meanwhile
+    const QImage buffer = m_session->videoBuffer();
+    if (buffer.isNull()) {
         return;
     }
 
@@ -56,13 +57,13 @@ void RdpMonitorView::paintEvent(QPaintEvent *event)
     painter.setClipRegion(event->region());
     painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
 
-    const QRect srcRect = m_remoteRect.intersected(QRect(QPoint(0, 0), buffer->size()));
+    const QRect srcRect = m_remoteRect.intersected(QRect(QPoint(0, 0), buffer.size()));
     if (srcRect.isEmpty()) {
         return;
     }
 
     const QRect dstRect = rect();
-    painter.drawImage(dstRect, *buffer, srcRect);
+    painter.drawImage(dstRect, buffer, srcRect);
 
     if (const QRectF cursorRect = remoteCursorRect(); !cursorRect.isEmpty()) {
         const QPixmap pixmap = m_remoteCursor.pixmap();

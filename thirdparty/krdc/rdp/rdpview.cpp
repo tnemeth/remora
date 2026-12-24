@@ -787,10 +787,7 @@ HostSettings *RdpView::hostSettings()
 
 QPixmap RdpView::takeScreenshot()
 {
-    if (m_session && !m_session->videoBuffer()->isNull()) {
-        return QPixmap::fromImage(*m_session->videoBuffer());
-    }
-    return QPixmap{};
+    return m_session ? QPixmap::fromImage(m_session->videoBuffer()) : QPixmap{};
 }
 
 bool RdpView::supportsScaling() const
@@ -1052,7 +1049,9 @@ void RdpView::changeEvent(QEvent *event)
 
 void RdpView::paintEvent(QPaintEvent *event)
 {
-    if (!m_session || m_session->videoBuffer()->isNull()) {
+    // Kept until the end, as the session can replace its image meanwhile
+    const QImage image = m_session ? m_session->videoBuffer() : QImage();
+    if (image.isNull()) {
         return;
     }
 
@@ -1060,8 +1059,6 @@ void RdpView::paintEvent(QPaintEvent *event)
 
     painter.begin(this);
     painter.setClipRect(event->rect());
-
-    const auto &image = *m_session->videoBuffer();
 
     if (!m_fullscreenMonitorRect.isEmpty()) {
         const QRect sourceRect = m_fullscreenMonitorRect.intersected(image.rect());

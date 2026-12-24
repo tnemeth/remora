@@ -193,7 +193,11 @@ public:
     void setRemoteCursor(const QCursor &cursor);
     void setRemoteCursorPosition(QPoint position);
 
-    const QImage *videoBuffer() const;
+    /**
+     * The remote desktop. FreeRDP's thread draws in its pixels, and replaces it when the size
+     * changes: keep the returned image while using the pixels, as it prevents their deletion.
+     */
+    QImage videoBuffer() const;
 
     Q_SIGNAL void rectangleUpdated(const QRect &rectangle, const QSize &size);
 
@@ -336,6 +340,8 @@ private:
 
     std::thread m_thread;
 
+    void setVideoBuffer(QImage buffer);
+    mutable std::mutex m_videoBufferMutex;
     QImage m_videoBuffer;
     std::atomic_bool m_errorEmitted = false;
 

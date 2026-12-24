@@ -196,6 +196,15 @@ remote desktop in its image. This changes `rdp/rdpview.cpp` and `vnc/vncview.cpp
 `autotests/`, `rdpinputtest.cpp` checks it, with an addition to `fakerdpserver`.
 
 
+### RDP crash when the size changes
+
+When the size of an RDP session changes, FreeRDP's thread replaces the image of the remote
+desktop. KRDC could still be drawing the old one, already deleted, and crash.
+
+The old image is now kept until it is drawn. This changes `rdpsession`, `rdpview.cpp` and
+`rdpmonitorview.cpp`, in `rdp/`. No test checks it, as the crash depends on timing.
+
+
 ## Bringing over a KRDC fix
 
 Paths in `thirdparty/krdc/` are the same as in KRDC, so most fixes should apply as they
