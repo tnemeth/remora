@@ -28,6 +28,8 @@
 #include <QDir>
 #include <QEnterEvent>
 #include <QFile>
+#include <QFileDialog>
+#include <QImage>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
@@ -35,6 +37,7 @@
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QToolButton>
@@ -390,6 +393,90 @@ private Q_SLOTS:
         QTest::mouseClick(button, Qt::LeftButton);
         QCOMPARE(requested.size(), 1);
         QVERIFY(!button->isVisible());
+    }
+
+    void actsFromTheBar()
+    {
+        KConfigGroup settings = m_config.group(QStringLiteral("host"));
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        const auto button = [&window](const char *name) {
+            return window->findChild<SessionBar *>()->findChild<QToolButton *>(QLatin1String(name));
+        };
+        QVERIFY(!button("fitToWindow")->isEnabled());
+        QVERIFY(!button("ctrlAltDel")->isEnabled());
+        QVERIFY(!button("screenshot")->isEnabled());
+        QVERIFY(button("disconnect")->isEnabled());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QVERIFY(button("ctrlAltDel")->isEnabled());
+
+        const QSize remoteSize(100, 100); // Of the fake server
+        QVERIFY(!button("fitToWindow")->isChecked());
+        QTRY_COMPARE(window->view()->size(), remoteSize);
+        button("fitToWindow")->click();
+        QVERIFY(settings.readEntry("windowedScale", false));
+        QVERIFY(window->view()->scaling());
+        QTRY_VERIFY(window->view()->width() > remoteSize.width());
+
+        server.keyboardEvents.clear();
+        button("ctrlAltDel")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(server.keyboardEvents.size(), 6, Timeout);
+        QCOMPARE(server.keyboardEvents.at(2), QStringLiteral("sym 0xffff down"));
+
+        const QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("image.png"));
+        button("screenshot")->click();
+        auto *dialog = window->findChild<QFileDialog *>();
+        QVERIFY(dialog);
+        Q_EMIT dialog->fileSelected(path);
+        delete dialog;
+        QCOMPARE(QImage(path, "PNG").size(), remoteSize); // Not the size of the scaled view
+        QVERIFY(!window->findChild<KMessageDialog *>());
+
+        button("screenshot")->click();
+        dialog = window->findChild<QFileDialog *>();
+        QVERIFY(dialog);
+        Q_EMIT dialog->fileSelected(dir.filePath(QStringLiteral("missing/image.png")));
+        delete dialog;
+        auto *error = window->findChild<KMessageDialog *>();
+        QVERIFY(error);
+        delete error;
+
+        button("fitToWindow")->click();
+        QVERIFY(!settings.readEntry("windowedScale", true));
+        QTRY_COMPARE(window->view()->size(), remoteSize);
+        m_config.deleteGroup(QStringLiteral("host"));
+
+        button("disconnect")->click(); // Without a question
+        QTRY_VERIFY(!window);
+    }
+
+    void hidesTheTextsOfANarrowBar()
+    {
+        SessionWindow window(m_factory, QUrl(QStringLiteral("vnc://127.0.0.1")), m_config.group(QStringLiteral("host"))); // Never connects
+        window.setAttribute(Qt::WA_DeleteOnClose, false);
+        window.statusBar()->hide(); // It would keep the window wider
+        auto *bar = window.findChild<SessionBar *>();
+        const auto *button = bar->findChild<QToolButton *>(QStringLiteral("screenshot"));
+        // The tests can run without an icon theme. Qt always shows the text of a button without icon.
+        QPixmap icon(16, 16);
+        icon.fill(Qt::black);
+        const auto buttons = bar->findChildren<QToolButton *>();
+        for (const QToolButton *each : buttons) {
+            each->defaultAction()->setIcon(icon);
+        }
+        window.show();
+        for (const int width : {1500, 300}) {
+            window.resize(width, 400);
+            QTRY_COMPARE(bar->parentWidget()->width(), width);
+            QEvent leave(QEvent::Leave);
+            QApplication::sendEvent(bar, &leave);
+            QEnterEvent enter(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1));
+            QApplication::sendEvent(bar, &enter);
+            QTRY_VERIFY(button->isVisible());
+            QCOMPARE(button->toolButtonStyle(), width == 300 ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon);
+            QVERIFY(bar->width() <= width);
+        }
     }
 
     void keepsTheManagerHidden()

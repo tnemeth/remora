@@ -137,6 +137,18 @@ If the server is already connected, `--connect` shows its window.
 Servers that are already in the list with the same settings are left as they are.
 
 
+## Session windows
+
+Move the mouse over the thin line at the top of the remote desktop to open a bar:
+
+- **Show Servers** opens the main window;
+- **Fit to Window** scales the remote desktop to the window, and is remembered for this
+  server;
+- **Ctrl+Alt+Del** sends these keys to the remote desktop;
+- **Screenshot** saves the remote desktop to a PNG file, at its actual size;
+- **Disconnect** ends the session.
+
+
 ## Close and reconnect
 
 Closing the window of a connected session asks for confirmation. Quitting Remora asks only

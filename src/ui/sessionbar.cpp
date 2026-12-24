@@ -5,8 +5,7 @@
 
 #include "sessionbar.h"
 
-#include <KLocalizedString>
-
+#include <QAction>
 #include <QEnterEvent>
 #include <QHBoxLayout>
 #include <QToolButton>
@@ -19,28 +18,28 @@ static constexpr QSize LineSize(80, 3);
 // Not when the mouse only crosses the line, for example to reach the title bar
 static constexpr auto UnfoldDelay = 150ms;
 
-SessionBar::SessionBar(QWidget *area)
+SessionBar::SessionBar(QWidget *area, const QList<QAction *> &actions)
     : QFrame(area)
     , m_buttons(new QWidget(this))
 {
     setAutoFillBackground(true);
     setCursor(Qt::ArrowCursor); // The remote desktop can hide the pointer
 
-    auto *managerButton = new QToolButton(m_buttons);
-    managerButton->setObjectName(QStringLiteral("showManager"));
-    managerButton->setIcon(QIcon::fromTheme(QStringLiteral("view-list-details")));
-    managerButton->setText(i18nc("@action:button", "Show Servers"));
-    managerButton->setToolTip(i18nc("@info:tooltip", "Open the main window of Remora"));
-    managerButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    managerButton->setAutoRaise(true);
-    managerButton->setFocusPolicy(Qt::NoFocus); // The keyboard stays with the remote desktop
-    connect(managerButton, &QToolButton::clicked, this, [this] {
-        setUnfolded(false);
-        Q_EMIT managerRequested();
-    });
     auto *buttonsLayout = new QHBoxLayout(m_buttons);
     buttonsLayout->setContentsMargins({});
-    buttonsLayout->addWidget(managerButton);
+    for (QAction *action : actions) {
+        auto *button = new QToolButton(m_buttons);
+        button->setObjectName(action->objectName());
+        button->setDefaultAction(action);
+        button->setAutoRaise(true);
+        button->setFocusPolicy(Qt::NoFocus); // The keyboard stays with the remote desktop
+        if (!action->isCheckable()) { // Otherwise, the new state must stay visible
+            connect(button, &QToolButton::clicked, this, [this] {
+                setUnfolded(false);
+            });
+        }
+        buttonsLayout->addWidget(button);
+    }
 
     m_unfoldTimer.setSingleShot(true);
     m_unfoldTimer.setInterval(UnfoldDelay);
@@ -81,7 +80,7 @@ void SessionBar::setUnfolded(bool unfolded)
     m_buttons->setVisible(unfolded);
     if (unfolded) {
         const int frame = frameWidth();
-        m_buttons->adjustSize();
+        sizeButtons();
         m_buttons->move(frame, frame);
         // Never narrower than the line, or the mouse could be out of the bar at once
         resize((m_buttons->size() + QSize(2 * frame, 2 * frame)).expandedTo(LineSize));
@@ -89,6 +88,21 @@ void SessionBar::setUnfolded(bool unfolded)
         resize(LineSize);
     }
     place();
+}
+
+void SessionBar::sizeButtons()
+{
+    const auto buttons = m_buttons->findChildren<QToolButton *>();
+    for (const Qt::ToolButtonStyle style : {Qt::ToolButtonTextBesideIcon, Qt::ToolButtonIconOnly}) {
+        for (QToolButton *button : buttons) {
+            button->setToolButtonStyle(style);
+        }
+        m_buttons->layout()->activate();
+        m_buttons->adjustSize();
+        if (m_buttons->width() + 2 * frameWidth() <= parentWidget()->width()) {
+            return;
+        }
+    }
 }
 
 void SessionBar::place()

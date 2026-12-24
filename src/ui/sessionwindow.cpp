@@ -17,12 +17,15 @@
 #include <QAction>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QFileDialog>
 #include <QLabel>
 #include <QLocale>
 #include <QMenu>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QResizeEvent>
 #include <QScrollArea>
+#include <QStandardPaths>
 #include <QStatusBar>
 #include <QTimer>
 #include <QToolButton>
@@ -101,7 +104,7 @@ void SessionWindow::createView()
         m_view->enableScaling(hostSettings->windowedScale());
     }
     m_area->setWidget(m_view);
-    connect(new SessionBar(m_area), &SessionBar::managerRequested, this, &SessionWindow::managerRequested);
+    createBar();
 
     connect(m_view, &RemoteView::statusChanged, this, &SessionWindow::updateStatus);
     connect(m_view, &RemoteView::connectionError, this, &SessionWindow::handleError);
@@ -109,6 +112,55 @@ void SessionWindow::createView()
     connect(m_view, &RemoteView::keyboardReleaseRequested, this, [this] {
         setFocus(Qt::OtherFocusReason);
     });
+}
+
+void SessionWindow::createBar()
+{
+    // Deleted with the area, like the bar
+    const auto createAction = [this](const char *name, const char *icon, const QString &text, const QString &toolTip) {
+        auto *action = new QAction(QIcon::fromTheme(QLatin1String(icon)), text, m_area);
+        action->setObjectName(QLatin1String(name));
+        action->setToolTip(toolTip);
+        return action;
+    };
+
+    QAction *manager =
+        createAction("showManager", "view-list-details", i18nc("@action:button", "Show Servers"), i18nc("@info:tooltip", "Open the main window of Remora"));
+    connect(manager, &QAction::triggered, this, &SessionWindow::managerRequested);
+
+    QAction *fit = createAction("fitToWindow",
+                                "zoom-fit-best",
+                                i18nc("@action:button", "Fit to Window"),
+                                i18nc("@info:tooltip", "Scale the remote desktop to the size of the window"));
+    fit->setCheckable(true);
+    fit->setChecked(m_view->scaling());
+    connect(fit, &QAction::toggled, this, &SessionWindow::fitToWindow);
+
+    QAction *ctrlAltDel = createAction("ctrlAltDel",
+                                       "input-keyboard",
+                                       i18nc("@action:button", "Ctrl+Alt+Del"),
+                                       i18nc("@info:tooltip", "Send this key combination to the remote desktop"));
+    connect(ctrlAltDel, &QAction::triggered, this, &SessionWindow::sendCtrlAltDel);
+
+    QAction *screenshot = createAction("screenshot",
+                                       "camera-photo",
+                                       i18nc("@action:button", "Screenshot"),
+                                       i18nc("@info:tooltip", "Save an image of the remote desktop to a file"));
+    connect(screenshot, &QAction::triggered, this, &SessionWindow::saveScreenshot);
+
+    QAction *end =
+        createAction("disconnect", "network-disconnect", i18nc("@action:button", "Disconnect"), i18nc("@info:tooltip", "End the session and close this window"));
+    connect(end, &QAction::triggered, this, &SessionWindow::endSession);
+
+    m_connectedActions = {fit, screenshot};
+    ctrlAltDel->setEnabled(false);
+    if (!m_view->viewOnly()) {
+        m_connectedActions.append(ctrlAltDel);
+    }
+    for (QAction *action : std::as_const(m_connectedActions)) {
+        action->setEnabled(false);
+    }
+    new SessionBar(m_area, {manager, fit, ctrlAltDel, screenshot, end});
 }
 
 SessionWindow::~SessionWindow()
@@ -169,6 +221,53 @@ RemoteView *SessionWindow::view() const
 QPixmap SessionWindow::screenshot() const
 {
     return m_view && m_view->status() == RemoteView::Connected ? m_view->takeScreenshot() : QPixmap();
+}
+
+void SessionWindow::fitToWindow(bool fit)
+{
+    m_view->enableScaling(fit);
+    HostSettings *hostSettings = m_view->hostSettings();
+    if (m_url.scheme() == QLatin1String("vnc")) {
+        hostSettings->setWindowedScale(fit); // The RDP view saves its own setting
+    }
+    hostSettings->configGroup().sync();
+}
+
+void SessionWindow::sendCtrlAltDel()
+{
+    m_view->setFocus(Qt::OtherFocusReason); // The next keys are often a password
+    m_view->sendKeyCombination(QKeyCombination(Qt::ControlModifier | Qt::AltModifier, Qt::Key_Delete));
+}
+
+void SessionWindow::saveScreenshot()
+{
+    const QPixmap image = screenshot();
+    if (image.isNull()) {
+        return;
+    }
+    static const QRegularExpression notInFileNames(QStringLiteral("[/\\\\:]+"));
+    const QString title = windowTitle().replace(notInFileNames, QStringLiteral("-"));
+    const QString time = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH-mm-ss"));
+
+    auto *dialog = new QFileDialog(this,
+                                   i18nc("@title:window", "Save Screenshot"),
+                                   QStandardPaths::writableLocation(QStandardPaths::PicturesLocation),
+                                   i18nc("@item:inlistbox file type", "PNG images (*.png)"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setDefaultSuffix(QStringLiteral("png"));
+    dialog->selectFile(QStringLiteral("%1 %2.png").arg(title, time));
+    connect(dialog, &QFileDialog::fileSelected, this, [this, image](const QString &path) {
+        if (image.save(path, "PNG")) {
+            statusBar()->showMessage(i18nc("@info:status", "Screenshot saved."), 5000);
+            return;
+        }
+        auto *error = new KMessageDialog(KMessageDialog::Error, xi18nc("@info", "The file <filename>%1</filename> cannot be written.", path), this);
+        error->setAttribute(Qt::WA_DeleteOnClose);
+        error->setButtons(KStandardGuiItem::ok()); // There is none by default
+        error->open();
+    });
+    dialog->open();
 }
 
 QString SessionWindow::statusText(RemoteView::RemoteStatus status)
@@ -239,6 +338,9 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
         // Warnings from the connection phase do not explain a later disconnection
         m_error.reset();
         showSecurity();
+    }
+    for (QAction *action : std::as_const(m_connectedActions)) {
+        action->setEnabled(status == RemoteView::Connected);
     }
     statusBar()->showMessage(statusText(status));
     Q_EMIT statusChanged(status);
@@ -429,6 +531,7 @@ void SessionWindow::endWithError(const ConnectionError &error)
     reconnectButton->setFocus(Qt::OtherFocusReason);
     m_securityWarning = nullptr;
     m_area = nullptr;
+    m_connectedActions.clear();
     statusBar()->showMessage(statusText(RemoteView::Disconnected));
     Q_EMIT statusChanged(RemoteView::Disconnected);
 }
