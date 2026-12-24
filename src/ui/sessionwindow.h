@@ -21,6 +21,7 @@
 class KMessageDialog;
 class KMessageWidget;
 class QScrollArea;
+class QToolButton;
 class RemoteViewFactory;
 
 /**
@@ -78,6 +79,8 @@ private:
     std::optional<Questions::Warning> securityWarning() const;
     /** Adds the button that hides the warning for good. */
     void addHidingChoices();
+    /** The buttons of the warning: the one that opens these choices, and the one that only closes it. */
+    QList<QToolButton *> warningButtons() const;
     void hideSecurityWarning(Questions::Scope scope);
     void handleError(const ConnectionError &error);
     void handleDisconnected();

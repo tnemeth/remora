@@ -456,6 +456,10 @@ private Q_SLOTS:
         const QSignalSpy stopped(window, &SessionWindow::questionStopped);
         const auto *widget = window->findChild<KMessageWidget *>();
         QVERIFY(widget->isVisible());
+        const auto buttons = widget->findChildren<QToolButton *>();
+        QCOMPARE(buttons.size(), 2);
+        QTRY_VERIFY(buttons.first()->isVisible() && buttons.last()->isVisible());
+        QTRY_COMPARE(buttons.first()->height(), buttons.last()->height());
         window->findChild<QAction *>(QStringLiteral("hideWarning"))->trigger();
         auto *menu = window->findChild<QMenu *>(QStringLiteral("hideWarningMenu"));
         QVERIFY(menu);

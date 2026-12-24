@@ -28,6 +28,7 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <chrono>
 #include <utility>
 
@@ -277,7 +278,22 @@ void SessionWindow::showSecurity()
             i18nc("@info", "This session is encrypted, but nothing proves that this is the right server. Someone could be intercepting the connection."));
         break;
     }
+    // The one with only an icon would be smaller
+    const auto buttons = warningButtons();
+    int height = 0;
+    for (const QToolButton *button : buttons) {
+        height = std::max(height, button->sizeHint().height());
+    }
+    for (QToolButton *button : buttons) {
+        button->setMinimumSize(height, height);
+    }
     m_securityWarning->show();
+}
+
+QList<QToolButton *> SessionWindow::warningButtons() const
+{
+    // Not kept: the message widget creates them itself, and can replace them
+    return m_securityWarning->findChildren<QToolButton *>();
 }
 
 void SessionWindow::addHidingChoices()
@@ -297,8 +313,7 @@ void SessionWindow::addHidingChoices()
     auto *hide = new QAction(i18nc("@action:button", "Do Not Show Again…"), m_securityWarning);
     hide->setObjectName(QStringLiteral("hideWarning"));
     connect(hide, &QAction::triggered, menu, [this, hide, menu] {
-        // The message widget creates its buttons itself, and can replace them
-        const auto buttons = m_securityWarning->findChildren<QToolButton *>();
+        const auto buttons = warningButtons();
         for (const QToolButton *button : buttons) {
             if (button->defaultAction() == hide) {
                 menu->popup(button->mapToGlobal(button->rect().bottomLeft()));
