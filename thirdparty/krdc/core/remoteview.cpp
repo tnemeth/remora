@@ -487,6 +487,8 @@ QSize RemoteView::framebufferSize()
 
 void RemoteView::startQuitting()
 {
+    unpressKeys();
+    unpressModifiers();
     startQuittingConnection();
 
 #ifdef USE_SSH_TUNNEL

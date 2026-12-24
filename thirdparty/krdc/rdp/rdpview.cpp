@@ -161,8 +161,6 @@ void RdpView::startQuittingConnection()
         m_prompt->close();
     }
 
-    unpressModifiers();
-
     destroyMonitorWindows();
 
     if (m_session) {

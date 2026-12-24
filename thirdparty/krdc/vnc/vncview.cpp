@@ -231,8 +231,6 @@ void VncView::startQuittingConnection()
     }
     m_password.clear();
 
-    unpressModifiers();
-
     m_vncThread->stop();
 
     // Disconnect all signals so that we don't get any more callbacks from the client thread
