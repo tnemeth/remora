@@ -68,6 +68,14 @@ public:
     int setEncodingsCount() const;
     EncodingState encodingState() const;
 
+    enum class LoginAnswer {
+        CheckPassword,
+        Reject,
+        Disconnect,
+        TooManyTries,
+    };
+    LoginAnswer loginAnswer = LoginAnswer::CheckPassword;
+
     /** Keys received in order: "sym <hex> down/up" or "ext <sym-hex> <xt-hex> down/up". */
     QStringList keyboardEvents;
     QList<PointerEvent> pointerEvents;
@@ -84,6 +92,7 @@ private:
     void replaceFramebuffer(int width, int height);
     void sendQemuExtendedKeyAck();
 
+    static rfbBool checkPassword(rfbClientPtr cl, const char *response, int length);
     static void onKeyEvent(rfbBool down, rfbKeySym keySym, rfbClientPtr cl);
     static void onPointerEvent(int buttonMask, int x, int y, rfbClientPtr cl);
     static void onCutText(char *str, int len, rfbClientPtr cl);

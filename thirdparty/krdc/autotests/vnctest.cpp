@@ -100,6 +100,8 @@ private Q_SLOTS:
     void cleanup();
 
     void rejectedPasswordAsksAgain();
+    void failedLogin_data();
+    void failedLogin();
     void cancelPassword();
     void savesPasswordOnlyWhenAsked();
     void shortPortExpansion_data();
@@ -123,7 +125,7 @@ private Q_SLOTS:
     void keepsDesktopSize();
 
 private:
-    bool startWithWrongPassword();
+    bool startWithWrongPassword(FakeVncServer::LoginAnswer answer = FakeVncServer::LoginAnswer::CheckPassword);
     KPasswordDialog *waitForPasswordDialog();
     bool connectView(const FakeVncServer::Options &options = {}, const std::function<void(KConfigGroup &)> &configure = {});
     QString receivedKeyEvents();
@@ -186,9 +188,10 @@ bool VncTest::connectView(const FakeVncServer::Options &options, const std::func
     return true;
 }
 
-bool VncTest::startWithWrongPassword()
+bool VncTest::startWithWrongPassword(FakeVncServer::LoginAnswer answer)
 {
     m_server = std::make_unique<FakeVncServer>(FakeVncServer::Options{.password = QByteArrayLiteral("secret")});
+    m_server->loginAnswer = answer;
     const QUrl url(QStringLiteral("vnc://:wrong@127.0.0.1:%1").arg(m_server->serverPort()));
     m_view.reset(m_factory->createView(nullptr, url, m_config.group(QStringLiteral("host"))));
     return m_view->start();
@@ -222,6 +225,38 @@ void VncTest::rejectedPasswordAsksAgain()
     QTRY_VERIFY_WITH_TIMEOUT(m_view->status() == RemoteView::Connected || m_view->isQuitting(), Timeout);
     QCOMPARE(m_view->status(), RemoteView::Connected);
     QCOMPARE(errors.size(), 0);
+}
+
+void VncTest::failedLogin_data()
+{
+    QTest::addColumn<FakeVncServer::LoginAnswer>("answer");
+    QTest::addColumn<QString>("prompt");
+
+    QTest::newRow("refused") << FakeVncServer::LoginAnswer::Reject << QStringLiteral("refused");
+    QTest::newRow("connection lost") << FakeVncServer::LoginAnswer::Disconnect << QStringLiteral("lost");
+    QTest::newRow("server blocks logins") << FakeVncServer::LoginAnswer::TooManyTries << QString(); // Trying again would extend the block
+}
+
+void VncTest::failedLogin()
+{
+    QFETCH(const FakeVncServer::LoginAnswer, answer);
+    QFETCH(const QString, prompt);
+
+    QVERIFY(startWithWrongPassword(answer));
+    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    KPasswordDialog *dialog = waitForPasswordDialog();
+
+    if (prompt.isEmpty()) {
+        QVERIFY(!dialog);
+        QCOMPARE(errors.size(), 1);
+        return;
+    }
+    QVERIFY(dialog);
+    QVERIFY(dialog->prompt().contains(prompt));
+    m_server->loginAnswer = FakeVncServer::LoginAnswer::CheckPassword;
+    dialog->setPassword(QStringLiteral("secret"));
+    dialog->accept();
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
 }
 
 void VncTest::cancelPassword()

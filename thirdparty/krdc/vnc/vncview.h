@@ -76,8 +76,8 @@ private:
     // Asks the server for a desktop that fills the area, if the settings say so
     void requestDesktopSize();
     void updateCursor();
-    void askForPassword(bool includingUsername);
-    void confirmReadableLogin(bool includingUsername);
+    void askForPassword(bool includingUsername, bool rejected);
+    void confirmReadableLogin(bool includingUsername, bool rejected);
 
     VncClientThread *m_vncThread;
     int m_serverPort; // m_port becomes the local one of the SSH tunnel, which changes each time
@@ -89,6 +89,7 @@ private:
     bool m_keepPassword = false; // last state of the box that saves it, for the next try
     QString m_username;
     QString m_password;
+    QString m_walletPassword; // null unless it was tried
     QPointer<KPasswordDialog> m_passwordDialog;
     QPointer<KMessageDialog> m_certificateDialog;
     QPointer<KMessageDialog> m_readableLoginDialog;
@@ -114,7 +115,7 @@ private:
 private Q_SLOTS:
     void updateImage();
     void setCut(const QString &text);
-    void requestPassword(bool includingUsername, bool readable);
+    void requestPassword(bool includingUsername, bool readable, bool rejected);
     void confirmCertificate(const QByteArrayList &certificate);
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
 };

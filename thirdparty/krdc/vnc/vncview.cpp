@@ -322,7 +322,7 @@ qreal VncView::currentZoom() const
     return m_horizontalFactor;
 }
 
-void VncView::requestPassword(bool includingUsername, bool readable)
+void VncView::requestPassword(bool includingUsername, bool readable, bool rejected)
 {
     if (m_quitFlag || !m_vncThread) {
         return;
@@ -335,23 +335,24 @@ void VncView::requestPassword(bool includingUsername, bool readable)
 
     // Before reading the saved password, which is sent without any other question
     if (readable && !m_readableLoginAccepted && !usesSshTunnel()) {
-        confirmReadableLogin(includingUsername);
+        confirmReadableLogin(includingUsername, rejected);
         return;
     }
 
     // just try to get the password from the wallet the first time, otherwise it will loop (see issue #226283)
     if (!m_firstPasswordTry) {
-        askForPassword(includingUsername);
+        askForPassword(includingUsername, rejected);
         return;
     }
     readWalletPassword([this, includingUsername](const QString &walletPassword) {
         const QString password = walletPassword.isNull() ? m_url.password() : walletPassword;
         if (password.isNull()) {
-            askForPassword(includingUsername);
+            askForPassword(includingUsername, false);
             return;
         }
         m_firstPasswordTry = false;
         m_keepPassword = !walletPassword.isNull();
+        m_walletPassword = walletPassword;
         m_username = m_url.userName();
         m_password = password;
         m_vncThread->provideCredentials(m_password, m_username);
@@ -403,7 +404,7 @@ void VncView::confirmCertificate(const QByteArrayList &certificate)
     dialog->open();
 }
 
-void VncView::confirmReadableLogin(bool includingUsername)
+void VncView::confirmReadableLogin(bool includingUsername, bool rejected)
 {
     auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel,
                                       xi18nc("@info",
@@ -415,13 +416,13 @@ void VncView::confirmReadableLogin(bool includingUsername)
     m_readableLoginDialog = dialog;
     dialog->setCaption(i18nc("@title:window", "Unprotected Password"));
     dialog->setButtons(KGuiItem(i18nc("@action:button", "Send Anyway")), KGuiItem(), KStandardGuiItem::cancel());
-    connect(dialog, &QDialog::finished, this, [this, includingUsername](int result) {
+    connect(dialog, &QDialog::finished, this, [this, includingUsername, rejected](int result) {
         if (m_quitFlag || !m_vncThread) {
             return;
         }
         if (result == KMessageDialog::PrimaryAction) {
             m_readableLoginAccepted = true;
-            requestPassword(includingUsername, true);
+            requestPassword(includingUsername, true, rejected);
         } else {
             m_vncThread->cancelCredentials();
             setCanceledByUser();
@@ -431,7 +432,7 @@ void VncView::confirmReadableLogin(bool includingUsername)
     dialog->open();
 }
 
-void VncView::askForPassword(bool includingUsername)
+void VncView::askForPassword(bool includingUsername, bool rejected)
 {
     const QString urlUsername = m_firstPasswordTry ? m_url.userName() : QString();
     auto *dialog = new KPasswordDialog(this,
@@ -440,8 +441,10 @@ void VncView::askForPassword(bool includingUsername)
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     m_passwordDialog = dialog;
     initializePasswordDialog(*dialog, m_keepPassword);
-    if (!m_firstPasswordTry) {
+    if (rejected) {
         dialog->setPrompt(i18nc("@label", "The VNC server refused this login. Please try again."));
+    } else if (!m_firstPasswordTry) {
+        dialog->setPrompt(i18nc("@label", "The connection was lost during the login. Please try again."));
     } else if (includingUsername) {
         dialog->setPrompt(i18nc("@label", "The VNC server requires an account and a password."));
     } else {
@@ -692,9 +695,15 @@ void VncView::updateImage()
     }
 
     if (!m_initDone) {
+        const bool sameUser = m_username.isEmpty() || m_username == m_url.userName();
         if (!m_username.isEmpty()) {
             m_url.setUserName(m_username);
         }
+        if (sameUser && !m_walletPassword.isNull() && m_password != m_walletPassword && !m_savePassword) {
+            // Not when the server rejects it, which can have other reasons, such as a user there declining the connection
+            deleteWalletPassword();
+        }
+        m_walletPassword.clear();
         setAttribute(Qt::WA_StaticContents);
         setAttribute(Qt::WA_OpaquePaintEvent);
 
