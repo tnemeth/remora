@@ -120,7 +120,19 @@ The command line can load a file, connect to a server, or both:
 remora servers.remora
 remora --connect Accounting
 remora servers.remora --connect Accounting
+remora --connect rdp://alice@192.168.1.10:3389
 ```
+
+`--connect` takes the name of a server of the list, or an address. An address is a quick
+connection: the server is not added to the list.
+
+With `--connect`, only the remote desktop appears. The main window stays hidden, unless
+Remora has an error to show or a question to ask. To open it, move the mouse over the thin
+line at the top of the remote desktop, then click **Show Servers**. You can also run `remora`
+again.
+
+Remora runs only once. A second launch passes its command line to the first one, then exits.
+If the server is already connected, `--connect` shows its window.
 
 Servers that are already in the list with the same settings are left as they are.
 
