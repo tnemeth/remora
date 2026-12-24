@@ -83,7 +83,7 @@ ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
         &MachineStore::saveFailed,
         this,
         [this] {
-            KMessageBox::error(this, i18nc("@info", "Remora could not save the list of machines. Check the free space and the permissions of your settings folder."));
+            KMessageBox::error(this, i18nc("@info", "Remora could not save the list of servers. Check the free space and the permissions of your settings folder."));
         },
         Qt::QueuedConnection);
 
@@ -126,7 +126,7 @@ void ManagerWindow::createActions()
     KStandardAction::quit(qApp, &QApplication::closeAllWindows, actions);
 
     QAction *newAction =
-        createAction(QStringLiteral("new_machine"), QStringLiteral("list-add"), i18nc("@action", "New Machine…"), &ManagerWindow::newMachine);
+        createAction(QStringLiteral("new_machine"), QStringLiteral("list-add"), i18nc("@action", "New Server…"), &ManagerWindow::newMachine);
     actions->setDefaultShortcut(newAction, QKeySequence::New);
 
     QAction *quickAction =
@@ -180,10 +180,10 @@ QWidget *ManagerWindow::createContent()
     }
 
     auto *welcome = new QWidget(content);
-    auto *welcomeText = new QLabel(i18nc("@info", "Welcome to Remora. Add a first machine to connect to it."), welcome);
+    auto *welcomeText = new QLabel(i18nc("@info", "Welcome to Remora. Add a first server to connect to it."), welcome);
     welcomeText->setAlignment(Qt::AlignCenter);
     welcomeText->setWordWrap(true);
-    auto *newButton = new QPushButton(QIcon::fromTheme(QStringLiteral("list-add")), i18nc("@action:button", "New Machine…"), welcome);
+    auto *newButton = new QPushButton(QIcon::fromTheme(QStringLiteral("list-add")), i18nc("@action:button", "New Server…"), welcome);
     connect(newButton, &QPushButton::clicked, this, &ManagerWindow::newMachine);
     auto *welcomeLayout = new QVBoxLayout(welcome);
     welcomeLayout->addStretch();
@@ -196,7 +196,7 @@ QWidget *ManagerWindow::createContent()
     m_list->addButton(actionCollection()->action(QStringLiteral("new_machine")), Qt::ToolButtonIconOnly);
     m_list->addButton(actionCollection()->action(QStringLiteral("quick_connect")), Qt::ToolButtonTextBesideIcon);
     m_detailPages = new QStackedWidget(m_splitter);
-    auto *noSelection = new QLabel(i18nc("@info", "Select a machine to see its details."), m_detailPages);
+    auto *noSelection = new QLabel(i18nc("@info", "Select a server to see its details."), m_detailPages);
     noSelection->setAlignment(Qt::AlignCenter);
     noSelection->setWordWrap(true);
     m_details = new MachineDetails(
@@ -266,9 +266,9 @@ void ManagerWindow::updateSummary()
     const auto connected = std::count_if(m_sessions.cbegin(), m_sessions.cend(), [](const SessionWindow *window) {
         return window->view() && window->view()->status() == RemoteView::Connected;
     });
-    m_summary->setText(i18nc("@info:status %1 is the number of machines, %2 how many are connected",
+    m_summary->setText(i18nc("@info:status %1 is the number of servers, %2 how many are connected",
                              "%1, %2",
-                             i18ncp("@info:status", "%1 machine", "%1 machines", machines),
+                             i18ncp("@info:status", "%1 server", "%1 servers", machines),
                              i18ncp("@info:status", "%1 connected", "%1 connected", connected)));
     m_pages->setCurrentIndex(machines == 0 ? 0 : 1);
 }
@@ -328,9 +328,9 @@ void ManagerWindow::duplicateMachine()
         return;
     }
     const QStringList taken = otherNames(QString());
-    QString name = i18nc("@item name of a duplicated machine", "%1 (copy)", machine->name);
+    QString name = i18nc("@item name of a duplicated server", "%1 (copy)", machine->name);
     for (int copy = 2; taken.contains(name, Qt::CaseInsensitive); ++copy) {
-        name = i18nc("@item name of a duplicated machine, %2 is a number from 2", "%1 (copy %2)", machine->name, copy);
+        name = i18nc("@item name of a duplicated server, %2 is a number from 2", "%1 (copy %2)", machine->name, copy);
     }
     m_list->select(m_store->duplicate(machine->id, name));
 }
@@ -342,10 +342,10 @@ void ManagerWindow::removeMachine()
         return;
     }
     auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel,
-                                      xi18nc("@info", "<para>Delete the machine <resource>%1</resource> and its settings?</para>", machine->name),
+                                      xi18nc("@info", "<para>Delete the server <resource>%1</resource> and its settings?</para>", machine->name),
                                       this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setCaption(i18nc("@title:window", "Delete Machine"));
+    dialog->setCaption(i18nc("@title:window", "Delete Server"));
     dialog->setButtons(KStandardGuiItem::del(), KGuiItem(), KStandardGuiItem::cancel());
     const QStringList passwords = savedPasswords(*m_store, *machine);
     if (!passwords.isEmpty()) {

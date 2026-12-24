@@ -105,7 +105,7 @@ MachineList::MachineList(MachineModel *model, QWidget *parent)
     m_view->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_view->setContextMenuPolicy(Qt::CustomContextMenu);
     m_view->setDragDropMode(QAbstractItemView::InternalMove);
-    m_view->setAccessibleName(i18nc("@label accessible name of the list", "Machines"));
+    m_view->setAccessibleName(i18nc("@label accessible name of the list", "Servers"));
     m_view->installEventFilter(this);
     m_view->expandAll();
 

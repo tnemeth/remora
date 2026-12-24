@@ -87,5 +87,5 @@ void MachineDetails::showMachine(const Machine &machine)
     m_protocol->setText(machine.protocol.toUpper());
     m_address->setText(machine.address);
     m_port->setText(QString::number(machine.port > 0 ? machine.port : Machine::defaultPort(machine.protocol)));
-    m_account->setText(machine.account.isEmpty() ? i18nc("@info account of a machine", "Asked when connecting") : machine.account);
+    m_account->setText(machine.account.isEmpty() ? i18nc("@info account of a server", "Asked when connecting") : machine.account);
 }

@@ -30,7 +30,7 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     , m_id(machine.id)
     , m_takenNames(takenNames)
 {
-    setWindowTitle(machine.name.isEmpty() ? i18nc("@title:window", "New Machine") : i18nc("@title:window %1 is a machine", "%1 – Settings", machine.name));
+    setWindowTitle(machine.name.isEmpty() ? i18nc("@title:window", "New Server") : i18nc("@title:window %1 is a server", "%1 – Settings", machine.name));
     setFaceType(KPageDialog::List);
     setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 
@@ -198,11 +198,11 @@ void MachineDialog::updateProblems()
     }
     // A field that was never filled is not a mistake yet
     if (problems.testFlag(Machine::NameMissing) && m_name->isModified()) {
-        messages.append(i18nc("@info", "Give this machine a name."));
+        messages.append(i18nc("@info", "Give this server a name."));
     }
     const bool nameTaken = m_takenNames.contains(m_name->text().trimmed(), Qt::CaseInsensitive);
     if (nameTaken) {
-        messages.append(i18nc("@info", "Another machine already has this name."));
+        messages.append(i18nc("@info", "Another server already has this name."));
     }
     if (problems.testFlag(Machine::AddressInvalid) && m_address->isModified()) {
         messages.append(m_address->text().trimmed().isEmpty()

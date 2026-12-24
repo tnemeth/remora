@@ -137,5 +137,5 @@ void MachineModel::updateStatus(QStandardItem *item, const Machine &machine) con
     // The list only shows icons
     item->setToolTip(QStringLiteral("<qt>%1<br/>%2<br/>%3</qt>")
                          .arg(machine.name.toHtmlEscaped(), machine.url().toDisplayString().toHtmlEscaped(), statusText.toHtmlEscaped()));
-    item->setAccessibleText(i18nc("@info accessible text: name, protocol and status of a machine", "%1, %2, %3", machine.name, machine.protocol.toUpper(), statusText));
+    item->setAccessibleText(i18nc("@info accessible text: name, protocol and status of a server", "%1, %2, %3", machine.name, machine.protocol.toUpper(), statusText));
 }
