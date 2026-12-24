@@ -21,6 +21,25 @@ int Machine::defaultPort(const QString &protocol)
     return 0;
 }
 
+QUrl Machine::serverOf(const QUrl &url)
+{
+    const int usualPort = defaultPort(url.scheme());
+    if (usualPort == 0 || url.host().isEmpty()) {
+        return {};
+    }
+    int port = url.port(usualPort);
+    if (port == 0) {
+        port = usualPort;
+    } else if (url.scheme() == QLatin1String("vnc") && port < 100) {
+        port += usualPort; // The engine reads it as a display number
+    }
+    QUrl server;
+    server.setScheme(url.scheme());
+    server.setHost(url.host());
+    server.setPort(port);
+    return server;
+}
+
 Machine::Problems Machine::problems() const
 {
     Problems problems;

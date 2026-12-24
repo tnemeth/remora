@@ -25,6 +25,8 @@ struct Machine {
     static QStringList protocols();
     /** The port used when none is set. Zero if @p protocol is unknown. */
     static int defaultPort(const QString &protocol);
+    /** Only the protocol, host and port of an address, to compare servers. Invalid if one is missing or unknown. */
+    static QUrl serverOf(const QUrl &url);
 
     /** What prevents from saving or using this machine. */
     Problems problems() const;

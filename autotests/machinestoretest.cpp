@@ -78,6 +78,20 @@ private Q_SLOTS:
         QCOMPARE(machine.url().userName(), machine.account);
     }
 
+    void findsTheServerOfAnAddress()
+    {
+        const auto server = [](const char *address) {
+            return Machine::serverOf(QUrl(QLatin1String(address))).toString();
+        };
+        QCOMPARE(server("rdp://alice@server"), QStringLiteral("rdp://server:3389"));
+        QCOMPARE(server("rdp://SERVER:3390?domain=OFFICE"), QStringLiteral("rdp://server:3390"));
+        QCOMPARE(server("vnc://[::1]"), QStringLiteral("vnc://[::1]:5900"));
+        QCOMPARE(server("vnc://server:1"), QStringLiteral("vnc://server:5901")); // A display number
+        QVERIFY(server("ftp://server").isEmpty());
+        QVERIFY(server("server").isEmpty());
+        QVERIFY(server("").isEmpty());
+    }
+
     void startsEmpty()
     {
         QVERIFY(m_store->machines().isEmpty());
