@@ -5,6 +5,7 @@
 
 #include "managerwindow.h"
 
+#include "forgetdialog.h"
 #include "machinedetails.h"
 #include "machinedialog.h"
 #include "machinelist.h"
@@ -269,14 +270,10 @@ void ManagerWindow::createActions()
                  i18nc("@action", "Disconnect"),
                  &ManagerWindow::disconnectMachine);
 
-    createAction(QStringLiteral("forget_passwords"),
+    createAction(QStringLiteral("forget"),
                  QStringLiteral("edit-clear-history"),
-                 i18nc("@action:inmenu", "Forget Saved Passwords…"),
-                 &ManagerWindow::forgetPasswords);
-    createAction(QStringLiteral("forget_certificates"),
-                 QStringLiteral("edit-clear-history"),
-                 i18nc("@action:inmenu", "Forget Remembered Certificates…"),
-                 &ManagerWindow::forgetCertificates);
+                 i18nc("@action:inmenu", "Forget Passwords and Certificates…"),
+                 &ManagerWindow::forget);
 
     m_showPreviews = new QAction(QIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@option:check", "Show Previews"), this);
     m_showPreviews->setCheckable(true);
@@ -882,63 +879,33 @@ bool ManagerWindow::isActive(const QString &id) const
     return window && window->view();
 }
 
-void ManagerWindow::forgetPasswords()
+void ManagerWindow::forget()
 {
-    const QStringList keys = SavedPasswords::keys();
-    if (keys.isEmpty()) {
-        KMessageBox::information(this, i18nc("@info", "Remora has no saved passwords."));
+    const QStringList passwords = SavedPasswords::keys();
+    const QStringList certificates = RememberedCertificates::files();
+    if (passwords.isEmpty() && certificates.isEmpty()) {
+        auto *message = new KMessageDialog(KMessageDialog::Information, i18nc("@info", "Remora has no saved passwords or remembered certificates."), this);
+        message->setAttribute(Qt::WA_DeleteOnClose);
+        message->setCaption(i18nc("@title:window", "Forget Passwords and Certificates"));
+        message->setButtons(KStandardGuiItem::ok());
+        message->open();
         return;
     }
 
-    const auto answer = KMessageBox::warningContinueCancelList(this,
-                                                               i18nc("@info", "Remora will forget the passwords of these connections:"),
-                                                               keys,
-                                                               i18nc("@title:window", "Forget Saved Passwords"),
-                                                               KGuiItem(i18nc("@action:button", "Forget"), QStringLiteral("edit-delete")));
-    if (answer != KMessageBox::Continue) {
-        return;
-    }
-
-    SavedPasswords::forgetAll(this, [this](const SavedPasswords::Result &result) {
-        showForgetErrors(result.errors);
-    });
-}
-
-void ManagerWindow::forgetCertificates()
-{
-    const QStringList files = RememberedCertificates::files();
-    const bool none = files.isEmpty();
-    auto *dialog = new KMessageDialog(none ? KMessageDialog::Information : KMessageDialog::WarningContinueCancel,
-                                      none ? i18nc("@info", "Remora has no remembered certificates.")
-                                           : i18nc("@info", "Remora will forget the certificates of these servers, and ask again at the next connection:"),
-                                      this);
+    auto *dialog = new ForgetDialog(passwords, certificates, m_store->machines(), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setCaption(i18nc("@title:window", "Forget Remembered Certificates"));
-    if (none) {
-        dialog->setButtons(KStandardGuiItem::ok());
-    } else {
-        QStringList servers;
-        for (const QString &file : files) {
-            servers.append(RememberedCertificates::serverName(file));
-        }
-        dialog->setListWidgetItems(servers);
-        dialog->setButtons(KGuiItem(i18nc("@action:button", "Forget"), QStringLiteral("edit-delete")), KGuiItem(), KStandardGuiItem::cancel());
-        connect(dialog, &QDialog::finished, this, [this, files](int result) {
-            if (result != KMessageDialog::PrimaryAction) {
-                return;
-            }
-            const QStringList failed = RememberedCertificates::forget(files);
-            if (!failed.isEmpty()) {
-                showError(i18nc("@info", "Some certificates could not be deleted. Check the permissions of their folder:"), failed);
-            }
+    connect(dialog, &QDialog::accepted, this, [this, dialog] {
+        const QStringList failed = RememberedCertificates::forget(dialog->certificates());
+        SavedPasswords::forget(dialog->passwords(), this, [this, failed](const SavedPasswords::Result &result) {
+            showForgetErrors(failed + result.errors);
         });
-    }
+    });
     dialog->open();
 }
 
 void ManagerWindow::showForgetErrors(const QStringList &errors)
 {
     if (!errors.isEmpty()) {
-        KMessageBox::errorList(this, i18nc("@info", "Some passwords could not be deleted from the keychain:"), errors);
+        showError(i18nc("@info", "Remora could not forget everything. Check the keychain and the permissions of these files:"), errors);
     }
 }

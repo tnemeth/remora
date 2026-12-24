@@ -83,8 +83,8 @@ private:
     void connectMachine();
     void disconnectMachine();
     void quickConnect();
-    void forgetPasswords();
-    void forgetCertificates();
+    /** Lets the user choose which passwords and certificates to forget. */
+    void forget();
 
     /** Adds machines, or replaces those of the same name, and selects the first one. See loadFile(). */
     void addLoaded(const QList<MachineFile::Entry> &entries, bool replace, const QString &connectTo);

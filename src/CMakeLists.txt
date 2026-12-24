@@ -20,6 +20,8 @@ add_library(remora_ui STATIC
     ui/advancedform.h
     ui/displayform.cpp
     ui/displayform.h
+    ui/forgetdialog.cpp
+    ui/forgetdialog.h
     ui/formsummary.cpp
     ui/formsummary.h
     ui/inputform.cpp

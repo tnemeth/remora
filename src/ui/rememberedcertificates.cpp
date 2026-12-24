@@ -9,7 +9,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
-#include <QUrl>
 
 QStringList RememberedCertificates::files()
 {
@@ -26,18 +25,21 @@ QStringList RememberedCertificates::files()
     return result;
 }
 
-QString RememberedCertificates::serverName(const QString &file)
+QUrl RememberedCertificates::server(const QString &file)
 {
     // Named "host_port.pem", with the host encoded as in a URL
     const QString name = QFileInfo(file).completeBaseName();
     const qsizetype separator = name.lastIndexOf(QLatin1Char('_'));
-    if (separator <= 0) {
-        return name;
+    bool isPort = false;
+    const int port = name.mid(separator + 1).toUShort(&isPort);
+    if (separator <= 0 || !isPort) {
+        return {};
     }
-    const QString host = QUrl::fromPercentEncoding(name.left(separator).toUtf8());
-    const QString port = name.mid(separator + 1);
-    const bool ipv6 = host.contains(QLatin1Char(':'));
-    return (ipv6 ? QStringLiteral("[%1]:%2") : QStringLiteral("%1:%2")).arg(host, port);
+    QUrl url;
+    url.setScheme(file.contains(QLatin1String("/vnc/server/")) ? QStringLiteral("vnc") : QStringLiteral("rdp"));
+    url.setHost(QUrl::fromPercentEncoding(name.left(separator).toUtf8()));
+    url.setPort(port);
+    return url.host().isEmpty() ? QUrl() : url;
 }
 
 QStringList RememberedCertificates::forget(const QStringList &files)

@@ -3,7 +3,7 @@
     SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
     SPDX-License-Identifier: GPL-2.0-or-later
 -->
-<gui name="remora" version="8"
+<gui name="remora" version="9"
      xmlns="http://www.kde.org/standards/kxmlgui/1.0"
      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
      xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0 http://www.kde.org/standards/kxmlgui/1.0/kxmlgui.xsd">
@@ -31,8 +31,7 @@
     </Menu>
     <Menu name="settings">
       <Action name="show_previews"/>
-      <Action name="forget_passwords"/>
-      <Action name="forget_certificates"/>
+      <Action name="forget"/>
     </Menu>
   </MenuBar>
 </gui>

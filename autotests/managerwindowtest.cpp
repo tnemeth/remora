@@ -7,6 +7,7 @@
 #include "testcertificates.h"
 #include "ui/advancedform.h"
 #include "ui/displayform.h"
+#include "ui/forgetdialog.h"
 #include "ui/inputform.h"
 #include "ui/machinedetails.h"
 #include "ui/machinedialog.h"
@@ -53,6 +54,7 @@
 #include <QToolBar>
 #include <QToolButton>
 #include <QTreeView>
+#include <QTreeWidget>
 
 #include <memory>
 #include <utility>
@@ -629,12 +631,114 @@ private Q_SLOTS:
         QTRY_COMPARE(finished.size(), 1);
     }
 
-    void namesTheServersOfCertificates()
+    void findsTheServersOfCertificates()
     {
-        using RememberedCertificates::serverName;
-        QCOMPARE(serverName(QStringLiteral("/path/my_server.test_3389.pem")), QStringLiteral("my_server.test:3389"));
-        QCOMPARE(serverName(QStringLiteral("/path/%3a%3a1_13389.pem")), QStringLiteral("[::1]:13389"));
-        QCOMPARE(serverName(QStringLiteral("/path/other.pem")), QStringLiteral("other"));
+        using RememberedCertificates::server;
+        QCOMPARE(server(QStringLiteral("/path/freerdp/server/my_server.test_3389.pem")).toString(), QStringLiteral("rdp://my_server.test:3389"));
+        QCOMPARE(server(QStringLiteral("/path/vnc/server/%3a%3a1_15900.pem")).toString(), QStringLiteral("vnc://[::1]:15900"));
+        QVERIFY(!server(QStringLiteral("/path/vnc/server/other.pem")).isValid());
+        QVERIFY(!server(QStringLiteral("/path/vnc/server/other_file.pem")).isValid());
+    }
+
+    void groupsWhatToForgetByServer()
+    {
+        const QStringList passwords{
+            QStringLiteral("rdp://alice@srv1"),
+            QStringLiteral("rdp://admin@srv1:3389?domain=OFFICE"),
+            QStringLiteral("GATEWAYrdp://alice@srv1?domain=OFFICE/gateway.example:4443"),
+            QStringLiteral("SSHTUNNELvnc://srv2:1"),
+            QStringLiteral("vnc://[::1]"),
+            QStringLiteral("strange"),
+        };
+        const QStringList certificates{
+            QStringLiteral("/path/freerdp/server/srv1_3389.pem"),
+            QStringLiteral("/path/vnc/server/srv1_5900.pem"),
+            QStringLiteral("/path/vnc/server/srv2_5901.pem"),
+            QStringLiteral("/path/vnc/server/other.pem"),
+        };
+        const auto machine = [](const char *name, const char *protocol, const char *account) {
+            Machine result;
+            result.name = QLatin1String(name);
+            result.protocol = QLatin1String(protocol);
+            result.address = QStringLiteral("SRV1");
+            result.account = QLatin1String(account);
+            return result;
+        };
+        const ForgetDialog dialog(passwords, certificates, {machine("User", "rdp", "alice"), machine("Admin", "rdp", "admin")});
+
+        QStringList shown;
+        const auto *tree = dialog.findChild<QTreeWidget *>();
+        for (int row = 0; row < tree->topLevelItemCount(); ++row) {
+            const QTreeWidgetItem *server = tree->topLevelItem(row);
+            shown.append(server->text(0));
+            for (int child = 0; child < server->childCount(); ++child) {
+                shown.append(QStringLiteral("- ") + server->child(child)->text(0));
+            }
+        }
+        QCOMPARE(shown,
+                 QStringList({
+                     QStringLiteral("[::1]:5900 (VNC)"),
+                     QStringLiteral("- Password"),
+                     QStringLiteral("other.pem"),
+                     QStringLiteral("- Certificate"),
+                     QStringLiteral("srv1:3389 (RDP): User, Admin"),
+                     QStringLiteral("- Password of alice"),
+                     QStringLiteral("- Password of OFFICE\\admin"),
+                     QStringLiteral("- Password of the gateway gateway.example:4443, for OFFICE\\alice"),
+                     QStringLiteral("- Certificate"),
+                     QStringLiteral("srv1:5900 (VNC)"),
+                     QStringLiteral("- Certificate"),
+                     QStringLiteral("srv2:5901 (VNC)"),
+                     QStringLiteral("- Password of the SSH tunnel"),
+                     QStringLiteral("- Certificate"),
+                     QStringLiteral("strange"),
+                     QStringLiteral("- Password"),
+                 }));
+    }
+
+    void choosesWhatToForget()
+    {
+        const QStringList passwords{QStringLiteral("rdp://alice@a"), QStringLiteral("rdp://admin@a"), QStringLiteral("rdp://alice@b")};
+        const QStringList certificates{QStringLiteral("/path/freerdp/server/a_3389.pem"), QStringLiteral("/path/freerdp/server/b_3389.pem")};
+        ForgetDialog dialog(passwords, certificates, {});
+        auto *all = dialog.findChild<QCheckBox *>();
+        QTreeWidgetItem *first = dialog.findChild<QTreeWidget *>()->topLevelItem(0);
+        const QPushButton *forget = nullptr;
+        const auto buttons = dialog.findChildren<QPushButton *>();
+        for (const QPushButton *button : buttons) {
+            if (button->text().remove(QLatin1Char('&')) == QLatin1String("Forget")) {
+                forget = button;
+            }
+        }
+        QVERIFY(forget);
+
+        // Nothing is chosen in advance
+        QVERIFY(dialog.passwords().isEmpty());
+        QVERIFY(dialog.certificates().isEmpty());
+        QVERIFY(!forget->isEnabled());
+
+        // The password of one account, not that of the other
+        first->child(1)->setCheckState(0, Qt::Checked);
+        QCOMPARE(dialog.passwords(), QStringList{passwords.at(1)});
+        QVERIFY(dialog.certificates().isEmpty());
+        QCOMPARE(first->checkState(0), Qt::PartiallyChecked);
+        QCOMPARE(all->checkState(), Qt::PartiallyChecked);
+        QVERIFY(forget->isEnabled());
+
+        // Everything about one server
+        first->setCheckState(0, Qt::Checked);
+        QCOMPARE(dialog.passwords(), passwords.mid(0, 2));
+        QCOMPARE(dialog.certificates(), certificates.mid(0, 1));
+
+        all->click();
+        QCOMPARE(dialog.passwords(), passwords);
+        QCOMPARE(dialog.certificates(), certificates);
+        QCOMPARE(all->checkState(), Qt::Checked);
+        all->click();
+        QVERIFY(dialog.passwords().isEmpty());
+        QVERIFY(dialog.certificates().isEmpty());
+        QCOMPARE(all->checkState(), Qt::Unchecked);
+        QVERIFY(!forget->isEnabled());
     }
 
     void forgetsCertificates()
@@ -644,53 +748,60 @@ private Q_SLOTS:
         folder.removeRecursively(); // Of an earlier run
         const QString vncPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/vnc/server");
         QDir(vncPath).removeRecursively();
+        const QStringList oldKeys = SavedPasswords::keys();
+        for (const QString &key : oldKeys) {
+            SavedPasswords::remove(key);
+        }
         ManagerWindow window(openConfig());
 
-        // Returns false unless exactly one dialog is open
-        const auto closeDialog = [&window](int result) {
-            const auto dialogs = window.findChildren<KMessageDialog *>();
-            if (dialogs.size() != 1) {
-                return false;
-            }
-            dialogs.first()->done(result);
-            QCoreApplication::sendPostedEvents(dialogs.first(), QEvent::DeferredDelete);
-            return true;
-        };
-
-        trigger(window, "forget_certificates"); // Nothing to forget
+        trigger(window, "forget"); // Nothing to forget
         auto *nothing = window.findChild<KMessageDialog *>();
         QVERIFY(nothing);
         QVERIFY(clickOnlyButton(nothing));
         QTRY_VERIFY(!window.findChild<KMessageDialog *>());
 
         QVERIFY(folder.mkpath(path));
-        for (const char *name : {"a_3389.pem", "b_3390.pem"}) {
-            QFile file(folder.filePath(QLatin1String(name)));
+        QVERIFY(folder.mkpath(vncPath));
+        const QStringList names{path + QLatin1String("/a_3389.pem"), path + QLatin1String("/b_3390.pem"), vncPath + QLatin1String("/c_5900.pem")};
+        for (const QString &name : names) {
+            QFile file(name);
             QVERIFY(file.open(QFile::WriteOnly));
         }
-        trigger(window, "forget_certificates");
-        QVERIFY(closeDialog(QDialog::Rejected));
-        QCOMPARE(RememberedCertificates::files().size(), 2);
+
+        // Checks the servers of these rows, then closes the dialog
+        const auto answer = [&window](const QList<int> &rows, int result) {
+            trigger(window, "forget");
+            auto *dialog = window.findChild<ForgetDialog *>();
+            if (!dialog) {
+                return false;
+            }
+            for (const int row : rows) {
+                dialog->findChild<QTreeWidget *>()->topLevelItem(row)->setCheckState(0, Qt::Checked);
+            }
+            dialog->done(result);
+            QCoreApplication::sendPostedEvents(dialog, QEvent::DeferredDelete);
+            return true;
+        };
+
+        QVERIFY(answer({0, 1, 2}, QDialog::Rejected));
+        QCOMPARE(RememberedCertificates::files().size(), 3);
 
         // The files of a read-only folder cannot be deleted
         QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
-        trigger(window, "forget_certificates");
-        const bool confirmed = closeDialog(KMessageDialog::PrimaryAction);
+        const bool answered = answer({0}, QDialog::Accepted);
         QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
-        QVERIFY(confirmed);
-        QCOMPARE(RememberedCertificates::files().size(), 2);
-        QVERIFY(closeDialog(QDialog::Accepted)); // The error
-
-        // Those of VNC servers too
-        QVERIFY(folder.mkpath(vncPath));
-        QFile vncFile(vncPath + QLatin1String("/c_5900.pem"));
-        QVERIFY(vncFile.open(QFile::WriteOnly));
-        vncFile.close();
+        QVERIFY(answered);
         QCOMPARE(RememberedCertificates::files().size(), 3);
+        QTRY_VERIFY(window.findChild<KMessageDialog *>()); // The error
+        QVERIFY(clickOnlyButton(window.findChild<KMessageDialog *>()));
+        QTRY_VERIFY(!window.findChild<KMessageDialog *>());
 
-        trigger(window, "forget_certificates");
-        QVERIFY(closeDialog(KMessageDialog::PrimaryAction));
+        // Only the chosen ones, for RDP and VNC
+        QVERIFY(answer({0, 2}, QDialog::Accepted));
+        QCOMPARE(RememberedCertificates::files(), QStringList{path + QLatin1String("/b_3390.pem")});
+        QVERIFY(answer({0}, QDialog::Accepted));
         QVERIFY(RememberedCertificates::files().isEmpty());
+        QTest::qWait(50);
         QVERIFY(!window.findChild<KMessageDialog *>());
     }
 
