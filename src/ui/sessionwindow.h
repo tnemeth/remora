@@ -15,6 +15,7 @@
 
 #include <optional>
 
+#include "questions.h"
 #include "remoteview.h"
 
 class KMessageDialog;
@@ -59,7 +60,7 @@ Q_SIGNALS:
     void statusChanged(RemoteView::RemoteStatus status);
     /** The user wants to see the main window. */
     void managerRequested();
-    /** The user does not want to see a question again. */
+    /** The user does not want to see a question or a warning again. */
     void questionStopped();
 
 protected:
@@ -73,6 +74,11 @@ private:
     void confirmClosing();
     void updateStatus(RemoteView::RemoteStatus status);
     void showSecurity();
+    /** What to warn about in this session, if anything. */
+    std::optional<Questions::Warning> securityWarning() const;
+    /** Adds the button that hides the warning for good. */
+    void addHidingChoices();
+    void hideSecurityWarning(Questions::Scope scope);
     void handleError(const ConnectionError &error);
     void handleDisconnected();
     void endWithError(const ConnectionError &error);

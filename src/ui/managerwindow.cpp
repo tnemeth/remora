@@ -262,7 +262,7 @@ void ManagerWindow::createActions()
                  &ManagerWindow::forget);
     createAction(QStringLiteral("restore_questions"),
                  QStringLiteral("edit-undo"),
-                 i18nc("@action:inmenu", "Restore Hidden Questions"),
+                 i18nc("@action:inmenu", "Restore Hidden Questions and Warnings"),
                  &ManagerWindow::restoreQuestions);
     updateQuestionsAction();
 
@@ -941,7 +941,7 @@ void ManagerWindow::restoreQuestions()
 {
     Questions::restoreAll();
     updateQuestionsAction();
-    statusBar()->showMessage(i18nc("@info:status", "Remora will ask all its questions again."), 5000);
+    statusBar()->showMessage(i18nc("@info:status", "Remora will ask all its questions and show all its warnings again."), 5000);
 }
 
 void ManagerWindow::updateQuestionsAction()

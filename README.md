@@ -143,7 +143,11 @@ Closing the window of a connected session asks for confirmation. Quitting Remora
 once for all the sessions. **Disconnect** does not ask.
 
 Check **Do not ask again** to hide one of these questions. To see them all again, use
-**Settings > Restore Hidden Questions**.
+**Settings > Restore Hidden Questions and Warnings**.
+
+A bar warns about a session that is not encrypted, or whose server is not verified.
+**Do Not Show Again** hides this warning for this server, or for all the servers with the
+same protocol. The other warning still shows. The same menu entry brings them back.
 
 When a connection fails or is lost, the window stays open to say why. **Reconnect** connects
 again in the same window.

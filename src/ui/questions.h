@@ -5,8 +5,11 @@
 
 #pragma once
 
+class QUrl;
+
 /**
- * The questions that the user can turn off with "Do not ask again".
+ * The questions that the user can turn off with "Do not ask again", and the warnings about the
+ * security of a session, with "Do not show again".
  *
  * Not the ones of KMessageBox: without a plugin of KDE, it forgets them when the program exits.
  */
@@ -19,8 +22,23 @@ enum class Question {
 
 bool isAsked(Question question);
 void stopAsking(Question question);
-/** Whether the user turned off at least one question. */
+
+enum class Warning {
+    NotSecure, ///< The session is not encrypted
+    ServerNotVerified, ///< It is, but nothing proves the identity of the server
+};
+
+enum class Scope {
+    Server, ///< Same protocol, host and port. See Machine::serverOf()
+    Protocol, ///< All the servers with the same protocol
+};
+
+bool isShown(Warning warning, const QUrl &url);
+/** Hides only this warning: the other one is still shown for the same servers. */
+void stopShowing(Warning warning, const QUrl &url, Scope scope);
+
+/** Whether the user turned off at least one question or warning. */
 bool anyStopped();
-/** Asks all the questions again. */
+/** Asks all the questions and shows all the warnings again. */
 void restoreAll();
 }

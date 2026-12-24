@@ -28,6 +28,7 @@
 #include <QEnterEvent>
 #include <QFile>
 #include <QLabel>
+#include <QMenu>
 #include <QPointer>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -420,6 +421,65 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
         QTRY_COMPARE(finished.size(), 1);
+    }
+
+    void hidesSecurityWarnings_data()
+    {
+        QTest::addColumn<QString>("choice");
+        QTest::addColumn<bool>("shownForOthers");
+
+        QTest::newRow("this server") << QStringLiteral("hideForServer") << true;
+        QTest::newRow("all VNC servers") << QStringLiteral("hideForProtocol") << false;
+    }
+
+    void hidesSecurityWarnings()
+    {
+        QFETCH(QString, choice);
+        QFETCH(bool, shownForOthers);
+
+        FakeVncServer server;
+        FakeVncServer other;
+        const auto isWarned = [this](const FakeVncServer &to) {
+            SessionWindow *window = openWindow(to.serverPort());
+            const bool connected = QTest::qWaitFor(
+                [window] {
+                    return window->view() && window->view()->status() == RemoteView::Connected;
+                },
+                Timeout);
+            const bool warned = window->findChild<KMessageWidget *>()->isVisible();
+            window->endSession();
+            return connected && warned;
+        };
+
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        const QSignalSpy stopped(window, &SessionWindow::questionStopped);
+        const auto *widget = window->findChild<KMessageWidget *>();
+        QVERIFY(widget->isVisible());
+        window->findChild<QAction *>(QStringLiteral("hideWarning"))->trigger();
+        auto *menu = window->findChild<QMenu *>(QStringLiteral("hideWarningMenu"));
+        QVERIFY(menu);
+        QTRY_VERIFY(menu->isVisible());
+        menu->close();
+        QVERIFY(!Questions::anyStopped()); // Nothing was chosen
+
+        window->findChild<QAction *>(choice)->trigger();
+        QCOMPARE(stopped.size(), 1);
+        QTRY_VERIFY(!widget->isVisible());
+        window->endSession();
+        QTRY_VERIFY(!window);
+
+        QVERIFY(!isWarned(server));
+        QCOMPARE(isWarned(other), shownForOthers);
+        const QUrl url(QStringLiteral("vnc://127.0.0.1:%1").arg(server.serverPort()));
+        QVERIFY(!Questions::isShown(Questions::Warning::NotSecure, url));
+        QVERIFY(Questions::isShown(Questions::Warning::ServerNotVerified, url));
+        QVERIFY(Questions::isShown(Questions::Warning::NotSecure, QUrl(QStringLiteral("rdp://127.0.0.1"))));
+
+        QVERIFY(Questions::anyStopped());
+        Questions::restoreAll();
+        QVERIFY(!Questions::anyStopped());
+        QVERIFY(isWarned(server));
     }
 
     void warnsAboutSecurity_data()

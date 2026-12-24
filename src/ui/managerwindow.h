@@ -85,7 +85,7 @@ private:
     void quickConnect();
     /** Lets the user choose which passwords and certificates to forget. */
     void forget();
-    /** Asks again the questions that the user turned off. */
+    /** Brings back the questions and warnings that the user turned off. */
     void restoreQuestions();
     void updateQuestionsAction();
     /** Asks once for all the connected sessions, then closes everything. */

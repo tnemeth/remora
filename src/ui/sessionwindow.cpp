@@ -6,7 +6,6 @@
 #include "sessionwindow.h"
 
 #include "hostsettings.h"
-#include "questions.h"
 #include "remoteviewfactory.h"
 #include "sessionbar.h"
 
@@ -15,15 +14,18 @@
 #include <KMessageWidget>
 #include <KStandardGuiItem>
 
+#include <QAction>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QLabel>
 #include <QLocale>
+#include <QMenu>
 #include <QPushButton>
 #include <QResizeEvent>
 #include <QScrollArea>
 #include <QStatusBar>
 #include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <chrono>
@@ -79,6 +81,7 @@ void SessionWindow::createView()
     m_securityWarning->setPosition(KMessageWidget::Header);
     m_securityWarning->setWordWrap(true);
     m_securityWarning->hide();
+    addHidingChoices();
 
     auto *content = new QWidget(this);
     auto *layout = new QVBoxLayout(content);
@@ -240,26 +243,81 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
     Q_EMIT statusChanged(status);
 }
 
-void SessionWindow::showSecurity()
+std::optional<Questions::Warning> SessionWindow::securityWarning() const
 {
     // The tunnel encrypts the connection, and has checked the key of the server
-    if (m_view->usesSshTunnel()) {
-        return;
+    if (!m_view || m_view->usesSshTunnel()) {
+        return std::nullopt;
     }
     switch (m_view->encryption()) {
     case RemoteView::Encryption::Unknown:
     case RemoteView::Encryption::Encrypted:
-        return;
+        break;
     case RemoteView::Encryption::NotSecure:
+        return Questions::Warning::NotSecure;
+    case RemoteView::Encryption::ServerNotVerified:
+        return Questions::Warning::ServerNotVerified;
+    }
+    return std::nullopt;
+}
+
+void SessionWindow::showSecurity()
+{
+    const auto warning = securityWarning();
+    if (!warning || !Questions::isShown(*warning, m_view->url())) {
+        return;
+    }
+    switch (*warning) {
+    case Questions::Warning::NotSecure:
         m_securityWarning->setText(
             i18nc("@info", "This session is not secure. Others on the network could see the remote desktop and what you type, or change them."));
         break;
-    case RemoteView::Encryption::ServerNotVerified:
+    case Questions::Warning::ServerNotVerified:
         m_securityWarning->setText(
             i18nc("@info", "This session is encrypted, but nothing proves that this is the right server. Someone could be intercepting the connection."));
         break;
     }
     m_securityWarning->show();
+}
+
+void SessionWindow::addHidingChoices()
+{
+    auto *menu = new QMenu(m_securityWarning);
+    menu->setObjectName(QStringLiteral("hideWarningMenu"));
+    QAction *forServer = menu->addAction(i18nc("@action:inmenu Do not show this warning again", "For This Server"), this, [this] {
+        hideSecurityWarning(Questions::Scope::Server);
+    });
+    forServer->setObjectName(QStringLiteral("hideForServer"));
+    QAction *forProtocol =
+        menu->addAction(i18nc("@action:inmenu Do not show this warning again. %1 is VNC or RDP", "For All %1 Servers", m_url.scheme().toUpper()), this, [this] {
+            hideSecurityWarning(Questions::Scope::Protocol);
+        });
+    forProtocol->setObjectName(QStringLiteral("hideForProtocol"));
+
+    auto *hide = new QAction(i18nc("@action:button", "Do Not Show Again…"), m_securityWarning);
+    hide->setObjectName(QStringLiteral("hideWarning"));
+    connect(hide, &QAction::triggered, menu, [this, hide, menu] {
+        // The message widget creates its buttons itself, and can replace them
+        const auto buttons = m_securityWarning->findChildren<QToolButton *>();
+        for (const QToolButton *button : buttons) {
+            if (button->defaultAction() == hide) {
+                menu->popup(button->mapToGlobal(button->rect().bottomLeft()));
+                return;
+            }
+        }
+    });
+    m_securityWarning->addAction(hide);
+}
+
+void SessionWindow::hideSecurityWarning(Questions::Scope scope)
+{
+    const auto warning = securityWarning();
+    if (!warning) {
+        return; // The session ended while the menu was open
+    }
+    Questions::stopShowing(*warning, m_view->url(), scope);
+    m_securityWarning->animatedHide();
+    Q_EMIT questionStopped();
 }
 
 void SessionWindow::handleError(const ConnectionError &error)
