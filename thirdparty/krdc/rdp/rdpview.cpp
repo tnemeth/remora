@@ -1265,27 +1265,16 @@ void RdpView::handleWheelEvent(QWheelEvent *event)
 
 void RdpView::onRectangleUpdated(const QRect &remoteRect, const QSize &remoteSize)
 {
-    if (!m_fullscreenMonitorRect.isEmpty()) {
-        const QRect intersection = remoteRect.intersected(m_fullscreenMonitorRect);
-        if (intersection.isEmpty()) {
-            return;
-        }
-
-        const qreal sx = width() / static_cast<qreal>(m_fullscreenMonitorRect.width());
-        const qreal sy = height() / static_cast<qreal>(m_fullscreenMonitorRect.height());
-        const QRectF localUpdate{(intersection.x() - m_fullscreenMonitorRect.x()) * sx,
-                                 (intersection.y() - m_fullscreenMonitorRect.y()) * sy,
-                                 intersection.width() * sx,
-                                 intersection.height() * sy};
-        update(localUpdate.toAlignedRect());
+    const QRect shown = m_fullscreenMonitorRect.isEmpty() ? QRect(QPoint(0, 0), remoteSize) : m_fullscreenMonitorRect;
+    const QRect intersection = remoteRect.intersected(shown);
+    if (intersection.isEmpty()) {
         return;
     }
 
-    // convert remoteRect based on remoteSize to local widget size()
-    auto ratio = (qreal)size().width() / remoteSize.width();
-    auto destRect =
-        QRect{qFloor(remoteRect.x() * ratio), qFloor(remoteRect.y() * ratio), qCeil(remoteRect.width() * ratio), qCeil(remoteRect.height() * ratio)};
-    update(destRect);
+    const qreal sx = width() / static_cast<qreal>(shown.width());
+    const qreal sy = height() / static_cast<qreal>(shown.height());
+    const QRectF localUpdate{(intersection.x() - shown.x()) * sx, (intersection.y() - shown.y()) * sy, intersection.width() * sx, intersection.height() * sy};
+    update(localUpdate.toAlignedRect());
 }
 
 void RdpView::handleLocalClipboardChanged(const QMimeData *data)
