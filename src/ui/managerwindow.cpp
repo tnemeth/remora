@@ -767,6 +767,7 @@ void ManagerWindow::showError(const QString &message, const QStringList &names)
 {
     auto *dialog = new KMessageDialog(KMessageDialog::Error, message, this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setButtons(KStandardGuiItem::ok()); // There is none by default
     if (!names.isEmpty()) {
         dialog->setListWidgetItems(names);
     }
@@ -826,7 +827,9 @@ void ManagerWindow::forgetCertificates()
                                       this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setCaption(i18nc("@title:window", "Forget Remembered Certificates"));
-    if (!none) {
+    if (none) {
+        dialog->setButtons(KStandardGuiItem::ok());
+    } else {
         QStringList servers;
         for (const QString &file : files) {
             servers.append(RememberedCertificates::serverName(file));

@@ -588,7 +588,8 @@ private Q_SLOTS:
         window.connectToName(QStringLiteral("unknown"));
         auto *dialog = window.findChild<KMessageDialog *>();
         QVERIFY(dialog);
-        delete dialog;
+        QVERIFY(clickOnlyButton(dialog));
+        QTRY_VERIFY(!window.findChild<KMessageDialog *>());
 
         window.connectToName(QStringLiteral("b"));
         QVERIFY(!window.findChild<KMessageDialog *>());
@@ -633,8 +634,10 @@ private Q_SLOTS:
         };
 
         trigger(window, "forget_certificates"); // Nothing to forget
-        QVERIFY(closeDialog(QDialog::Accepted));
-        QVERIFY(!window.findChild<KMessageDialog *>());
+        auto *nothing = window.findChild<KMessageDialog *>();
+        QVERIFY(nothing);
+        QVERIFY(clickOnlyButton(nothing));
+        QTRY_VERIFY(!window.findChild<KMessageDialog *>());
 
         QVERIFY(folder.mkpath(path));
         for (const char *name : {"a_3389.pem", "b_3390.pem"}) {
@@ -1578,6 +1581,21 @@ private Q_SLOTS:
     }
 
 private:
+    /** Closes a message as the user does. Returns false unless it has exactly one visible button, with a text. */
+    static bool clickOnlyButton(KMessageDialog *dialog)
+    {
+        const auto *box = dialog->findChild<QDialogButtonBox *>();
+        if (!box || box->buttons().size() != 1) {
+            return false;
+        }
+        QAbstractButton *button = box->buttons().constFirst();
+        if (!button->isVisible() || button->text().isEmpty()) {
+            return false;
+        }
+        button->click();
+        return true;
+    }
+
     static Machine example(const QString &name, const QString &group = QString())
     {
         Machine machine;
