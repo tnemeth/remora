@@ -32,8 +32,13 @@ public:
     explicit ManagerWindow(KSharedConfig::Ptr machines = MachineStore::defaultConfig(), QWidget *parent = nullptr);
     ~ManagerWindow() override;
 
-    /** Adds the machines of a file. Asks what to do with those that are already in the list. */
-    void loadFile(const QString &path);
+    /**
+     * Adds the machines of a file. Asks what to do with those that are already in the list.
+     * Then connects to the machine named @p connectTo, unless it is empty or the user cancels.
+     */
+    void loadFile(const QString &path, const QString &connectTo = QString());
+    /** Shows an error if no machine has this name. */
+    void connectToName(const QString &name);
 
 private:
     void loadProtocols();
@@ -61,8 +66,8 @@ private:
     void quickConnect();
     void forgetPasswords();
 
-    /** Adds machines, or replaces those of the same name, and selects the first one. */
-    void addLoaded(const QList<MachineFile::Entry> &entries, bool replace);
+    /** Adds machines, or replaces those of the same name, and selects the first one. See loadFile(). */
+    void addLoaded(const QList<MachineFile::Entry> &entries, bool replace, const QString &connectTo);
     /** Asks for a file, then saves these machines to it. @p name is the suggested file name. */
     void saveToFile(const QList<Machine> &machines, const QString &name);
     std::optional<Machine> machineNamed(const QString &name) const;

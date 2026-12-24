@@ -113,6 +113,16 @@ certificateAuthority=authority.pem
 `Group`, `Port`, `Account` and the settings are optional. A relative path starts from the
 folder of the file. To find the name of a setting, change it in Remora, then save the server.
 
+The command line can load a file, connect to a server, or both:
+
+```sh
+remora servers.remora
+remora --connect Accounting
+remora servers.remora --connect Accounting
+```
+
+Servers that are already in the list with the same settings are left as they are.
+
 
 ## Uninstall
 

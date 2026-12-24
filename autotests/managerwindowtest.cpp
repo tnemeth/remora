@@ -296,6 +296,31 @@ private Q_SLOTS:
         QCOMPARE(loadedNames(window), QStringList{QStringLiteral("A")});
     }
 
+    void connectsByName()
+    {
+        addMachines({QStringLiteral("A"), QStringLiteral("B")});
+        ManagerWindow window(openConfig());
+        const auto *list = window.findChild<MachineList *>();
+        const auto *store = window.findChild<MachineStore *>();
+        window.connectToName(QStringLiteral("unknown"));
+        auto *dialog = window.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        delete dialog;
+
+        window.connectToName(QStringLiteral("b"));
+        QVERIFY(!window.findChild<KMessageDialog *>());
+        QCOMPARE(store->machine(list->currentId())->name, QStringLiteral("B"));
+        trigger(window, "disconnect_machine");
+
+        // Also right after loading a file, for a machine that is not the first one
+        const QString path = m_dir->filePath(QStringLiteral("two.remora"));
+        QVERIFY(MachineFile::write(path, {{.machine = example(QStringLiteral("C")), .settings = {}}, {.machine = example(QStringLiteral("D")), .settings = {}}}));
+        window.loadFile(path, QStringLiteral("D"));
+        QVERIFY(!window.findChild<KMessageDialog *>());
+        QCOMPARE(store->machine(list->currentId())->name, QStringLiteral("D"));
+        trigger(window, "disconnect_machine");
+    }
+
     void refusesAnInvalidFile()
     {
         ManagerWindow window(openConfig());

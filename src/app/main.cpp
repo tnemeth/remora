@@ -104,7 +104,10 @@ int main(int argc, char *argv[])
 
     QCommandLineParser parser;
     const QCommandLineOption forgetOption(QStringLiteral("forget-passwords"), i18n("Delete all passwords saved by Remora, then exit."));
+    const QCommandLineOption connectOption(QStringLiteral("connect"), i18n("Connect to the server with this name."), i18n("name"));
     parser.addOption(forgetOption);
+    parser.addOption(connectOption);
+    parser.addPositionalArgument(QStringLiteral("file"), i18n("A .remora file. Its servers are added to the list."), QStringLiteral("[file]"));
     about.setupCommandLine(&parser);
     parser.process(app);
     about.processCommandLine(&parser);
@@ -113,9 +116,20 @@ int main(int argc, char *argv[])
         return forgetPasswords();
     }
 
+    const QStringList files = parser.positionalArguments();
+    if (files.size() > 1) {
+        std::fprintf(stderr, "%s\n", qPrintable(i18n("Only one file can be loaded.")));
+        return 1;
+    }
+
     // KMainWindow deletes itself on close
     auto *window = new ManagerWindow;
     window->show();
+    if (!files.isEmpty()) {
+        window->loadFile(files.first(), parser.value(connectOption));
+    } else if (parser.isSet(connectOption)) {
+        window->connectToName(parser.value(connectOption));
+    }
 
     return QApplication::exec();
 }

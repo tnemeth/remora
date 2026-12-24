@@ -385,11 +385,13 @@ void ManagerWindow::loadMachines()
     auto *dialog = new QFileDialog(this, i18nc("@title:window", "Load Servers"), QString(), fileFilter());
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFile);
-    connect(dialog, &QFileDialog::fileSelected, this, &ManagerWindow::loadFile);
+    connect(dialog, &QFileDialog::fileSelected, this, [this](const QString &path) {
+        loadFile(path);
+    });
     dialog->open();
 }
 
-void ManagerWindow::loadFile(const QString &path)
+void ManagerWindow::loadFile(const QString &path, const QString &connectTo)
 {
     const MachineFile::Content content = MachineFile::read(path);
     if (content.error != MachineFile::Error::None) {
@@ -415,9 +417,9 @@ void ManagerWindow::loadFile(const QString &path)
         }
     }
 
-    const auto add = [this, entries = content.entries, existing, active] {
+    const auto add = [this, entries = content.entries, existing, active, connectTo] {
         if (existing.isEmpty()) {
-            addLoaded(entries, false);
+            addLoaded(entries, false, connectTo);
             return;
         }
         auto *dialog = new KMessageDialog(KMessageDialog::QuestionTwoActionsCancel,
@@ -429,11 +431,11 @@ void ManagerWindow::loadFile(const QString &path)
         dialog->setButtons(KGuiItem(i18nc("@action:button", "Replace"), QStringLiteral("document-replace")),
                            KGuiItem(i18nc("@action:button", "Keep Both"), QStringLiteral("edit-copy")),
                            KStandardGuiItem::cancel());
-        connect(dialog, &QDialog::finished, this, [this, entries, active](int result) {
+        connect(dialog, &QDialog::finished, this, [this, entries, active, connectTo](int result) {
             if (result == KMessageDialog::PrimaryAction && !active.isEmpty()) {
                 showError(i18nc("@info", "Nothing was loaded. Disconnect from these servers before replacing them:"), active);
             } else if (result == KMessageDialog::PrimaryAction || result == KMessageDialog::SecondaryAction) {
-                addLoaded(entries, result == KMessageDialog::PrimaryAction);
+                addLoaded(entries, result == KMessageDialog::PrimaryAction, connectTo);
             }
         });
         dialog->open();
@@ -459,9 +461,10 @@ void ManagerWindow::loadFile(const QString &path)
     dialog->open();
 }
 
-void ManagerWindow::addLoaded(const QList<MachineFile::Entry> &entries, bool replace)
+void ManagerWindow::addLoaded(const QList<MachineFile::Entry> &entries, bool replace, const QString &connectTo)
 {
     QString first;
+    QString wanted;
     for (const MachineFile::Entry &entry : entries) {
         Machine machine = entry.machine;
         const auto existing = machineNamed(machine.name);
@@ -484,8 +487,27 @@ void ManagerWindow::addLoaded(const QList<MachineFile::Entry> &entries, bool rep
         if (first.isEmpty()) {
             first = id;
         }
+        // Not found by name later: a copy has another one
+        if (entry.machine.name.compare(connectTo, Qt::CaseInsensitive) == 0) {
+            wanted = id;
+        }
     }
-    m_list->select(first);
+    m_list->select(wanted.isEmpty() ? first : wanted);
+    if (!wanted.isEmpty()) {
+        connectMachine();
+    } else if (!connectTo.isEmpty()) {
+        connectToName(connectTo);
+    }
+}
+
+void ManagerWindow::connectToName(const QString &name)
+{
+    if (const auto machine = machineNamed(name)) {
+        m_list->select(machine->id);
+        connectMachine();
+    } else {
+        showError(xi18nc("@info", "No server has the name <resource>%1</resource>.", name));
+    }
 }
 
 void ManagerWindow::saveMachine()
