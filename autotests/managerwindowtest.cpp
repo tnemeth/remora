@@ -14,6 +14,7 @@
 #include "ui/machinemodel.h"
 #include "ui/managerwindow.h"
 #include "ui/quickconnectdialog.h"
+#include "ui/rememberedcertificates.h"
 #include "ui/securityform.h"
 #include "ui/sharesform.h"
 
@@ -29,6 +30,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QDir>
 #include <QFile>
 #include <QFileDialog>
 #include <QGroupBox>
@@ -362,6 +364,60 @@ private Q_SLOTS:
         QVERIFY(!window.findChild<KMessageDialog *>());
         QCOMPARE(store->machine(list->currentId())->name, QStringLiteral("D"));
         trigger(window, "disconnect_machine");
+    }
+
+    void namesTheServersOfCertificates()
+    {
+        using RememberedCertificates::serverName;
+        QCOMPARE(serverName(QStringLiteral("/path/my_server.test_3389.pem")), QStringLiteral("my_server.test:3389"));
+        QCOMPARE(serverName(QStringLiteral("/path/%3a%3a1_13389.pem")), QStringLiteral("[::1]:13389"));
+        QCOMPARE(serverName(QStringLiteral("/path/other.pem")), QStringLiteral("other"));
+    }
+
+    void forgetsCertificates()
+    {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/freerdp/server");
+        QDir folder(path);
+        folder.removeRecursively(); // Of an earlier run
+        ManagerWindow window(openConfig());
+
+        // Returns false unless exactly one dialog is open
+        const auto closeDialog = [&window](int result) {
+            const auto dialogs = window.findChildren<KMessageDialog *>();
+            if (dialogs.size() != 1) {
+                return false;
+            }
+            dialogs.first()->done(result);
+            QCoreApplication::sendPostedEvents(dialogs.first(), QEvent::DeferredDelete);
+            return true;
+        };
+
+        trigger(window, "forget_certificates"); // Nothing to forget
+        QVERIFY(closeDialog(QDialog::Accepted));
+        QVERIFY(!window.findChild<KMessageDialog *>());
+
+        QVERIFY(folder.mkpath(path));
+        for (const char *name : {"a_3389.pem", "b_3390.pem"}) {
+            QFile file(folder.filePath(QLatin1String(name)));
+            QVERIFY(file.open(QFile::WriteOnly));
+        }
+        trigger(window, "forget_certificates");
+        QVERIFY(closeDialog(QDialog::Rejected));
+        QCOMPARE(RememberedCertificates::files().size(), 2);
+
+        // The files of a read-only folder cannot be deleted
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        trigger(window, "forget_certificates");
+        const bool confirmed = closeDialog(KMessageDialog::PrimaryAction);
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        QVERIFY(confirmed);
+        QCOMPARE(RememberedCertificates::files().size(), 2);
+        QVERIFY(closeDialog(QDialog::Accepted)); // The error
+
+        trigger(window, "forget_certificates");
+        QVERIFY(closeDialog(KMessageDialog::PrimaryAction));
+        QVERIFY(RememberedCertificates::files().isEmpty());
+        QVERIFY(!window.findChild<KMessageDialog *>());
     }
 
     void refusesAnInvalidFile()

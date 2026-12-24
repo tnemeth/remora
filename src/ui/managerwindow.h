@@ -67,6 +67,7 @@ private:
     void disconnectMachine();
     void quickConnect();
     void forgetPasswords();
+    void forgetCertificates();
 
     /** Adds machines, or replaces those of the same name, and selects the first one. See loadFile(). */
     void addLoaded(const QList<MachineFile::Entry> &entries, bool replace, const QString &connectTo);

@@ -10,6 +10,7 @@
 #include "machinelist.h"
 #include "machinemodel.h"
 #include "quickconnectdialog.h"
+#include "rememberedcertificates.h"
 #include "remoteviewfactory.h"
 #include "savedpasswords.h"
 #include "sessionwindow.h"
@@ -225,6 +226,10 @@ void ManagerWindow::createActions()
                  QStringLiteral("edit-clear-history"),
                  i18nc("@action:inmenu", "Forget Saved Passwords…"),
                  &ManagerWindow::forgetPasswords);
+    createAction(QStringLiteral("forget_certificates"),
+                 QStringLiteral("edit-clear-history"),
+                 i18nc("@action:inmenu", "Forget Remembered Certificates…"),
+                 &ManagerWindow::forgetCertificates);
 
     m_showPreviews = new QAction(QIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@option:check", "Show Previews"), this);
     m_showPreviews->setCheckable(true);
@@ -809,6 +814,36 @@ void ManagerWindow::forgetPasswords()
     SavedPasswords::forgetAll(this, [this](const SavedPasswords::Result &result) {
         showForgetErrors(result.errors);
     });
+}
+
+void ManagerWindow::forgetCertificates()
+{
+    const QStringList files = RememberedCertificates::files();
+    const bool none = files.isEmpty();
+    auto *dialog = new KMessageDialog(none ? KMessageDialog::Information : KMessageDialog::WarningContinueCancel,
+                                      none ? i18nc("@info", "Remora has no remembered certificates.")
+                                           : i18nc("@info", "Remora will forget the certificates of these servers, and ask again at the next connection:"),
+                                      this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setCaption(i18nc("@title:window", "Forget Remembered Certificates"));
+    if (!none) {
+        QStringList servers;
+        for (const QString &file : files) {
+            servers.append(RememberedCertificates::serverName(file));
+        }
+        dialog->setListWidgetItems(servers);
+        dialog->setButtons(KGuiItem(i18nc("@action:button", "Forget"), QStringLiteral("edit-delete")), KGuiItem(), KStandardGuiItem::cancel());
+        connect(dialog, &QDialog::finished, this, [this, files](int result) {
+            if (result != KMessageDialog::PrimaryAction) {
+                return;
+            }
+            const QStringList failed = RememberedCertificates::forget(files);
+            if (!failed.isEmpty()) {
+                showError(i18nc("@info", "Some certificates could not be deleted. Check the permissions of their folder:"), failed);
+            }
+        });
+    }
+    dialog->open();
 }
 
 void ManagerWindow::showForgetErrors(const QStringList &errors)
