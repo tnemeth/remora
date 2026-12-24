@@ -97,6 +97,7 @@ target_link_libraries(remora PRIVATE
     KF6::ColorScheme
     KF6::CoreAddons
     KF6::Crash
+    KF6::DBusAddons
     KF6::IconThemes
 )
 # krdccore is installed apart from the system libraries

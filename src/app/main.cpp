@@ -8,6 +8,7 @@
 
 #include <KAboutData>
 #include <KCrash>
+#include <KDBusService>
 #include <KIconTheme>
 #include <KLocalizedString>
 #include <KStyleManager>
@@ -81,7 +82,7 @@ int forgetPasswords()
     return QApplication::exec();
 }
 
-/** Does what a command line asks for. */
+/** Does what a command line asks for, from this program or from a later one. */
 void handleRequest(ManagerWindow &window, const QCommandLineParser &parser, const QCommandLineOption &connectOption, const QString &folder)
 {
     const QStringList files = parser.positionalArguments();
@@ -112,6 +113,7 @@ int main(int argc, char *argv[])
     about.setLicense(KAboutLicense::GPL_V2, KAboutLicense::OrLaterVersions);
     about.addAuthor(QStringLiteral("Thomas Nemeth"), QString(), QStringLiteral("tnemeth@free.fr"));
     addKrdcCredits(about);
+    about.setOrganizationDomain(QByteArrayLiteral("tnemeth.github.io")); // For the name on D-Bus
     about.setDesktopFileName(QStringLiteral("remora"));
     about.setBugAddress(QByteArrayLiteral("tnemeth@free.fr"));
     KAboutData::setApplicationData(about);
@@ -140,10 +142,18 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    // If Remora already runs, gives it the command line and exits. Without D-Bus, only starts.
+    const KDBusService service(KDBusService::Unique | KDBusService::NoExitOnFailure);
+
     // The main window can be hidden while it still has sessions
     QApplication::setQuitOnLastWindowClosed(false);
     ManagerWindow window;
     QObject::connect(&window, &ManagerWindow::finished, &app, &QCoreApplication::quit);
+    QObject::connect(&service, &KDBusService::activateRequested, &window, [&](const QStringList &arguments, const QString &folder) {
+        // Already checked by the program that sends it. Empty when it comes from the desktop.
+        parser.parse(arguments.isEmpty() ? QStringList{QCoreApplication::applicationName()} : arguments);
+        handleRequest(window, parser, connectOption, folder);
+    });
     handleRequest(window, parser, connectOption, QDir::currentPath());
 
     return QApplication::exec();

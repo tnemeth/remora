@@ -21,6 +21,7 @@ RUN apt-get update \
         libkf6configwidgets-dev \
         libkf6coreaddons-dev \
         libkf6crash-dev \
+        libkf6dbusaddons-dev \
         libkf6guiaddons-dev \
         libkf6i18n-dev \
         libkf6iconthemes-dev \
