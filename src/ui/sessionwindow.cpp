@@ -7,6 +7,7 @@
 
 #include "hostsettings.h"
 #include "remoteviewfactory.h"
+#include "sessionbar.h"
 
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -75,6 +76,7 @@ SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const 
         m_view->enableScaling(hostSettings->windowedScale());
     }
     m_area->setWidget(m_view);
+    connect(new SessionBar(m_area), &SessionBar::managerRequested, this, &SessionWindow::managerRequested);
 
     connect(m_view, &RemoteView::statusChanged, this, &SessionWindow::updateStatus);
     connect(m_view, &RemoteView::connectionError, this, &SessionWindow::handleError);

@@ -17,13 +17,18 @@
 class MachineDetails;
 class MachineList;
 class MachineModel;
+class QDialog;
 class QLabel;
 class QSplitter;
 class QStackedWidget;
 class RemoteViewFactory;
 class SessionWindow;
 
-/** Main window: the list of machines, and the details of the selected one. */
+/**
+ * Main window: the list of machines, and the details of the selected one.
+ * Also keeps track of the sessions, even while it is hidden: closing it only hides it.
+ * Shows itself when it has an error or a question for the user.
+ */
 class ManagerWindow : public KXmlGuiWindow
 {
     Q_OBJECT
@@ -34,11 +39,23 @@ public:
 
     /**
      * Adds the machines of a file. Asks what to do with those that are already in the list.
-     * Then connects to the machine named @p connectTo, unless it is empty or the user cancels.
+     * Then connects to @p connectTo, unless it is empty or the user cancels. See connectToServer().
      */
     void loadFile(const QString &path, const QString &connectTo = QString());
-    /** Shows an error if no machine has this name. */
-    void connectToName(const QString &name);
+    /**
+     * Connects to a machine by name, or to an address as in the quick connection.
+     * Only shows the session if there is already one. Shows an error if @p server is neither.
+     */
+    void connectToServer(const QString &server);
+    /** Shows this window above the others. Selects the machine @p id, unless it is empty. */
+    void present(const QString &id = QString());
+
+Q_SIGNALS:
+    /** This window is closed and no session window is left. */
+    void finished();
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
 
 private:
     void loadProtocols();
@@ -83,8 +100,15 @@ private:
     /** The names of all the machines but one. */
     QStringList otherNames(const QString &id) const;
     RemoteViewFactory *factoryFor(const QUrl &url) const;
-    /** Null if no plugin supports the address. */
-    SessionWindow *createSession(const QUrl &url, const KConfigGroup &settings) const;
+    /** @p id is the machine, if any. Null if no plugin supports the address. */
+    SessionWindow *createSession(const QUrl &url, const KConfigGroup &settings, const QString &id = QString());
+    /** The settings of the quick connections to an address. */
+    static KConfigGroup quickSettings(const QUrl &url);
+    /** The protocols of the plugins, as URL schemes. */
+    QStringList protocols() const;
+    /** Opens a dialog of this window, which must be visible. */
+    void openDialog(QDialog *dialog);
+    void checkFinished();
     /** Whether a machine has a session that is not over. */
     bool isActive(const QString &id) const;
     void showForgetErrors(const QStringList &errors);
@@ -94,6 +118,8 @@ private:
     QList<RemoteViewFactory *> m_factories;
     /** By machine. A session that failed keeps its window, to explain why. */
     QHash<QString, SessionWindow *> m_sessions;
+    /** The addresses of all the session windows, quick connections included. */
+    QHash<SessionWindow *, QUrl> m_windows;
 
     QAction *m_showPreviews = nullptr;
     QStackedWidget *m_pages = nullptr;

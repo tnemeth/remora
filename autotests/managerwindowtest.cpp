@@ -46,6 +46,7 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSet>
+#include <QSignalSpy>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -585,13 +586,14 @@ private Q_SLOTS:
         ManagerWindow window(openConfig());
         const auto *list = window.findChild<MachineList *>();
         const auto *store = window.findChild<MachineStore *>();
-        window.connectToName(QStringLiteral("unknown"));
+        window.connectToServer(QStringLiteral("unknown"));
         auto *dialog = window.findChild<KMessageDialog *>();
         QVERIFY(dialog);
+        QVERIFY(window.isVisible()); // Shows itself to explain the error
         QVERIFY(clickOnlyButton(dialog));
         QTRY_VERIFY(!window.findChild<KMessageDialog *>());
 
-        window.connectToName(QStringLiteral("b"));
+        window.connectToServer(QStringLiteral("b"));
         QVERIFY(!window.findChild<KMessageDialog *>());
         QCOMPARE(store->machine(list->currentId())->name, QStringLiteral("B"));
         trigger(window, "disconnect_machine");
@@ -603,6 +605,29 @@ private Q_SLOTS:
         QVERIFY(!window.findChild<KMessageDialog *>());
         QCOMPARE(store->machine(list->currentId())->name, QStringLiteral("D"));
         trigger(window, "disconnect_machine");
+    }
+
+    void refusesInvalidAddresses()
+    {
+        ManagerWindow window(openConfig());
+        window.connectToServer(QStringLiteral("rdp://"));
+        QVERIFY(window.findChild<KMessageDialog *>());
+        QVERIFY(window.isVisible());
+
+        const QStringList protocols{QStringLiteral("rdp"), QStringLiteral("vnc")};
+        QVERIFY(QuickConnectDialog::problem(QStringLiteral("vnc://alice@server:5901"), protocols).isEmpty());
+        QVERIFY(!QuickConnectDialog::problem(QStringLiteral("rdp://"), protocols).isEmpty());
+        QVERIFY(QuickConnectDialog::problem(QStringLiteral("ssh://server"), protocols).contains(QStringLiteral("ssh")));
+    }
+
+    void finishesWhenClosed()
+    {
+        ManagerWindow window(openConfig());
+        const QSignalSpy finished(&window, &ManagerWindow::finished);
+        window.present();
+        QVERIFY(window.isVisible());
+        window.close();
+        QTRY_COMPARE(finished.size(), 1);
     }
 
     void namesTheServersOfCertificates()

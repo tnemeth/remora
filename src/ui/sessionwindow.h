@@ -41,6 +41,8 @@ public:
 
 Q_SIGNALS:
     void statusChanged(RemoteView::RemoteStatus status);
+    /** The user wants to see the main window. */
+    void managerRequested();
 
 protected:
     void closeEvent(QCloseEvent *event) override;

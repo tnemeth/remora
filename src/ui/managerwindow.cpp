@@ -30,6 +30,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QCloseEvent>
 #include <QFileDialog>
 #include <QInputDialog>
 #include <QLabel>
@@ -86,6 +87,14 @@ static QString fileFilter()
     return i18nc("@item:inlistbox file type", "Remora servers (*.remora)");
 }
 
+static void bringToFront(QWidget *window)
+{
+    window->setWindowState(window->windowState() & ~Qt::WindowMinimized);
+    window->show();
+    window->raise();
+    window->activateWindow();
+}
+
 static KConfigGroup stateGroup()
 {
     return KSharedConfig::openStateConfig()->group(QStringLiteral("ManagerWindow"));
@@ -122,6 +131,7 @@ ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
     m_summary = new QLabel(this);
     statusBar()->addWidget(m_summary);
     setupGUI(QSize(900, 600), Keys | StatusBar | Save | Create, QStringLiteral("remoraui.rc"));
+    setAttribute(Qt::WA_DeleteOnClose, false); // Still needed by the sessions
 
     connect(m_list, &MachineList::currentChanged, this, &ManagerWindow::updateCurrent);
     connect(m_list, &MachineList::activated, this, &ManagerWindow::connectMachine);
@@ -137,7 +147,11 @@ ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
         Qt::QueuedConnection);
 
     auto *previewTimer = new QTimer(this);
-    connect(previewTimer, &QTimer::timeout, this, &ManagerWindow::updatePreview);
+    connect(previewTimer, &QTimer::timeout, this, [this] {
+        if (isVisible()) {
+            updatePreview();
+        }
+    });
     previewTimer->start(PreviewInterval);
 
     m_list->selectFirst();
@@ -150,11 +164,44 @@ ManagerWindow::~ManagerWindow()
     stateGroup().writeEntry("Splitter", m_splitter->saveState());
 }
 
+void ManagerWindow::present(const QString &id)
+{
+    if (!id.isEmpty()) {
+        m_list->select(id);
+    }
+    bringToFront(this);
+    updatePreview();
+}
+
+void ManagerWindow::closeEvent(QCloseEvent *event)
+{
+    KXmlGuiWindow::closeEvent(event);
+    if (event->isAccepted()) {
+        // Only hidden after this event
+        QMetaObject::invokeMethod(this, &ManagerWindow::checkFinished, Qt::QueuedConnection);
+    }
+}
+
+void ManagerWindow::checkFinished()
+{
+    if (isHidden() && m_windows.isEmpty()) {
+        Q_EMIT finished();
+    }
+}
+
+void ManagerWindow::openDialog(QDialog *dialog)
+{
+    if (isHidden()) {
+        present();
+    }
+    dialog->open();
+}
+
 void ManagerWindow::loadProtocols()
 {
     const QList<KPluginMetaData> plugins = KPluginMetaData::findPlugins(QStringLiteral("remora"));
     for (const KPluginMetaData &plugin : plugins) {
-        // Not owned by this window, which can close before the sessions
+        // Not owned by this window, which can be deleted before the sessions
         const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(plugin, qApp);
         if (result) {
             m_factories.append(result.plugin);
@@ -353,7 +400,7 @@ void ManagerWindow::updateActions()
 void ManagerWindow::updateSummary()
 {
     const qsizetype machines = m_store->machines().size();
-    const auto connected = std::count_if(m_sessions.cbegin(), m_sessions.cend(), [](const SessionWindow *window) {
+    const auto connected = std::count_if(m_windows.keyBegin(), m_windows.keyEnd(), [](const SessionWindow *window) {
         return window->view() && window->view()->status() == RemoteView::Connected;
     });
     m_summary->setText(i18nc("@info:status %1 is the number of servers, %2 how many are connected",
@@ -480,7 +527,7 @@ void ManagerWindow::loadFile(const QString &path, const QString &connectTo)
                 addLoaded(entries, result == KMessageDialog::PrimaryAction, connectTo);
             }
         });
-        dialog->open();
+        openDialog(dialog);
     };
 
     if (sharedFolders.isEmpty()) {
@@ -500,7 +547,7 @@ void ManagerWindow::loadFile(const QString &path, const QString &connectTo)
             add();
         }
     });
-    dialog->open();
+    openDialog(dialog);
 }
 
 void ManagerWindow::addLoaded(const QList<MachineFile::Entry> &entries, bool replace, const QString &connectTo)
@@ -538,17 +585,36 @@ void ManagerWindow::addLoaded(const QList<MachineFile::Entry> &entries, bool rep
     if (!wanted.isEmpty()) {
         connectMachine();
     } else if (!connectTo.isEmpty()) {
-        connectToName(connectTo);
+        connectToServer(connectTo);
     }
 }
 
-void ManagerWindow::connectToName(const QString &name)
+void ManagerWindow::connectToServer(const QString &server)
 {
-    if (const auto machine = machineNamed(name)) {
+    if (const auto machine = machineNamed(server)) {
         m_list->select(machine->id);
         connectMachine();
-    } else {
-        showError(xi18nc("@info", "No server has the name <resource>%1</resource>.", name));
+        return;
+    }
+    if (!server.contains(QLatin1String("://"))) {
+        showError(xi18nc("@info", "No server has the name <resource>%1</resource>.", server));
+        return;
+    }
+    const QString problem = QuickConnectDialog::problem(server, protocols());
+    if (!problem.isEmpty()) {
+        showError(problem);
+        return;
+    }
+
+    const QUrl url = QuickConnectDialog::parseAddress(server);
+    for (auto it = m_windows.cbegin(); it != m_windows.cend(); ++it) {
+        if (it.value() == url && it.key()->view()) {
+            bringToFront(it.key());
+            return;
+        }
+    }
+    if (SessionWindow *window = createSession(url, quickSettings(url))) {
+        window->open();
     }
 }
 
@@ -657,13 +723,13 @@ void ManagerWindow::connectMachine()
     const QString id = machine->id;
     SessionWindow *previous = m_sessions.value(id);
     if (previous && previous->view()) {
-        previous->raise();
-        previous->activateWindow();
+        bringToFront(previous);
         return;
     }
 
-    SessionWindow *window = createSession(machine->url(), m_store->settings(id));
+    SessionWindow *window = createSession(machine->url(), m_store->settings(id), id);
     if (!window) {
+        present(); // It tells that the plugins are missing
         return;
     }
     window->setWindowTitle(machine->name);
@@ -674,7 +740,6 @@ void ManagerWindow::connectMachine()
     connect(window, &SessionWindow::statusChanged, this, [this, id](RemoteView::RemoteStatus status) {
         m_model->setStatus(id, status);
         updateActions();
-        updateSummary();
         if (status == RemoteView::Connected) {
             // The remote desktop is not drawn yet
             QTimer::singleShot(FirstPreviewDelay, this, &ManagerWindow::updatePreview);
@@ -689,7 +754,6 @@ void ManagerWindow::connectMachine()
         m_sessions.remove(id);
         m_model->setStatus(id, RemoteView::Disconnected);
         updateCurrent(); // The session can change the scaling
-        updateSummary();
     });
     window->open();
 }
@@ -703,22 +767,31 @@ void ManagerWindow::disconnectMachine()
 
 void ManagerWindow::quickConnect()
 {
-    QStringList protocols;
-    for (const RemoteViewFactory *factory : std::as_const(m_factories)) {
-        protocols.append(factory->scheme());
-    }
-    auto *dialog = new QuickConnectDialog(protocols, this);
+    auto *dialog = new QuickConnectDialog(protocols(), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
         const QUrl url = dialog->url();
-        KConfigGroup settings =
-            Settings::self()->config()->group(QStringLiteral("hostpreferences")).group(url.toDisplayString(QUrl::StripTrailingSlash));
+        KConfigGroup settings = quickSettings(url);
         dialog->saveSecurity(settings);
         if (SessionWindow *window = createSession(url, settings)) {
             window->open();
         }
     });
     dialog->open();
+}
+
+KConfigGroup ManagerWindow::quickSettings(const QUrl &url)
+{
+    return Settings::self()->config()->group(QStringLiteral("hostpreferences")).group(url.toDisplayString(QUrl::StripTrailingSlash));
+}
+
+QStringList ManagerWindow::protocols() const
+{
+    QStringList schemes;
+    for (const RemoteViewFactory *factory : m_factories) {
+        schemes.append(factory->scheme());
+    }
+    return schemes;
 }
 
 QStringList ManagerWindow::otherNames(const QString &id) const
@@ -771,7 +844,7 @@ void ManagerWindow::showError(const QString &message, const QStringList &names)
     if (!names.isEmpty()) {
         dialog->setListWidgetItems(names);
     }
-    dialog->open();
+    openDialog(dialog);
 }
 
 RemoteViewFactory *ManagerWindow::factoryFor(const QUrl &url) const
@@ -782,11 +855,25 @@ RemoteViewFactory *ManagerWindow::factoryFor(const QUrl &url) const
     return it == m_factories.end() ? nullptr : *it;
 }
 
-SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup &settings) const
+SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup &settings, const QString &id)
 {
     RemoteViewFactory *factory = factoryFor(url);
+    if (!factory) {
+        return nullptr;
+    }
     // Without parent, to have its own place in the task bar
-    return factory ? new SessionWindow(factory, url, settings) : nullptr;
+    auto *window = new SessionWindow(factory, url, settings);
+    m_windows.insert(window, url);
+    connect(window, &SessionWindow::statusChanged, this, &ManagerWindow::updateSummary);
+    connect(window, &SessionWindow::managerRequested, this, [this, id] {
+        present(id);
+    });
+    connect(window, &QObject::destroyed, this, [this, window] {
+        m_windows.remove(window);
+        updateSummary();
+        checkFinished();
+    });
+    return window;
 }
 
 bool ManagerWindow::isActive(const QString &id) const

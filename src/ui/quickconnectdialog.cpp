@@ -71,6 +71,21 @@ QUrl QuickConnectDialog::parseAddress(const QString &address)
     return url;
 }
 
+QString QuickConnectDialog::problem(const QString &address, const QStringList &protocols)
+{
+    const QUrl url = parseAddress(address);
+    if (!url.isValid()) {
+        return i18nc("@info", "This address is not valid. Use the form protocol://[user@]server[:port], for example rdp://alice@192.168.1.10:3389.");
+    }
+    if (!protocols.contains(url.scheme())) {
+        return i18nc("@info",
+                     "Remora does not support the “%1” protocol. Supported protocols: %2",
+                     url.scheme(),
+                     protocols.join(QLatin1String(", ")));
+    }
+    return {};
+}
+
 QUrl QuickConnectDialog::url() const
 {
     return parseAddress(m_address->text());
@@ -83,16 +98,9 @@ void QuickConnectDialog::saveSecurity(KConfigGroup &group) const
 
 void QuickConnectDialog::accept()
 {
-    if (!url().isValid()) {
-        KMessageBox::error(this, i18nc("@info", "This address is not valid. Use the form protocol://[user@]server[:port], for example rdp://alice@192.168.1.10:3389."));
-        return;
-    }
-    if (!m_protocols.contains(url().scheme())) {
-        KMessageBox::error(this,
-                           i18nc("@info",
-                                 "Remora does not support the “%1” protocol. Supported protocols: %2",
-                                 url().scheme(),
-                                 m_protocols.join(QLatin1String(", "))));
+    const QString message = problem(m_address->text(), m_protocols);
+    if (!message.isEmpty()) {
+        KMessageBox::error(this, message);
         return;
     }
     QDialog::accept();

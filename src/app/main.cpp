@@ -14,6 +14,7 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDir>
 #include <QIcon>
 
 #include <cstdio>
@@ -79,6 +80,21 @@ int forgetPasswords()
     });
     return QApplication::exec();
 }
+
+/** Does what a command line asks for. */
+void handleRequest(ManagerWindow &window, const QCommandLineParser &parser, const QCommandLineOption &connectOption, const QString &folder)
+{
+    const QStringList files = parser.positionalArguments();
+    const QString server = parser.value(connectOption);
+    if (server.isEmpty()) {
+        window.present();
+    }
+    if (!files.isEmpty()) {
+        window.loadFile(QDir(folder).absoluteFilePath(files.first()), server);
+    } else if (!server.isEmpty()) {
+        window.connectToServer(server);
+    }
+}
 }
 
 int main(int argc, char *argv[])
@@ -104,7 +120,9 @@ int main(int argc, char *argv[])
 
     QCommandLineParser parser;
     const QCommandLineOption forgetOption(QStringLiteral("forget-passwords"), i18n("Delete all passwords saved by Remora, then exit."));
-    const QCommandLineOption connectOption(QStringLiteral("connect"), i18n("Connect to the server with this name."), i18n("name"));
+    const QCommandLineOption connectOption(QStringLiteral("connect"),
+                                           i18n("Connect to the server with this name or address, without showing the main window."),
+                                           i18n("server"));
     parser.addOption(forgetOption);
     parser.addOption(connectOption);
     parser.addPositionalArgument(QStringLiteral("file"), i18n("A .remora file. Its servers are added to the list."), QStringLiteral("[file]"));
@@ -122,14 +140,11 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // KMainWindow deletes itself on close
-    auto *window = new ManagerWindow;
-    window->show();
-    if (!files.isEmpty()) {
-        window->loadFile(files.first(), parser.value(connectOption));
-    } else if (parser.isSet(connectOption)) {
-        window->connectToName(parser.value(connectOption));
-    }
+    // The main window can be hidden while it still has sessions
+    QApplication::setQuitOnLastWindowClosed(false);
+    ManagerWindow window;
+    QObject::connect(&window, &ManagerWindow::finished, &app, &QCoreApplication::quit);
+    handleRequest(window, parser, connectOption, QDir::currentPath());
 
     return QApplication::exec();
 }

@@ -24,6 +24,8 @@ public:
 
     /** Reads "protocol://[user@]server[:port]". Returns an invalid URL on error. */
     static QUrl parseAddress(const QString &address);
+    /** Why @p address cannot be used with these protocols. Empty if it can. */
+    static QString problem(const QString &address, const QStringList &protocols);
 
     /** Valid once the dialog is accepted. */
     QUrl url() const;
