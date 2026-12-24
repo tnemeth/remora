@@ -6,6 +6,7 @@
 #include "forgetdialog.h"
 
 #include "rememberedcertificates.h"
+#include "serversecrets.h"
 
 #include <KGuiItem>
 #include <KLocalizedString>
@@ -18,7 +19,6 @@
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QTreeWidget>
-#include <QUrlQuery>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -32,46 +32,6 @@ enum EntryType {
 
 /** The key of a password or the file of a certificate. */
 constexpr int EntryRole = Qt::UserRole;
-
-struct Password {
-    QUrl server; ///< Invalid if the key is not understood
-    QString text;
-};
-
-QString accountOf(const QUrl &url)
-{
-    const QString domain = QUrlQuery(url).queryItemValue(QStringLiteral("domain"), QUrl::FullyDecoded);
-    return domain.isEmpty() ? url.userName() : domain + QLatin1Char('\\') + url.userName();
-}
-
-/** Reads a key as the engine writes it. */
-Password readPassword(const QString &key)
-{
-    static constexpr QLatin1StringView gatewayPrefix("GATEWAY");
-    static constexpr QLatin1StringView tunnelPrefix("SSHTUNNEL");
-
-    if (key.startsWith(gatewayPrefix)) {
-        // The gateway comes last, even after the domain
-        const qsizetype separator = key.lastIndexOf(QLatin1Char('/'));
-        const QUrl url(key.mid(gatewayPrefix.size(), separator - gatewayPrefix.size()));
-        const QString gateway = key.mid(separator + 1);
-        const QString account = accountOf(url);
-        return {.server = Machine::serverOf(url),
-                .text = account.isEmpty() ? i18nc("@item:inlistbox %1 is a server", "Password of the gateway %1", gateway)
-                                          : i18nc("@item:inlistbox %1 is a server, %2 an account", "Password of the gateway %1, for %2", gateway, account)};
-    }
-    if (key.startsWith(tunnelPrefix)) {
-        const QUrl url(key.mid(tunnelPrefix.size()));
-        const QString account = accountOf(url);
-        return {.server = Machine::serverOf(url),
-                .text = account.isEmpty() ? i18nc("@item:inlistbox", "Password of the SSH tunnel")
-                                          : i18nc("@item:inlistbox %1 is an account", "Password of the SSH tunnel, for %1", account)};
-    }
-    const QUrl url(key);
-    const QString account = accountOf(url);
-    return {.server = Machine::serverOf(url),
-            .text = account.isEmpty() ? i18nc("@item:inlistbox", "Password") : i18nc("@item:inlistbox %1 is an account", "Password of %1", account)};
-}
 
 QString serverText(const QUrl &server)
 {
@@ -106,7 +66,7 @@ ForgetDialog::ForgetDialog(const QStringList &passwords, const QStringList &cert
         servers[server.isValid() ? serverText(server) : fallback].append(item);
     };
     for (const QString &key : passwords) {
-        const Password password = readPassword(key);
+        const ServerSecrets::Password password = ServerSecrets::readPassword(key);
         addEntry(password.server, key, password.text, key, PasswordEntry);
     }
     for (const QString &file : certificates) {

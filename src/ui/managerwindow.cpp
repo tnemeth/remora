@@ -14,6 +14,7 @@
 #include "rememberedcertificates.h"
 #include "remoteviewfactory.h"
 #include "savedpasswords.h"
+#include "serversecrets.h"
 #include "sessionwindow.h"
 #include "settings.h"
 
@@ -104,21 +105,6 @@ static KConfigGroup stateGroup()
 static KConfigGroup optionsGroup()
 {
     return KSharedConfig::openConfig()->group(QStringLiteral("ManagerWindow"));
-}
-
-/** The entries of the keychain for a machine, unless another machine has the same server. */
-static QStringList savedPasswords(const MachineStore &store, const Machine &machine)
-{
-    const int port = Machine::defaultPort(machine.protocol);
-    const auto sameServer = [&machine, port](const Machine &other) {
-        return other.id != machine.id && other.protocol == machine.protocol && other.url().host() == machine.url().host()
-            && other.url().port(port) == machine.url().port(port);
-    };
-    const QList<Machine> machines = store.machines();
-    if (std::any_of(machines.begin(), machines.end(), sameServer)) {
-        return {};
-    }
-    return SavedPasswords::keysForServer(machine.url(), port);
 }
 
 ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
@@ -653,17 +639,37 @@ void ManagerWindow::removeMachine()
     if (!machine || isActive(machine->id)) {
         return;
     }
-    auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel,
-                                      xi18nc("@info", "<para>Delete the server <resource>%1</resource> and its settings?</para>", machine->name),
-                                      this);
+    QList<Machine> others = m_store->machines();
+    others.removeIf([&machine](const Machine &other) {
+        return other.id == machine->id;
+    });
+    const ServerSecrets::Entries secrets =
+        ServerSecrets::usedOnlyBy(*machine, others, {.passwords = SavedPasswords::keys(), .certificates = RememberedCertificates::files()});
+    QStringList remembered;
+    for (const QString &key : secrets.passwords) {
+        remembered.append(ServerSecrets::readPassword(key).text);
+    }
+    if (!secrets.certificates.isEmpty()) {
+        remembered.append(i18nc("@item:inlistbox", "Certificate"));
+    }
+
+    const QString question = remembered.isEmpty()
+        ? xi18nc("@info", "<para>Delete the server <resource>%1</resource> and its settings?</para>", machine->name)
+        : xi18nc("@info",
+                 "<para>Delete the server <resource>%1</resource> and its settings?</para>"
+                 "<para>Remora also remembers for this server:</para>",
+                 machine->name);
+    auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel, question, this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setCaption(i18nc("@title:window", "Delete Server"));
     dialog->setButtons(KStandardGuiItem::del(), KGuiItem(), KStandardGuiItem::cancel());
-    const QStringList passwords = savedPasswords(*m_store, *machine);
-    if (!passwords.isEmpty()) {
-        dialog->setDontAskAgainText(i18nc("@option:check", "Also forget its saved passwords"));
+    if (!remembered.isEmpty()) {
+        dialog->setListWidgetItems(remembered);
+        dialog->setDontAskAgainText(secrets.certificates.isEmpty()    ? i18nc("@option:check", "Also forget its saved passwords")
+                                        : secrets.passwords.isEmpty() ? i18nc("@option:check", "Also forget its certificate")
+                                                                      : i18nc("@option:check", "Also forget its saved passwords and its certificate"));
     }
-    connect(dialog, &QDialog::finished, this, [this, dialog, passwords, id = machine->id](int result) {
+    connect(dialog, &QDialog::finished, this, [this, dialog, secrets, hasSecrets = !remembered.isEmpty(), id = machine->id](int result) {
         if (result != KMessageDialog::PrimaryAction || isActive(id)) {
             return;
         }
@@ -671,10 +677,8 @@ void ManagerWindow::removeMachine()
             window->close();
         }
         m_store->remove(id);
-        if (!passwords.isEmpty() && dialog->isDontAskAgainChecked()) {
-            SavedPasswords::forget(passwords, this, [this](const SavedPasswords::Result &forgotten) {
-                showForgetErrors(forgotten.errors);
-            });
+        if (hasSecrets && dialog->isDontAskAgainChecked()) {
+            forgetEntries(secrets.passwords, secrets.certificates);
         }
     });
     dialog->open();
@@ -895,17 +899,18 @@ void ManagerWindow::forget()
     auto *dialog = new ForgetDialog(passwords, certificates, m_store->machines(), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
-        const QStringList failed = RememberedCertificates::forget(dialog->certificates());
-        SavedPasswords::forget(dialog->passwords(), this, [this, failed](const SavedPasswords::Result &result) {
-            showForgetErrors(failed + result.errors);
-        });
+        forgetEntries(dialog->passwords(), dialog->certificates());
     });
     dialog->open();
 }
 
-void ManagerWindow::showForgetErrors(const QStringList &errors)
+void ManagerWindow::forgetEntries(const QStringList &passwords, const QStringList &certificates)
 {
-    if (!errors.isEmpty()) {
-        showError(i18nc("@info", "Remora could not forget everything. Check the keychain and the permissions of these files:"), errors);
-    }
+    const QStringList failed = RememberedCertificates::forget(certificates);
+    SavedPasswords::forget(passwords, this, [this, failed](const SavedPasswords::Result &result) {
+        const QStringList errors = failed + result.errors;
+        if (!errors.isEmpty()) {
+            showError(i18nc("@info", "Remora could not forget everything. Check the keychain and the permissions of these files:"), errors);
+        }
+    });
 }

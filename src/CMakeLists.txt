@@ -46,6 +46,8 @@ add_library(remora_ui STATIC
     ui/rememberedcertificates.h
     ui/securityform.cpp
     ui/securityform.h
+    ui/serversecrets.cpp
+    ui/serversecrets.h
     ui/sessionbar.cpp
     ui/sessionbar.h
     ui/sessionwindow.cpp

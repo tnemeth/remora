@@ -111,7 +111,8 @@ private:
     void checkFinished();
     /** Whether a machine has a session that is not over. */
     bool isActive(const QString &id) const;
-    void showForgetErrors(const QStringList &errors);
+    /** Takes keys of SavedPasswords and files of RememberedCertificates. Shows what it could not delete. */
+    void forgetEntries(const QStringList &passwords, const QStringList &certificates);
 
     MachineStore *const m_store;
     MachineModel *const m_model;

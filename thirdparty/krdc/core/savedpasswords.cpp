@@ -11,7 +11,6 @@
 
 #include <QCoreApplication>
 #include <QTimer>
-#include <QUrl>
 
 #include <qt6keychain/keychain.h>
 
@@ -34,19 +33,6 @@ static QStringList readKeys(const KConfigGroup &group)
 QStringList SavedPasswords::keys()
 {
     return readKeys(savedPasswordsGroup());
-}
-
-QStringList SavedPasswords::keysForServer(const QUrl &url, int defaultPort)
-{
-    // Prefixes of the engine, which become a part of the scheme
-    const QString scheme = url.scheme();
-    const QStringList schemes{scheme, QLatin1String("gateway") + scheme, QLatin1String("sshtunnel") + scheme};
-    QStringList found = keys();
-    found.removeIf([&](const QString &key) {
-        const QUrl other(key);
-        return !schemes.contains(other.scheme()) || other.host() != url.host() || other.port(defaultPort) != url.port(defaultPort);
-    });
-    return found;
 }
 
 void SavedPasswords::add(const QString &key)

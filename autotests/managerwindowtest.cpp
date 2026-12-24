@@ -17,6 +17,7 @@
 #include "ui/quickconnectdialog.h"
 #include "ui/rememberedcertificates.h"
 #include "ui/securityform.h"
+#include "ui/serversecrets.h"
 #include "ui/sharesform.h"
 
 #include <KAboutData>
@@ -38,11 +39,13 @@
 #include <QImage>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMenuBar>
 #include <QMimeData>
 #include <QPixmap>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSet>
@@ -483,6 +486,101 @@ private Q_SLOTS:
         QVERIFY(dialog);
         dialog->done(KMessageDialog::PrimaryAction);
         QCOMPARE(names(model), QStringList{QStringLiteral("B")});
+    }
+
+    void offersToForgetWhenRemoving()
+    {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/freerdp/server");
+        QDir folder(path);
+        folder.removeRecursively(); // Of an earlier run
+        QVERIFY(folder.mkpath(path));
+        const QString certificate = path + QLatin1String("/192.0.2.1_3389.pem");
+        QFile file(certificate);
+        QVERIFY(file.open(QFile::WriteOnly));
+        file.close();
+        const QString key = QStringLiteral("rdp://alice@192.0.2.1");
+        SavedPasswords::add(key);
+        const auto cleanup = qScopeGuard([&] {
+            SavedPasswords::remove(key);
+            QFile::remove(certificate);
+        });
+
+        addMachines({QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C")});
+        ManagerWindow window(openConfig());
+        const auto *model = window.findChild<MachineModel *>();
+        // The items and the text of the box, or nothing without a box
+        const auto offered = [&window] {
+            QStringList result;
+            const auto *dialog = window.findChild<KMessageDialog *>();
+            const auto *box = dialog ? dialog->findChild<QCheckBox *>() : nullptr;
+            if (box && box->isVisible()) {
+                const auto *list = dialog->findChild<QListWidget *>();
+                for (int row = 0; list && row < list->count(); ++row) {
+                    result.append(list->item(row)->text());
+                }
+                result.append(box->text().remove(QLatin1Char('&')));
+                if (box->isChecked()) {
+                    result.append(QStringLiteral("checked"));
+                }
+            }
+            return result;
+        };
+        const auto remove = [&window] {
+            window.findChild<KMessageDialog *>()->done(KMessageDialog::PrimaryAction);
+        };
+        const auto selectFirst = [&window] {
+            const QString id = window.findChild<MachineStore *>()->machines().constFirst().id;
+            window.findChild<MachineList *>()->select(id);
+        };
+
+        // The two others have the same server and account
+        trigger(window, "remove_machine");
+        QVERIFY(window.findChild<KMessageDialog *>());
+        QCOMPARE(offered(), QStringList());
+        remove();
+        QTRY_VERIFY(!window.findChild<KMessageDialog *>());
+        QCOMPARE(names(model), QStringList({QStringLiteral("B"), QStringLiteral("C")}));
+        selectFirst();
+        trigger(window, "remove_machine");
+        QVERIFY(window.findChild<KMessageDialog *>());
+        remove();
+        QTRY_VERIFY(!window.findChild<KMessageDialog *>());
+        QCOMPARE(names(model), QStringList{QStringLiteral("C")});
+
+        // Forgets nothing unless asked
+        selectFirst();
+        trigger(window, "remove_machine");
+        QCOMPARE(offered(),
+                 QStringList({QStringLiteral("Password of alice"),
+                              QStringLiteral("Certificate"),
+                              QStringLiteral("Also forget its saved passwords and its certificate")}));
+        remove();
+        QTRY_VERIFY(!window.findChild<KMessageDialog *>());
+        QVERIFY(names(model).isEmpty());
+        QVERIFY(QFile::exists(certificate));
+        QVERIFY(SavedPasswords::keys().contains(key));
+
+        // Without the password, as this test has no keychain
+        SavedPasswords::remove(key);
+        addMachines({QStringLiteral("D")});
+        ManagerWindow other(openConfig());
+        trigger(other, "remove_machine");
+        auto *dialog = other.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        auto *box = dialog->findChild<QCheckBox *>();
+        QVERIFY(box);
+        QCOMPARE(box->text().remove(QLatin1Char('&')), QStringLiteral("Also forget its certificate"));
+        box->setChecked(true);
+        dialog->reject(); // Nothing is forgotten without deleting
+        QTRY_VERIFY(!other.findChild<KMessageDialog *>());
+        QVERIFY(QFile::exists(certificate));
+
+        trigger(other, "remove_machine");
+        dialog = other.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        dialog->findChild<QCheckBox *>()->setChecked(true);
+        dialog->done(KMessageDialog::PrimaryAction);
+        QVERIFY(!QFile::exists(certificate));
     }
 
     void savesAndLoadsAFile()
@@ -1135,24 +1233,80 @@ private Q_SLOTS:
         QCOMPARE(dialog.machine(), machine);
     }
 
-    void findsPasswordsOfAServer()
+    void findsWhatOnlyOneMachineUses_data()
     {
-        const QStringList keys{
-            QStringLiteral("rdp://alice@server"),
-            QStringLiteral("rdp://DOMAIN\\admin@server:3389"),
-            QStringLiteral("GATEWAYrdp://alice@server/gateway.example"),
-            QStringLiteral("rdp://alice@server:3390"),
-            QStringLiteral("vnc://server"),
-            QStringLiteral("rdp://alice@other"),
+        QTest::addColumn<QString>("address"); // Of the deleted machine
+        QTest::addColumn<QStringList>("others");
+        QTest::addColumn<QStringList>("passwords");
+        QTest::addColumn<QStringList>("certificates");
+
+        const QString alice = QStringLiteral("rdp://alice@server");
+        const QString admin = QStringLiteral("rdp://admin@server:3389?domain=OFFICE");
+        const QString gateway = QStringLiteral("GATEWAYrdp://alice@server/gateway.example:4443");
+        const QString tunnel = QStringLiteral("SSHTUNNELrdp://alice@server");
+        const QString certificate = QStringLiteral("/path/freerdp/server/server_3389.pem");
+        const QStringList all{alice, admin, gateway, tunnel};
+
+        QTest::newRow("only machine") << alice << QStringList() << all << QStringList{certificate};
+        QTest::newRow("only machine, without account") << QStringLiteral("rdp://server") << QStringList() << all << QStringList{certificate};
+        QTest::newRow("other servers") << alice
+                                       << QStringList{QStringLiteral("rdp://alice@other"), QStringLiteral("rdp://alice@server:3390"), QStringLiteral("vnc://alice@server")}
+                                       << all << QStringList{certificate};
+        QTest::newRow("other account") << alice << QStringList{QStringLiteral("rdp://bob@server")} << QStringList{alice, gateway, tunnel} << QStringList();
+        QTest::newRow("same account") << alice << QStringList{QStringLiteral("rdp://bob@server"), QStringLiteral("rdp://alice@SERVER:3389")} << QStringList()
+                                      << QStringList();
+        QTest::newRow("domain") << QStringLiteral("rdp://OFFICE%5Cadmin@server") << QStringList{alice} << QStringList{admin} << QStringList();
+        QTest::newRow("other domain") << QStringLiteral("rdp://HOME%5Cadmin@server") << QStringList{alice} << QStringList() << QStringList();
+        QTest::newRow("typed account, server still used") << QStringLiteral("rdp://server") << QStringList{alice} << QStringList() << QStringList();
+        QTest::newRow("VNC display number") << QStringLiteral("vnc://server:1") << QStringList() << QStringList{QStringLiteral("vnc://server:5901")}
+                                            << QStringList{QStringLiteral("/path/vnc/server/server_5901.pem")};
+        QTest::newRow("VNC without account") << QStringLiteral("vnc://server:5901") << QStringList{QStringLiteral("vnc://alice@server:1")}
+                                             << QStringList{QStringLiteral("vnc://server:5901")} << QStringList();
+        QTest::newRow("nothing saved") << QStringLiteral("rdp://alice@unknown") << QStringList() << QStringList() << QStringList();
+    }
+
+    void findsWhatOnlyOneMachineUses()
+    {
+        QFETCH(const QString, address);
+        QFETCH(const QStringList, others);
+        QFETCH(const QStringList, passwords);
+        QFETCH(const QStringList, certificates);
+        const auto machine = [](const QString &text) {
+            const QUrl url(text);
+            Machine result;
+            result.protocol = url.scheme();
+            result.address = url.host();
+            result.port = url.port(0);
+            result.account = url.userName();
+            return result;
         };
-        for (const QString &key : keys) {
-            SavedPasswords::add(key);
+        QList<Machine> otherMachines;
+        for (const QString &other : others) {
+            otherMachines.append(machine(other));
         }
-        const QStringList found = SavedPasswords::keysForServer(QUrl(QStringLiteral("rdp://bob@server")), 3389);
-        for (const QString &key : keys) {
-            SavedPasswords::remove(key);
-        }
-        QCOMPARE(found, keys.mid(0, 3));
+        const ServerSecrets::Entries all{
+            .passwords =
+                {
+                    QStringLiteral("rdp://alice@server"),
+                    QStringLiteral("rdp://admin@server:3389?domain=OFFICE"),
+                    QStringLiteral("GATEWAYrdp://alice@server/gateway.example:4443"),
+                    QStringLiteral("SSHTUNNELrdp://alice@server"),
+                    QStringLiteral("rdp://alice@server:3390"),
+                    QStringLiteral("rdp://alice@other"),
+                    QStringLiteral("vnc://server:5901"),
+                    QStringLiteral("strange"),
+                },
+            .certificates =
+                {
+                    QStringLiteral("/path/freerdp/server/server_3389.pem"),
+                    QStringLiteral("/path/freerdp/server/server_3390.pem"),
+                    QStringLiteral("/path/vnc/server/server_5901.pem"),
+                    QStringLiteral("/path/vnc/server/other.pem"),
+                },
+        };
+        const ServerSecrets::Entries found = ServerSecrets::usedOnlyBy(machine(address), otherMachines, all);
+        QCOMPARE(found.passwords, passwords);
+        QCOMPARE(found.certificates, certificates);
     }
 
     void parsesAddresses_data()

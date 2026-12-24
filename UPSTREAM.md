@@ -104,8 +104,8 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   as KRDC already does.
 - Proxies that need a password are not supported.
 - Remora keeps the list of its keychain entries in its settings, without the passwords, so
-  it can delete them all, or only those of one server. This adds `core/savedpasswords`,
-  called from `core/remoteview.cpp`.
+  it can delete them, all at once or one by one. This adds `core/savedpasswords`, called
+  from `core/remoteview.cpp`.
 - The box that saves a password is not checked, unless a saved password was refused. KRDC
   remembers the last choice for each host, in the setting `walletSupport`, which is removed.
   This changes `core/hostsettings`, `core/remoteview`, `rdp/rdpview.cpp` and `vnc/vncview`.

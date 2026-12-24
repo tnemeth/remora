@@ -13,7 +13,6 @@
 #include <functional>
 
 class QObject;
-class QUrl;
 
 /**
  * Remora: remembers which keychain entries exist, because QtKeychain cannot list them.
@@ -25,8 +24,6 @@ namespace SavedPasswords
 inline constexpr QLatin1StringView serviceName{"Remora"};
 
 KRDCCORE_EXPORT QStringList keys();
-/** The entries of all the accounts of a server, with those of its gateway and SSH tunnel. */
-KRDCCORE_EXPORT QStringList keysForServer(const QUrl &url, int defaultPort);
 KRDCCORE_EXPORT void add(const QString &key);
 KRDCCORE_EXPORT void remove(const QString &key);
 
