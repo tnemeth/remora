@@ -48,14 +48,17 @@ bool HostSettings::showConfigAgain() const
     return m_configGroup.readEntry("showConfigAgain", true);
 }
 
+// Not "walletSupport", as in KRDC: it was saved as true without the user asking for it
+static constexpr auto SavePasswordKey = "savePassword";
+
 void HostSettings::setWalletSupport(bool value)
 {
-    m_configGroup.writeEntry("walletSupport", value);
+    m_configGroup.writeEntry(SavePasswordKey, value);
 }
 
 bool HostSettings::walletSupport() const
 {
-    return m_configGroup.readEntry("walletSupport", false);
+    return m_configGroup.readEntry(SavePasswordKey, false);
 }
 
 void HostSettings::setHeight(int value)

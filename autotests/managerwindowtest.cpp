@@ -1002,6 +1002,8 @@ private Q_SLOTS:
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
         HostSettings settings(config.group(QStringLiteral("host")));
         QVERIFY(!settings.walletSupport());
+        config.group(QStringLiteral("host")).writeEntry("walletSupport", true); // Of an older version
+        QVERIFY(!settings.walletSupport());
         settings.setWalletSupport(true); // Remembers the last choice
         QVERIFY(settings.walletSupport());
     }
