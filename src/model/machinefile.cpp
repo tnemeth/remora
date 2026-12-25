@@ -47,6 +47,7 @@ static const QStringList &knownKeys()
         QStringLiteral("viewOnly"),
         // Shares
         QStringLiteral("clipboardSharing"),
+        QStringLiteral("selectionSharing"),
         QStringLiteral("dont_copy_passwords"),
         QLatin1String(SharedFolderKey),
         QStringLiteral("sound"),

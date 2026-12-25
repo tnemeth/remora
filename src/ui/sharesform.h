@@ -38,6 +38,7 @@ private:
     QString m_protocol;
     QFormLayout *m_layout = nullptr;
     QCheckBox *m_clipboard = nullptr;
+    QCheckBox *m_selection = nullptr;
     QCheckBox *m_blockPasswords = nullptr; // VNC only
     SharedFolderField *m_folder = nullptr; // RDP only
     QComboBox *m_sound = nullptr; // RDP only

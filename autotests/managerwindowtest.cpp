@@ -248,10 +248,13 @@ private Q_SLOTS:
                                    << QStringList{QStringLiteral("Mouse wheel speed: 4 ×"), QStringLiteral("View only: No")};
         QTest::newRow("RDP shares") << rdp << RawSettings{{"shareMedia", "/srv/a folder"}, {"sound", "2"}} << shares
                                     << QStringList{QStringLiteral("Share the clipboard: Yes"),
+                                                   QStringLiteral("Also share the selected text (middle button): No"),
                                                    QStringLiteral("Shared folder: a folder (/srv/a folder)"),
                                                    QStringLiteral("Sound: None")};
         QTest::newRow("VNC shares") << vnc << RawSettings{} << shares
-                                    << QStringList{QStringLiteral("Share the clipboard: Yes"), QStringLiteral("Except passwords from password managers: No")};
+                                    << QStringList{QStringLiteral("Share the clipboard: Yes"),
+                                                   QStringLiteral("Also share the selected text (middle button): No"),
+                                                   QStringLiteral("Except passwords from password managers: No")};
         QTest::newRow("VNC without clipboard") << vnc << RawSettings{{"clipboardSharing", "false"}} << shares
                                                << QStringList{QStringLiteral("Share the clipboard: No")};
         // The server of a gateway that is not used has no effect
@@ -1480,15 +1483,17 @@ private Q_SLOTS:
         KConfigGroup group = config.group(QStringLiteral("host"));
         SharesForm form;
         auto *clipboard = form.findChild<QCheckBox *>(QStringLiteral("clipboard"));
+        auto *selection = form.findChild<QCheckBox *>(QStringLiteral("selection"));
         auto *blockPasswords = form.findChild<QCheckBox *>(QStringLiteral("blockPasswords"));
         auto *folder = form.findChild<QComboBox *>(QStringLiteral("sharedFolder"));
         auto *sound = form.findChild<QComboBox *>(QStringLiteral("sound"));
-        QVERIFY(clipboard && blockPasswords && folder && sound);
+        QVERIFY(clipboard && selection && blockPasswords && folder && sound);
         QVERIFY(folder->findData(QStringLiteral("DynamicDrives")) >= 0); // The removable drives
         for (const bool rdp : {true, false}) {
             form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
             QCOMPARE(folder->isVisibleTo(&form), rdp);
             QCOMPARE(sound->isVisibleTo(&form), rdp);
+            QVERIFY(selection->isVisibleTo(&form));
             QCOMPARE(blockPasswords->isVisibleTo(&form), !rdp);
             form.save(group);
             QVERIFY(group.keyList().isEmpty()); // Only defaults
@@ -1497,15 +1502,19 @@ private Q_SLOTS:
         const QString path = QStringLiteral("/srv/a folder");
         QVERIFY(folder->setProperty("folder", path));
         sound->setCurrentIndex(sound->findData(2)); // None
+        selection->setChecked(true);
         blockPasswords->setChecked(true);
         clipboard->setChecked(false);
+        QVERIFY(!selection->isEnabled());
         QVERIFY(!blockPasswords->isEnabled());
         const QMap<QString, QString> expectedVnc{
             {QStringLiteral("clipboardSharing"), QStringLiteral("false")},
+            {QStringLiteral("selectionSharing"), QStringLiteral("true")},
             {QStringLiteral("dont_copy_passwords"), QStringLiteral("true")},
         };
         const QMap<QString, QString> expectedRdp{
             {QStringLiteral("clipboardSharing"), QStringLiteral("false")},
+            {QStringLiteral("selectionSharing"), QStringLiteral("true")},
             {QStringLiteral("shareMedia"), path},
             {QStringLiteral("sound"), QStringLiteral("2")},
         };

@@ -174,6 +174,20 @@ To hide this status bar, click **Status Bar** in the bar at the top, or uncheck
 **Settings > Show Status Bar in Sessions** in the main window. Full screen never shows it.
 
 
+## Copy and paste with the middle button
+
+Remora shares the clipboard (Ctrl+C, Ctrl+V) with the remote desktop. To also share the text
+that you only select, open the settings of the server and check **Also share the selected
+text (middle button)**. This option is off by default.
+
+Selecting text on your computer then replaces the clipboard of the remote desktop. The result
+depends on the server:
+
+- with a TigerVNC server, select on one side and click the middle button on the other;
+- with xrdp, paste the text selected on your computer with Ctrl+V. In the other direction,
+  copy with Ctrl+C, then paste on your computer with the middle button.
+
+
 ## Close and reconnect
 
 Closing the window of a connected session asks for confirmation. Quitting Remora asks only

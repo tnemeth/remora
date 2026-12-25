@@ -29,6 +29,12 @@ SharesForm::SharesForm(QWidget *parent)
     m_clipboard->setChecked(true);
     m_clipboard->setToolTip(i18nc("@info:tooltip", "What you copy on one side can be pasted on the other. View only sessions never share it."));
 
+    m_selection = new QCheckBox(i18nc("@option:check", "Also share the selected text (middle button)"), this);
+    m_selection->setObjectName(QStringLiteral("selection"));
+    m_selection->setToolTip(i18nc("@info:tooltip",
+                                  "Selecting text on this computer replaces the clipboard of the remote desktop. "
+                                  "What the remote desktop copies can be pasted here with the middle button."));
+
     m_blockPasswords = new QCheckBox(i18nc("@option:check", "Except passwords from password managers"), this);
     m_blockPasswords->setObjectName(QStringLiteral("blockPasswords"));
     m_blockPasswords->setToolTip(i18nc("@info:tooltip", "Only works with the password managers that mark what they copy, such as KeePassXC."));
@@ -52,10 +58,13 @@ SharesForm::SharesForm(QWidget *parent)
     m_layout = new QFormLayout(this);
     m_layout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
     m_layout->addRow(i18nc("@label", "Clipboard:"), m_clipboard);
+    m_layout->addRow(QString(), m_selection);
     m_layout->addRow(QString(), m_blockPasswords);
     m_layout->addRow(i18nc("@label:listbox", "Shared folder:"), m_folder);
     m_layout->addRow(i18nc("@label:listbox", "Sound:"), m_sound);
 
+    m_selection->setEnabled(m_clipboard->isChecked());
+    connect(m_clipboard, &QCheckBox::toggled, m_selection, &QWidget::setEnabled);
     m_blockPasswords->setEnabled(m_clipboard->isChecked());
     connect(m_clipboard, &QCheckBox::toggled, m_blockPasswords, &QWidget::setEnabled);
     setProtocol(QStringLiteral("rdp"));
@@ -72,6 +81,7 @@ void SharesForm::setProtocol(const QString &protocol)
 void SharesForm::load(const KConfigGroup &group)
 {
     m_clipboard->setChecked(group.readEntry("clipboardSharing", true));
+    m_selection->setChecked(group.readEntry("selectionSharing", false));
     m_blockPasswords->setChecked(group.readEntry("dont_copy_passwords", false));
     m_folder->setFolder(group.readEntry("shareMedia", QString()));
     m_sound->setCurrentIndex(std::max(0, m_sound->findData(group.readEntry("sound", SoundHere))));
@@ -79,12 +89,15 @@ void SharesForm::load(const KConfigGroup &group)
 
 void SharesForm::save(KConfigGroup &group) const
 {
-    for (const char *key : {"clipboardSharing", "dont_copy_passwords", "shareMedia", "sound"}) {
+    for (const char *key : {"clipboardSharing", "selectionSharing", "dont_copy_passwords", "shareMedia", "sound"}) {
         group.deleteEntry(key);
     }
 
     if (!m_clipboard->isChecked()) {
         group.writeEntry("clipboardSharing", false);
+    }
+    if (m_selection->isChecked()) {
+        group.writeEntry("selectionSharing", true);
     }
     if (!isRdp()) {
         // Kept without the clipboard, so that sharing it again does not send passwords
@@ -105,6 +118,9 @@ FormSummary::Lines SharesForm::summary() const
 {
     using FormSummary::line;
     FormSummary::Lines lines{line(m_clipboard)};
+    if (m_clipboard->isChecked()) {
+        lines.append(line(m_selection, FormSummary::Level::Detail));
+    }
     if (isRdp()) {
         lines.append(line(m_folder, m_folder->currentText()));
         lines.append(line(m_sound, m_sound->currentText()));
