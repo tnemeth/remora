@@ -249,6 +249,11 @@ RemoteView::RemoteView(QWidget *parent)
     m_clipboard = QApplication::clipboard();
     connect(m_clipboard, &QClipboard::dataChanged, this, &RemoteView::localClipboardChanged);
 
+    m_selectionTimer.setSingleShot(true);
+    m_selectionTimer.setInterval(selectionDelay);
+    connect(&m_selectionTimer, &QTimer::timeout, this, &RemoteView::sendLocalSelection);
+    connect(m_clipboard, &QClipboard::selectionChanged, &m_selectionTimer, qOverload<>(&QTimer::start));
+
     m_modifierKeyInfo = new KModifierKeyInfo(this);
 
 #ifdef HAVE_WAYLAND
@@ -1005,7 +1010,49 @@ void RemoteView::localClipboardChanged()
         return;
     }
 
+    if (hostSettings()->selectionSharing()) {
+        const QByteArray fingerprint = clipboardFingerprint(data);
+        if (m_selectionSentLast && fingerprint == m_lastClipboard) {
+            // Announced again, not copied again: it must not replace the newer selection
+            return;
+        }
+        m_lastClipboard = fingerprint;
+        m_selectionSentLast = false;
+    }
+
     handleLocalClipboardChanged(data);
+}
+
+void RemoteView::sendLocalSelection()
+{
+    if (m_status != Connected || m_viewOnly || !hostSettings()->clipboardSharing() || !hostSettings()->selectionSharing()) {
+        return;
+    }
+    // Text selected in Remora, or received from a remote desktop. The other
+    // sessions get the latter through the clipboard.
+    if (m_clipboard->ownsSelection()) {
+        return;
+    }
+
+    const QMimeData *data = m_clipboard->mimeData(QClipboard::Selection);
+    if (!data || !data->hasText()) {
+        return;
+    }
+    const QString text = data->text();
+    if (text.isEmpty() || text == m_lastSelection) {
+        return;
+    }
+    m_lastSelection = text;
+    m_selectionSentLast = true;
+
+    // The protocols have a single clipboard, so this replaces the remote one
+    QMimeData selection;
+    selection.setText(text);
+    const QString passwordHint = QStringLiteral("x-kde-passwordManagerHint");
+    if (data->hasFormat(passwordHint)) {
+        selection.setData(passwordHint, data->data(passwordHint));
+    }
+    handleLocalClipboardChanged(&selection);
 }
 
 void RemoteView::remoteClipboardChanged(QMimeData *data)
@@ -1026,6 +1073,18 @@ void RemoteView::remoteClipboardChanged(QMimeData *data)
     if (!hostSettings()->clipboardSharing() || m_viewOnly) {
         delete data;
         return;
+    }
+
+    if (hostSettings()->selectionSharing() && m_clipboard->supportsSelection() && data->hasText()) {
+        const QString text = data->text();
+        // A server may announce back the text just selected here, which must stay selected
+        if (!text.isEmpty() && (text != m_lastSelection || m_clipboard->ownsSelection())) {
+            auto *selection = new QMimeData;
+            selection->setText(text);
+            m_clipboard->setMimeData(selection, QClipboard::Selection);
+            m_lastSelection = text;
+        }
+        m_selectionSentLast = false;
     }
 
     // Some servers announce back what the client just sent them. Dropping

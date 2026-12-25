@@ -63,6 +63,10 @@ public:
     bool clipboardSharing() const;
     void setClipboardSharing(bool share);
 
+    /** Whether to also share the selected text, pasted with the middle mouse button; needs clipboardSharing(). */
+    bool selectionSharing() const;
+    void setSelectionSharing(bool share);
+
     /** Whether to reconnect when the connection is lost; follows the global setting until set for the host. */
     static bool autoReconnect(const KConfigGroup &configGroup);
     static void setAutoReconnect(KConfigGroup configGroup, bool reconnect);

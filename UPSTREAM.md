@@ -208,6 +208,14 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - `autotests/rdpsharedfoldertest.cpp` is Remora's own.
 
 
+### Selected text
+
+- An option of the server also shares the text that is only selected, which the middle button
+  pastes. KRDC only shares the clipboard.
+- Files changed: `core/hostsettings` and `core/remoteview`. In `autotests/`:
+  `clipboardtest.cpp`.
+
+
 ### Failure messages
 
 - Remora only shows one short sentence when a connection fails. The messages that needed

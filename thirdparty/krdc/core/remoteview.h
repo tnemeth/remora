@@ -226,6 +226,9 @@ public:
     void stopTyping();
     static constexpr std::chrono::milliseconds typingInterval{12};
 
+    /** Time without a change before the selected text is sent, as it changes at each step of the mouse. */
+    static constexpr std::chrono::milliseconds selectionDelay{200};
+
     /**
      * Whether every key, including shortcuts, goes to the remote desktop.
      * True while connected, not view-only and the view has keyboard focus.
@@ -630,6 +633,14 @@ private:
     QList<uint> m_typingQueue;
     int m_typingSkipped = 0;
     QTimer m_typingTimer;
+
+    void sendLocalSelection();
+    QTimer m_selectionTimer;
+    // Wayland announces the clipboard and the selection again each time a window gets
+    // the focus. These tell what is new from what was already sent.
+    QString m_lastSelection;
+    QByteArray m_lastClipboard; // Fingerprint
+    bool m_selectionSentLast = false;
 
 #ifdef USE_SSH_TUNNEL
 private:

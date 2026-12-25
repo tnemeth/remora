@@ -158,6 +158,16 @@ void HostSettings::setClipboardSharing(bool share)
     m_configGroup.writeEntry("clipboardSharing", share);
 }
 
+bool HostSettings::selectionSharing() const
+{
+    return m_configGroup.readEntry("selectionSharing", false);
+}
+
+void HostSettings::setSelectionSharing(bool share)
+{
+    m_configGroup.writeEntry("selectionSharing", share);
+}
+
 bool HostSettings::autoReconnect(const KConfigGroup &configGroup)
 {
     return configGroup.readEntry(auto_reconnect_config_key, Settings::autoReconnect());

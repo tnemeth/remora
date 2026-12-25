@@ -15,6 +15,7 @@
 #include <QImage>
 #include <QMimeData>
 #include <QPointer>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QTest>
 #include <QThread>
@@ -155,6 +156,33 @@ private:
     HostSettings m_settings;
 };
 
+// Another application that selects or copies text: what this process owns is not sent
+class OtherApplication
+{
+public:
+    ~OtherApplication()
+    {
+        stop();
+    }
+    bool own(const QString &text, QClipboard::Mode mode)
+    {
+        stop();
+        m_process.start(QCoreApplication::applicationFilePath(),
+                        {mode == QClipboard::Selection ? QStringLiteral("--select") : QStringLiteral("--copy"), text});
+        return m_process.waitForStarted() && QTest::qWaitFor([&] {
+                   return QApplication::clipboard()->text(mode) == text;
+               });
+    }
+
+private:
+    void stop()
+    {
+        m_process.kill();
+        m_process.waitForFinished();
+    }
+    QProcess m_process;
+};
+
 class ClipboardTest : public QObject
 {
     Q_OBJECT
@@ -171,11 +199,17 @@ private Q_SLOTS:
     void guardsBlockRemoteToLocal_data();
     void guardsBlockRemoteToLocal();
     void crossThreadDeliveryCancelledWhenViewDestroyed();
+    void localSelectionSent_data();
+    void localSelectionSent();
+    void sameClipboardKeepsNewerSelection();
+    void remoteTextSetsSelection_data();
+    void remoteTextSetsSelection();
 };
 
 void ClipboardTest::cleanup()
 {
     QApplication::clipboard()->clear(QClipboard::Clipboard);
+    QApplication::clipboard()->clear(QClipboard::Selection);
     QCoreApplication::processEvents();
 }
 
@@ -350,6 +384,98 @@ void ClipboardTest::crossThreadDeliveryCancelledWhenViewDestroyed()
     QVERIFY(viewB.received.isEmpty());
 }
 
+void ClipboardTest::localSelectionSent_data()
+{
+    QTest::addColumn<bool>("clipboardSharing");
+    QTest::addColumn<bool>("selectionSharing");
+    QTest::addColumn<bool>("viewOnly");
+    QTest::addColumn<bool>("expectSent");
+
+    QTest::newRow("shared") << true << true << false << true;
+    QTest::newRow("selection not shared") << true << false << false << false;
+    QTest::newRow("clipboard not shared") << false << true << false << false;
+    QTest::newRow("view-only") << true << true << true << false;
+}
+
+void ClipboardTest::localSelectionSent()
+{
+    QFETCH(bool, clipboardSharing);
+    QFETCH(bool, selectionSharing);
+    QFETCH(bool, viewOnly);
+    QFETCH(bool, expectSent);
+
+    ClipboardView view;
+    view.hostSettings()->setClipboardSharing(clipboardSharing);
+    view.hostSettings()->setSelectionSharing(selectionSharing);
+    view.setViewOnly(viewOnly);
+
+    OtherApplication other;
+    QVERIFY(other.own(QStringLiteral("selected"), QClipboard::Selection));
+    if (!expectSent) {
+        QTest::qWait(3 * RemoteView::selectionDelay);
+        QVERIFY(view.received.isEmpty());
+        return;
+    }
+    QTRY_COMPARE(view.received.size(), 1);
+    QCOMPARE(view.received.first().text, QStringLiteral("selected"));
+
+    // Announced again with the same text
+    Q_EMIT QApplication::clipboard()->selectionChanged();
+    QTest::qWait(3 * RemoteView::selectionDelay);
+    QCOMPARE(view.received.size(), 1);
+}
+
+void ClipboardTest::sameClipboardKeepsNewerSelection()
+{
+    ClipboardView view;
+    view.hostSettings()->setSelectionSharing(true);
+
+    OtherApplication copying;
+    QVERIFY(copying.own(QStringLiteral("copied"), QClipboard::Clipboard));
+    QTRY_COMPARE(view.received.size(), 1);
+
+    OtherApplication selecting;
+    QVERIFY(selecting.own(QStringLiteral("selected"), QClipboard::Selection));
+    QTRY_COMPARE(view.received.size(), 2);
+
+    Q_EMIT QApplication::clipboard()->dataChanged();
+    QCOMPARE(view.received.size(), 2);
+
+    // Once the remote desktop has copied something, the same text can be sent again
+    view.remoteClipboardChanged(textMimeData(QStringLiteral("remote")));
+    QVERIFY(copying.own(QStringLiteral("copied"), QClipboard::Clipboard));
+    QTRY_COMPARE(view.received.size(), 3);
+    QCOMPARE(view.received.last().text, QStringLiteral("copied"));
+}
+
+void ClipboardTest::remoteTextSetsSelection_data()
+{
+    QTest::addColumn<bool>("selectionSharing");
+
+    QTest::newRow("shared") << true;
+    QTest::newRow("not shared") << false;
+}
+
+void ClipboardTest::remoteTextSetsSelection()
+{
+    QFETCH(bool, selectionSharing);
+
+    ClipboardView viewA;
+    ClipboardView viewB;
+    viewA.hostSettings()->setSelectionSharing(selectionSharing);
+    viewB.hostSettings()->setSelectionSharing(selectionSharing);
+
+    viewA.remoteClipboardChanged(textMimeData(QStringLiteral("remote")));
+
+    QCOMPARE(QApplication::clipboard()->text(QClipboard::Clipboard), QStringLiteral("remote"));
+    QCOMPARE(QApplication::clipboard()->text(QClipboard::Selection), selectionSharing ? QStringLiteral("remote") : QString());
+
+    // The other session gets it once, and nothing comes back
+    QTest::qWait(3 * RemoteView::selectionDelay);
+    QCOMPARE(viewB.received.size(), 1);
+    QVERIFY(viewA.received.isEmpty());
+}
+
 int main(int argc, char *argv[])
 {
     // Isolate from the desktop session bus and Plasma platform theme
@@ -360,6 +486,11 @@ int main(int argc, char *argv[])
     QStandardPaths::setTestModeEnabled(true);
 
     QApplication app(argc, argv);
+    if (const QStringList arguments = app.arguments(); arguments.size() == 3 && (arguments[1] == QLatin1String("--select") || arguments[1] == QLatin1String("--copy"))) {
+        // See OtherApplication
+        QApplication::clipboard()->setText(arguments[2], arguments[1] == QLatin1String("--select") ? QClipboard::Selection : QClipboard::Clipboard);
+        return app.exec();
+    }
     ClipboardTest test;
     return QTest::qExec(&test, argc, argv);
 }
