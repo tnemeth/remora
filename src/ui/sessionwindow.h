@@ -70,6 +70,8 @@ Q_SIGNALS:
     void managerRequested();
     /** The user does not want to see a question or a warning again. */
     void questionStopped();
+    /** The user has shown or hidden the status bar from this window. The choice is for all the sessions. */
+    void statusBarToggled(bool shown);
 
 protected:
     void changeEvent(QEvent *event) override;
@@ -122,6 +124,7 @@ private:
     SessionBar *m_bar = nullptr;
     QAction *m_fullScreenAction = nullptr;
     QAction *m_minimizeAction = nullptr;
+    QAction *m_statusBarAction = nullptr;
     bool m_isFullScreen = false; ///< What the content is adapted to
     bool m_warningSetAside = false; ///< Until the end of the full screen
     bool m_statusBarShown = true;

@@ -892,6 +892,7 @@ SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup 
     m_windows.insert(window, url);
     connect(window, &SessionWindow::statusChanged, this, &ManagerWindow::updateSummary);
     connect(window, &SessionWindow::questionStopped, this, &ManagerWindow::updateQuestionsAction);
+    connect(window, &SessionWindow::statusBarToggled, m_showSessionStatusBars, &QAction::setChecked);
     connect(window, &SessionWindow::managerRequested, this, [this, id] {
         present(id);
     });

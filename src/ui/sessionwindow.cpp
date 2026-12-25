@@ -169,6 +169,18 @@ void SessionWindow::createBar()
     folder->setVisible(m_view->supportsFolderSharing());
     connect(folder, &QAction::triggered, this, &SessionWindow::chooseSharedFolder);
 
+    m_statusBarAction = createAction("showStatusBar",
+                                     "kt-show-statusbar",
+                                     i18nc("@action:button", "Status Bar"),
+                                     i18nc("@info:tooltip", "Show the status bar in all the sessions"));
+    m_statusBarAction->setCheckable(true);
+    m_statusBarAction->setChecked(m_statusBarShown);
+    // Only when the user clicks, not when the main window changes it
+    connect(m_statusBarAction, &QAction::triggered, this, [this](bool shown) {
+        setStatusBarShown(shown);
+        Q_EMIT statusBarToggled(shown);
+    });
+
     m_minimizeAction =
         createAction("minimize", "window-minimize", i18nc("@action:button", "Minimize"), i18nc("@info:tooltip", "Minimize this window"));
     connect(m_minimizeAction, &QAction::triggered, this, &QWidget::showMinimized);
@@ -185,7 +197,7 @@ void SessionWindow::createBar()
     for (QAction *action : std::as_const(m_connectedActions)) {
         action->setEnabled(false);
     }
-    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, ctrlAltDel, screenshot, folder, m_minimizeAction, end});
+    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, ctrlAltDel, screenshot, folder, m_statusBarAction, m_minimizeAction, end});
     updateFullScreen();
 }
 
@@ -399,6 +411,9 @@ void SessionWindow::setStatusBarShown(bool shown)
 {
     m_statusBarShown = shown;
     statusBar()->setVisible(shown && !isFullScreen());
+    if (m_statusBarAction) {
+        m_statusBarAction->setChecked(shown);
+    }
 }
 
 void SessionWindow::toggleFullScreen()
@@ -425,6 +440,7 @@ void SessionWindow::updateFullScreen()
         m_fullScreenAction->setToolTip(i18nc("@info:tooltip %1 is a shortcut", "Show the remote desktop on the whole screen (%1)", shortcut));
     }
     m_minimizeAction->setVisible(m_isFullScreen); // Otherwise, the title bar has it
+    m_statusBarAction->setVisible(!m_isFullScreen);
 
     // The user has already seen it, and it would push the remote desktop down
     if (m_isFullScreen && !m_securityWarning->isHidden()) {
@@ -691,6 +707,7 @@ void SessionWindow::endWithError(const ConnectionError &error)
     m_bar = nullptr;
     m_fullScreenAction = nullptr;
     m_minimizeAction = nullptr;
+    m_statusBarAction = nullptr;
     m_warningSetAside = false;
     m_connectedActions.clear();
     if (isFullScreen()) {

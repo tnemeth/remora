@@ -152,6 +152,7 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 - **Screenshot** saves the remote desktop to a PNG file, at its actual size;
 - **Shared Folder** chooses the folder of your computer that the remote desktop can use,
   with RDP only;
+- **Status Bar** shows or hides the status bar of all the sessions;
 - **Disconnect** ends the session.
 
 **Ctrl+Alt+Enter** enters and leaves the full screen, even while the keyboard is captured. In
@@ -169,8 +170,8 @@ The status bar shows the protocol, the server and the resolution. "Keyboard capt
 that all the keys go to the remote desktop. To use the shortcuts of your computer again,
 press the right Ctrl key alone.
 
-To hide this status bar, uncheck **Settings > Show Status Bar in Sessions** in the main
-window.
+To hide this status bar, click **Status Bar** in the bar at the top, or uncheck
+**Settings > Show Status Bar in Sessions** in the main window. Full screen never shows it.
 
 
 ## Close and reconnect

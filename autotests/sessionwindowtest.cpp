@@ -543,6 +543,7 @@ private Q_SLOTS:
         QTRY_VERIFY(button("fullScreen")->isVisible());
         QVERIFY(!button("pin")->isVisible());
         QVERIFY(!button("minimize")->isVisible());
+        QVERIFY(button("showStatusBar")->isVisible());
 
         button("fullScreen")->click();
         QVERIFY(window->isFullScreen());
@@ -552,6 +553,7 @@ private Q_SLOTS:
         QApplication::sendEvent(bar, &enter);
         QTRY_VERIFY(button("pin")->isVisible());
         QVERIFY(button("minimize")->isVisible());
+        QVERIFY(!button("showStatusBar")->isVisible());
         QCOMPARE(bar->findChild<QLabel *>(QStringLiteral("title"))->text(), window->windowTitle());
         window->setStatusBarShown(true);
         QVERIFY(!window->statusBar()->isVisible());
@@ -679,8 +681,18 @@ private Q_SLOTS:
         QVERIFY(window->statusBar()->isVisible());
         showStatusBars->trigger();
         QVERIFY(!window->statusBar()->isVisible());
+        auto *button = window->findChild<SessionBar *>()->findChild<QToolButton *>(QStringLiteral("showStatusBar"));
+        QVERIFY(button);
+        QVERIFY(!button->isChecked());
+        button->click(); // The same choice, from the session
+        QVERIFY(window->statusBar()->isVisible());
+        QVERIFY(showStatusBars->isChecked());
+        button->click();
+        QVERIFY(!window->statusBar()->isVisible());
+        QVERIFY(!showStatusBars->isChecked());
         showStatusBars->trigger();
         QVERIFY(window->statusBar()->isVisible());
+        QVERIFY(button->isChecked());
 
         manager.connectToServer(address); // Only shows the session again
         QCOMPARE(sessionWindows(), QList<SessionWindow *>{window});
