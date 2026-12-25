@@ -24,19 +24,40 @@ responsible for these adaptations.
 | Version              | 27.03.70                                   |
 | Original commit      | `19d4a73e651c1b3bf038c88cc958a142f85df51f` |
 | Date of that commit  | 22 December 2026                           |
-| Last commit reviewed | `77ec682f`                                 |
+| Last commit reviewed | `ea98845e`                                 |
 
 
 ### Commits brought over since
 
-| KRDC commit | Subject                                                             |
-|-------------|---------------------------------------------------------------------|
-| `a6045791`  | Test how RDP connections fail                                       |
-| `77ec682f`  | RDP: Stop clipboard exchange when sharing is off or view only is on |
-| `6592206c`  | VNC: Show the remote cursor                                         |
+| KRDC commit | Subject                                                              |
+|-------------|----------------------------------------------------------------------|
+| `a6045791`  | Test how RDP connections fail                                        |
+| `77ec682f`  | RDP: Stop clipboard exchange when sharing is off or view only is on  |
+| `cc649a44`  | RDP: Wake up less often while the session is idle                    |
+| `a7a0b956`  | VNC: Stop polling while the session is idle                          |
+| `859f617e`  | RDP: Don't connect around an invalid gateway or proxy                |
+| `549763f5`  | RDP: Fix a crash after disconnecting during a resize                 |
+| `b3e77b35`  | RDP: Check for null before using the pointer                         |
+| `2f28e29f`  | RDP: Fix the port in the certificate prompt                          |
+| `4bca21a5`  | RDP: Don't copy the framebuffer for every repaint on scaled displays |
+| `c58ced3f`  | RDP: Repaint all of an updated area when scaled                      |
+| `6592206c`  | VNC: Show the remote cursor                                          |
+| `84ecb9a7`  | Fix the remote mouse position with fractional scaling                |
+| `5bb16f27`  | Release all held keys when disconnecting                             |
+| `5b3c010e`  | RDP: Fix the black top line of pasted images                         |
+| `1f0daece`  | VNC: Forget a wrong saved password                                   |
+| `8888cd3a`  | RDP: Fix black pasted images that don't state their size             |
+| `ea98845e`  | RDP: Fix shifted pasted images with a short color table              |
 
-`6592206c` was brought over before the commits that precede it, which are not reviewed yet.
-It is adapted, as KRDC had just split its views from its connections.
+Some of them are adapted, as KRDC split its views from its connections in `1c02de79`. That
+change is left for the update to KRDC 27.04.
+
+- `859f617e` also refuses a gateway or a proxy without an address. KRDC then connects
+  directly, as its settings do not accept a missing address (`da78c177`, `ab40a371`).
+- `1f0daece` comes without KRDC's tests of the keychain, which need a D-Bus server.
+
+`05d1c6bb` (RDP: Fix a race between resizing and painting) is not needed: Remora already has
+[its own fix](#rdp-crash-when-the-size-changes).
 
 `e894c450` (RDP: Move the error messages out of RdpView) is left for the update to KRDC
 27.04. It changes nothing for users and conflicts with the changes made for Remora.
@@ -150,6 +171,8 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `vnc/vncclientcertificate`.
 - Without encryption, Remora asks before it sends a user name and a password that others
   on the network could read.
+- The session also handles the data that GnuTLS has already read, before it waits for the
+  server.
 - Files changed: the top-level `CMakeLists.txt`, those of `vnc/` and `autotests/`, and in
   `vnc/`: `vncclientthread`, `vnchostsettings` and `vncview`.
 - The tests are Remora's own: `vncencryptiontest.cpp`, `fakevencryptserver` and
@@ -266,7 +289,7 @@ are.
 1. In a KRDC clone, list the new commits:
 
    ```sh
-   git log 77ec682f..origin/master -- core rdp vnc autotests cmake
+   git log ea98845e..origin/master -- core rdp vnc autotests cmake
    ```
 
 2. Export the chosen fix, limited to the imported code:
