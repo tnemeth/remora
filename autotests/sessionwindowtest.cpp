@@ -426,7 +426,17 @@ private Q_SLOTS:
         QVERIFY(bar->isVisible());
         QVERIFY(!button->isVisible());
         const QSize folded = bar->size();
-        QVERIFY2(folded.height() <= 4, qPrintable(QString::number(folded.height())));
+        QVERIFY2(folded.height() <= 6, qPrintable(QString::number(folded.height())));
+        QCOMPARE(folded.width(), bar->parentWidget()->width() / 4);
+
+        // The line is translucent: neither its own color, nor the one of what it covers
+        const QImage image = bar->parentWidget()->grab().toImage();
+        const QColor line = image.pixelColor(bar->geometry().center());
+        QVERIFY(line != bar->palette().color(QPalette::Highlight));
+        QVERIFY(line != image.pixelColor(bar->geometry().center() + QPoint(0, bar->height())));
+        // Its bottom corners are round
+        const QPoint corner = bar->geometry().bottomLeft();
+        QCOMPARE(image.pixelColor(corner), image.pixelColor(corner + QPoint(0, 1)));
 
         const auto hover = [bar] {
             QEnterEvent enter(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1));
@@ -450,6 +460,7 @@ private Q_SLOTS:
 
         window.resize(700, 500);
         QTRY_COMPARE(bar->x(), (bar->parentWidget()->width() - bar->width()) / 2);
+        QCOMPARE(bar->width(), bar->parentWidget()->width() / 4);
 
         hover();
         QTRY_VERIFY(button->isVisible());
@@ -625,6 +636,7 @@ private Q_SLOTS:
             QTRY_COMPARE(bar->parentWidget()->width(), width);
             QEvent leave(QEvent::Leave);
             QApplication::sendEvent(bar, &leave);
+            QCOMPARE(bar->width(), width == 300 ? 120 : width / 4); // 120 is the minimum of the line
             QEnterEvent enter(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1));
             QApplication::sendEvent(bar, &enter);
             QTRY_VERIFY(button->isVisible());

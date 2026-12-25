@@ -5,19 +5,19 @@
 
 #pragma once
 
-#include <QFrame>
 #include <QList>
 #include <QTimer>
+#include <QWidget>
 
 class QAction;
 class QLabel;
 
 /**
- * A bar over the top of a remote desktop. Only a thin line is visible: it unfolds when the mouse
- * stays over it, and folds again when the mouse leaves. In full screen, it also shows the title
- * of the window, and can be pinned to stay unfolded.
+ * A bar over the top of a remote desktop. Only a thin translucent line is visible: it unfolds
+ * when the mouse stays over it, and folds again when the mouse leaves. In full screen, it also
+ * shows the title of the window, and can be pinned to stay unfolded.
  */
-class SessionBar : public QFrame
+class SessionBar : public QWidget
 {
     Q_OBJECT
 
@@ -35,6 +35,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     void enterEvent(QEnterEvent *event) override;
     void leaveEvent(QEvent *event) override;
+    void paintEvent(QPaintEvent *event) override;
 
 private:
     void addButton(QAction *action);

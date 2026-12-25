@@ -11,15 +11,20 @@
 #include <QEnterEvent>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPainter>
 #include <QToolButton>
 
 #include <chrono>
 
 using namespace std::chrono_literals;
 
-static constexpr QSize LineSize(80, 3);
-// Easier to reach without looking for it
-static constexpr QSize FullScreenLineSize(200, 3);
+// The line takes a quarter of the area, to be easy to reach
+static constexpr int MinimumLineWidth = 120;
+static constexpr int LineHeight = 5;
+static constexpr int CornerRadius = 5;
+static constexpr int Padding = 4; ///< Around the buttons
+// Shows the remote desktop through the line, which must still stand out from it
+static constexpr float LineOpacity = 0.6f;
 static constexpr int MaximumTitleWidth = 300;
 // Not when the mouse only crosses the line, for example to reach the title bar
 static constexpr auto UnfoldDelay = 150ms;
@@ -27,10 +32,9 @@ static constexpr auto FoldDelay = 800ms;
 static constexpr auto FirstFoldDelay = 3s;
 
 SessionBar::SessionBar(QWidget *area, const QList<QAction *> &actions)
-    : QFrame(area)
+    : QWidget(area)
     , m_buttons(new QWidget(this))
 {
-    setAutoFillBackground(true);
     setCursor(Qt::ArrowCursor); // The remote desktop can hide the pointer
 
     auto *buttonsLayout = new QHBoxLayout(m_buttons);
@@ -105,12 +109,12 @@ bool SessionBar::eventFilter(QObject *watched, QEvent *event)
     if (watched == parentWidget() && event->type() == QEvent::Resize) {
         arrange();
     }
-    return QFrame::eventFilter(watched, event);
+    return QWidget::eventFilter(watched, event);
 }
 
 void SessionBar::enterEvent(QEnterEvent *event)
 {
-    QFrame::enterEvent(event);
+    QWidget::enterEvent(event);
     m_foldTimer.stop();
     if (!isUnfolded()) {
         m_unfoldTimer.start();
@@ -119,7 +123,7 @@ void SessionBar::enterEvent(QEnterEvent *event)
 
 void SessionBar::leaveEvent(QEvent *event)
 {
-    QFrame::leaveEvent(event);
+    QWidget::leaveEvent(event);
     m_unfoldTimer.stop();
     if (!isUnfolded()) {
         return;
@@ -129,6 +133,24 @@ void SessionBar::leaveEvent(QEvent *event)
     } else {
         setUnfolded(false);
     }
+}
+
+void SessionBar::paintEvent(QPaintEvent *)
+{
+    const bool unfolded = isUnfolded();
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    QColor color = palette().color(unfolded ? QPalette::Window : QPalette::Highlight);
+    if (unfolded) {
+        painter.setPen(palette().color(QPalette::Mid));
+    } else {
+        color.setAlphaF(LineOpacity);
+        painter.setPen(Qt::NoPen);
+    }
+    painter.setBrush(color);
+    // Only the bottom corners are round: the top ones are out of the widget
+    const qreal margin = unfolded ? 0.5 : 0; // Half of the outline
+    painter.drawRoundedRect(QRectF(rect()).adjusted(margin, -2 * CornerRadius, -margin, -margin), CornerRadius, CornerRadius);
 }
 
 bool SessionBar::isUnfolded() const
@@ -147,23 +169,20 @@ void SessionBar::setUnfolded(bool unfolded)
 {
     m_unfoldTimer.stop();
     m_foldTimer.stop();
-    setFrameStyle(unfolded ? QFrame::StyledPanel : QFrame::NoFrame);
-    // The line must stand out from the remote desktop
-    setBackgroundRole(unfolded ? QPalette::Window : QPalette::Highlight);
     m_buttons->setVisible(unfolded);
     arrange();
+    update();
 }
 
 void SessionBar::arrange()
 {
-    const QSize line = m_fullScreen ? FullScreenLineSize : LineSize;
+    const QSize line(qMax(MinimumLineWidth, parentWidget()->width() / 4), LineHeight);
     if (isUnfolded()) {
-        const int frame = frameWidth();
         m_title->setText(m_title->fontMetrics().elidedText(window()->windowTitle(), Qt::ElideRight, MaximumTitleWidth));
         sizeButtons();
-        m_buttons->move(frame, frame);
         // Never narrower than the line, or the mouse could be out of the bar at once
-        resize((m_buttons->size() + QSize(2 * frame, 2 * frame)).expandedTo(line));
+        resize((m_buttons->size() + QSize(2 * Padding, 2 * Padding)).expandedTo(line));
+        m_buttons->move((width() - m_buttons->width()) / 2, Padding);
     } else {
         resize(line);
     }
@@ -179,7 +198,7 @@ void SessionBar::sizeButtons()
         }
         m_buttons->layout()->activate();
         m_buttons->adjustSize();
-        if (m_buttons->width() + 2 * frameWidth() <= parentWidget()->width()) {
+        if (m_buttons->width() + 2 * Padding <= parentWidget()->width()) {
             return;
         }
     }
