@@ -29,7 +29,7 @@ public:
      */
     SessionBar(QWidget *area, const QList<QAction *> &actions);
 
-    /** Entering full screen unfolds the bar for a moment, to show how to leave it. */
+    /** The bar starts folded, unless it was pinned in the last full screen. */
     void setFullScreen(bool fullScreen);
 
 protected:

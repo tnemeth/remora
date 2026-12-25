@@ -548,7 +548,9 @@ private Q_SLOTS:
         QVERIFY(window->isFullScreen());
         QVERIFY(!window->statusBar()->isVisible());
         QVERIFY(!warning->isVisible());
-        QVERIFY(button("pin")->isVisible()); // Unfolded for a moment
+        QVERIFY(!button("pin")->isVisible()); // Folded, until the mouse comes
+        QApplication::sendEvent(bar, &enter);
+        QTRY_VERIFY(button("pin")->isVisible());
         QVERIFY(button("minimize")->isVisible());
         QCOMPARE(bar->findChild<QLabel *>(QStringLiteral("title"))->text(), window->windowTitle());
         window->setStatusBarShown(true);
@@ -576,6 +578,7 @@ private Q_SLOTS:
         QVERIFY(!button("fullScreen")->isVisible()); // The pin is only for full screen
         QTest::keyClick(window->view(), Qt::Key_Enter, Qt::ControlModifier | Qt::AltModifier | Qt::KeypadModifier);
         QTRY_VERIFY(window->isFullScreen());
+        QVERIFY(button("pin")->isVisible()); // Still pinned
 
         Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         QTRY_VERIFY(!window->view());

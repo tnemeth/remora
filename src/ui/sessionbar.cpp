@@ -29,7 +29,6 @@ static constexpr int MaximumTitleWidth = 300;
 // Not when the mouse only crosses the line, for example to reach the title bar
 static constexpr auto UnfoldDelay = 150ms;
 static constexpr auto FoldDelay = 800ms;
-static constexpr auto FirstFoldDelay = 3s;
 
 SessionBar::SessionBar(QWidget *area, const QList<QAction *> &actions)
     : QWidget(area)
@@ -61,11 +60,8 @@ SessionBar::SessionBar(QWidget *area, const QList<QAction *> &actions)
         setUnfolded(true);
     });
     m_foldTimer.setSingleShot(true);
-    connect(&m_foldTimer, &QTimer::timeout, this, [this] {
-        if (!underMouse()) { // Otherwise, it folds after the mouse leaves
-            fold();
-        }
-    });
+    m_foldTimer.setInterval(FoldDelay);
+    connect(&m_foldTimer, &QTimer::timeout, this, &SessionBar::fold);
 
     area->installEventFilter(this);
     setUnfolded(false);
@@ -83,12 +79,7 @@ void SessionBar::addButton(QAction *action)
         button->setVisible(action->isVisible());
     });
     if (!action->isCheckable()) { // Otherwise, the new state must stay visible
-        connect(button, &QToolButton::clicked, this, [this] {
-            // The timer is active if the button has just entered full screen
-            if (!m_foldTimer.isActive()) {
-                fold();
-            }
-        });
+        connect(button, &QToolButton::clicked, this, &SessionBar::fold);
     }
     m_buttons->layout()->addWidget(button);
 }
@@ -99,10 +90,7 @@ void SessionBar::setFullScreen(bool fullScreen)
     m_pin->setVisible(fullScreen);
     m_title->setVisible(fullScreen);
     limitArea();
-    setUnfolded(fullScreen);
-    if (fullScreen) {
-        m_foldTimer.start(FirstFoldDelay);
-    }
+    setUnfolded(fullScreen && m_pin->isChecked());
 }
 
 bool SessionBar::eventFilter(QObject *watched, QEvent *event)
@@ -130,7 +118,7 @@ void SessionBar::leaveEvent(QEvent *event)
         return;
     }
     if (m_fullScreen) {
-        m_foldTimer.start(FoldDelay);
+        m_foldTimer.start();
     } else {
         setUnfolded(false);
     }
