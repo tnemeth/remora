@@ -643,6 +643,13 @@ private Q_SLOTS:
             QCOMPARE(button->toolButtonStyle(), width == 300 ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon);
             QVERIFY(bar->width() <= width);
         }
+
+        // The window cannot become too narrow for the buttons
+        window.resize(50, 400);
+        QTRY_VERIFY(bar->parentWidget()->width() < 300);
+        QVERIFY(button->isVisible());
+        QVERIFY(bar->x() >= 0);
+        QVERIFY(bar->width() <= bar->parentWidget()->width());
     }
 
     void keepsTheManagerHidden()

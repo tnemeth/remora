@@ -98,6 +98,7 @@ void SessionBar::setFullScreen(bool fullScreen)
     m_fullScreen = fullScreen;
     m_pin->setVisible(fullScreen);
     m_title->setVisible(fullScreen);
+    limitArea();
     setUnfolded(fullScreen);
     if (fullScreen) {
         m_foldTimer.start(FirstFoldDelay);
@@ -133,6 +134,13 @@ void SessionBar::leaveEvent(QEvent *event)
     } else {
         setUnfolded(false);
     }
+}
+
+void SessionBar::showEvent(QShowEvent *event)
+{
+    QWidget::showEvent(event);
+    limitArea(); // The sizes of the buttons are only final now
+    arrange();
 }
 
 void SessionBar::paintEvent(QPaintEvent *)
@@ -187,6 +195,18 @@ void SessionBar::arrange()
         resize(line);
     }
     move((parentWidget()->width() - width()) / 2, 0);
+}
+
+void SessionBar::limitArea()
+{
+    if (m_fullScreen) {
+        return; // The screen sets the size
+    }
+    const auto buttons = m_buttons->findChildren<QToolButton *>();
+    for (QToolButton *button : buttons) {
+        button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    }
+    parentWidget()->setMinimumWidth(m_buttons->layout()->sizeHint().width() + 2 * Padding);
 }
 
 void SessionBar::sizeButtons()

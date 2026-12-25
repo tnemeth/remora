@@ -23,8 +23,9 @@ class SessionBar : public QWidget
 
 public:
     /**
-     * Stays at the top of @p area, above its other children. Each of the @p actions has a button
-     * with the same object name, shown while the action is visible.
+     * Stays at the top of @p area, above its other children, and keeps it wide enough for all the
+     * buttons. Each of the @p actions has a button with the same object name, shown while the
+     * action is visible.
      */
     SessionBar(QWidget *area, const QList<QAction *> &actions);
 
@@ -35,6 +36,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     void enterEvent(QEnterEvent *event) override;
     void leaveEvent(QEvent *event) override;
+    void showEvent(QShowEvent *event) override;
     void paintEvent(QPaintEvent *event) override;
 
 private:
@@ -45,6 +47,8 @@ private:
     void fold();
     /** Follows the content of the bar and the size of the area. */
     void arrange();
+    /** Leaves room for all the buttons, without their texts. */
+    void limitArea();
     /** Without the texts if they do not fit in the area. */
     void sizeButtons();
 
