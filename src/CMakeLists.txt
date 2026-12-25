@@ -56,6 +56,8 @@ add_library(remora_ui STATIC
     ui/sessionbar.h
     ui/sessionwindow.cpp
     ui/sessionwindow.h
+    ui/sharedfolderdialog.cpp
+    ui/sharedfolderdialog.h
     ui/sharesform.cpp
     ui/sharesform.h
     # Also part of the plugins, which the window cannot link to

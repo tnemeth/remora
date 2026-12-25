@@ -26,6 +26,7 @@ class QScrollArea;
 class QToolButton;
 class RemoteViewFactory;
 class SessionBar;
+class SharedFolderDialog;
 
 /**
  * Shows one remote session. Closing it asks for confirmation while connected, then ends the
@@ -90,6 +91,9 @@ private:
     void sendCtrlAltDel();
     /** Takes a screenshot now, then asks where to save it. */
     void saveScreenshot();
+    /** Lets the user choose, change or stop the shared folder of this session. */
+    void chooseSharedFolder();
+    void shareFolder(const QString &folder, bool remember);
     void showResolution(const QSize &resolution);
     void confirmClosing();
     void updateStatus(RemoteView::RemoteStatus status);
@@ -111,6 +115,7 @@ private:
     QUrl m_url;
     bool m_urlReplaced = false; ///< By setNextUrl(), since the session started
     QPointer<KMessageDialog> m_closeQuestion;
+    QPointer<SharedFolderDialog> m_folderDialog;
     KMessageWidget *m_securityWarning = nullptr;
     QScrollArea *m_area = nullptr;
     RemoteView *m_view = nullptr;

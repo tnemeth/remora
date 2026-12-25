@@ -13,6 +13,7 @@
 #include "ui/restoredialog.h"
 #include "ui/sessionbar.h"
 #include "ui/sessionwindow.h"
+#include "ui/sharedfolderdialog.h"
 
 #include <KAboutData>
 #include <KActionCollection>
@@ -25,6 +26,8 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
 #include <QDir>
 #include <QEnterEvent>
 #include <QFile>
@@ -322,6 +325,66 @@ private Q_SLOTS:
         group.writeEntry("scaleToSize", false);
         const SessionWindow window(result.plugin, QUrl(QStringLiteral("rdp://127.0.0.1")), group);
         QVERIFY(!window.view()->scaling());
+    }
+
+    void choosesTheSharedFolder()
+    {
+        const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
+        QVERIFY2(result, qPrintable(result.errorText));
+        KConfigGroup group = m_config.group(QStringLiteral("folder"));
+        SessionWindow window(result.plugin, QUrl(QStringLiteral("rdp://127.0.0.1")), group); // Never connects
+        window.setAttribute(Qt::WA_DeleteOnClose, false);
+        auto *action = window.findChild<QAction *>(QStringLiteral("sharedFolder"));
+        QVERIFY(action);
+        QVERIFY(action->isVisible());
+        QVERIFY(!action->isEnabled());
+        action->setEnabled(true); // As when connected
+
+        const auto choose = [&window, action](const QString &folder, bool remember) {
+            action->trigger();
+            const QPointer<SharedFolderDialog> dialog = window.findChild<SharedFolderDialog *>();
+            QVERIFY(dialog);
+            dialog->findChild<QComboBox *>(QStringLiteral("sharedFolder"))->setProperty("folder", folder);
+            dialog->findChild<QCheckBox *>(QStringLiteral("rememberFolder"))->setChecked(remember);
+            dialog->accept();
+            QCOMPARE(window.view()->sharedFolder(), folder);
+            QTRY_VERIFY(!dialog);
+        };
+        const QTemporaryDir dir;
+        choose(dir.path(), false);
+        QVERIFY(!group.hasKey("shareMedia"));
+        choose(dir.path(), true);
+        QCOMPARE(group.readEntry("shareMedia"), dir.path());
+        choose(QString(), false);
+        QCOMPARE(group.readEntry("shareMedia"), dir.path());
+
+        // The box tells whether the folder shown is the remembered one, until the user clicks on it
+        choose(dir.path(), true);
+        action->trigger();
+        const QPointer<SharedFolderDialog> dialog = window.findChild<SharedFolderDialog *>();
+        QVERIFY(dialog);
+        auto *field = dialog->findChild<QComboBox *>(QStringLiteral("sharedFolder"));
+        auto *box = dialog->findChild<QCheckBox *>(QStringLiteral("rememberFolder"));
+        QVERIFY(box->isChecked());
+        field->setProperty("folder", QString());
+        QVERIFY(!box->isChecked());
+        field->setProperty("folder", dir.path());
+        QVERIFY(box->isChecked());
+        box->click();
+        field->setProperty("folder", QString());
+        field->setProperty("folder", dir.path());
+        QVERIFY(!box->isChecked());
+        dialog->accept();
+        QTRY_VERIFY(!dialog);
+        QCOMPARE(window.view()->sharedFolder(), dir.path()); // Forgotten, but still shared
+        QVERIFY(!group.hasKey("shareMedia"));
+
+        choose(dir.path(), true);
+        choose(QString(), true);
+        QVERIFY(!group.hasKey("shareMedia"));
+
+        const SessionWindow vnc(m_factory, QUrl(QStringLiteral("vnc://127.0.0.1")), m_config.group(QStringLiteral("host"))); // Never connects
+        QVERIFY(!vnc.findChild<QAction *>(QStringLiteral("sharedFolder"))->isVisible());
     }
 
     void followsTheScalingOfVnc()

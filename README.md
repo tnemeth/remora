@@ -147,11 +147,20 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
   server;
 - **Ctrl+Alt+Del** sends these keys to the remote desktop;
 - **Screenshot** saves the remote desktop to a PNG file, at its actual size;
+- **Shared Folder** chooses the folder of your computer that the remote desktop can use,
+  with RDP only;
 - **Disconnect** ends the session.
 
 **Ctrl+Alt+Enter** enters and leaves the full screen, even while the keyboard is captured. In
 full screen, the bar also shows the name of the server and can minimize the window. **Pin**
 keeps it visible.
+
+The remote desktop can read and change the files of the shared folder. Choose
+**Not shared** to stop sharing it. Close the files that the remote desktop has open first.
+
+The choice only lasts for the session, unless you check **Remember for this server**. The
+box is already checked when the next sessions will share the same folder. Uncheck it to
+forget this folder.
 
 The status bar shows the protocol, the server and the resolution. "Keyboard captured" means
 that all the keys go to the remote desktop. To use the shortcuts of your computer again,

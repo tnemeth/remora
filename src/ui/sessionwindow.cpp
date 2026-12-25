@@ -9,6 +9,7 @@
 #include "model/machine.h"
 #include "remoteviewfactory.h"
 #include "sessionbar.h"
+#include "sharedfolderdialog.h"
 
 #include <KLocalizedString>
 #include <KMessageDialog>
@@ -161,6 +162,13 @@ void SessionWindow::createBar()
                                        i18nc("@info:tooltip", "Save an image of the remote desktop to a file"));
     connect(screenshot, &QAction::triggered, this, &SessionWindow::saveScreenshot);
 
+    QAction *folder = createAction("sharedFolder",
+                                   "folder-network",
+                                   i18nc("@action:button", "Shared Folder"),
+                                   i18nc("@info:tooltip", "Choose the folder of this computer that the remote desktop can use"));
+    folder->setVisible(m_view->supportsFolderSharing());
+    connect(folder, &QAction::triggered, this, &SessionWindow::chooseSharedFolder);
+
     m_minimizeAction =
         createAction("minimize", "window-minimize", i18nc("@action:button", "Minimize"), i18nc("@info:tooltip", "Minimize this window"));
     connect(m_minimizeAction, &QAction::triggered, this, &QWidget::showMinimized);
@@ -169,7 +177,7 @@ void SessionWindow::createBar()
         createAction("disconnect", "network-disconnect", i18nc("@action:button", "Disconnect"), i18nc("@info:tooltip", "End the session and close this window"));
     connect(end, &QAction::triggered, this, &SessionWindow::endSession);
 
-    m_connectedActions = {m_fullScreenAction, fit, screenshot};
+    m_connectedActions = {m_fullScreenAction, fit, screenshot, folder};
     ctrlAltDel->setEnabled(false);
     if (!m_view->viewOnly()) {
         m_connectedActions.append(ctrlAltDel);
@@ -177,7 +185,7 @@ void SessionWindow::createBar()
     for (QAction *action : std::as_const(m_connectedActions)) {
         action->setEnabled(false);
     }
-    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, ctrlAltDel, screenshot, m_minimizeAction, end});
+    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, ctrlAltDel, screenshot, folder, m_minimizeAction, end});
     updateFullScreen();
 }
 
@@ -319,6 +327,44 @@ void SessionWindow::saveScreenshot()
         error->open();
     });
     dialog->open();
+}
+
+void SessionWindow::chooseSharedFolder()
+{
+    if (m_folderDialog) {
+        return;
+    }
+    const QString remembered = m_view->hostSettings()->configGroup().readEntry("shareMedia", QString());
+    auto *dialog = new SharedFolderDialog(m_view->sharedFolder(), remembered, this);
+    m_folderDialog = dialog;
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &QDialog::accepted, this, [this, dialog] {
+        shareFolder(dialog->folder(), dialog->isRemembered());
+    });
+    dialog->open();
+}
+
+void SessionWindow::shareFolder(const QString &folder, bool remember)
+{
+    if (!m_view) {
+        return;
+    }
+    if (folder != m_view->sharedFolder()) {
+        m_view->setSharedFolder(folder);
+        statusBar()->showMessage(folder.isEmpty() ? i18nc("@info:status", "No folder is shared any more.") : i18nc("@info:status", "Shared folder changed."),
+                                 5000);
+    }
+    KConfigGroup group = m_view->hostSettings()->configGroup();
+    // Unchecking the box of the remembered folder forgets it. Another folder leaves it as it is.
+    const bool forget = !remember && folder == group.readEntry("shareMedia", QString());
+    if (remember || forget) {
+        if (folder.isEmpty() || forget) {
+            group.deleteEntry("shareMedia"); // As the settings of the server do
+        } else {
+            group.writeEntry("shareMedia", folder);
+        }
+        group.sync();
+    }
 }
 
 void SessionWindow::showResolution(const QSize &resolution)
@@ -669,6 +715,9 @@ void SessionWindow::releaseView()
     }
     if (m_closeQuestion) {
         m_closeQuestion->reject(); // The session ended before the answer
+    }
+    if (m_folderDialog) {
+        m_folderDialog->reject();
     }
     if (!view->isQuitting()) {
         view->startQuitting();
