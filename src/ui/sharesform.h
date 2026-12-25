@@ -13,6 +13,8 @@ class KConfigGroup;
 class QCheckBox;
 class QComboBox;
 class QFormLayout;
+class QLineEdit;
+class QSpinBox;
 class SharedFolderField;
 
 /** What this computer shares with the remote desktop. The fields depend on the protocol. */
@@ -24,6 +26,8 @@ public:
     explicit SharesForm(QWidget *parent = nullptr);
 
     void setProtocol(const QString &protocol);
+    /** An SSH tunnel has its own account, which then also gives access to the files. */
+    void setTunnelUsed(bool used);
 
     /** Reads the settings of the engine. */
     void load(const KConfigGroup &group);
@@ -42,4 +46,7 @@ private:
     QCheckBox *m_blockPasswords = nullptr; // VNC only
     SharedFolderField *m_folder = nullptr; // RDP only
     QComboBox *m_sound = nullptr; // RDP only
+    QLineEdit *m_filesAccount = nullptr; // VNC only
+    QSpinBox *m_filesPort = nullptr; // VNC only
+    bool m_tunnelUsed = false;
 };

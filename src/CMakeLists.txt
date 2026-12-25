@@ -20,6 +20,8 @@ add_library(remora_ui STATIC
     ui/advancedform.h
     ui/displayform.cpp
     ui/displayform.h
+    ui/filesaccountdialog.cpp
+    ui/filesaccountdialog.h
     ui/forgetdialog.cpp
     ui/forgetdialog.h
     ui/formsummary.cpp
@@ -46,6 +48,8 @@ add_library(remora_ui STATIC
     ui/quickconnectdialog.h
     ui/rememberedcertificates.cpp
     ui/rememberedcertificates.h
+    ui/remotefiles.cpp
+    ui/remotefiles.h
     ui/restoredialog.cpp
     ui/restoredialog.h
     ui/securityform.cpp
@@ -87,7 +91,9 @@ target_link_libraries(remora_ui PUBLIC
     KF6::XmlGui
     krdccore
     remora_model
-    PRIVATE OpenSSL::Crypto
+    PRIVATE
+        KF6::KIOGui
+        OpenSSL::Crypto
 )
 # KDE Frameworks 6 still looks for this prefix
 qt_add_resources(remora_ui "remora_ui_resources"

@@ -5,8 +5,10 @@
 
 #include "sessionwindow.h"
 
+#include "filesaccountdialog.h"
 #include "hostsettings.h"
 #include "model/machine.h"
+#include "remotefiles.h"
 #include "remoteviewfactory.h"
 #include "sessionbar.h"
 #include "sharedfolderdialog.h"
@@ -15,6 +17,7 @@
 #include <KMessageDialog>
 #include <KMessageWidget>
 #include <KStandardGuiItem>
+#include <KUser>
 
 #include <QAction>
 #include <QApplication>
@@ -169,6 +172,13 @@ void SessionWindow::createBar()
     folder->setVisible(m_view->supportsFolderSharing());
     connect(folder, &QAction::triggered, this, &SessionWindow::chooseSharedFolder);
 
+    QAction *files = createAction("files",
+                                  "folder-remote",
+                                  i18nc("@action:button", "Files"),
+                                  i18nc("@info:tooltip", "Open the files of the server in your file manager, with SSH"));
+    files->setVisible(m_url.scheme() == QLatin1String("vnc")); // RDP has the shared folder
+    connect(files, &QAction::triggered, this, &SessionWindow::openFiles);
+
     m_statusBarAction = createAction("showStatusBar",
                                      "kt-show-statusbar",
                                      i18nc("@action:button", "Status Bar"),
@@ -189,7 +199,7 @@ void SessionWindow::createBar()
         createAction("disconnect", "network-disconnect", i18nc("@action:button", "Disconnect"), i18nc("@info:tooltip", "End the session and close this window"));
     connect(end, &QAction::triggered, this, &SessionWindow::endSession);
 
-    m_connectedActions = {m_fullScreenAction, fit, screenshot, folder};
+    m_connectedActions = {m_fullScreenAction, fit, screenshot, folder, files};
     ctrlAltDel->setEnabled(false);
     if (!m_view->viewOnly()) {
         m_connectedActions.append(ctrlAltDel);
@@ -197,7 +207,7 @@ void SessionWindow::createBar()
     for (QAction *action : std::as_const(m_connectedActions)) {
         action->setEnabled(false);
     }
-    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, ctrlAltDel, screenshot, folder, m_statusBarAction, m_minimizeAction, end});
+    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, ctrlAltDel, screenshot, folder, files, m_statusBarAction, m_minimizeAction, end});
     updateFullScreen();
 }
 
@@ -377,6 +387,28 @@ void SessionWindow::shareFolder(const QString &folder, bool remember)
         }
         group.sync();
     }
+}
+
+void SessionWindow::openFiles()
+{
+    if (m_filesDialog) {
+        return;
+    }
+    const QUrl desktop = m_view->url();
+    KConfigGroup settings = m_view->hostSettings()->configGroup();
+    if (!RemoteFiles::needsAccount(settings)) {
+        Q_EMIT filesRequested(RemoteFiles::address(desktop, settings));
+        return;
+    }
+    const QString account = desktop.userName().isEmpty() ? KUser().loginName() : desktop.userName();
+    auto *dialog = new FilesAccountDialog(desktop.host(), account, this);
+    m_filesDialog = dialog;
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &QDialog::accepted, this, [this, dialog, desktop, settings]() mutable {
+        RemoteFiles::saveAccount(settings, dialog->account(), dialog->port());
+        Q_EMIT filesRequested(RemoteFiles::address(desktop, settings));
+    });
+    dialog->open();
 }
 
 void SessionWindow::showResolution(const QSize &resolution)
@@ -739,6 +771,9 @@ void SessionWindow::releaseView()
     }
     if (m_folderDialog) {
         m_folderDialog->reject();
+    }
+    if (m_filesDialog) {
+        m_filesDialog->reject();
     }
     if (!view->isQuitting()) {
         view->startQuitting();

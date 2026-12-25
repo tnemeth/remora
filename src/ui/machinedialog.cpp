@@ -49,6 +49,7 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     KPageWidgetItem *advanced = addPage(m_advanced, i18nc("@title:tab", "Advanced"));
     advanced->setIcon(QIcon::fromTheme(QStringLiteral("configure")));
     connect(m_display, &DisplayForm::customQualityChanged, m_advanced, &AdvancedForm::setCustomQuality);
+    connect(m_advanced, &AdvancedForm::tunnelChanged, m_shares, &SharesForm::setTunnelUsed);
     m_security = new SecurityForm(this);
     KPageWidgetItem *security = addPage(m_security, i18nc("@title:tab", "Security"));
     security->setIcon(QIcon::fromTheme(QStringLiteral("security-high")));

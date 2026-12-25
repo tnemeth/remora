@@ -18,6 +18,7 @@
 #include "questions.h"
 #include "remoteview.h"
 
+class FilesAccountDialog;
 class KMessageDialog;
 class KMessageWidget;
 class QAction;
@@ -72,6 +73,8 @@ Q_SIGNALS:
     void questionStopped();
     /** The user has shown or hidden the status bar from this window. The choice is for all the sessions. */
     void statusBarToggled(bool shown);
+    /** The user wants to see the files of the server, which are at this address. */
+    void filesRequested(const QUrl &address);
 
 protected:
     void changeEvent(QEvent *event) override;
@@ -96,6 +99,8 @@ private:
     /** Lets the user choose, change or stop the shared folder of this session. */
     void chooseSharedFolder();
     void shareFolder(const QString &folder, bool remember);
+    /** Asks for the SSH account first, if it is not known. */
+    void openFiles();
     void showResolution(const QSize &resolution);
     void confirmClosing();
     void updateStatus(RemoteView::RemoteStatus status);
@@ -118,6 +123,7 @@ private:
     bool m_urlReplaced = false; ///< By setNextUrl(), since the session started
     QPointer<KMessageDialog> m_closeQuestion;
     QPointer<SharedFolderDialog> m_folderDialog;
+    QPointer<FilesAccountDialog> m_filesDialog;
     KMessageWidget *m_securityWarning = nullptr;
     QScrollArea *m_area = nullptr;
     RemoteView *m_view = nullptr;

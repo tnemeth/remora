@@ -5,6 +5,7 @@
 
 #include "sharesform.h"
 
+#include "remotefiles.h"
 #include "sharedfolderfield.h"
 
 #include <KConfigGroup>
@@ -13,6 +14,8 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
+#include <QLineEdit>
+#include <QSpinBox>
 
 #include <algorithm>
 
@@ -55,6 +58,19 @@ SharesForm::SharesForm(QWidget *parent)
     m_sound->addItem(i18nc("@item:inlistbox sound", "None"), NoSound);
     m_sound->setToolTip(i18nc("@info:tooltip", "Where the sound of the remote desktop is played. \"On this computer\" also lets the remote desktop use your microphone."));
 
+    m_filesAccount = new QLineEdit(this);
+    m_filesAccount->setObjectName(QStringLiteral("filesAccount"));
+    m_filesAccount->setPlaceholderText(i18nc("@info:placeholder", "Asked the first time"));
+    m_filesPort = new QSpinBox(this);
+    m_filesPort->setObjectName(QStringLiteral("filesPort"));
+    m_filesPort->setRange(1, 65535);
+    m_filesPort->setValue(RemoteFiles::DefaultPort);
+    for (QWidget *field : {static_cast<QWidget *>(m_filesAccount), static_cast<QWidget *>(m_filesPort)}) {
+        field->setToolTip(i18nc("@info:tooltip",
+                                "The \"Files\" button of a session opens the files of the server with SSH. "
+                                "With an SSH tunnel, it uses the account and the port of the tunnel."));
+    }
+
     m_layout = new QFormLayout(this);
     m_layout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
     m_layout->addRow(i18nc("@label", "Clipboard:"), m_clipboard);
@@ -62,6 +78,8 @@ SharesForm::SharesForm(QWidget *parent)
     m_layout->addRow(QString(), m_blockPasswords);
     m_layout->addRow(i18nc("@label:listbox", "Shared folder:"), m_folder);
     m_layout->addRow(i18nc("@label:listbox", "Sound:"), m_sound);
+    m_layout->addRow(i18nc("@label:textbox", "SSH account for files:"), m_filesAccount);
+    m_layout->addRow(i18nc("@label:spinbox", "SSH port for files:"), m_filesPort);
 
     m_selection->setEnabled(m_clipboard->isChecked());
     connect(m_clipboard, &QCheckBox::toggled, m_selection, &QWidget::setEnabled);
@@ -76,6 +94,15 @@ void SharesForm::setProtocol(const QString &protocol)
     m_layout->setRowVisible(m_blockPasswords, !isRdp());
     m_layout->setRowVisible(m_folder, isRdp());
     m_layout->setRowVisible(m_sound, isRdp());
+    m_layout->setRowVisible(m_filesAccount, !isRdp());
+    m_layout->setRowVisible(m_filesPort, !isRdp());
+}
+
+void SharesForm::setTunnelUsed(bool used)
+{
+    m_tunnelUsed = used;
+    m_filesAccount->setEnabled(!used);
+    m_filesPort->setEnabled(!used);
 }
 
 void SharesForm::load(const KConfigGroup &group)
@@ -85,11 +112,14 @@ void SharesForm::load(const KConfigGroup &group)
     m_blockPasswords->setChecked(group.readEntry("dont_copy_passwords", false));
     m_folder->setFolder(group.readEntry("shareMedia", QString()));
     m_sound->setCurrentIndex(std::max(0, m_sound->findData(group.readEntry("sound", SoundHere))));
+    m_filesAccount->setText(group.readEntry("filesAccount", QString()));
+    m_filesPort->setValue(group.readEntry("filesPort", RemoteFiles::DefaultPort));
+    setTunnelUsed(group.readEntry("use_ssh_tunnel", false));
 }
 
 void SharesForm::save(KConfigGroup &group) const
 {
-    for (const char *key : {"clipboardSharing", "selectionSharing", "dont_copy_passwords", "shareMedia", "sound"}) {
+    for (const char *key : {"clipboardSharing", "selectionSharing", "dont_copy_passwords", "shareMedia", "sound", "filesAccount", "filesPort"}) {
         group.deleteEntry(key);
     }
 
@@ -103,6 +133,13 @@ void SharesForm::save(KConfigGroup &group) const
         // Kept without the clipboard, so that sharing it again does not send passwords
         if (m_blockPasswords->isChecked()) {
             group.writeEntry("dont_copy_passwords", true);
+        }
+        // Kept with a tunnel, to find them again without it
+        if (const QString account = m_filesAccount->text().trimmed(); !account.isEmpty()) {
+            group.writeEntry("filesAccount", account);
+        }
+        if (m_filesPort->value() != RemoteFiles::DefaultPort) {
+            group.writeEntry("filesPort", m_filesPort->value());
         }
         return;
     }
@@ -124,8 +161,14 @@ FormSummary::Lines SharesForm::summary() const
     if (isRdp()) {
         lines.append(line(m_folder, m_folder->currentText()));
         lines.append(line(m_sound, m_sound->currentText()));
-    } else if (m_clipboard->isChecked()) {
+        return lines;
+    }
+    if (m_clipboard->isChecked()) {
         lines.append(line(m_blockPasswords, FormSummary::Level::Detail));
+    }
+    if (!m_tunnelUsed) {
+        lines.append(line(m_filesAccount, FormSummary::text(m_filesAccount, m_filesAccount->placeholderText())));
+        lines.append(line(m_filesPort, m_filesPort->text(), FormSummary::Level::Detail));
     }
     return lines;
 }

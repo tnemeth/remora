@@ -13,6 +13,7 @@
 #include "questions.h"
 #include "quickconnectdialog.h"
 #include "rememberedcertificates.h"
+#include "remotefiles.h"
 #include "remoteviewfactory.h"
 #include "restoredialog.h"
 #include "savedpasswords.h"
@@ -893,6 +894,9 @@ SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup 
     connect(window, &SessionWindow::statusChanged, this, &ManagerWindow::updateSummary);
     connect(window, &SessionWindow::questionStopped, this, &ManagerWindow::updateQuestionsAction);
     connect(window, &SessionWindow::statusBarToggled, m_showSessionStatusBars, &QAction::setChecked);
+    connect(window, &SessionWindow::filesRequested, window, [window](const QUrl &address) {
+        RemoteFiles::open(address, window);
+    });
     connect(window, &SessionWindow::managerRequested, this, [this, id] {
         present(id);
     });

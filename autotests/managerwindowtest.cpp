@@ -254,9 +254,16 @@ private Q_SLOTS:
         QTest::newRow("VNC shares") << vnc << RawSettings{} << shares
                                     << QStringList{QStringLiteral("Share the clipboard: Yes"),
                                                    QStringLiteral("Also share the selected text (middle button): No"),
-                                                   QStringLiteral("Except passwords from password managers: No")};
-        QTest::newRow("VNC without clipboard") << vnc << RawSettings{{"clipboardSharing", "false"}} << shares
-                                               << QStringList{QStringLiteral("Share the clipboard: No")};
+                                                   QStringLiteral("Except passwords from password managers: No"),
+                                                   QStringLiteral("SSH account for files: Asked the first time"),
+                                                   QStringLiteral("SSH port for files: 22")};
+        QTest::newRow("VNC without clipboard") << vnc << RawSettings{{"clipboardSharing", "false"}, {"filesAccount", "bob"}, {"filesPort", "2222"}} << shares
+                                               << QStringList{QStringLiteral("Share the clipboard: No"),
+                                                              QStringLiteral("SSH account for files: bob"),
+                                                              QStringLiteral("SSH port for files: 2222")};
+        // The tunnel has its own account
+        QTest::newRow("VNC shares with a tunnel") << vnc << RawSettings{{"clipboardSharing", "false"}, {"filesAccount", "bob"}, {"use_ssh_tunnel", "true"}} << shares
+                                                  << QStringList{QStringLiteral("Share the clipboard: No")};
         // The server of a gateway that is not used has no effect
         QTest::newRow("RDP advanced") << rdp << RawSettings{{"gatewayServer", "gateway"}} << advanced
                                       << QStringList{QStringLiteral("Connect to the console (administration) session: No"),
@@ -1487,7 +1494,9 @@ private Q_SLOTS:
         auto *blockPasswords = form.findChild<QCheckBox *>(QStringLiteral("blockPasswords"));
         auto *folder = form.findChild<QComboBox *>(QStringLiteral("sharedFolder"));
         auto *sound = form.findChild<QComboBox *>(QStringLiteral("sound"));
-        QVERIFY(clipboard && selection && blockPasswords && folder && sound);
+        auto *filesAccount = form.findChild<QLineEdit *>(QStringLiteral("filesAccount"));
+        auto *filesPort = form.findChild<QSpinBox *>(QStringLiteral("filesPort"));
+        QVERIFY(clipboard && selection && blockPasswords && folder && sound && filesAccount && filesPort);
         QVERIFY(folder->findData(QStringLiteral("DynamicDrives")) >= 0); // The removable drives
         for (const bool rdp : {true, false}) {
             form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
@@ -1495,6 +1504,8 @@ private Q_SLOTS:
             QCOMPARE(sound->isVisibleTo(&form), rdp);
             QVERIFY(selection->isVisibleTo(&form));
             QCOMPARE(blockPasswords->isVisibleTo(&form), !rdp);
+            QCOMPARE(filesAccount->isVisibleTo(&form), !rdp);
+            QCOMPARE(filesPort->isVisibleTo(&form), !rdp);
             form.save(group);
             QVERIFY(group.keyList().isEmpty()); // Only defaults
         }
@@ -1505,12 +1516,16 @@ private Q_SLOTS:
         selection->setChecked(true);
         blockPasswords->setChecked(true);
         clipboard->setChecked(false);
+        filesAccount->setText(QStringLiteral("bob"));
+        filesPort->setValue(2222);
         QVERIFY(!selection->isEnabled());
         QVERIFY(!blockPasswords->isEnabled());
         const QMap<QString, QString> expectedVnc{
             {QStringLiteral("clipboardSharing"), QStringLiteral("false")},
             {QStringLiteral("selectionSharing"), QStringLiteral("true")},
             {QStringLiteral("dont_copy_passwords"), QStringLiteral("true")},
+            {QStringLiteral("filesAccount"), QStringLiteral("bob")},
+            {QStringLiteral("filesPort"), QStringLiteral("2222")},
         };
         const QMap<QString, QString> expectedRdp{
             {QStringLiteral("clipboardSharing"), QStringLiteral("false")},
@@ -1532,6 +1547,34 @@ private Q_SLOTS:
             loaded.save(copy);
             QCOMPARE(copy.entryMap(), expected);
         }
+    }
+
+    void tunnelReplacesTheAccountOfTheFiles()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        group.writeEntry("filesAccount", "bob");
+        group.writeEntry("use_ssh_tunnel", true);
+        const QMap<QString, QString> expected = group.entryMap();
+
+        Machine machine = example(QStringLiteral("Server"));
+        machine.protocol = QStringLiteral("vnc");
+        MachineDialog dialog(machine, QStringList{});
+        const auto *account = dialog.findChild<QLineEdit *>(QStringLiteral("filesAccount"));
+        const auto *port = dialog.findChild<QSpinBox *>(QStringLiteral("filesPort"));
+        auto *tunnel = dialog.findChild<QGroupBox *>(QStringLiteral("tunnel"));
+        QVERIFY(account && port && tunnel);
+        QVERIFY(account->isEnabled());
+
+        dialog.loadSettings(group);
+        QVERIFY(!account->isEnabled());
+        QVERIFY(!port->isEnabled());
+        dialog.saveSettings(group);
+        QCOMPARE(group.entryMap(), expected);
+
+        tunnel->setChecked(false);
+        QVERIFY(account->isEnabled());
+        QVERIFY(port->isEnabled());
     }
 
     void savesTheAdvancedSettings()

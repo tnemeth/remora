@@ -8,8 +8,10 @@
 #include "remoteviewfactory.h"
 #include "settings.h"
 #include "testcertificates.h"
+#include "ui/filesaccountdialog.h"
 #include "ui/managerwindow.h"
 #include "ui/questions.h"
+#include "ui/remotefiles.h"
 #include "ui/restoredialog.h"
 #include "ui/sessionbar.h"
 #include "ui/sessionwindow.h"
@@ -28,17 +30,20 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QEnterEvent>
 #include <QFile>
 #include <QFileDialog>
 #include <QImage>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
 #include <QPointer>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QSpinBox>
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -385,6 +390,84 @@ private Q_SLOTS:
 
         const SessionWindow vnc(m_factory, QUrl(QStringLiteral("vnc://127.0.0.1")), m_config.group(QStringLiteral("host"))); // Never connects
         QVERIFY(!vnc.findChild<QAction *>(QStringLiteral("sharedFolder"))->isVisible());
+    }
+
+    void findsTheFilesOfTheServer()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup settings = config.group(QStringLiteral("host"));
+        const QUrl desktop(QStringLiteral("vnc://carol@server.example:5901"));
+        QVERIFY(RemoteFiles::needsAccount(settings));
+        RemoteFiles::saveAccount(settings, QStringLiteral("bob"), 22);
+        QVERIFY(!RemoteFiles::needsAccount(settings));
+        QVERIFY(!settings.hasKey("filesPort"));
+        QCOMPARE(RemoteFiles::address(desktop, settings), QUrl(QStringLiteral("sftp://bob@server.example:22")));
+        RemoteFiles::saveAccount(settings, QStringLiteral("bob"), 2222);
+        QCOMPARE(RemoteFiles::address(desktop, settings), QUrl(QStringLiteral("sftp://bob@server.example:2222")));
+        QCOMPARE(RemoteFiles::address(QUrl(QStringLiteral("vnc://[::1]:5901")), settings), QUrl(QStringLiteral("sftp://bob@[::1]:2222")));
+
+        // An account cannot change the server
+        RemoteFiles::saveAccount(settings, QStringLiteral("bob@other/"), 22);
+        QCOMPARE(RemoteFiles::address(desktop, settings).host(), desktop.host());
+        QCOMPARE(RemoteFiles::address(desktop, settings).userName(), QStringLiteral("bob@other/"));
+
+        // The tunnel comes first, even without an account
+        settings.writeEntry("use_ssh_tunnel", true);
+        QVERIFY(!RemoteFiles::needsAccount(settings));
+        QCOMPARE(RemoteFiles::address(desktop, settings), QUrl(QStringLiteral("sftp://server.example:22")));
+        settings.writeEntry("ssh_tunnel_user_name", "alice");
+        settings.writeEntry("ssh_tunnel_port", 2200);
+        QCOMPARE(RemoteFiles::address(desktop, settings), QUrl(QStringLiteral("sftp://alice@server.example:2200")));
+    }
+
+    void opensTheFilesOfTheServer()
+    {
+        KConfigGroup group = m_config.group(QStringLiteral("files"));
+        SessionWindow window(m_factory, QUrl(QStringLiteral("vnc://carol@127.0.0.1:5901")), group); // Never connects
+        window.setAttribute(Qt::WA_DeleteOnClose, false);
+        const QSignalSpy requested(&window, &SessionWindow::filesRequested);
+        auto *action = window.findChild<QAction *>(QStringLiteral("files"));
+        QVERIFY(action);
+        QVERIFY(action->isVisible());
+        QVERIFY(!action->isEnabled());
+        action->setEnabled(true); // As when connected
+
+        action->trigger();
+        QPointer<FilesAccountDialog> dialog = window.findChild<FilesAccountDialog *>();
+        QVERIFY(dialog);
+        action->trigger();
+        QCOMPARE(window.findChildren<FilesAccountDialog *>().size(), 1);
+        dialog->reject();
+        QTRY_VERIFY(!dialog);
+        QCOMPARE(requested.size(), 0);
+        QVERIFY(!group.hasKey("filesAccount"));
+
+        action->trigger();
+        dialog = window.findChild<FilesAccountDialog *>();
+        QVERIFY(dialog);
+        auto *account = dialog->findChild<QLineEdit *>(QStringLiteral("filesAccount"));
+        const auto *ok = dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
+        QCOMPARE(account->text(), QStringLiteral("carol"));
+        account->setText(QStringLiteral(" "));
+        QVERIFY(!ok->isEnabled());
+        account->setText(QStringLiteral("bob"));
+        QVERIFY(ok->isEnabled());
+        dialog->findChild<QSpinBox *>(QStringLiteral("filesPort"))->setValue(2222);
+        dialog->accept();
+        QTRY_VERIFY(!dialog);
+        const QUrl expected(QStringLiteral("sftp://bob@127.0.0.1:2222"));
+        QCOMPARE(requested.size(), 1);
+        QCOMPARE(requested.at(0).at(0).toUrl(), expected);
+
+        action->trigger(); // Not asked again
+        QVERIFY(!window.findChild<FilesAccountDialog *>());
+        QCOMPARE(requested.size(), 2);
+        QCOMPARE(requested.at(1).at(0).toUrl(), expected);
+
+        const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
+        QVERIFY2(result, qPrintable(result.errorText));
+        const SessionWindow rdp(result.plugin, QUrl(QStringLiteral("rdp://127.0.0.1")), m_config.group(QStringLiteral("rdp"))); // Never connects
+        QVERIFY(!rdp.findChild<QAction *>(QStringLiteral("files"))->isVisible());
     }
 
     void followsTheScalingOfVnc()

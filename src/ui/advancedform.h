@@ -36,6 +36,9 @@ public:
     /** The settings that have an effect. */
     FormSummary::Lines summary() const;
 
+Q_SIGNALS:
+    void tunnelChanged(bool used);
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 

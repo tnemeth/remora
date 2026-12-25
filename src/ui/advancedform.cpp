@@ -138,6 +138,7 @@ AdvancedForm::AdvancedForm(QWidget *parent)
     for (const QGroupBox *route : {m_gateway, m_proxy, m_tunnel}) {
         connect(route, &QGroupBox::toggled, this, &AdvancedForm::updateProblems);
     }
+    connect(m_tunnel, &QGroupBox::toggled, this, &AdvancedForm::tunnelChanged);
     connect(m_gatewayServer, &QLineEdit::textChanged, this, &AdvancedForm::updateProblems);
     connect(m_proxyServer, &QLineEdit::textChanged, this, &AdvancedForm::updateProblems);
     setCustomQuality(false);

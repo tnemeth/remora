@@ -155,6 +155,7 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 - **Screenshot** saves the remote desktop to a PNG file, at its actual size;
 - **Shared Folder** chooses the folder of your computer that the remote desktop can use,
   with RDP only;
+- **Files** opens the files of the server in your file manager, with VNC only;
 - **Status Bar** shows or hides the status bar of all the sessions;
 - **Disconnect** ends the session.
 
@@ -176,6 +177,22 @@ desktop, or when you come back to its window.
 
 To hide this status bar, click **Status Bar** in the bar at the top, or uncheck
 **Settings > Show Status Bar in Sessions** in the main window. Full screen never shows it.
+
+
+## Exchange files during a VNC session
+
+VNC cannot exchange files. The **Files** button uses SSH instead: it opens the files of the
+server in your file manager, such as Dolphin. Copy files in both directions there.
+
+- The server needs an SSH server that your computer can reach.
+- Your computer needs the package `kio-extras`.
+
+If the session goes through an SSH tunnel, the button uses the account and the port of the
+tunnel. Otherwise, Remora asks for them the first time, then remembers them for this server.
+To change them, open the settings of the server, page **Shares**.
+
+The file manager makes its own connection. It asks for the password itself, even if you have
+already given it for the tunnel. Remora never sees it.
 
 
 ## Copy and paste with the middle button
