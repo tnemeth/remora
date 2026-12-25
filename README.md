@@ -16,7 +16,7 @@ Docker is the only tool you need.
 | `scripts/build.sh`        | Compiles the application                |
 | `scripts/test.sh`         | Runs the tests                          |
 | `scripts/package.sh`      | Creates the Debian package in `dist/`   |
-| `scripts/manual-tests.sh` | Runs build, test and package in a row   |
+| `scripts/manual-tests.sh` | Compiles, tests changes and packages    |
 | `scripts/check.sh`        | Tests the package in a fresh container  |
 | `scripts/run.sh`          | Runs the application from the container |
 | `scripts/shell.sh`        | Opens a shell in the container          |
@@ -25,6 +25,9 @@ Docker is the only tool you need.
 
 `scripts/package.sh` does not run the tests, to be faster. Before giving the package to
 someone, use `scripts/package.sh --full`, which stops if a test fails.
+
+`scripts/test.sh --changed` only runs the tests whose programs changed since they last
+passed. `scripts/manual-tests.sh` uses it. Without this option, all the tests run.
 
 Run `scripts/image.sh` again before creating a package for another machine. This keeps the
 image up to date with Debian testing.
