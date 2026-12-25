@@ -190,6 +190,21 @@ To hide this status bar, click **Status Bar** in the bar at the top, or uncheck
 **Settings > Show Status Bar in Sessions** in the main window. Full screen never shows it.
 
 
+## Resize the remote desktop with VNC
+
+With RDP, the remote desktop follows the size of the window by default. With VNC, check
+**Resize the remote desktop to the window** in the display settings of the server. The remote
+desktop then follows the size of the window, also in full screen.
+
+This option is off by default because it has effects outside Remora:
+
+- the size changes for all the users connected to the same desktop;
+- the desktop keeps its last size after the session.
+
+Some servers do not allow it. The session then works as without the option. In a view only
+session, Remora never changes the size.
+
+
 ## Exchange files during a VNC session
 
 VNC cannot exchange files. The **Files** button uses SSH instead: it opens the files of the

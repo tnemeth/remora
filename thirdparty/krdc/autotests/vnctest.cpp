@@ -37,6 +37,9 @@
 // Only reached when something is broken, so long enough for a busy machine
 static constexpr std::chrono::seconds Timeout{30};
 
+// Longer than the view and its thread take to ask for another desktop size
+static constexpr std::chrono::milliseconds NoRequestDelay{1500};
+
 // Stored 1-based values of the "quality" host setting
 static constexpr int QualityMedium = 2;
 static constexpr int QualityLow = 3;
@@ -113,6 +116,9 @@ private Q_SLOTS:
     void colorDepthAndQuality_data();
     void colorDepthAndQuality();
     void liveQualityUpdate();
+    void resizesDesktop();
+    void keepsDesktopSize_data();
+    void keepsDesktopSize();
 
 private:
     bool startWithWrongPassword();
@@ -570,6 +576,72 @@ void VncTest::liveQualityUpdate()
     QCOMPARE(updated.preferredEncoding, rfbEncodingTight);
     QCOMPARE(updated.compressLevel, 2);
     QCOMPARE(updated.jpegQualityLevel, -1);
+}
+
+void VncTest::resizesDesktop()
+{
+    QVERIFY(connectView({.desktopResize = FakeVncServer::DesktopResize::Accepted}, [](KConfigGroup &group) {
+        group.writeEntry("resizeDesktop", true);
+    }));
+
+    // Only the last size of a window being resized
+    m_view->scaleResize(320, 240);
+    m_view->scaleResize(641, 479);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->framebufferSize(), QSize(641, 479), Timeout);
+    QStringList expected{QStringLiteral("641x479 641x479+0+0")};
+    QCOMPARE(m_server->desktopSizeRequests, expected);
+
+    // Another client can have the last word
+    m_view->enableScaling(true);
+    m_server->resizeDesktop(400, 300);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->framebufferSize(), QSize(400, 300), Timeout);
+    m_view->scaleResize(641, 479);
+    QTest::qWait(NoRequestDelay);
+    QCOMPARE(m_server->desktopSizeRequests, expected);
+
+    // Until the window changes, but never with a tiny desktop
+    m_view->scaleResize(500, 50);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->framebufferSize(), QSize(500, 200), Timeout);
+    expected << QStringLiteral("500x200 500x200+0+0");
+    QCOMPARE(m_server->desktopSizeRequests, expected);
+}
+
+void VncTest::keepsDesktopSize_data()
+{
+    using DesktopResize = FakeVncServer::DesktopResize;
+    QTest::addColumn<DesktopResize>("support");
+    QTest::addColumn<bool>("enabled");
+    QTest::addColumn<bool>("viewOnly");
+    QTest::addColumn<int>("requests");
+
+    QTest::newRow("off by default") << DesktopResize::Accepted << false << false << 0;
+    QTest::newRow("view only") << DesktopResize::Accepted << true << true << 0;
+    QTest::newRow("unsupported") << DesktopResize::Unsupported << true << false << 0;
+    QTest::newRow("refused") << DesktopResize::Refused << true << false << 1;
+}
+
+void VncTest::keepsDesktopSize()
+{
+    QFETCH(FakeVncServer::DesktopResize, support);
+    QFETCH(bool, enabled);
+    QFETCH(bool, viewOnly);
+    QFETCH(int, requests);
+
+    QVERIFY(connectView({.desktopResize = support}, [enabled](KConfigGroup &group) {
+        if (enabled) {
+            group.writeEntry("resizeDesktop", true);
+        }
+    }));
+    m_view->setViewOnly(viewOnly);
+    m_view->scaleResize(640, 480);
+    QTest::qWait(NoRequestDelay);
+    QTRY_COMPARE_WITH_TIMEOUT(m_server->desktopSizeRequests.size(), requests, Timeout);
+
+    // The session goes on
+    m_view->setViewOnly(false);
+    QVERIFY(flushPointerEvents());
+    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QCOMPARE(m_view->framebufferSize(), QSize(100, 100));
 }
 
 int main(int argc, char *argv[])

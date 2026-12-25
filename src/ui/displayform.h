@@ -63,6 +63,7 @@ private:
     QSpinBox *m_customDesktopScale = nullptr;
 
     // VNC only
+    QCheckBox *m_resizeDesktop = nullptr;
     QComboBox *m_quality = nullptr;
     QComboBox *m_vncColors = nullptr;
 };

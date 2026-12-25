@@ -28,6 +28,11 @@ bool VncHostSettings::windowedScale() const
     return m_configGroup.readEntry("windowedScale", Settings::scaling());
 }
 
+bool VncHostSettings::resizeDesktop() const
+{
+    return m_configGroup.readEntry("resizeDesktop", false);
+}
+
 void VncHostSettings::setQualityPreset(VncQualityPreset preset)
 {
     const int index = qBound(0, int(preset), int(VncQualityPreset::Custom));

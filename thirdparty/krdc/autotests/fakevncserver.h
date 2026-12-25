@@ -25,11 +25,19 @@ class QSocketNotifier;
 class FakeVncServer : public QTcpServer
 {
 public:
+    /** What the server does when the client asks for another desktop size. */
+    enum class DesktopResize {
+        Unsupported,
+        Refused,
+        Accepted,
+    };
+
     struct Options {
         QByteArray desktopName = QByteArrayLiteral("FakeVNC");
         bool qemuExtendedKeys = false;
         /** Asks for a password (at most 8 characters) unless empty. */
-        QByteArray password;
+        QByteArray password{};
+        DesktopResize desktopResize = DesktopResize::Refused;
     };
 
     struct PointerEvent {
@@ -52,6 +60,8 @@ public:
     ~FakeVncServer() override;
 
     void sendServerCutText(const QString &text);
+    /** As if another client had asked for it. */
+    void resizeDesktop(int width, int height);
     bool hasClient() const;
     int connectionCount() const;
     int setEncodingsCount() const;
@@ -61,6 +71,8 @@ public:
     QStringList keyboardEvents;
     QList<PointerEvent> pointerEvents;
     QStringList cutTexts;
+    /** Desktop sizes that the client asked for: "<width>x<height>", then "<width>x<height>+<x>+<y>" for each screen. */
+    QStringList desktopSizeRequests;
 
 protected:
     void incomingConnection(qintptr socket) override;
@@ -68,6 +80,7 @@ protected:
 private:
     void closeClient();
     void processReadable();
+    void replaceFramebuffer(int width, int height);
     void sendQemuExtendedKeyAck();
 
     static void onKeyEvent(rfbBool down, rfbKeySym keySym, rfbClientPtr cl);
@@ -76,12 +89,15 @@ private:
 #ifdef LIBVNCSERVER_HAVE_LIBZ
     static void onCutTextUtf8(char *str, int len, rfbClientPtr cl);
 #endif
+    static int onSetDesktopSize(int width, int height, int screenCount, rfbExtDesktopScreen *screens, rfbClientPtr cl);
+    static int noDesktopScreen(rfbClientPtr cl);
     static rfbBool onQemuNewClient(rfbClientPtr cl, void **data);
     static rfbBool onQemuEnablePseudoEncoding(rfbClientPtr cl, void **data, int encodingNumber);
     static rfbBool onQemuHandleMessage(rfbClientPtr cl, void *data, const rfbClientToServerMsg *message);
 
     const QByteArray m_desktopName;
     const bool m_qemuExtendedKeys;
+    const DesktopResize m_desktopResize;
     QByteArray m_password;
     char *m_passwordList[2] = {m_password.data(), nullptr};
     std::vector<char> m_framebuffer;

@@ -239,7 +239,8 @@ private Q_SLOTS:
                                                            QStringLiteral("Colors: Best available"),
                                                            QStringLiteral("Size of texts and windows: 150 %")};
         QTest::newRow("VNC display") << vnc << RawSettings{{"quality", "4"}} << display
-                                     << QStringList{QStringLiteral("Scale the image to fit the window: No"),
+                                     << QStringList{QStringLiteral("Resize the remote desktop to the window: No"),
+                                                    QStringLiteral("Scale the image to fit the window: No"),
                                                     QStringLiteral("Quality: Custom"),
                                                     QStringLiteral("Colors: Depends on the quality")};
         QTest::newRow("RDP input") << rdp << RawSettings{{"viewOnly", "true"}} << input
@@ -1424,11 +1425,13 @@ private Q_SLOTS:
         quality->setCurrentIndex(quality->findData(3));
         colors->setCurrentIndex(colors->findData(2));
         form.findChild<QCheckBox *>(QStringLiteral("scale"))->setChecked(true);
+        form.findChild<QCheckBox *>(QStringLiteral("resizeDesktop"))->setChecked(true);
         form.save(group);
         const QMap<QString, QString> expected{
             {QStringLiteral("quality"), QStringLiteral("3")},
             {QStringLiteral("colorDepth"), QStringLiteral("2")},
             {QStringLiteral("windowedScale"), QStringLiteral("true")},
+            {QStringLiteral("resizeDesktop"), QStringLiteral("true")},
         };
         QCOMPARE(group.entryMap(), expected);
 

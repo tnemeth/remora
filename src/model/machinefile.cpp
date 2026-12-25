@@ -36,6 +36,7 @@ static const QStringList &knownKeys()
         QStringLiteral("height"),
         QStringLiteral("scaleToSize"),
         QStringLiteral("windowedScale"),
+        QStringLiteral("resizeDesktop"),
         QStringLiteral("colorDepth"),
         QStringLiteral("acceleration"),
         QStringLiteral("desktopScaleFactor"),

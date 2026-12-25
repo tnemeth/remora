@@ -18,6 +18,7 @@
 
 class KMessageDialog;
 class KPasswordDialog;
+class QTimer;
 
 extern "C" {
 #include <rfb/rfbclient.h>
@@ -70,6 +71,8 @@ private:
     // Sizes the view for the zoom while not scaling
     void applyZoom();
     bool updateFramebufferSize();
+    // Asks the server for a desktop that fills the area, if the settings say so
+    void requestDesktopSize();
     void askForPassword(bool includingUsername);
     void confirmReadableLogin(bool includingUsername);
 
@@ -91,6 +94,8 @@ private:
     qreal m_horizontalFactor;
     qreal m_verticalFactor;
     QSize m_framebufferSize; // latest remote framebuffer size in pixels
+    QSize m_area; // the room for the view in the window
+    QTimer *m_desktopSizeTimer; // waits for the end of the resizing of the window
     QSize m_frameSize; // the logical frame size the view was last laid out for
     int m_wheelRemainderV;
     int m_wheelRemainderH;

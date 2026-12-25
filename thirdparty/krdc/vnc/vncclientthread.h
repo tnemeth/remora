@@ -15,6 +15,7 @@
 #include <QImage>
 #include <QPoint>
 #include <QRegion>
+#include <QSize>
 #include <QTemporaryFile>
 #include <QThread>
 
@@ -203,6 +204,8 @@ public:
     /** Answers certificateRequest(). */
     void provideCertificateAnswer(bool accepted);
     void setShowLocalCursor(bool show);
+    /** Asks the server for another desktop size, in pixels. Nothing happens if it cannot change it. */
+    void requestDesktopSize(const QSize &size);
 
     ColorDepth colorDepth() const;
 
@@ -298,7 +301,8 @@ private:
     std::unique_ptr<QTemporaryFile> m_trustFile; // libvncclient reads m_acceptedCertificate from it
     int m_port = 0;
     bool m_showLocalCursor = false;
-    std::mutex m_mutex; // protects m_host, m_port, m_showLocalCursor, m_stopSocket, and m_eventQueue
+    QSize m_requestedDesktopSize; // not sent yet, empty if there is none
+    std::mutex m_mutex; // protects m_host, m_port, m_showLocalCursor, m_stopSocket, m_requestedDesktopSize, and m_eventQueue
     VncQualitySettings m_qualitySettings;
     EncryptionSettings m_encryptionSettings;
     ColorDepth m_colorDepth = bpp32;
@@ -319,6 +323,8 @@ private:
     bool clientCreateWithRetries();
     // Send the events queued by the GUI thread; returns false if one could not be sent.
     bool sendQueuedEvents();
+    // Send the size asked by the GUI thread, once the server has told its screen; returns false if it could not be sent.
+    bool sendDesktopSize();
     // Flush queued key releases before closing a healthy connection, without blocking if the socket cannot write.
     void flushKeyReleases();
 

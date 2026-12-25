@@ -29,6 +29,7 @@ FakeVncServer::FakeVncServer()
 FakeVncServer::FakeVncServer(const Options &options)
     : m_desktopName(options.desktopName)
     , m_qemuExtendedKeys(options.qemuExtendedKeys)
+    , m_desktopResize(options.desktopResize)
     , m_password(options.password)
     , m_framebuffer(static_cast<std::size_t>(FramebufferWidth) * static_cast<std::size_t>(FramebufferHeight) * 4, 0)
 {
@@ -63,6 +64,10 @@ FakeVncServer::FakeVncServer(const Options &options)
 #ifdef LIBVNCSERVER_HAVE_LIBZ
     m_screen->setXCutTextUTF8 = onCutTextUtf8;
 #endif
+    m_screen->setDesktopSizeHook = onSetDesktopSize;
+    if (m_desktopResize == DesktopResize::Unsupported) {
+        m_screen->numberOfExtDesktopScreensHook = noDesktopScreen;
+    }
     if (!m_password.isEmpty()) {
         m_screen->authPasswdData = static_cast<void *>(m_passwordList);
         m_screen->passwordCheck = rfbCheckPasswordByList;
@@ -106,6 +111,7 @@ void FakeVncServer::incomingConnection(qintptr socket)
     keyboardEvents.clear();
     pointerEvents.clear();
     cutTexts.clear();
+    desktopSizeRequests.clear();
     ++m_connectionCount;
 
     m_client = rfbNewClient(m_screen, int(socket));
@@ -165,6 +171,21 @@ void FakeVncServer::sendServerCutText(const QString &text)
 #else
     rfbSendServerCutText(m_screen, latin1.data(), int(latin1.size()));
 #endif
+}
+
+void FakeVncServer::replaceFramebuffer(int width, int height)
+{
+    std::vector<char> framebuffer(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4, 0);
+    rfbNewFramebuffer(m_screen, framebuffer.data(), width, height, 8, 3, 4);
+    m_framebuffer.swap(framebuffer); // The old one is not used anymore
+}
+
+void FakeVncServer::resizeDesktop(int width, int height)
+{
+    replaceFramebuffer(width, height);
+    if (m_client) {
+        rfbUpdateClient(m_client);
+    }
 }
 
 bool FakeVncServer::hasClient() const
@@ -231,6 +252,29 @@ void FakeVncServer::onCutTextUtf8(char *str, int len, rfbClientPtr cl)
     }
 }
 #endif
+
+int FakeVncServer::onSetDesktopSize(int width, int height, int screenCount, rfbExtDesktopScreen *screens, rfbClientPtr cl)
+{
+    FakeVncServer *server = serverOf(cl);
+    if (!server) {
+        return rfbExtDesktopSize_ResizeProhibited;
+    }
+    QString request = QStringLiteral("%1x%2").arg(width).arg(height);
+    for (int i = 0; i < screenCount; ++i) {
+        request += QString::asprintf(" %dx%d+%d+%d", screens[i].width, screens[i].height, screens[i].x, screens[i].y);
+    }
+    server->desktopSizeRequests << request;
+    if (server->m_desktopResize != DesktopResize::Accepted) {
+        return rfbExtDesktopSize_ResizeProhibited;
+    }
+    server->replaceFramebuffer(width, height);
+    return rfbExtDesktopSize_Success;
+}
+
+int FakeVncServer::noDesktopScreen(rfbClientPtr)
+{
+    return 0;
+}
 
 rfbBool FakeVncServer::onQemuNewClient(rfbClientPtr cl, void **data)
 {

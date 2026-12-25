@@ -11,6 +11,7 @@
 #include <QDeadlineTimer>
 #include <QFile>
 #include <QUrl>
+#include <QtEndian>
 #include <cerrno>
 #include <csignal>
 #include <cstddef>
@@ -793,6 +794,12 @@ void VncClientThread::setShowLocalCursor(bool show)
     }
 }
 
+void VncClientThread::requestDesktopSize(const QSize &size)
+{
+    std::scoped_lock locker(m_mutex);
+    m_requestedDesktopSize = size;
+}
+
 void VncClientThread::setQualitySettings(VncColorDepth colorDepth, const VncQualitySettings &settings)
 {
     {
@@ -959,6 +966,37 @@ bool VncClientThread::sendQueuedEvents()
     return true;
 }
 
+bool VncClientThread::sendDesktopSize()
+{
+    if (cl->screen.width == 0 || cl->screen.height == 0) {
+        return true; // Not known yet, or the server cannot change its size
+    }
+    QSize size;
+    {
+        std::scoped_lock locker(m_mutex);
+        size = std::exchange(m_requestedDesktopSize, QSize());
+    }
+    if (size.isEmpty() || size == QSize(cl->width, cl->height)) {
+        return true;
+    }
+
+    // SendExtDesktopSize() of libvncclient leaves the id and the position of the screen uninitialized,
+    // so servers can refuse it. The screen of the server is already in network byte order.
+    rfbExtDesktopScreen screen = cl->screen;
+    screen.x = 0;
+    screen.y = 0;
+    screen.width = qToBigEndian<uint16_t>(size.width());
+    screen.height = qToBigEndian<uint16_t>(size.height());
+    rfbSetDesktopSizeMsg message{};
+    message.type = rfbSetDesktopSize;
+    message.width = screen.width;
+    message.height = screen.height;
+    message.numberOfScreens = 1;
+    qCDebug(KRDC) << "Asking for a desktop of" << size;
+    return WriteToRFBServer(cl, reinterpret_cast<char *>(&message), sz_rfbSetDesktopSizeMsg)
+        && WriteToRFBServer(cl, reinterpret_cast<char *>(&screen), sz_rfbExtDesktopScreen);
+}
+
 void VncClientThread::flushKeyReleases()
 {
     pollfd writable = {cl->sock, POLLOUT, 0};
@@ -1011,7 +1049,7 @@ void VncClientThread::run()
             writeFailed = true;
             break;
         }
-        if (!sendQueuedEvents()) {
+        if (!sendQueuedEvents() || !sendDesktopSize()) {
             writeFailed = true;
             break;
         }

@@ -9,6 +9,7 @@
 #include "evdev_to_xtkbd.h"
 #include "krdc_debug.h"
 
+#include <chrono>
 #include <cmath>
 
 #include <QApplication>
@@ -19,6 +20,7 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QTimer>
+#include <QtMath>
 
 #include "settings.h"
 #include <KLocalizedString>
@@ -34,6 +36,13 @@
 
 // Default VNC port, and the base of display numbers (:1 is port 5901)
 static constexpr int DEFAULT_VNC_PORT = 5900;
+
+// How long the size of the window must stay the same before the remote desktop follows it
+static constexpr std::chrono::milliseconds DESKTOP_SIZE_DELAY{500};
+
+// The limits of RDP. A smaller desktop would be of no use.
+static constexpr int MIN_DESKTOP_SIZE = 200;
+static constexpr int MAX_DESKTOP_SIZE = 8192;
 
 // The certificate authorities of the system. libvncclient needs a file: it has no default.
 static QString systemAuthorityFile()
@@ -61,6 +70,7 @@ VncView::VncView(QWidget *parent, const QUrl &url, KConfigGroup configGroup)
     , m_firstPasswordTry(true)
     , m_horizontalFactor(1.0)
     , m_verticalFactor(1.0)
+    , m_desktopSizeTimer(new QTimer(this))
     , m_wheelRemainderV(0)
     , m_wheelRemainderH(0)
     , m_scrollMultiplier(1)
@@ -106,6 +116,10 @@ VncView::VncView(QWidget *parent, const QUrl &url, KConfigGroup configGroup)
         setCursor(QCursor(QPixmap::fromImage(image), hotspot.x(), hotspot.y()));
     });
 
+    m_desktopSizeTimer->setSingleShot(true);
+    m_desktopSizeTimer->setInterval(DESKTOP_SIZE_DELAY);
+    connect(m_desktopSizeTimer, &QTimer::timeout, this, &VncView::requestDesktopSize);
+
     m_hostSettings = std::make_unique<VncHostSettings>(configGroup);
 }
 
@@ -139,6 +153,11 @@ void VncView::scaleResize(int w, int h)
     RemoteView::scaleResize(w, h);
 
     qCDebug(KRDC) << w << h;
+    // Not when the server changes its size, or two clients of the same desktop could fight without end
+    if (const QSize area(w, h); area != m_area) {
+        m_area = area;
+        m_desktopSizeTimer->start();
+    }
     if (m_scale && w > 0 && h > 0 && !m_framebufferSize.isEmpty()) {
         const QSize frameSize = m_framebufferSize / devicePixelRatioF();
         if (frameSize.isEmpty()) {
@@ -651,6 +670,23 @@ bool VncView::updateFramebufferSize()
     return true;
 }
 
+void VncView::requestDesktopSize()
+{
+    if (m_quitFlag || !m_vncThread || !m_initDone || m_viewOnly || !m_hostSettings->resizeDesktop()) {
+        return;
+    }
+    const QSize area = m_area.isEmpty() && parentWidget() ? parentWidget()->size() : m_area;
+    if (area.isEmpty()) {
+        return;
+    }
+    // Rounded down, or scroll bars could appear
+    const qreal factor = devicePixelRatioF() / (m_scale ? 1.0 : m_zoom);
+    const auto pixels = [factor](int length) {
+        return qBound(MIN_DESKTOP_SIZE, qFloor(length * factor), MAX_DESKTOP_SIZE);
+    };
+    m_vncThread->requestDesktopSize({pixels(area.width()), pixels(area.height())});
+}
+
 void VncView::updateImage()
 {
     if (m_quitFlag || !m_vncThread) {
@@ -683,6 +719,7 @@ void VncView::updateImage()
         Q_EMIT connected();
 
         m_initDone = true;
+        m_desktopSizeTimer->start();
     }
 
     if (m_savePassword) {
@@ -974,6 +1011,7 @@ void VncView::handleLocalClipboardChanged(const QMimeData *data)
 
 void VncView::handleDevicePixelRatioChange()
 {
+    m_desktopSizeTimer->start();
     if (updateFramebufferSize()) {
         update();
     }

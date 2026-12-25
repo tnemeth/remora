@@ -18,6 +18,9 @@ public:
 
     bool windowedScale() const override;
 
+    /** Whether to ask the server for a desktop of the size of the window. */
+    bool resizeDesktop() const;
+
     void setQualityPreset(VncQualityPreset preset);
     VncQualityPreset qualityPreset() const;
 

@@ -93,6 +93,12 @@ DisplayForm::DisplayForm(QWidget *parent)
     sizeLayout->addWidget(m_height);
     sizeLayout->addStretch();
 
+    m_resizeDesktop = new QCheckBox(i18nc("@option:check", "Resize the remote desktop to the window"), this);
+    m_resizeDesktop->setObjectName(QStringLiteral("resizeDesktop"));
+    m_resizeDesktop->setToolTip(i18nc("@info:tooltip",
+                                      "The size also changes for the other users of this desktop, and stays after the session. "
+                                      "Some servers do not allow it."));
+
     m_scale = new QCheckBox(i18nc("@option:check", "Scale the image to fit the window"), this);
     m_scale->setObjectName(QStringLiteral("scale"));
     m_scale->setToolTip(i18nc("@info:tooltip", "Otherwise, scroll bars appear when the remote desktop is larger than the window."));
@@ -134,6 +140,7 @@ DisplayForm::DisplayForm(QWidget *parent)
     m_layout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
     m_layout->addRow(i18nc("@label:listbox", "Resolution:"), m_resolution);
     m_layout->addRow(i18nc("@label:spinbox", "Custom size:"), m_customSize);
+    m_layout->addRow(QString(), m_resizeDesktop);
     m_layout->addRow(QString(), m_scale);
     m_layout->addRow(i18nc("@label:listbox", "Quality:"), m_quality);
     m_layout->addRow(i18nc("@label:listbox", "Colors:"), m_rdpColors);
@@ -178,6 +185,7 @@ void DisplayForm::setProtocol(const QString &protocol)
     for (QWidget *field : {static_cast<QWidget *>(m_resolution), m_customSize, static_cast<QWidget *>(m_rdpColors), m_desktopScaleRow}) {
         m_layout->setRowVisible(field, isRdp());
     }
+    m_layout->setRowVisible(m_resizeDesktop, !isRdp());
     m_layout->setRowVisible(m_quality, !isRdp());
     m_layout->setRowVisible(m_vncColors, !isRdp());
     updateFields();
@@ -195,6 +203,7 @@ void DisplayForm::load(const KConfigGroup &group)
         select(m_desktopScale, group.readEntry("desktopScaleFactor", ScaleOfScreen), ScaleOfScreen);
         m_customDesktopScale->setValue(group.readEntry("desktopScaleFactorCustom", DefaultDesktopScale));
     } else {
+        m_resizeDesktop->setChecked(group.readEntry("resizeDesktop", false));
         select(m_quality, group.readEntry("quality", MediumQuality), MediumQuality);
         select(m_vncColors, group.readEntry("colorDepth", VncColorsOfQuality), VncColorsOfQuality);
     }
@@ -208,6 +217,7 @@ void DisplayForm::save(KConfigGroup &group) const
                             "height",
                             "scaleToSize",
                             "windowedScale",
+                            "resizeDesktop",
                             "colorDepth",
                             "acceleration",
                             "desktopScaleFactor",
@@ -220,6 +230,9 @@ void DisplayForm::save(KConfigGroup &group) const
         group.writeEntry(isRdp() ? "scaleToSize" : "windowedScale", *m_scaleChoice);
     }
     if (!isRdp()) {
+        if (m_resizeDesktop->isChecked()) {
+            group.writeEntry("resizeDesktop", true);
+        }
         saveUnlessDefault(group, "quality", m_quality->currentData().toInt(), MediumQuality);
         saveUnlessDefault(group, "colorDepth", m_vncColors->currentData().toInt(), VncColorsOfQuality);
         return;
@@ -247,6 +260,7 @@ FormSummary::Lines DisplayForm::summary() const
     if (!isRdp()) {
         const bool custom = m_quality->currentData().toInt() == CustomQuality;
         return {
+            line(m_resizeDesktop),
             line(m_scale),
             line(m_quality, custom ? i18nc("@info quality", "Custom") : m_quality->currentText()),
             line(m_vncColors, m_vncColors->currentText()),
