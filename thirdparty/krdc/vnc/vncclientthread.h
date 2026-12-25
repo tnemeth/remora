@@ -44,18 +44,18 @@ public:
     }
 };
 
-class ShowLocalCursorEvent : public ClientEvent
+class ServerDrawsCursorEvent : public ClientEvent
 {
 public:
-    explicit ShowLocalCursorEvent(bool show)
-        : m_show(show)
+    explicit ServerDrawsCursorEvent(bool serverDraws)
+        : m_serverDraws(serverDraws)
     {
     }
 
     bool fire(rfbClient *) override;
 
 private:
-    bool m_show;
+    bool m_serverDraws;
 };
 
 class UpdateQualityEvent : public ClientEvent
@@ -163,7 +163,6 @@ public:
         ClientKeyUnreadable,
         ClientKeyEncrypted,
         ClientKeyMismatch,
-        AppleCompatibility, // not an error: the server needs a local cursor
     };
     Q_ENUM(FailureReason)
 
@@ -203,7 +202,8 @@ public:
     void cancelCredentials();
     /** Answers certificateRequest(). */
     void provideCertificateAnswer(bool accepted);
-    void setShowLocalCursor(bool show);
+    /** Whether the server draws its cursor into the image, instead of sending the shape with gotCursor(). */
+    void setServerDrawsCursor(bool serverDraws);
     /** Asks the server for another desktop size, in pixels. Nothing happens if it cannot change it. */
     void requestDesktopSize(const QSize &size);
 
@@ -213,6 +213,8 @@ Q_SIGNALS:
     void imageUpdated();
     void gotCut(const QString &text);
     void gotCursor(const QImage &image, const QPoint &hotspot);
+    /** Emitted when the server may never show a cursor. */
+    void localCursorNeeded();
     /** @p readable means that others on the network could read what is sent. */
     void passwordRequest(bool includingUsername, bool readable);
     /** The server certificate, a VncServerCertificate::Chain, is unknown. */
@@ -300,9 +302,9 @@ private:
     VncServerCertificate::Chain m_refusedCertificate; // in the current connection attempt
     std::unique_ptr<QTemporaryFile> m_trustFile; // libvncclient reads m_acceptedCertificate from it
     int m_port = 0;
-    bool m_showLocalCursor = false;
+    bool m_serverDrawsCursor = false;
     QSize m_requestedDesktopSize; // not sent yet, empty if there is none
-    std::mutex m_mutex; // protects m_host, m_port, m_showLocalCursor, m_stopSocket, m_requestedDesktopSize, and m_eventQueue
+    std::mutex m_mutex; // protects m_host, m_port, m_serverDrawsCursor, m_stopSocket, m_requestedDesktopSize, and m_eventQueue
     VncQualitySettings m_qualitySettings;
     EncryptionSettings m_encryptionSettings;
     ColorDepth m_colorDepth = bpp32;

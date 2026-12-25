@@ -10,7 +10,7 @@
 #include "rdpview.h"
 
 #include "krdc_debug.h"
-#include "rdpcursor.h"
+#include "remotecursor.h"
 
 #include <algorithm>
 

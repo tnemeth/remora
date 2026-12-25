@@ -8,12 +8,12 @@
 #include "vncview.h"
 #include "evdev_to_xtkbd.h"
 #include "krdc_debug.h"
+#include "remotecursor.h"
 
 #include <chrono>
 #include <cmath>
 
 #include <QApplication>
-#include <QCursor>
 #include <QImage>
 #include <QMimeData>
 #include <QMouseEvent>
@@ -74,7 +74,6 @@ VncView::VncView(QWidget *parent, const QUrl &url, KConfigGroup configGroup)
     , m_wheelRemainderV(0)
     , m_wheelRemainderH(0)
     , m_scrollMultiplier(1)
-    , m_forceLocalCursor(false)
 {
     m_url = url;
     m_host = url.host();
@@ -109,11 +108,15 @@ VncView::VncView(QWidget *parent, const QUrl &url, KConfigGroup configGroup)
         if (m_quitFlag) {
             return;
         }
-        m_hasRemoteCursor = true;
-        if (m_viewOnly) {
-            return; // The pointer does nothing in the remote desktop, so it does not take its shape
+        m_remoteCursor = QCursor(QPixmap::fromImage(image), hotspot.x(), hotspot.y());
+        updateCursor();
+    });
+    connect(m_vncThread, &VncClientThread::localCursorNeeded, this, [this] {
+        if (m_quitFlag) {
+            return;
         }
-        setCursor(QCursor(QPixmap::fromImage(image), hotspot.x(), hotspot.y()));
+        m_remoteCursor = localDefaultCursor();
+        updateCursor();
     });
 
     m_desktopSizeTimer->setSingleShot(true);
@@ -175,6 +178,7 @@ void VncView::scaleResize(int w, int h)
         const qreal newH = frameSize.height() * m_verticalFactor;
         setMaximumSize(newW, newH); // This is a hack to force Qt to center the view in the scroll area
         resize(newW, newH);
+        updateCursor();
     }
 }
 
@@ -273,7 +277,6 @@ bool VncView::startConnection()
     }
 
     m_vncThread->setHost(m_host);
-    const VncQualityPreset preset = m_hostSettings->qualityPreset();
     m_vncThread->setQualitySettings(m_hostSettings->resolvedColorDepth(), m_hostSettings->effectiveQualitySettings());
     const VncHostSettings::ServerVerification verification = m_hostSettings->serverVerification();
     const bool chosenAuthority = verification == VncHostSettings::ServerVerification::ChosenAuthorityOnly;
@@ -288,11 +291,6 @@ bool VncView::startConnection()
                                                  : VncServerCertificate::read(VncServerCertificate::rememberedFile(m_url.host(), m_serverPort)),
     });
     m_scrollMultiplier = m_hostSettings->scrollMultiplier();
-
-    // set local cursor on by default because low quality mostly means slow internet connection
-    if (preset == VncQualityPreset::Low) {
-        showLocalCursor(RemoteView::CursorOn);
-    }
 
     setStatus(Connecting);
 
@@ -506,12 +504,6 @@ void VncView::outputErrorMessage(VncClientThread::FailureReason reason, const QS
 
     qCritical(KRDC) << reason << details;
 
-    if (reason == Reason::AppleCompatibility) {
-        setCursor(localDefaultCursor());
-        m_forceLocalCursor = true;
-        return;
-    }
-
     // m_host may be a local SSH tunnel
 
     ConnectionError error;
@@ -629,8 +621,6 @@ void VncView::outputErrorMessage(VncClientThread::FailureReason reason, const QS
                                        i18nc("@info", "Choose the key that was made with this certificate."),
                                        details);
         break;
-    case Reason::AppleCompatibility:
-        Q_UNREACHABLE();
     }
 
     // Report first: quitting emits disconnected().
@@ -710,9 +700,7 @@ void VncView::updateImage()
         setAttribute(Qt::WA_StaticContents);
         setAttribute(Qt::WA_OpaquePaintEvent);
 
-        if (!m_hasRemoteCursor) {
-            setCursor(((m_localCursorState == CursorOn) || m_forceLocalCursor || m_viewOnly) ? localDefaultCursor() : Qt::BlankCursor);
-        }
+        updateCursor();
 
         setFocusPolicy(Qt::WheelFocus);
         setStatus(Connected);
@@ -745,17 +733,23 @@ void VncView::updateImage()
 void VncView::showLocalCursor(LocalCursorState state)
 {
     RemoteView::showLocalCursor(state);
-    m_hasRemoteCursor = false;
+    updateCursor();
+}
 
-    if (state == CursorOn || m_viewOnly) {
-        // show local cursor, hide remote one
-        setCursor(localDefaultCursor());
-    } else {
-        // hide local cursor, show remote one
-        setCursor(Qt::BlankCursor);
-    }
+void VncView::setViewOnly(bool viewOnly)
+{
+    RemoteView::setViewOnly(viewOnly);
+    updateCursor();
+}
+
+void VncView::updateCursor()
+{
+    // In a view only session, the pointer does nothing in the remote desktop, so it does not take its shape
+    const bool serverDrawsCursor = m_viewOnly || m_localCursorState == CursorOn;
+    const qreal dpr = devicePixelRatioF();
+    setCursor(serverDrawsCursor ? localDefaultCursor() : scaledRemoteCursor(m_remoteCursor, qMin(m_horizontalFactor, m_verticalFactor) / dpr, dpr));
     if (m_vncThread) {
-        m_vncThread->setShowLocalCursor(state == CursorOn);
+        m_vncThread->setServerDrawsCursor(serverDrawsCursor);
     }
 }
 
@@ -799,6 +793,7 @@ void VncView::applyZoom()
     setMaximumSize(size); // This is a hack to force Qt to center the view in the scroll area
     setMinimumSize(size);
     resize(size);
+    updateCursor();
 }
 
 void VncView::setCut(const QString &text)

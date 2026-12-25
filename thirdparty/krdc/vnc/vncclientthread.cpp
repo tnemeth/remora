@@ -130,23 +130,11 @@ void VncClientThread::cursorShapeHandlerStatic(rfbClient *cl, int xhot, int yhot
         return;
     }
 
-    // Set stride explicitly: VNC cursor rows are not necessarily 32-bit aligned.
-    QImage cursorImg;
-    switch (bpp) {
-    case 4:
-        cursorImg = QImage(cl->rcSource, width, height, bpp * width, QImage::Format_RGB32);
-        break;
-    case 2:
-        cursorImg = QImage(cl->rcSource, width, height, bpp * width, QImage::Format_RGB16);
-        break;
-    case 1:
-        cursorImg = QImage(cl->rcSource, width, height, bpp * width, QImage::Format_Indexed8);
-        cursorImg.setColorTable(t->m_colorTable);
-        break;
-    default:
+    if (bpp != 4) {
         qCWarning(KRDC) << "Unsupported bpp value for cursor shape:" << bpp;
         return;
     }
+    const QImage cursorImg(cl->rcSource, width, height, bpp * width, QImage::Format_RGB32);
 
     // Build an owning ARGB32 image so QPixmap/QCursor are constructed only on the GUI thread.
     QImage argb = cursorImg.convertToFormat(QImage::Format_ARGB32);
@@ -225,6 +213,12 @@ static void applyQualityToClient(rfbClient *cl, const VncQualitySettings &settin
     cl->appData.enableJPEG = !is8Bit && settings.enableJpeg;
 }
 
+// QEMU sends too little data for a cursor shape in other formats, and the rest of the session is misread
+static bool canUseCursorShapes(const rfbClient *cl)
+{
+    return cl->format.bitsPerPixel == 32;
+}
+
 rfbBool VncClientThread::newclient()
 {
     // Servers without a password get here without any other check
@@ -256,6 +250,10 @@ rfbBool VncClientThread::newclient()
         qualitySettings = m_qualitySettings;
     }
     applyQualityToClient(cl, qualitySettings, colorDepth() == bpp8);
+    if (!canUseCursorShapes(cl)) {
+        cl->appData.useRemoteCursor = false;
+        Q_EMIT localCursorNeeded(); // QEMU doesn't draw its cursor either
+    }
 
     SetFormatAndEncodings(cl);
     qCDebug(KRDC) << "Client created: bpp=" << cl->format.bitsPerPixel << "encodings=" << cl->appData.encodingsString
@@ -714,7 +712,7 @@ void VncClientThread::outputHandler(const char *format, va_list args)
 
     // internal messages, not displayed to user
     if (message.contains(QLatin1String("VNC server supports protocol version 3.889"))) { // see https://bugs.kde.org/162640
-        Q_EMIT outputErrorMessage(FailureReason::AppleCompatibility, QString());
+        Q_EMIT localCursorNeeded();
     }
 }
 
@@ -785,12 +783,15 @@ void VncClientThread::setPort(int port)
     m_port = port;
 }
 
-void VncClientThread::setShowLocalCursor(bool show)
+void VncClientThread::setServerDrawsCursor(bool serverDraws)
 {
     std::scoped_lock locker(m_mutex);
-    m_showLocalCursor = show;
+    if (m_serverDrawsCursor == serverDraws) {
+        return;
+    }
+    m_serverDrawsCursor = serverDraws;
     if (isRunning()) {
-        m_eventQueue.push_back(std::make_unique<ShowLocalCursorEvent>(show));
+        m_eventQueue.push_back(std::make_unique<ServerDrawsCursorEvent>(serverDraws));
     }
 }
 
@@ -1113,7 +1114,7 @@ bool VncClientThread::clientCreate()
     int port = 0;
     {
         std::scoped_lock locker(m_mutex);
-        cl->appData.useRemoteCursor = m_showLocalCursor;
+        cl->appData.useRemoteCursor = !m_serverDrawsCursor;
         port = m_port;
     }
 
@@ -1412,11 +1413,29 @@ ClientEvent::~ClientEvent()
 {
 }
 
-bool ShowLocalCursorEvent::fire(rfbClient *cl)
+bool ServerDrawsCursorEvent::fire(rfbClient *cl)
 {
-    // From the server's point of view, "remote" cursor is the one local to the client.
-    cl->appData.useRemoteCursor = m_show;
-    return SetFormatAndEncodings(cl);
+    const bool useShapes = !m_serverDraws && canUseCursorShapes(cl);
+    if (useShapes == bool(cl->appData.useRemoteCursor)) {
+        return true;
+    }
+    // libvncclient's "remote cursor" is the cursor shape sent for the client to draw
+    cl->appData.useRemoteCursor = useShapes;
+    if (useShapes) {
+        return SetFormatAndEncodings(cl);
+    }
+
+    // TigerVNC disconnects if the pixel format, which SetFormatAndEncodings() repeats, comes before the end of cursor shapes
+    struct {
+        rfbSetEncodingsMsg header;
+        uint32_t encoding = qToBigEndian<uint32_t>(rfbEncodingRaw);
+    } rawOnly{};
+    static_assert(sizeof(rawOnly) == sz_rfbSetEncodingsMsg + sizeof(uint32_t));
+    rawOnly.header.type = rfbSetEncodings;
+    rawOnly.header.nEncodings = qToBigEndian<uint16_t>(1);
+    // The full update makes TigerVNC keep track of the cursor it draws, or it never erases the first one
+    return WriteToRFBServer(cl, reinterpret_cast<char *>(&rawOnly), sizeof(rawOnly)) && SetFormatAndEncodings(cl)
+        && SendFramebufferUpdateRequest(cl, 0, 0, cl->width, cl->height, FALSE);
 }
 
 bool UpdateQualityEvent::fire(rfbClient *cl)

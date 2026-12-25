@@ -53,6 +53,7 @@ public:
         int preferredEncoding = -1;
         int compressLevel = -1;
         int jpegQualityLevel = -1;
+        bool cursorShapes = false;
     };
 
     FakeVncServer();

@@ -11,6 +11,7 @@
 #include "vncclientthread.h"
 #include "vnchostsettings.h"
 
+#include <QCursor>
 #include <QHash>
 #include <QPointer>
 
@@ -46,6 +47,7 @@ public:
     HostSettings *hostSettings() override;
 
     void showLocalCursor(LocalCursorState state) override;
+    void setViewOnly(bool viewOnly) override;
     void enableScaling(bool scale) override;
 
     void updateConfiguration() override;
@@ -73,6 +75,7 @@ private:
     bool updateFramebufferSize();
     // Asks the server for a desktop that fills the area, if the settings say so
     void requestDesktopSize();
+    void updateCursor();
     void askForPassword(bool includingUsername);
     void confirmReadableLogin(bool includingUsername);
 
@@ -101,8 +104,7 @@ private:
     int m_wheelRemainderH;
     int m_scrollMultiplier;
     std::unique_ptr<VncHostSettings> m_hostSettings;
-    bool m_forceLocalCursor;
-    bool m_hasRemoteCursor = false;
+    QCursor m_remoteCursor{Qt::BlankCursor}; // a server that doesn't send the shape draws the cursor itself
     struct PressedKey {
         rfbKeySym keysym;
         quint32 keycode;

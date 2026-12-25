@@ -116,6 +116,8 @@ private Q_SLOTS:
     void colorDepthAndQuality_data();
     void colorDepthAndQuality();
     void liveQualityUpdate();
+    void remoteCursor();
+    void remoteCursorScalesWithView();
     void resizesDesktop();
     void keepsDesktopSize_data();
     void keepsDesktopSize();
@@ -546,8 +548,9 @@ void VncTest::colorDepthAndQuality()
     const FakeVncServer::EncodingState state = m_server->encodingState();
     QCOMPARE(state.bitsPerPixel, expectedBpp);
     QCOMPARE(state.preferredEncoding == rfbEncodingTight, expectedTight);
-    // Remora: there is no KRDC main window here, which used to crash the Low preset
-    QCOMPARE(m_view->localCursorState() == RemoteView::CursorOn, quality == QualityLow);
+    // QEMU's cursor shapes are broken in other formats (bug 497215), and it does not draw its cursor either
+    QCOMPARE(state.cursorShapes, expectedBpp == 32);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->cursor().shape(), expectedBpp == 32 ? Qt::BitmapCursor : Qt::ArrowCursor, Timeout);
 }
 
 void VncTest::liveQualityUpdate()
@@ -576,6 +579,45 @@ void VncTest::liveQualityUpdate()
     QCOMPARE(updated.preferredEncoding, rfbEncodingTight);
     QCOMPARE(updated.compressLevel, 2);
     QCOMPARE(updated.jpegQualityLevel, -1);
+}
+
+// Bugs 497215 and 442356
+void VncTest::remoteCursor()
+{
+    QVERIFY(connectView());
+    const auto cursorIs = [this](Qt::CursorShape shape) {
+        return QTest::qWaitFor(
+            [this, shape] {
+                return m_view->cursor().shape() == shape && m_server->encodingState().cursorShapes == (shape == Qt::BitmapCursor);
+            },
+            Timeout);
+    };
+
+    // QEMU never draws the cursor itself, so the local one takes the shape it sends
+    QVERIFY(cursorIs(Qt::BitmapCursor));
+
+    // The server draws its cursor next to the local one
+    m_view->showLocalCursor(RemoteView::CursorOn);
+    QVERIFY(cursorIs(Qt::ArrowCursor));
+    m_view->showLocalCursor(RemoteView::CursorOff);
+    QVERIFY(cursorIs(Qt::BitmapCursor));
+
+    m_view->setViewOnly(true);
+    QVERIFY(cursorIs(Qt::ArrowCursor));
+    m_view->setViewOnly(false);
+    QVERIFY(cursorIs(Qt::BitmapCursor));
+    QCOMPARE(m_server->connectionCount(), 1);
+}
+
+void VncTest::remoteCursorScalesWithView()
+{
+    QVERIFY(connectView());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->cursor().shape(), Qt::BitmapCursor, Timeout);
+    const QSizeF size = m_view->cursor().pixmap().deviceIndependentSize();
+
+    m_view->enableScaling(true);
+    m_view->scaleResize(300, 300); // from 100x100
+    QCOMPARE(m_view->cursor().pixmap().deviceIndependentSize(), size * 3);
 }
 
 void VncTest::resizesDesktop()

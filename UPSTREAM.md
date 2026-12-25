@@ -33,6 +33,10 @@ responsible for these adaptations.
 |-------------|---------------------------------------------------------------------|
 | `a6045791`  | Test how RDP connections fail                                       |
 | `77ec682f`  | RDP: Stop clipboard exchange when sharing is off or view only is on |
+| `6592206c`  | VNC: Show the remote cursor                                         |
+
+`6592206c` was brought over before the commits that precede it, which are not reviewed yet.
+It is adapted, as KRDC had just split its views from its connections.
 
 `e894c450` (RDP: Move the error messages out of RdpView) is left for the update to KRDC
 27.04. It changes nothing for users and conflicts with the changes made for Remora.
@@ -232,9 +236,9 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 With the "Low" quality, the VNC plugin looks for a menu action in KRDC's main window. The
 application crashes when that window or action does not exist, as in Remora.
 
-The plugin now only turns on the local cursor. The application can read this state to
-update its own menus. This changes `vnc/vncview.cpp`, and `autotests/vnctest.cpp`
-checks it.
+The plugin does not look for this action anymore. Since KRDC's fix of the VNC pointer, the
+"Low" quality does not need it. This changes `vnc/vncview.cpp`, and
+`autotests/vnctest.cpp` checks it.
 
 
 ### Pointer when only viewing

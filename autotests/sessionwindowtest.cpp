@@ -488,7 +488,8 @@ private Q_SLOTS:
             const QPointer<SessionWindow> window = openWindow(server.serverPort());
             m_config.deleteGroup(QStringLiteral("host"));
             QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
-            QCOMPARE(window->view()->cursor().shape(), viewOnly ? Qt::ArrowCursor : Qt::BlankCursor);
+            // The shape that the server sends, unless the pointer does nothing there
+            QTRY_COMPARE_WITH_TIMEOUT(window->view()->cursor().shape(), viewOnly ? Qt::ArrowCursor : Qt::BitmapCursor, Timeout);
             window->endSession();
             QTRY_VERIFY(!window);
         }
