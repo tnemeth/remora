@@ -62,6 +62,9 @@ A test authority signs the certificates of the TLS servers. The script copies it
 
 Each server is limited to 512 MB of memory. A VNC desktop takes about 50 MB.
 
+The first RDP server shows the folder shared by Remora in `~/thinclient_drives`. For this,
+its container can mount file systems, and is less isolated than the others.
+
 These passwords are public, so the servers only listen on the local machine. To use them
 from another one, forward their ports when connecting with SSH:
 

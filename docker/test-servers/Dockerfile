@@ -44,8 +44,10 @@ RUN useradd --create-home --shell /bin/bash alice \
     && echo "admin:admin-test" | chpasswd
 
 FROM desktop AS rdp
+# fuse3 lets xrdp show the folder shared by the client
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        fuse3 \
         ssl-cert \
         xorgxrdp \
         xrdp \

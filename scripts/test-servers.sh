@@ -38,6 +38,12 @@ build_image() {
 start_server() {
     local name=$TEST_PREFIX-$1 server=$1 host_port=$2 image=$TEST_PREFIX-$3 port=$4
     shift 4
+    local options=()
+    if [ "$server" = rdp ]; then
+        # xrdp mounts the folder shared by the client with FUSE. This weakens the
+        # isolation of the container, so the other servers do without it.
+        options=(--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined)
+    fi
     stop_server "$server"
     docker run --detach --init \
         --name "$name" \
@@ -45,6 +51,7 @@ start_server() {
         --memory "$SERVER_MEMORY" --memory-swap "$SERVER_MEMORY" \
         --shm-size 256m \
         --publish "127.0.0.1:$host_port:$port" \
+        "${options[@]}" \
         "$image" "$@" >/dev/null
 
     # Checked from inside: Docker accepts connections before the server is ready
