@@ -641,21 +641,19 @@ static bool setSoundSettings(rdpSettings *settings, RdpHostSettings::Sound sound
 
 bool RdpSession::addDeviceChannels(rdpSettings *settings)
 {
-    const QString sharedFolder = m_hostSettings->shareMedia();
 #ifdef HAVE_RDPDR_HOTPLUG
-    m_removableDrives.reset();
-#endif
-    if (sharedFolder == SharedFolderField::RemovableDrives) {
-#ifdef HAVE_RDPDR_HOTPLUG
-        // "*" makes FreeRDP check for drives when connecting and then every second, but on its own
-        // it takes every mount below /media, /mnt and the like, network shares included.
-        // channelInitialized() lets m_removableDrives do the check instead.
-        m_removableDrives = std::make_unique<RdpRemovableDrives>();
-        const char *params[2] = {"drive", "*"};
-        freerdp_client_add_device_channel(settings, 2, params);
+    // "*" makes FreeRDP check for drives when connecting and then every second, but on its own
+    // it takes every mount below /media, /mnt and the like, network shares included.
+    // channelInitialized() lets m_removableDrives do the check instead. Even without a folder to
+    // share, as the user can choose one during the session.
+    m_removableDrives = std::make_unique<RdpRemovableDrives>();
+    m_removableDrives->setFolder(m_sharedFolder);
+    const char *params[2] = {"drive", "*"};
+    freerdp_client_add_device_channel(settings, 2, params);
 #else
+    const QString sharedFolder = m_sharedFolder;
+    if (sharedFolder == SharedFolderField::RemovableDrives) {
         qCWarning(KRDC) << "Sharing removable drives needs FreeRDP 3.16 or later and Solid";
-#endif
     } else if (QDir::isAbsolutePath(sharedFolder)) {
         QByteArray name = "drive";
         QByteArray value = sharedFolder.toUtf8();
@@ -671,6 +669,7 @@ bool RdpSession::addDeviceChannels(rdpSettings *settings)
     } else if (!sharedFolder.isEmpty()) {
         qCWarning(KRDC) << "Not sharing" << sharedFolder << "as it is not the path of a folder";
     }
+#endif
 
     const QString smartcard = m_hostSettings->smartcardName();
     if (!smartcard.isEmpty()) {
@@ -1429,6 +1428,16 @@ DWORD RdpSession::waitForCertificateResult()
 void RdpSession::setHostSettings(RdpHostSettings *hostSettings)
 {
     m_hostSettings = hostSettings;
+}
+
+void RdpSession::setSharedFolder(const QString &folder)
+{
+    m_sharedFolder = folder;
+#ifdef HAVE_RDPDR_HOTPLUG
+    if (m_removableDrives) {
+        m_removableDrives->setFolder(folder);
+    }
+#endif
 }
 
 QSize RdpSession::size() const

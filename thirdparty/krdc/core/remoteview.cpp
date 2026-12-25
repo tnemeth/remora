@@ -375,6 +375,20 @@ bool RemoteView::supportsClipboardSharing() const
     return false;
 }
 
+bool RemoteView::supportsFolderSharing() const
+{
+    return false;
+}
+
+QString RemoteView::sharedFolder() const
+{
+    return {};
+}
+
+void RemoteView::setSharedFolder(const QString & /*folder*/)
+{
+}
+
 qreal RemoteView::zoomFactor() const
 {
     return m_zoom;

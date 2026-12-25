@@ -102,6 +102,7 @@ RdpView::RdpView(QWidget *parent, const QUrl &url, KConfigGroup configGroup, con
     }
 
     m_hostSettings = std::make_unique<RdpHostSettings>(configGroup);
+    m_sharedFolder = m_hostSettings->shareMedia();
 }
 
 RdpView::~RdpView()
@@ -202,6 +203,7 @@ bool RdpView::startConnection()
         session->deleteLater();
     });
     m_session->setHostSettings(m_hostSettings.get());
+    m_session->setSharedFolder(m_sharedFolder);
     updateClipboardExchange();
     if (usesSshTunnel()) {
         m_session->setHost(m_url.host());
@@ -808,6 +810,28 @@ bool RdpView::supportsViewOnly() const
 bool RdpView::supportsClipboardSharing() const
 {
     return true;
+}
+
+bool RdpView::supportsFolderSharing() const
+{
+#ifdef HAVE_RDPDR_HOTPLUG
+    return true;
+#else
+    return false;
+#endif
+}
+
+QString RdpView::sharedFolder() const
+{
+    return m_sharedFolder;
+}
+
+void RdpView::setSharedFolder(const QString &folder)
+{
+    m_sharedFolder = folder;
+    if (m_session) {
+        m_session->setSharedFolder(folder);
+    }
 }
 
 void RdpView::setViewOnly(bool viewOnly)

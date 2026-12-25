@@ -6,11 +6,15 @@
 
 #include "rdpremovabledrives.h"
 
+#include "krdc_debug.h"
+#include "sharedfolderfield.h"
+
 #include <Solid/DeviceNotifier>
 #include <Solid/StorageAccess>
 #include <Solid/StorageDrive>
 
 #include <QDir>
+#include <QRegularExpression>
 
 #include <freerdp/channels/rdpdr.h>
 #include <freerdp/settings.h>
@@ -29,6 +33,14 @@ bool isOnRemovableDrive(const Solid::Device &device)
     }
     return false;
 }
+
+// The name of the drive that shows @p path on the remote computer.
+QString driveName(const QString &path)
+{
+    static const QRegularExpression notInDriveNames(QStringLiteral("[<>:\"/\\\\|?*]"));
+    const QString name = QDir(path).dirName();
+    return name.isEmpty() ? QStringLiteral("_") : QString(name).replace(notInDriveNames, QStringLiteral("_"));
+}
 }
 
 RdpRemovableDrives::RdpRemovableDrives(QObject *parent)
@@ -36,7 +48,7 @@ RdpRemovableDrives::RdpRemovableDrives(QObject *parent)
 {
     // Other devices, such as input devices, come and go too.
     connect(Solid::DeviceNotifier::instance(), &Solid::DeviceNotifier::deviceAdded, this, [this](const QString &udi) {
-        if (Solid::Device(udi).is<Solid::StorageAccess>()) {
+        if (m_folder == SharedFolderField::RemovableDrives && Solid::Device(udi).is<Solid::StorageAccess>()) {
             update();
         }
     });
@@ -47,6 +59,11 @@ RdpRemovableDrives::RdpRemovableDrives(QObject *parent)
             update();
         }
     });
+}
+
+void RdpRemovableDrives::setFolder(const QString &folder)
+{
+    m_folder = folder;
     update();
 }
 
@@ -60,8 +77,15 @@ void RdpRemovableDrives::update()
 {
     QStringList mounted;
     m_devices.clear();
-    const auto devices = Solid::Device::listFromType(Solid::DeviceInterface::StorageAccess);
-    for (const Solid::Device &device : devices) {
+    QList<Solid::Device> devices;
+    if (m_folder == SharedFolderField::RemovableDrives) {
+        devices = Solid::Device::listFromType(Solid::DeviceInterface::StorageAccess);
+    } else if (QDir::isAbsolutePath(m_folder) && QDir(m_folder).exists()) {
+        mounted.append(m_folder);
+    } else if (!m_folder.isEmpty()) {
+        qCWarning(KRDC) << "Not sharing" << m_folder << "as it is not the path of a folder";
+    }
+    for (const Solid::Device &device : std::as_const(devices)) {
         if (!isOnRemovableDrive(device)) {
             continue;
         }
@@ -122,7 +146,7 @@ UINT RdpRemovableDrives::announceChanges(RdpdrClientContext *context, bool first
         if (m_shared.contains(mountPoint)) {
             continue;
         }
-        const QByteArray name = QDir(mountPoint).dirName().toUtf8();
+        const QByteArray name = driveName(mountPoint).toUtf8();
         const QByteArray path = mountPoint.toUtf8();
         const char *const args[] = {name.constData(), path.constData()};
         RDPDR_DEVICE *device = freerdp_device_new(RDPDR_DTYP_FILESYSTEM, 2, args);

@@ -63,11 +63,12 @@ if(WITH_RDP)
 
         find_package(FreeRDP-Server 3.27)
         set_package_properties(FreeRDP-Server PROPERTIES
-            PURPOSE "Tests of RDP clipboard and display resize channels"
+            PURPOSE "Tests of RDP clipboard, display resize and drive channels"
             TYPE OPTIONAL
         )
         if(FreeRDP-Server_FOUND)
-            foreach(test rdpclipboardtest rdpdisplaytest)
+            # Remora: rdpsharedfoldertest
+            foreach(test rdpclipboardtest rdpdisplaytest rdpsharedfoldertest)
                 list(APPEND rdp_plugin_tests ${test})
                 krdc_add_test(${test} fakerdpserver.cpp)
                 target_compile_definitions(${test} PRIVATE HAVE_FREERDP_SERVER)

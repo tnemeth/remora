@@ -29,6 +29,7 @@
 #ifdef HAVE_FREERDP_SERVER
 #include <QMetaObject>
 #include <freerdp/channels/channels.h>
+#include <freerdp/channels/rdpdr.h>
 #include <freerdp/channels/wtsvc.h>
 #include <mutex>
 #include <vector>
@@ -179,6 +180,37 @@ UINT FakeRdpServer::onDispMonitorLayout(DispServerContext *context, const DISPLA
         Qt::QueuedConnection);
     return CHANNEL_RC_OK;
 }
+
+// Both are called on the thread of FreeRDP's RDPDR channel; publish on the server's thread.
+UINT FakeRdpServer::onDriveCreate(RdpdrServerContext *context, const RdpdrDevice *device)
+{
+    auto *server = static_cast<FakeRdpServer *>(context->data);
+    const char *dosName = device->PreferredDosName;
+    const QString name = QString::fromLatin1(dosName, qsizetype(qstrnlen(dosName, sizeof(device->PreferredDosName))));
+    QMetaObject::invokeMethod(
+        server,
+        [server, connectionId = server->m_connectionId, id = device->DeviceId, name] {
+            if (server->m_connectionId == connectionId) {
+                server->clientDrives.insert(id, name);
+            }
+        },
+        Qt::QueuedConnection);
+    return CHANNEL_RC_OK;
+}
+
+UINT FakeRdpServer::onDriveDelete(RdpdrServerContext *context, UINT32 deviceId)
+{
+    auto *server = static_cast<FakeRdpServer *>(context->data);
+    QMetaObject::invokeMethod(
+        server,
+        [server, connectionId = server->m_connectionId, deviceId] {
+            if (server->m_connectionId == connectionId) {
+                server->clientDrives.remove(deviceId);
+            }
+        },
+        Qt::QueuedConnection);
+    return CHANNEL_RC_OK;
+}
 #endif
 
 static BOOL accept(freerdp_peer *)
@@ -290,6 +322,10 @@ void FakeRdpServer::closeConnection()
 #ifdef HAVE_FREERDP_SERVER
     delete std::exchange(m_cliprdrNotifier, nullptr);
     delete std::exchange(m_vcmNotifier, nullptr);
+    if (RdpdrServerContext *rdpdr = std::exchange(m_rdpdr, nullptr)) {
+        rdpdr->Stop(rdpdr);
+        rdpdr_server_context_free(rdpdr);
+    }
     if (DispServerContext *disp = std::exchange(m_disp, nullptr)) {
         disp->Close(disp);
         disp_server_context_free(disp);
@@ -322,6 +358,7 @@ void FakeRdpServer::incomingConnection(qintptr socket)
     clientDataRequests.clear();
     dispCreationStatus.reset();
     monitorLayouts.clear();
+    clientDrives.clear();
 #endif
 
     m_peer = freerdp_peer_new(int(socket));
@@ -345,7 +382,7 @@ void FakeRdpServer::incomingConnection(qintptr socket)
     context->input->ExtendedMouseEvent = recordExtendedMouse;
 
 #ifdef HAVE_FREERDP_SERVER
-    if (enableClipboard || enableDisplay) {
+    if (enableClipboard || enableDisplay || enableDrives) {
         m_vcm = WTSOpenServerA(reinterpret_cast<LPSTR>(context));
         if (!m_vcm || m_vcm == INVALID_HANDLE_VALUE) {
             qFatal("Cannot open WTS virtual channel manager");
@@ -448,6 +485,21 @@ void FakeRdpServer::activateChannels()
         if (const int fd = GetEventFileDescriptor(m_cliprdr->GetEventHandle(m_cliprdr)); fd >= 0) {
             m_cliprdrNotifier = new QSocketNotifier(fd, QSocketNotifier::Read);
             connect(m_cliprdrNotifier, &QSocketNotifier::activated, this, &FakeRdpServer::checkClipboard);
+        }
+    }
+
+    if (enableDrives && !m_rdpdr && WTSVirtualChannelManagerIsChannelJoined(m_vcm, RDPDR_SVC_CHANNEL_NAME)) {
+        m_rdpdr = rdpdr_server_context_new(m_vcm);
+        if (!m_rdpdr) {
+            qFatal("Cannot create RDPDR server context");
+        }
+        m_rdpdr->rdpcontext = m_peer->context;
+        m_rdpdr->data = this;
+        m_rdpdr->supported = RDPDR_DTYP_FILESYSTEM;
+        m_rdpdr->OnDriveCreate = onDriveCreate;
+        m_rdpdr->OnDriveDelete = onDriveDelete;
+        if (m_rdpdr->Start(m_rdpdr) != CHANNEL_RC_OK) {
+            qFatal("Cannot open RDPDR server channel");
         }
     }
 

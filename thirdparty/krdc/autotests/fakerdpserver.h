@@ -20,6 +20,8 @@
 #include <QList>
 #include <freerdp/server/cliprdr.h>
 #include <freerdp/server/disp.h>
+#include <freerdp/server/rdpdr.h>
+#include <QMap>
 #include <optional>
 #endif
 
@@ -84,6 +86,7 @@ public:
 
     bool enableClipboard = false;
     bool enableDisplay = false;
+    bool enableDrives = false;
 
     bool clipboardReady = false;
     QList<QList<ClipboardFormat>> clientFormatLists;
@@ -93,6 +96,9 @@ public:
 
     std::optional<qint32> dispCreationStatus;
     QList<QList<MonitorLayout>> monitorLayouts;
+
+    /** The names of the drives that the client shares now, by device ID. The protocol cuts them to 7 characters. */
+    QMap<quint32, QString> clientDrives;
 
     bool requestClientClipboardData(quint32 formatId);
     bool sendServerFormatList(const QList<ClipboardFormat> &formats);
@@ -109,6 +115,8 @@ private:
     static BOOL onDvcCreation(void *userdata, UINT32 channelId, INT32 creationStatus);
     static BOOL onDispChannelIdAssigned(DispServerContext *context, UINT32 channelId);
     static UINT onDispMonitorLayout(DispServerContext *context, const DISPLAY_CONTROL_MONITOR_LAYOUT_PDU *pdu);
+    static UINT onDriveCreate(RdpdrServerContext *context, const RdpdrDevice *device);
+    static UINT onDriveDelete(RdpdrServerContext *context, UINT32 deviceId);
     void activateChannels();
     void checkVcm();
     void checkClipboard();
@@ -127,6 +135,7 @@ private:
     QSocketNotifier *m_cliprdrNotifier = nullptr;
     DispServerContext *m_disp = nullptr;
     std::optional<quint32> m_dispChannelId;
+    RdpdrServerContext *m_rdpdr = nullptr;
 #endif
 };
 

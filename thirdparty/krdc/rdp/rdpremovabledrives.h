@@ -17,8 +17,8 @@
 #include <freerdp/client/rdpdr.h>
 
 /**
- * Shares the removable drives of this computer with an RDP session, including drives that are
- * mounted during the session.
+ * Shares a folder or the removable drives of this computer with an RDP session. The folder can
+ * change during the session, and drives that are mounted during the session are included.
  *
  * FreeRDP checks for new drives every second on a thread of its own, and on its own takes every
  * mount below /media, /mnt and the like, network shares included. This replaces that check:
@@ -33,6 +33,9 @@ public:
     /** Starts following the removable drives. Must run on the GUI thread, like all of Solid. */
     explicit RdpRemovableDrives(QObject *parent = nullptr);
 
+    /** Shares @p folder instead of the previous one, see SharedFolderField. Must run on the GUI thread. */
+    void setFolder(const QString &folder);
+
     /** Makes the drive redirection channel of a new connection ask this object for drives. */
     void attach(RdpdrClientContext *context);
 
@@ -41,10 +44,12 @@ private:
     static UINT hotplug(RdpdrClientContext *context, RdpdrHotplugEventType type);
     UINT announceChanges(RdpdrClientContext *context, bool firstCheck);
 
+    QString m_folder;
+
     // Solid only reports the mounting of a device while a handle to it exists.
     QList<Solid::Device> m_devices;
 
-    // Where the removable drives are mounted.
+    // The paths to share: the folder, or where the removable drives are mounted.
     QMutex m_mountedMutex;
     QStringList m_mounted;
 

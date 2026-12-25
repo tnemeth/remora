@@ -179,6 +179,8 @@ public:
     void destroyClipboard();
     void destroyDisplay();
     bool sendClipboard(const QMimeData *data);
+    /** The folder to share, see SharedFolderField. It can change while connected if FreeRDP can add drives later. */
+    void setSharedFolder(const QString &folder);
     /** Whether clipboard data may go in either direction. Set on the GUI thread, read on FreeRDP's threads. */
     void setClipboardExchangeAllowed(bool allowed)
     {
@@ -307,6 +309,7 @@ private:
 #ifdef HAVE_RDPDR_HOTPLUG
     std::unique_ptr<RdpRemovableDrives> m_removableDrives;
 #endif
+    QString m_sharedFolder;
 
     std::atomic<State> m_state = State::Initial;
     std::atomic_bool m_usesTls = false;

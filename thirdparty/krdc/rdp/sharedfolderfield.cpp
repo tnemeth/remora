@@ -99,10 +99,19 @@ void SharedFolderField::showFolderAt(int index)
 void SharedFolderField::chooseOtherFolder()
 {
     const QString start = QDir::isAbsolutePath(m_folder) ? m_folder : QDir::homePath();
-    const QString chosen = QFileDialog::getExistingDirectory(this, i18nc("@title:window", "Choose Shared Folder"), start);
-    if (chosen.isEmpty()) {
-        showFolderAt(m_folderIndex);
-    } else {
-        setFolder(chosen);
-    }
+    // Does not wait for the answer, as the end of a session can delete this field in the meantime
+    auto *dialog = new QFileDialog(this, i18nc("@title:window", "Choose Shared Folder"), start);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::Directory);
+    dialog->setOption(QFileDialog::ShowDirsOnly);
+    dialog->setSupportedSchemes({QStringLiteral("file")});
+    connect(dialog, &QDialog::finished, this, [this, dialog](int result) {
+        const QStringList chosen = dialog->selectedFiles();
+        if (result != QDialog::Accepted || chosen.isEmpty()) {
+            showFolderAt(m_folderIndex);
+        } else {
+            setFolder(chosen.first());
+        }
+    });
+    dialog->open();
 }

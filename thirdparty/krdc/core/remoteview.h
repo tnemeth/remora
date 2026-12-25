@@ -190,6 +190,13 @@ public:
      */
     virtual bool supportsClipboardSharing() const;
 
+    /** Whether the folder shared with the remote desktop can change during the session. False by default. */
+    virtual bool supportsFolderSharing() const;
+    /** The folder shared in this session: empty for none, or a value of the backend's settings. */
+    virtual QString sharedFolder() const;
+    /** Shares @p folder instead, only for this session: the settings do not change. */
+    virtual void setSharedFolder(const QString &folder);
+
     /**
      * Returns the zoom used while @ref scaling() is false, where 1.0 shows the
      * remote desktop at its actual size.

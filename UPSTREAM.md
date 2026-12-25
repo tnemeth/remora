@@ -193,6 +193,21 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `core/remoteview`.
 
 
+### Shared folder during an RDP session
+
+- The user can choose, change or stop the shared folder while connected. KRDC only reads
+  it from the settings when connecting. This adds `supportsFolderSharing()`,
+  `sharedFolder()` and `setSharedFolder()` to `core/remoteview`.
+- `rdp/rdpremovabledrives` shares any folder, and not only the removable drives. FreeRDP's
+  channel for drives is therefore always open, even when nothing is shared.
+- `rdp/sharedfolderfield.cpp` does not wait for the window that chooses another folder, as
+  the session can end while it is open.
+- Files changed: `core/remoteview`, and in `rdp/`: `rdpremovabledrives`, `rdpsession`,
+  `rdpview` and `sharedfolderfield.cpp`. In `autotests/`: `CMakeLists.txt` and
+  `fakerdpserver`.
+- `autotests/rdpsharedfoldertest.cpp` is Remora's own.
+
+
 ### Failure messages
 
 - Remora only shows one short sentence when a connection fails. The messages that needed

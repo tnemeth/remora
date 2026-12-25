@@ -57,6 +57,9 @@ public:
     bool supportsLocalCursor() const override;
     bool supportsViewOnly() const override;
     bool supportsClipboardSharing() const override;
+    bool supportsFolderSharing() const override;
+    QString sharedFolder() const override;
+    void setSharedFolder(const QString &folder) override;
 
     void showLocalCursor(LocalCursorState state) override;
     bool scaling() const override;
@@ -135,6 +138,7 @@ private:
 
     std::unique_ptr<RdpHostSettings> m_hostSettings;
     std::shared_ptr<RdpSession> m_session;
+    QString m_sharedFolder;
 
     // The scan code sent for each key held down by its own scan code, 0 if none was sent
     QHash<quint32, quint32> m_sentScanCodes;
