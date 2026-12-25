@@ -593,6 +593,31 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+    void capturesTheKeyboardAgain()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        window->activateWindow();
+        QTRY_VERIFY(window->view()->keyboardCaptured());
+
+        // The host key gives the keyboard back, as long as the window stays active
+        Q_EMIT window->view()->keyboardReleaseRequested();
+        QVERIFY(!window->view()->keyboardCaptured());
+
+        QWidget other;
+        other.show();
+        other.activateWindow();
+        QTRY_VERIFY(other.isActiveWindow());
+        QVERIFY(!window->view()->keyboardCaptured());
+
+        window->activateWindow();
+        QTRY_VERIFY(window->view()->keyboardCaptured());
+
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
     void showsTheStateOfTheSession()
     {
         FakeVncServer server;

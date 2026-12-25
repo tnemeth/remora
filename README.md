@@ -168,7 +168,8 @@ forget this folder.
 
 The status bar shows the protocol, the server and the resolution. "Keyboard captured" means
 that all the keys go to the remote desktop. To use the shortcuts of your computer again,
-press the right Ctrl key alone.
+press the right Ctrl key alone. The keyboard is captured again when you click the remote
+desktop, or when you come back to its window.
 
 To hide this status bar, click **Status Bar** in the bar at the top, or uncheck
 **Settings > Show Status Bar in Sessions** in the main window. Full screen never shows it.

@@ -460,6 +460,10 @@ void SessionWindow::changeEvent(QEvent *event)
     if (event->type() == QEvent::WindowStateChange && m_isFullScreen != isFullScreen()) {
         updateFullScreen();
     }
+    // Qt gives the focus back to the last widget that had it, which is this window after the host key
+    if (event->type() == QEvent::ActivationChange && isActiveWindow() && m_view) {
+        m_view->setFocus(Qt::ActiveWindowFocusReason);
+    }
 }
 
 void SessionWindow::closeEvent(QCloseEvent *event)
