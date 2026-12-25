@@ -143,6 +143,17 @@ If the server is already connected, `--connect` shows its window.
 Servers that are already in the list with the same settings are left as they are.
 
 
+## Use several accounts on a server
+
+Add the server to the list once for each account:
+
+1. Select the server, then click **Server > Duplicate**.
+2. In the settings of the copy, change the account and the name.
+
+Each entry has its own settings and its own session. If the server allows it, the sessions
+of several accounts can be open at the same time.
+
+
 ## Session windows
 
 Move the mouse over the thin line at the top of the remote desktop to open a bar:
