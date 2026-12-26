@@ -245,6 +245,8 @@ void SessionWindow::createStatusBar()
     }
     m_keyboardLabel->hide();
     m_resolutionLabel->hide();
+    // By default, a window can become too narrow for the texts of its status bar
+    statusBar()->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 }
 
 SessionWindow::~SessionWindow()
