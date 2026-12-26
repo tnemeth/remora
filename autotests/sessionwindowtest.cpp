@@ -8,7 +8,9 @@
 #include "remoteviewfactory.h"
 #include "settings.h"
 #include "testcertificates.h"
+#include "model/connectionhistory.h"
 #include "model/machinestore.h"
+#include "ui/disconnectedpage.h"
 #include "ui/filesaccountdialog.h"
 #include "ui/machinedialog.h"
 #include "ui/managerwindow.h"
@@ -413,8 +415,86 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
         QCOMPARE(button->text(), QStringLiteral("Connect"));
+        const QList<Connection> connections = manager.findChild<ConnectionHistory *>()->connections(id);
+        QCOMPARE(connections.size(), 2);
+        QCOMPARE(connections.first().result, Connection::Result::EndedByUser);
+
+        // Only recorded if the user wants it
+        dialog->findChild<QCheckBox *>(QStringLiteral("recordHistory"))->setChecked(false);
+        QTRY_COMPARE(button->text(), QStringLiteral("Apply and Connect"));
+        button->click();
+        const QPointer<SessionWindow> unrecorded = sessionWindows().first();
+        QTRY_COMPARE_WITH_TIMEOUT(unrecorded->view()->status(), RemoteView::Connected, Timeout);
+        unrecorded->endSession();
+        QTRY_VERIFY(!unrecorded);
+        QCOMPARE(manager.findChild<ConnectionHistory *>()->connections(id).size(), 2);
         dialog->reject();
         QTRY_VERIFY(!dialog);
+    }
+
+    void tellsWhenTheSessionStartsAndEnds()
+    {
+        auto server = std::make_unique<FakeVncServer>();
+        const quint16 port = server->serverPort();
+        const QPointer<SessionWindow> window = openWindow(port);
+        const QSignalSpy started(window, &SessionWindow::sessionStarted);
+        const QSignalSpy ended(window, &SessionWindow::sessionEnded);
+        const QSignalSpy failed(window, &SessionWindow::connectionFailed);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QCOMPARE(started.count(), 1);
+
+        // The message of this error can have the account
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::Authentication, QStringLiteral("Not accepted: alice")));
+        waitForPage(window);
+        QCOMPARE(ended.count(), 1);
+        QCOMPARE(ended.last().first().toString(), QStringLiteral("Authentication failed"));
+
+        window->reconnect();
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QCOMPARE(started.count(), 2);
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, QStringLiteral("Idle for too long.")));
+        waitForPage(window);
+        QCOMPARE(ended.count(), 2);
+        QCOMPARE(ended.last().first().toString(), QStringLiteral("Idle for too long."));
+
+        window->reconnect();
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        window->restart(); // The user ends the session
+        QCOMPARE(ended.count(), 3);
+        QVERIFY(ended.last().first().toString().isEmpty());
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QCOMPARE(started.count(), 4);
+        loseSession(window);
+        QCOMPARE(ended.count(), 4);
+        QCOMPARE(failed.count(), 0);
+
+        // Only the attempts of the user count
+        server.reset();
+        auto *page = qobject_cast<DisconnectedPage *>(window->centralWidget());
+        QVERIFY(page);
+        Q_EMIT page->waited();
+        waitForPage(window);
+        QCOMPARE(failed.count(), 0);
+        const QDateTime before = QDateTime::currentDateTime();
+        window->reconnect();
+        waitForPage(window);
+        QCOMPARE(failed.count(), 1);
+        QVERIFY(failed.first().first().toDateTime() >= before);
+        QCOMPARE(failed.first().last().toString(), QStringLiteral("Connection refused"));
+        window->close();
+        QTRY_VERIFY(!window);
+    }
+
+    void saysWhenTheServerClosesTheSession()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        const QSignalSpy ended(window, &SessionWindow::sessionEnded);
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded));
+        QTRY_VERIFY(!window);
+        QCOMPARE(ended.count(), 1);
+        QCOMPARE(ended.first().first().toString(), QStringLiteral("Closed by the server"));
     }
 
     void asksOnceBeforeQuitting()

@@ -49,6 +49,7 @@ private:
     void updateProblems();
 
     QCheckBox *m_autoReconnect = nullptr;
+    QCheckBox *m_recordHistory = nullptr;
 
     QString m_protocol;
 

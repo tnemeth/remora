@@ -184,6 +184,27 @@ Each entry has its own settings and its own session. If the server allows it, th
 of several accounts can be open at the same time.
 
 
+## See the last connections to a server
+
+The details of a server show when the last connection was, and how long it lasted.
+**History…** lists the last 100 connections: start, end, duration, and why they ended.
+
+- The attempts that failed are in the list too. The automatic ones are not, as a server
+  that is off for a night would fill the list.
+- The quick connections are not in the history.
+- Your account and passwords are never in it.
+- What is more than one year old is erased.
+
+**Clear History…** erases the list of this server. **Settings > Clear All Connection
+History…** does it for all the servers. Deleting a server also erases its history.
+
+To stop adding the connections of a server, uncheck **Record the connection history** in
+its settings, page **Advanced**. What is already in the history stays until you erase it.
+
+The history is in its own file, `~/.local/state/remorahistoryrc`, which only you can read.
+It is never in the files saved from Remora.
+
+
 ## Session windows
 
 Move the mouse over the thin line at the top of the remote desktop to open a bar:

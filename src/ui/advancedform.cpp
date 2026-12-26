@@ -104,6 +104,10 @@ AdvancedForm::AdvancedForm(QWidget *parent)
 {
     m_autoReconnect = new QCheckBox(i18nc("@option:check", "Reconnect automatically"), this);
     m_autoReconnect->setObjectName(QStringLiteral("autoReconnect"));
+    m_recordHistory = new QCheckBox(i18nc("@option:check", "Record the connection history"), this);
+    m_recordHistory->setObjectName(QStringLiteral("recordHistory"));
+    m_recordHistory->setToolTip(i18nc("@info:tooltip", "Keeps the date, the duration and the end of each connection, only on this computer."));
+    m_recordHistory->setChecked(true);
     m_session = createSession();
     m_gateway = createGateway();
     m_proxy = createProxy();
@@ -113,7 +117,8 @@ AdvancedForm::AdvancedForm(QWidget *parent)
     auto *content = new QWidget(this);
     auto *contentLayout = new QVBoxLayout(content);
     contentLayout->setContentsMargins({});
-    for (QWidget *part : {static_cast<QWidget *>(m_autoReconnect), m_session, static_cast<QWidget *>(m_gateway), static_cast<QWidget *>(m_proxy), static_cast<QWidget *>(m_tunnel)}) {
+    const QWidgetList parts{m_autoReconnect, m_recordHistory, m_session, m_gateway, m_proxy, m_tunnel};
+    for (QWidget *part : parts) {
         contentLayout->addWidget(part);
     }
     contentLayout->addStretch();
@@ -232,6 +237,7 @@ void AdvancedForm::setProtocol(const QString &protocol)
 void AdvancedForm::load(const KConfigGroup &group)
 {
     m_autoReconnect->setChecked(group.readEntry("autoReconnect", false));
+    m_recordHistory->setChecked(group.readEntry("recordHistory", true));
     m_console->setChecked(group.readEntry("consoleMode", false));
     m_preventLock->setChecked(group.readEntry("PreventSessionLock", false));
 
@@ -255,6 +261,7 @@ void AdvancedForm::load(const KConfigGroup &group)
 void AdvancedForm::save(KConfigGroup &group) const
 {
     for (const char *key : {"autoReconnect",
+                            "recordHistory",
                             "consoleMode",
                             "PreventSessionLock",
                             "useGateway",
@@ -275,6 +282,9 @@ void AdvancedForm::save(KConfigGroup &group) const
 
     if (m_autoReconnect->isChecked()) {
         group.writeEntry("autoReconnect", true);
+    }
+    if (!m_recordHistory->isChecked()) {
+        group.writeEntry("recordHistory", false);
     }
     if (m_tunnel->isChecked()) {
         group.writeEntry("use_ssh_tunnel", true);
@@ -318,7 +328,7 @@ FormSummary::Lines AdvancedForm::summary() const
     constexpr auto Detail = FormSummary::Level::Detail;
     const QString missing = i18nc("@info a server that the user did not enter", "Not given");
 
-    FormSummary::Lines lines{line(m_autoReconnect)};
+    FormSummary::Lines lines{line(m_autoReconnect), line(m_recordHistory)};
     if (isRdp()) {
         lines.append(line(m_console));
         lines.append(line(m_preventLock));

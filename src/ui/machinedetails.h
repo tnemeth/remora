@@ -25,8 +25,8 @@ public:
     /** Shows a button for each action, with a line between the groups. The last group is at the right edge. */
     explicit MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent = nullptr);
 
-    /** @p settings are those of the engine. */
-    void showMachine(const Machine &machine, const KConfigGroup &settings);
+    /** @p settings are those of the engine. @p lastConnection is a text to show, unless it is empty. */
+    void showMachine(const Machine &machine, const KConfigGroup &settings, const QString &lastConnection = QString());
     /** Shows @p screenshot at a small size, or a short text if it is null. */
     void setPreview(const QPixmap &screenshot);
     void setPreviewVisible(bool visible);

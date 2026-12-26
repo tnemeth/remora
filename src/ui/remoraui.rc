@@ -3,7 +3,7 @@
     SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
     SPDX-License-Identifier: GPL-2.0-or-later
 -->
-<gui name="remora" version="11"
+<gui name="remora" version="12"
      xmlns="http://www.kde.org/standards/kxmlgui/1.0"
      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
      xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0 http://www.kde.org/standards/kxmlgui/1.0/kxmlgui.xsd">
@@ -21,6 +21,7 @@
       <Action name="disconnect_machine"/>
       <Separator/>
       <Action name="configure_machine"/>
+      <Action name="show_history"/>
       <Action name="duplicate_machine"/>
       <Action name="save_machine"/>
       <Action name="remove_machine"/>
@@ -33,6 +34,7 @@
       <Action name="show_previews"/>
       <Action name="show_session_status_bars"/>
       <Action name="forget"/>
+      <Action name="clear_history"/>
       <Action name="restore_questions"/>
     </Menu>
   </MenuBar>

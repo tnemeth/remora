@@ -8,6 +8,7 @@
 #include "ui/advancedform.h"
 #include "ui/displayform.h"
 #include "ui/forgetdialog.h"
+#include "ui/historydialog.h"
 #include "ui/inputform.h"
 #include "ui/machinedetails.h"
 #include "ui/machinedialog.h"
@@ -44,6 +45,7 @@
 #include <QMenuBar>
 #include <QMimeData>
 #include <QPixmap>
+#include <QPointer>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QRegularExpression>
@@ -100,6 +102,7 @@ private Q_SLOTS:
         QVERIFY(!window.findChild<MachineList *>()->isVisible()); // The welcome page is shown
         QVERIFY(isEnabled(window, "new_machine"));
         for (const char *name : {"configure_machine",
+                                 "show_history",
                                  "duplicate_machine",
                                  "save_machine",
                                  "save_all_machines",
@@ -159,6 +162,7 @@ private Q_SLOTS:
         QCOMPARE(buttons(window, list), QStringList({QStringLiteral("new_machine"), QStringLiteral("quick_connect")}));
         QCOMPARE(buttons(window, details),
                  QStringList({QStringLiteral("configure_machine"),
+                              QStringLiteral("show_history"),
                               QStringLiteral("connect_machine"),
                               QStringLiteral("disconnect_machine"),
                               QStringLiteral("remove_machine")}));
@@ -173,7 +177,7 @@ private Q_SLOTS:
 
         const auto *details = window.findChild<MachineDetails *>();
         const auto children = details->findChildren<QToolButton *>();
-        QCOMPARE(children.size(), 4);
+        QCOMPARE(children.size(), 5);
         const QToolButton *first = children.first();
         const QToolButton *last = children.last();
         QCOMPARE(last->defaultAction()->objectName(), QStringLiteral("remove_machine"));
@@ -197,7 +201,7 @@ private Q_SLOTS:
 
         const auto *details = window.findChild<MachineDetails *>();
         const auto children = details->findChildren<QToolButton *>();
-        QCOMPARE(children.size(), 4);
+        QCOMPARE(children.size(), 5);
         const auto *scrollArea = details->findChild<QScrollArea *>();
         QVERIFY(scrollArea);
         QVERIFY(scrollArea->verticalScrollBar()->maximum() > 0);
@@ -289,7 +293,7 @@ private Q_SLOTS:
                                                   << QStringList{QStringLiteral("Share the clipboard: No")};
         // The server of a gateway that is not used has no effect
         QTest::newRow("RDP advanced") << rdp << RawSettings{{"gatewayServer", "gateway"}} << advanced
-                                      << QStringList{QStringLiteral("Reconnect automatically: No"),
+                                      << QStringList{QStringLiteral("Reconnect automatically: No"), QStringLiteral("Record the connection history: Yes"),
                                                      QStringLiteral("Connect to the console (administration) session: No"),
                                                      QStringLiteral("Keep the remote session from locking: No"),
                                                      QStringLiteral("Connect through a Remote Desktop Gateway: No"),
@@ -298,7 +302,7 @@ private Q_SLOTS:
         QTest::newRow("RDP routes") << rdp
                                     << RawSettings{{"useGateway", "true"}, {"gatewayServer", "gateway:4443"}, {"useProxy", "true"}, {"proxyProtocol", "1"}}
                                     << advanced
-                                    << QStringList{QStringLiteral("Reconnect automatically: No"),
+                                    << QStringList{QStringLiteral("Reconnect automatically: No"), QStringLiteral("Record the connection history: Yes"),
                                                    QStringLiteral("Connect to the console (administration) session: No"),
                                                    QStringLiteral("Keep the remote session from locking: No"),
                                                    QStringLiteral("Connect through a Remote Desktop Gateway: Yes"),
@@ -311,9 +315,9 @@ private Q_SLOTS:
                                                    QStringLiteral("Account: None"),
                                                    QStringLiteral("Connect through an SSH tunnel: No")};
         QTest::newRow("VNC advanced") << vnc << RawSettings{} << advanced
-                                      << QStringList{QStringLiteral("Reconnect automatically: No"), QStringLiteral("Connect through an SSH tunnel: No")};
+                                      << QStringList{QStringLiteral("Reconnect automatically: No"), QStringLiteral("Record the connection history: Yes"), QStringLiteral("Connect through an SSH tunnel: No")};
         QTest::newRow("VNC tunnel") << vnc << RawSettings{{"use_ssh_tunnel", "true"}, {"ssh_tunnel_port", "2222"}} << advanced
-                                    << QStringList{QStringLiteral("Reconnect automatically: No"),
+                                    << QStringList{QStringLiteral("Reconnect automatically: No"), QStringLiteral("Record the connection history: Yes"),
                                                    QStringLiteral("Connect through an SSH tunnel: Yes"),
                                                    QStringLiteral("SSH account: Same name as on this computer"),
                                                    QStringLiteral("SSH port: 2222"),
@@ -368,6 +372,127 @@ private Q_SLOTS:
                               QStringLiteral("Host: 192.0.2.1"),
                               QStringLiteral("Port: 3389"),
                               QStringLiteral("Account: Asked when connecting")}));
+    }
+
+    void showsTheHistory()
+    {
+        addMachines({QStringLiteral("A"), QStringLiteral("B")});
+        ManagerWindow window(openConfig());
+        window.show();
+        auto *history = window.findChild<ConnectionHistory *>();
+        const auto *details = window.findChild<MachineDetails *>();
+        QVERIFY(history && details);
+        QVERIFY(history->clearAll()); // Of an earlier run
+        QVERIFY(!isEnabled(window, "clear_history"));
+        const QString id = window.findChild<MachineList *>()->currentId();
+        const auto lastConnection = [details] {
+            return shownLines(*details, QStringLiteral("general")).constLast();
+        };
+        QCOMPARE(lastConnection(), QStringLiteral("Last connection: None in the history"));
+
+        history->start(id);
+        QVERIFY(lastConnection().startsWith(QStringLiteral("Last connection: In progress, since ")));
+        history->end(id, QString());
+        const QString ended = lastConnection();
+        static const QRegularExpression date(QStringLiteral(": \\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d, for "));
+        QVERIFY2(ended.contains(date), qPrintable(ended));
+        history->fail(id, QDateTime::currentDateTime(), QStringLiteral("Server <b>not</b> found"));
+        QCOMPARE(lastConnection(), ended); // Not a connection
+        history->start(id);
+        history->end(id, QStringLiteral("Closed by the server"));
+        QVERIFY(isEnabled(window, "clear_history"));
+
+        trigger(window, "show_history");
+        const QPointer<HistoryDialog> dialog = window.findChild<HistoryDialog *>();
+        QVERIFY(dialog);
+        const auto *list = dialog->findChild<QTreeWidget *>();
+        auto *clear = dialog->findChild<QPushButton *>(QStringLiteral("clearHistory"));
+        QVERIFY(list && clear);
+        const auto reasons = [list] {
+            QStringList result;
+            for (int row = 0; row < list->topLevelItemCount(); ++row) {
+                result.append(list->topLevelItem(row)->text(3));
+            }
+            return result;
+        };
+        const QStringList expected{QStringLiteral("Closed by the server"),
+                                   QStringLiteral("Could not connect: Server <b>not</b> found"),
+                                   QStringLiteral("You disconnected or logged out")};
+        QCOMPARE(reasons(), expected);
+        QVERIFY(!list->topLevelItem(0)->text(2).isEmpty());
+        QVERIFY(list->topLevelItem(1)->text(2).isEmpty()); // It has no duration
+        history->start(id); // The list follows
+        QCOMPARE(list->topLevelItem(0)->text(1), QStringLiteral("In progress"));
+        history->end(id, QString());
+
+        clear->click();
+        QPointer<KMessageDialog> question = dialog->findChild<KMessageDialog *>();
+        QVERIFY(question);
+        question->reject();
+        QTRY_VERIFY(!question);
+        QCOMPARE(history->connections(id).size(), 4);
+        clear->click();
+        question = dialog->findChild<KMessageDialog *>();
+        QVERIFY(question);
+        question->done(KMessageDialog::PrimaryAction);
+        QVERIFY(reasons().isEmpty());
+        QVERIFY(!clear->isEnabled());
+        QCOMPARE(lastConnection(), QStringLiteral("Last connection: None in the history"));
+        dialog->reject();
+        QTRY_VERIFY(!dialog);
+    }
+
+    void clearsTheHistoryOfAllServers()
+    {
+        addMachines({QStringLiteral("A"), QStringLiteral("B")});
+        ManagerWindow window(openConfig());
+        auto *history = window.findChild<ConnectionHistory *>();
+        QVERIFY(history);
+        const auto machines = window.findChild<MachineStore *>()->machines();
+        for (const Machine &machine : machines) {
+            history->start(machine.id);
+            history->end(machine.id, QString());
+        }
+
+        // Deleting a server only erases its own history
+        QCOMPARE(window.deleteServer(QStringLiteral("A")), QString());
+        QVERIFY(history->connections(machines.first().id).isEmpty());
+        QCOMPARE(history->connections(machines.last().id).size(), 1);
+
+        trigger(window, "duplicate_machine");
+        QVERIFY(history->connections(window.findChild<MachineList *>()->currentId()).isEmpty());
+
+        trigger(window, "clear_history");
+        auto *question = window.findChild<KMessageDialog *>();
+        QVERIFY(question);
+        QVERIFY(!history->isEmpty()); // Nothing before the answer
+        question->done(KMessageDialog::PrimaryAction);
+        QVERIFY(history->isEmpty());
+        QVERIFY(!isEnabled(window, "clear_history"));
+    }
+
+    void turnsTheHistoryOff()
+    {
+        addMachines({QStringLiteral("A")});
+        ManagerWindow window(openConfig());
+        const auto isTurnedOff = [&window] {
+            trigger(window, "show_history");
+            auto *dialog = window.findChild<HistoryDialog *>();
+            const bool turnedOff = dialog->findChild<QLabel *>()->text().contains(QStringLiteral("turned off"));
+            delete dialog;
+            return turnedOff;
+        };
+        QVERIFY(!isTurnedOff());
+        trigger(window, "configure_machine");
+        auto *settings = window.findChild<MachineDialog *>();
+        QVERIFY(settings);
+        auto *record = settings->findChild<QCheckBox *>(QStringLiteral("recordHistory"));
+        QVERIFY(record && record->isChecked());
+        record->setChecked(false);
+        settings->button(QDialogButtonBox::Ok)->click();
+        QVERIFY(isTurnedOff());
+        const MachineStore store(openConfig());
+        QCOMPARE(store.settings(store.machines().first().id).readEntry("recordHistory", true), false);
     }
 
     void alignsTheSettings()
@@ -1833,6 +1958,7 @@ private Q_SLOTS:
 
         const QMap<QString, QString> common{
             {QStringLiteral("autoReconnect"), QStringLiteral("true")},
+            {QStringLiteral("recordHistory"), QStringLiteral("false")},
             {QStringLiteral("use_ssh_tunnel"), QStringLiteral("true")},
             {QStringLiteral("ssh_tunnel_user_name"), QStringLiteral("alice")},
             {QStringLiteral("ssh_tunnel_port"), QStringLiteral("2222")},
@@ -1869,6 +1995,7 @@ private Q_SLOTS:
             form.findChild<QGroupBox *>(QLatin1String(route))->setChecked(false);
         }
         form.findChild<QCheckBox *>(QStringLiteral("autoReconnect"))->setChecked(false);
+        form.findChild<QCheckBox *>(QStringLiteral("recordHistory"))->setChecked(true); // The default
         form.save(group);
         QVERIFY(group.keyList().isEmpty());
         form.setProtocol(QStringLiteral("rdp"));

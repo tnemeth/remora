@@ -64,6 +64,7 @@ static const QStringList &knownKeys()
         QStringLiteral("clientKey"),
         // Advanced
         QStringLiteral("autoReconnect"),
+        QStringLiteral("recordHistory"),
         QStringLiteral("consoleMode"),
         QStringLiteral("PreventSessionLock"),
         QStringLiteral("useGateway"),

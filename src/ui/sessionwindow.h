@@ -77,6 +77,12 @@ public:
 
 Q_SIGNALS:
     void statusChanged(RemoteView::RemoteStatus status);
+    /** For the history of the connections. Emitted again after each reconnection. */
+    void sessionStarted();
+    /** Follows sessionStarted(). @p reason is empty if the user ended the session. */
+    void sessionEnded(const QString &reason);
+    /** An attempt of the user failed. Not emitted for the automatic ones, which can be numerous. */
+    void connectionFailed(const QDateTime &start, const QString &reason);
     /** The user wants to see the main window. */
     void managerRequested();
     /** The user does not want to see a question or a warning again. */
@@ -129,7 +135,8 @@ private:
     void handleError(const ConnectionError &error);
     void handleDisconnected();
     void endWithError(const ConnectionError &error);
-    void releaseView();
+    /** Ends the session, if any. Without @p error, the user ended it. */
+    void releaseView(const std::optional<ConnectionError> &error = std::nullopt);
     /** Remembers the choice for this server. */
     void setAutoReconnect(bool reconnect);
     /** How many seconds to wait before the next automatic attempt. */
@@ -160,6 +167,8 @@ private:
     QLabel *m_serverLabel = nullptr;
     std::optional<ConnectionError> m_error;
     bool m_wasConnected = false;
+    bool m_automaticAttempt = false; ///< Not asked by the user
+    QDateTime m_startedAt; ///< The current attempt
     QDateTime m_retriedAt; ///< The last reconnect(), until it succeeds
     QElapsedTimer m_connectedTime; ///< Since the last session was established
     bool m_recovering = false; ///< An established session was lost, and trying again can help

@@ -182,21 +182,22 @@ QSize MachineDetails::minimumSizeHint() const
     return {qMax(size.width(), width), size.height()};
 }
 
-void MachineDetails::showMachine(const Machine &machine, const KConfigGroup &settings)
+void MachineDetails::showMachine(const Machine &machine, const KConfigGroup &settings, const QString &lastConnection)
 {
     m_name->setText(machine.name);
     const int port = machine.port > 0 ? machine.port : Machine::defaultPort(machine.protocol);
-    fill(m_general,
-         {
-             {.label = i18nc("@label", "Group:"), .value = machine.group.isEmpty() ? i18nc("@info group of a server", "None") : machine.group},
-             {.label = i18nc("@label", "Protocol:"), .value = machine.protocol.toUpper()},
-             {.label = i18nc("@label", "Host:"), .value = machine.address},
-             {.label = i18nc("@label", "Port:"), .value = QString::number(port)},
-             {.label = i18nc("@label", "Account:"),
-              .value = machine.account.isEmpty() ? i18nc("@info account of a server", "Asked when connecting") : machine.account},
-         },
-         2,
-         3); // Short labels, next to the preview
+    FormSummary::Lines general{
+        {.label = i18nc("@label", "Group:"), .value = machine.group.isEmpty() ? i18nc("@info group of a server", "None") : machine.group},
+        {.label = i18nc("@label", "Protocol:"), .value = machine.protocol.toUpper()},
+        {.label = i18nc("@label", "Host:"), .value = machine.address},
+        {.label = i18nc("@label", "Port:"), .value = QString::number(port)},
+        {.label = i18nc("@label", "Account:"),
+         .value = machine.account.isEmpty() ? i18nc("@info account of a server", "Asked when connecting") : machine.account},
+    };
+    if (!lastConnection.isEmpty()) {
+        general.append({.label = i18nc("@label", "Last connection:"), .value = lastConnection});
+    }
+    fill(m_general, general, 2, 3); // Short labels, next to the preview
 
     // The forms know the meaning and the default of each setting. They are never shown here.
     DisplayForm display;

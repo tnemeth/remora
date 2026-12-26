@@ -6,6 +6,7 @@
 #include "managerwindow.h"
 
 #include "forgetdialog.h"
+#include "historydialog.h"
 #include "machinedetails.h"
 #include "machinedialog.h"
 #include "machinelist.h"
@@ -113,6 +114,7 @@ static KConfigGroup optionsGroup()
 ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
     : KXmlGuiWindow(parent)
     , m_store(new MachineStore(std::move(machines), this))
+    , m_history(new ConnectionHistory(ConnectionHistory::defaultConfig(), this))
     , m_model(new MachineModel(m_store, this))
 {
     loadProtocols();
@@ -127,6 +129,10 @@ ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
     connect(m_list, &MachineList::activated, this, &ManagerWindow::connectMachine);
     connect(m_list, &MachineList::menuRequested, this, &ManagerWindow::showMenu);
     connect(m_store, &MachineStore::changed, this, &ManagerWindow::updateSummary);
+    connect(m_history, &ConnectionHistory::changed, this, [this] {
+        updateDetails();
+        updateActions();
+    });
     connect(
         m_store,
         &MachineStore::saveFailed,
@@ -236,6 +242,10 @@ void ManagerWindow::createActions()
     configureAction->setIconText(i18nc("@action:button", "Configure"));
     actions->setDefaultShortcut(configureAction, Qt::CTRL | Qt::Key_E);
 
+    QAction *historyAction =
+        createAction(QStringLiteral("show_history"), QStringLiteral("view-history"), i18nc("@action", "History…"), &ManagerWindow::showHistory);
+    historyAction->setIconText(i18nc("@action:button", "History"));
+
     createAction(QStringLiteral("duplicate_machine"), QStringLiteral("edit-copy"), i18nc("@action", "Duplicate"), &ManagerWindow::duplicateMachine);
 
     QAction *removeAction =
@@ -262,6 +272,10 @@ void ManagerWindow::createActions()
                  QStringLiteral("edit-clear-history"),
                  i18nc("@action:inmenu", "Forget Passwords and Certificates…"),
                  &ManagerWindow::forget);
+    createAction(QStringLiteral("clear_history"),
+                 QStringLiteral("edit-clear-history"),
+                 i18nc("@action:inmenu", "Clear All Connection History…"),
+                 &ManagerWindow::clearAllHistory);
     createAction(QStringLiteral("restore_questions"),
                  QStringLiteral("edit-undo"),
                  i18nc("@action:inmenu", "Restore Hidden Questions and Warnings…"),
@@ -331,7 +345,7 @@ QWidget *ManagerWindow::createContent()
     noSelection->setWordWrap(true);
     m_details = new MachineDetails(
         {
-            {actionCollection()->action(QStringLiteral("configure_machine"))},
+            {actionCollection()->action(QStringLiteral("configure_machine")), actionCollection()->action(QStringLiteral("show_history"))},
             {actionCollection()->action(QStringLiteral("connect_machine")), actionCollection()->action(QStringLiteral("disconnect_machine"))},
             {actionCollection()->action(QStringLiteral("remove_machine"))},
         },
@@ -355,14 +369,19 @@ QWidget *ManagerWindow::createContent()
 
 void ManagerWindow::updateCurrent()
 {
+    updateDetails();
+    updateActions();
+    updatePreview();
+}
+
+void ManagerWindow::updateDetails()
+{
     if (const auto machine = m_store->machine(m_list->currentId())) {
-        m_details->showMachine(*machine, m_store->settings(machine->id));
+        m_details->showMachine(*machine, m_store->settings(machine->id), HistoryDialog::lastConnection(*m_history, machine->id));
         m_detailPages->setCurrentIndex(1);
     } else {
         m_detailPages->setCurrentIndex(0);
     }
-    updateActions();
-    updatePreview();
 }
 
 void ManagerWindow::updatePreview()
@@ -390,6 +409,8 @@ void ManagerWindow::updateActions()
         actionCollection()->action(QLatin1String(name))->setEnabled(enabled);
     };
     enable("configure_machine", selected);
+    enable("show_history", selected);
+    enable("clear_history", !m_history->isEmpty());
     enable("duplicate_machine", selected);
     enable("save_machine", selected);
     enable("remove_machine", selected && !active);
@@ -664,6 +685,7 @@ QString ManagerWindow::deleteServer(const QString &name)
         saved = false;
     });
     m_store->remove(id);
+    m_history->clear(id);
     disconnect(connection);
     return saved ? QString() : i18n("Remora could not save the list of servers. Check the free space and the permissions of your settings folder.");
 }
@@ -744,6 +766,7 @@ void ManagerWindow::removeMachine()
             window->close();
         }
         m_store->remove(id);
+        m_history->clear(id);
         if (hasSecrets && dialog->isDontAskAgainChecked()) {
             forgetEntries(secrets.passwords, secrets.certificates);
         }
@@ -830,6 +853,19 @@ void ManagerWindow::connectTo(const QString &id)
             QTimer::singleShot(FirstPreviewDelay, this, &ManagerWindow::updatePreview);
         } else {
             updatePreview();
+        }
+    });
+    connect(window, &SessionWindow::sessionStarted, this, [this, id] {
+        if (isRecorded(id)) {
+            m_history->start(id);
+        }
+    });
+    connect(window, &SessionWindow::sessionEnded, this, [this, id](const QString &reason) {
+        m_history->end(id, reason); // Even if the user has stopped recording since the start
+    });
+    connect(window, &SessionWindow::connectionFailed, this, [this, id](const QDateTime &start, const QString &reason) {
+        if (isRecorded(id)) {
+            m_history->fail(id, start, reason);
         }
     });
     connect(window, &QObject::destroyed, this, [this, id, window] {
@@ -970,6 +1006,11 @@ bool ManagerWindow::isActive(const QString &id) const
     return window && window->view();
 }
 
+bool ManagerWindow::isRecorded(const QString &id) const
+{
+    return m_store->settings(id).readEntry("recordHistory", true);
+}
+
 void ManagerWindow::quit()
 {
     QStringList connected;
@@ -1054,6 +1095,43 @@ void ManagerWindow::forget()
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
         forgetEntries(dialog->passwords(), dialog->certificates());
+    });
+    dialog->open();
+}
+
+void ManagerWindow::showHistory()
+{
+    const auto machine = m_store->machine(m_list->currentId());
+    if (!machine) {
+        return;
+    }
+    auto *dialog = new HistoryDialog(m_history, *machine, isRecorded(machine->id), this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &HistoryDialog::clearRequested, this, [this, dialog, id = machine->id, name = machine->name] {
+        confirmClearing(dialog, xi18nc("@info", "Clear the connection history of <resource>%1</resource>?", name), [this, id] {
+            return m_history->clear(id);
+        });
+    });
+    dialog->open();
+}
+
+void ManagerWindow::clearAllHistory()
+{
+    confirmClearing(this, i18nc("@info", "Clear the connection history of all the servers?"), [this] {
+        return m_history->clearAll();
+    });
+}
+
+void ManagerWindow::confirmClearing(QWidget *parent, const QString &question, const std::function<bool()> &clear)
+{
+    auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel, question, parent);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setCaption(i18nc("@title:window", "Clear History"));
+    dialog->setButtons(KStandardGuiItem::clear(), KGuiItem(), KStandardGuiItem::cancel());
+    connect(dialog, &QDialog::finished, this, [this, clear](int result) {
+        if (result == KMessageDialog::PrimaryAction && !clear()) {
+            showError(i18nc("@info", "Remora could not erase the history from the disk. Check the free space and the permissions of your state folder."));
+        }
     });
     dialog->open();
 }

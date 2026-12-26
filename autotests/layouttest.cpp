@@ -8,6 +8,7 @@
 #include "settings.h"
 #include "ui/filesaccountdialog.h"
 #include "ui/forgetdialog.h"
+#include "ui/historydialog.h"
 #include "ui/machinedetails.h"
 #include "ui/machinedialog.h"
 #include "ui/managerwindow.h"
@@ -338,6 +339,19 @@ private Q_SLOTS:
         dialog.show();
         QVERIFY(QTest::qWaitForWindowExposed(&dialog));
         QVERIFY(isSound(&dialog, "forget"));
+    }
+
+    void history()
+    {
+        ConnectionHistory history(KSharedConfig::openConfig(m_dir->filePath(QStringLiteral("history")), KConfig::SimpleConfig));
+        history.fail(QStringLiteral("id"), QDateTime::currentDateTime(), QStringLiteral("Server not found"));
+        Machine machine = example(QStringLiteral("rdp"));
+        machine.id = QStringLiteral("id");
+        HistoryDialog dialog(&history, machine, false); // Has one more line
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+        verifyOpensWithLines(dialog, 2);
+        QVERIFY(isSound(&dialog, "history"));
     }
 
     void restore()

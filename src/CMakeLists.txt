@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 add_library(remora_model STATIC
+    model/connectionhistory.cpp
+    model/connectionhistory.h
     model/machine.cpp
     model/machine.h
     model/machinefile.cpp
@@ -28,6 +30,8 @@ add_library(remora_ui STATIC
     ui/forgetdialog.h
     ui/formsummary.cpp
     ui/formsummary.h
+    ui/historydialog.cpp
+    ui/historydialog.h
     ui/inputform.cpp
     ui/inputform.h
     ui/machinedetails.cpp

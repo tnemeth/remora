@@ -58,6 +58,12 @@ bool isClosedWithoutReason(const ConnectionError &error)
     return error.stage == ConnectionError::Stage::SessionEnded && error.message.isEmpty();
 }
 
+/** For the history, which must not keep the account: the message can contain it, except when the server ends the session. */
+QString shortReason(const ConnectionError &error)
+{
+    return error.stage == ConnectionError::Stage::SessionEnded && !error.message.isEmpty() ? error.message : error.title;
+}
+
 /** Tells the view how much room it has, so it can scale or change the remote resolution. */
 class SessionArea : public QScrollArea
 {
@@ -279,6 +285,7 @@ void SessionWindow::open()
 void SessionWindow::start()
 {
     m_view->setFocus(Qt::OtherFocusReason);
+    m_startedAt = QDateTime::currentDateTime();
     updateStatus(m_view->status());
     m_view->start();
 }
@@ -662,10 +669,10 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
         return;
     }
     if (status == RemoteView::Connected) {
-        if (!m_wasConnected) {
+        if (!std::exchange(m_wasConnected, true)) {
             m_connectedTime.start();
+            Q_EMIT sessionStarted();
         }
-        m_wasConnected = true;
         m_reconnectStopped = false;
         m_retriedAt = {};
         // Warnings from the connection phase do not explain a later disconnection
@@ -789,6 +796,7 @@ void SessionWindow::handleError(const ConnectionError &error)
                     return; // Already over, or replaced by reconnect()
                 }
                 if (loggedOut) {
+                    releaseView(error);
                     endSession();
                 } else {
                     endWithError(error);
@@ -824,7 +832,7 @@ void SessionWindow::handleDisconnected()
 
 void SessionWindow::endWithError(const ConnectionError &error)
 {
-    releaseView();
+    releaseView(error);
 
     if (m_wasConnected) {
         m_recovering = true;
@@ -839,6 +847,7 @@ void SessionWindow::endWithError(const ConnectionError &error)
     connect(page, &DisconnectedPage::reconnectRequested, this, &SessionWindow::reconnect);
     connect(page, &DisconnectedPage::waited, this, [this] {
         ++m_attempts;
+        m_automaticAttempt = true;
         reconnect();
     });
     connect(page, &DisconnectedPage::stopped, this, [this] {
@@ -892,7 +901,7 @@ void SessionWindow::endWithError(const ConnectionError &error)
     Q_EMIT statusChanged(RemoteView::Disconnected);
 }
 
-void SessionWindow::releaseView()
+void SessionWindow::releaseView(const std::optional<ConnectionError> &error)
 {
     RemoteView *view = std::exchange(m_view, nullptr);
     if (!view) {
@@ -917,4 +926,11 @@ void SessionWindow::releaseView()
     }
     m_area->takeWidget();
     view->deleteLater();
+
+    const bool automatic = std::exchange(m_automaticAttempt, false);
+    if (m_wasConnected) {
+        Q_EMIT sessionEnded(error ? shortReason(*error) : QString());
+    } else if (error && !automatic) {
+        Q_EMIT connectionFailed(m_startedAt, shortReason(*error));
+    }
 }

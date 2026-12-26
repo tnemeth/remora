@@ -27,7 +27,8 @@ if [ "${1:-}" = --data ]; then
     data=${XDG_DATA_HOME:-$HOME/.local/share}
     state=${XDG_STATE_HOME:-$HOME/.local/state}
     found=()
-    for path in "$config/remorarc" "$config/remoramachinesrc" "$config/remora" "$cache/remora" "$data/remora" "$state/remorastaterc"; do
+    for path in "$config/remorarc" "$config/remoramachinesrc" "$config/remora" "$cache/remora" "$data/remora" \
+        "$state/remorastaterc" "$state/remorahistoryrc"; do
         [ -e "$path" ] && found+=("$path")
     done
     if [ "${#found[@]}" -eq 0 ]; then

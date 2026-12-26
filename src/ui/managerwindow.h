@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "model/connectionhistory.h"
 #include "model/machinestore.h"
 
 #include <KXmlGuiWindow>
@@ -13,6 +14,7 @@
 #include <QPointer>
 #include <QUrl>
 
+#include <functional>
 #include <optional>
 
 class MachineDetails;
@@ -70,6 +72,8 @@ private:
     QAction *createAction(const QString &name, const QString &icon, const QString &text, void (ManagerWindow::*slot)());
     QWidget *createContent();
     void updateCurrent();
+    /** Only what the page of the selected machine shows about it. */
+    void updateDetails();
     void updateActions();
     void updateSummary();
     /** Shows the session of the selected machine as it is now. The image is never kept elsewhere. */
@@ -98,6 +102,10 @@ private:
     void quickConnect();
     /** Lets the user choose which passwords and certificates to forget. */
     void forget();
+    void showHistory();
+    void clearAllHistory();
+    /** Asks @p question above @p parent, then calls @p clear. Shows an error if it returns false. */
+    void confirmClearing(QWidget *parent, const QString &question, const std::function<bool()> &clear);
     /** Lets the user choose which of the questions and warnings turned off to bring back. */
     void restoreQuestions();
     void updateQuestionsAction();
@@ -130,10 +138,13 @@ private:
     void checkFinished();
     /** Whether a machine has a session that is not over. */
     bool isActive(const QString &id) const;
+    /** Whether the user wants the history of the connections of a machine. */
+    bool isRecorded(const QString &id) const;
     /** Takes keys of SavedPasswords and files of RememberedCertificates. Shows what it could not delete. */
     void forgetEntries(const QStringList &passwords, const QStringList &certificates);
 
     MachineStore *const m_store;
+    ConnectionHistory *const m_history;
     MachineModel *const m_model;
     QList<RemoteViewFactory *> m_factories;
     /** By machine. A session that failed keeps its window, to explain why. */
