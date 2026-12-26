@@ -402,6 +402,33 @@ private Q_SLOTS:
         QCOMPARE(positions.size(), 1);
     }
 
+    void keepsTheLabelsOnOneLine()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup settings = config.group(QStringLiteral("host"));
+        settings.writeEntry("quality", 4); // Shows more lines
+        settings.writeEntry("useGateway", true);
+        settings.writeEntry("useProxy", true);
+        settings.writeEntry("use_ssh_tunnel", true);
+        settings.writeEntry("requireEncryption", true);
+        for (const QString &protocol : {QStringLiteral("rdp"), QStringLiteral("vnc")}) {
+            Machine machine = example(QStringLiteral("Server"));
+            machine.protocol = protocol;
+            MachineDetails details({});
+            details.showMachine(machine, settings);
+            details.resize(800, 600); // What the main window leaves when it opens for the first time
+            details.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&details));
+            for (const char *name : {"display", "input", "shares", "advanced", "security"}) {
+                const auto labels = details.findChild<QGroupBox *>(QLatin1String(name))->findChildren<QLabel *>();
+                QVERIFY(!labels.isEmpty());
+                for (const QLabel *label : labels) {
+                    QVERIFY2(label->heightForWidth(label->width()) < 2 * label->fontMetrics().lineSpacing(), qPrintable(label->text()));
+                }
+            }
+        }
+    }
+
     void updatesTheSettingsShown()
     {
         ManagerWindow window(openConfig());

@@ -69,16 +69,15 @@ static QLineEdit *createValue(const FormSummary::Line &line, QWidget *parent)
     return value;
 }
 
-/** Replaces the content of @p group. */
-static void fill(QGroupBox *group, const FormSummary::Lines &lines)
+/** Replaces the content of @p group. The two numbers share its width between the labels and the values. */
+static void fill(QGroupBox *group, const FormSummary::Lines &lines, int labelStretch, int valueStretch)
 {
     delete group->layout();
     qDeleteAll(group->findChildren<QWidget *>(Qt::FindDirectChildrenOnly));
 
     auto *layout = new QGridLayout(group);
-    // The same in all the groups, to align their values
-    layout->setColumnStretch(0, 2);
-    layout->setColumnStretch(1, 3);
+    layout->setColumnStretch(0, labelStretch);
+    layout->setColumnStretch(1, valueStretch);
     int row = 0;
     for (const FormSummary::Line &line : lines) {
         QLabel *label = createLabel(line, group);
@@ -195,7 +194,9 @@ void MachineDetails::showMachine(const Machine &machine, const KConfigGroup &set
              {.label = i18nc("@label", "Port:"), .value = QString::number(port)},
              {.label = i18nc("@label", "Account:"),
               .value = machine.account.isEmpty() ? i18nc("@info account of a server", "Asked when connecting") : machine.account},
-         });
+         },
+         2,
+         3); // Short labels, next to the preview
 
     // The forms know the meaning and the default of each setting. They are never shown here.
     DisplayForm display;
@@ -206,7 +207,7 @@ void MachineDetails::showMachine(const Machine &machine, const KConfigGroup &set
     const auto showForm = [&machine, &settings](auto &form, QGroupBox *group) {
         form.setProtocol(machine.protocol);
         form.load(settings);
-        fill(group, form.summary());
+        fill(group, form.summary(), 3, 2); // The same in all these groups, to align their values
     };
     showForm(display, m_display);
     showForm(input, m_input);

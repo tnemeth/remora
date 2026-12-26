@@ -120,7 +120,7 @@ ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
     setCentralWidget(createContent());
     m_summary = new QLabel(this);
     statusBar()->addWidget(m_summary);
-    setupGUI(QSize(900, 600), Keys | StatusBar | Save | Create, QStringLiteral("remoraui.rc"));
+    setupGUI(QSize(1100, 700), Keys | StatusBar | Save | Create, QStringLiteral("remoraui.rc"));
     setAttribute(Qt::WA_DeleteOnClose, false); // Still needed by the sessions
 
     connect(m_list, &MachineList::currentChanged, this, &ManagerWindow::updateCurrent);
@@ -343,7 +343,7 @@ QWidget *ManagerWindow::createContent()
     m_splitter->setChildrenCollapsible(false);
     m_splitter->setStretchFactor(1, 1);
     if (!m_splitter->restoreState(stateGroup().readEntry("Splitter", QByteArray()))) {
-        m_splitter->setSizes({280, 620});
+        m_splitter->setSizes({280, 820});
     }
 
     m_pages = new QStackedWidget(content);
