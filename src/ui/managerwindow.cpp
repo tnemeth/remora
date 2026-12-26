@@ -38,6 +38,7 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QFileDialog>
+#include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
@@ -319,6 +320,8 @@ QWidget *ManagerWindow::createContent()
     }
 
     auto *welcome = new QWidget(content);
+    auto *welcomeIcon = new QLabel(welcome);
+    welcomeIcon->setPixmap(QApplication::windowIcon().pixmap(QSize(64, 64), devicePixelRatio()));
     auto *welcomeText = new QLabel(i18nc("@info", "Welcome to Remora. Add a first server to connect to it."), welcome);
     welcomeText->setAlignment(Qt::AlignCenter);
     welcomeText->setWordWrap(true);
@@ -326,11 +329,23 @@ QWidget *ManagerWindow::createContent()
     connect(newButton, &QPushButton::clicked, this, &ManagerWindow::newMachine);
     auto *loadButton = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open")), i18nc("@action:button", "Load Servers…"), welcome);
     connect(loadButton, &QPushButton::clicked, this, &ManagerWindow::loadMachines);
+    auto *quickButton = new QPushButton(QIcon::fromTheme(QStringLiteral("quickopen")), i18nc("@action:button", "Quick Connect…"), welcome);
+    quickButton->setObjectName(QStringLiteral("welcomeQuickConnect"));
+    quickButton->setEnabled(!m_factories.isEmpty());
+    connect(quickButton, &QPushButton::clicked, this, &ManagerWindow::quickConnect);
+    auto *welcomeButtons = new QVBoxLayout; // Gives them the same width
+    for (QPushButton *button : {newButton, quickButton, loadButton}) {
+        welcomeButtons->addWidget(button);
+    }
+    auto *centeredButtons = new QHBoxLayout;
+    centeredButtons->addStretch();
+    centeredButtons->addLayout(welcomeButtons);
+    centeredButtons->addStretch();
     auto *welcomeLayout = new QVBoxLayout(welcome);
     welcomeLayout->addStretch();
+    welcomeLayout->addWidget(welcomeIcon, 0, Qt::AlignHCenter);
     welcomeLayout->addWidget(welcomeText);
-    welcomeLayout->addWidget(newButton, 0, Qt::AlignHCenter);
-    welcomeLayout->addWidget(loadButton, 0, Qt::AlignHCenter);
+    welcomeLayout->addLayout(centeredButtons);
     welcomeLayout->addStretch();
 
     m_splitter = new QSplitter(content);

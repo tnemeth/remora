@@ -101,6 +101,8 @@ private Q_SLOTS:
         QVERIFY(!window.menuBar()->actions().isEmpty());
         QVERIFY(window.actionCollection()->action(KStandardAction::name(KStandardAction::Quit)));
         QVERIFY(!window.findChild<MachineList *>()->isVisible()); // The welcome page is shown
+        const auto *quickConnect = window.findChild<QPushButton *>(QStringLiteral("welcomeQuickConnect"));
+        QVERIFY(quickConnect && quickConnect->isVisible());
         QVERIFY(isEnabled(window, "new_machine"));
         for (const char *name : {"configure_machine",
                                  "show_history",
