@@ -5,6 +5,7 @@
 
 #include "sessionwindow.h"
 
+#include "disconnectedpage.h"
 #include "filesaccountdialog.h"
 #include "hostsettings.h"
 #include "model/machine.h"
@@ -25,19 +26,17 @@
 #include <QCloseEvent>
 #include <QFileDialog>
 #include <QLabel>
-#include <QLocale>
 #include <QMenu>
-#include <QPushButton>
 #include <QRegularExpression>
 #include <QResizeEvent>
 #include <QScrollArea>
 #include <QStandardPaths>
 #include <QStatusBar>
-#include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <utility>
 
@@ -45,8 +44,16 @@ using namespace std::chrono_literals;
 
 namespace
 {
-/** A new attempt can fail at once, with the same message. It goes away this long to be noticed. */
-constexpr std::chrono::milliseconds RetryNotice = 500ms;
+/** The user could miss that an attempt failed, if it took less than this. */
+constexpr std::chrono::milliseconds RecentAttempt = 500ms;
+/** A session that lasted this long was not cut by the problem of the previous one. */
+constexpr std::chrono::milliseconds StableSession = 1min;
+
+/** VNC does not say that the user logged out: the server only closes the connection. */
+bool isClosedWithoutReason(const ConnectionError &error)
+{
+    return error.stage == ConnectionError::Stage::SessionEnded && error.message.isEmpty();
+}
 
 /** Tells the view how much room it has, so it can scale or change the remote resolution. */
 class SessionArea : public QScrollArea
@@ -291,6 +298,25 @@ void SessionWindow::reconnect()
     layout()->activate();
     centralWidget()->layout()->activate();
     start();
+}
+
+void SessionWindow::setAutoReconnect(bool reconnect)
+{
+    KConfigGroup group = m_settings;
+    if (reconnect) {
+        HostSettings::setAutoReconnect(group, true);
+    } else {
+        group.deleteEntry("autoReconnect"); // As the settings of the server do
+    }
+    group.sync();
+}
+
+int SessionWindow::reconnectDelay(const ConnectionError &error) const
+{
+    constexpr std::array Delays{5, 10, 30, 60};
+    const int delay = Delays[std::min<std::size_t>(m_attempts, Delays.size() - 1)];
+    // A server that restarts needs some time, and the user may want to stop after logging out
+    return isClosedWithoutReason(error) ? std::max(delay, 10) : delay;
 }
 
 void SessionWindow::setNextUrl(const QUrl &url)
@@ -547,7 +573,11 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
         return;
     }
     if (status == RemoteView::Connected) {
+        if (!m_wasConnected) {
+            m_connectedTime.start();
+        }
         m_wasConnected = true;
+        m_reconnectStopped = false;
         m_retriedAt = {};
         // Warnings from the connection phase do not explain a later disconnection
         m_error.reset();
@@ -659,9 +689,9 @@ void SessionWindow::handleError(const ConnectionError &error)
     }
     m_error = error;
     if (error.fatal) {
-        // VNC does not say that the user logged out, unlike RDP: the server only closes
-        // the connection. A reason worth reading comes with a message.
-        const bool loggedOut = m_wasConnected && error.stage == ConnectionError::Stage::SessionEnded && error.message.isEmpty();
+        // Probably a logout, but it can also be a server that restarts: the user has chosen.
+        // A reason worth reading comes with a message.
+        const bool loggedOut = m_wasConnected && isClosedWithoutReason(error) && !HostSettings::autoReconnect(m_settings);
         // The view is still emitting this signal: release it later
         QMetaObject::invokeMethod(
             this,
@@ -707,44 +737,55 @@ void SessionWindow::endWithError(const ConnectionError &error)
 {
     releaseView();
 
-    // One short sentence. The log has the details.
-    const QString reason = error.message.isEmpty() ? error.title : error.message;
-    auto *content = new QWidget(this);
-    // Escaped, as the text can come from the server
-    auto *message = new KMessageWidget(QLatin1String("<qt>") + reason.toHtmlEscaped() + QLatin1String("</qt>"), content);
-    message->setMessageType(KMessageWidget::Error);
-    message->setIcon(QIcon::fromTheme(QStringLiteral("dialog-error")));
-    message->setCloseButtonVisible(false);
-    message->setWordWrap(true);
-    keepAllLines(message);
-    content->setMinimumWidth(50 * content->fontMetrics().averageCharWidth()); // The status bar can be hidden
-    auto *reconnectButton = new QPushButton(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:button", "Reconnect"), content);
-    reconnectButton->setObjectName(QStringLiteral("reconnect"));
-    reconnectButton->setAutoDefault(true); // Enter also presses it
-    connect(reconnectButton, &QPushButton::clicked, this, &SessionWindow::reconnect);
-    auto *layout = new QVBoxLayout(content);
-    layout->setContentsMargins(24, 24, 24, 24);
-    layout->setSpacing(24);
-    layout->addStretch();
-    layout->addWidget(message);
-    layout->addWidget(reconnectButton, 0, Qt::AlignHCenter);
-    if (m_retriedAt.isValid()) {
-        auto *retried = new QLabel(i18nc("@info %1 is a time", "Last attempt at %1", QLocale().toString(m_retriedAt.time(), QStringLiteral("HH:mm:ss"))), content);
-        retried->setObjectName(QStringLiteral("retried"));
-        layout->addWidget(retried, 0, Qt::AlignHCenter);
-
-        const std::chrono::milliseconds elapsed(m_retriedAt.msecsTo(QDateTime::currentDateTime()));
-        if (elapsed < RetryNotice) {
-            QSizePolicy policy = message->sizePolicy();
-            policy.setRetainSizeWhenHidden(true); // The button stays in place
-            message->setSizePolicy(policy);
-            message->hide();
-            QTimer::singleShot(RetryNotice, message, &QWidget::show);
+    if (m_wasConnected) {
+        m_recovering = true;
+        if (m_connectedTime.hasExpired(StableSession.count())) {
+            m_attempts = 0;
         }
     }
-    layout->addStretch();
-    setCentralWidget(content); // Deletes the previous one
-    reconnectButton->setFocus(Qt::OtherFocusReason);
+    // Trying again would not help with the other errors, such as a refused password
+    m_recovering = m_recovering && error.transient;
+
+    auto *page = new DisconnectedPage(error, m_url.scheme().toUpper() + QLatin1Char(' ') + Machine::serverOf(m_url).authority(), this);
+    connect(page, &DisconnectedPage::reconnectRequested, this, &SessionWindow::reconnect);
+    connect(page, &DisconnectedPage::waited, this, [this] {
+        ++m_attempts;
+        reconnect();
+    });
+    connect(page, &DisconnectedPage::stopped, this, [this] {
+        m_reconnectStopped = true;
+    });
+    connect(page, &DisconnectedPage::closeRequested, this, &QWidget::close);
+    connect(page, &DisconnectedPage::detailsToggled, this, [this](bool shown) {
+        m_detailsShown = shown;
+    });
+    connect(page, &DisconnectedPage::detailsCopied, this, [this] {
+        statusBar()->showMessage(i18nc("@info:status", "Details copied."), 5000);
+    });
+    page->setDetailsShown(m_detailsShown);
+    if (m_retriedAt.isValid()) {
+        const std::chrono::milliseconds elapsed(m_retriedAt.msecsTo(QDateTime::currentDateTime()));
+        page->showAttempt(m_retriedAt.time(), elapsed < RecentAttempt);
+    }
+    if (m_recovering) {
+        const int delay = reconnectDelay(error);
+        const bool automatic = HostSettings::autoReconnect(m_settings);
+        page->offerAutoReconnect(m_url.scheme(), automatic);
+        connect(page, &DisconnectedPage::autoReconnectToggled, this, [this, page, delay](bool checked) {
+            setAutoReconnect(checked);
+            m_reconnectStopped = false; // A new choice
+            if (checked) {
+                page->startCountdown(delay);
+            } else {
+                page->stopCountdown();
+            }
+        });
+        if (automatic && !m_reconnectStopped) {
+            page->startCountdown(delay);
+        }
+    }
+    setCentralWidget(page); // Deletes the previous one
+    page->setFocus(Qt::OtherFocusReason);
     m_securityWarning = nullptr;
     m_area = nullptr;
     m_bar = nullptr;

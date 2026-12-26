@@ -38,6 +38,7 @@
 #include <QLineEdit>
 #include <QPixmap>
 #include <QPointer>
+#include <QPushButton>
 #include <QSet>
 #include <QSpinBox>
 #include <QStandardPaths>
@@ -368,8 +369,10 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup settings = config.group(QStringLiteral("host"));
+        settings.writeEntry("autoReconnect", true); // For the countdown and its buttons
         const QUrl url(QStringLiteral("vnc://127.0.0.1:%1").arg(server.serverPort()));
-        const QPointer<SessionWindow> window = new SessionWindow(m_factory, url, config.group(QStringLiteral("host")));
+        const QPointer<SessionWindow> window = new SessionWindow(m_factory, url, settings);
         addIcons(window->findChild<SessionBar *>());
         window->open();
         QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
@@ -380,9 +383,12 @@ private Q_SLOTS:
         QTRY_VERIFY(!window->view());
         QTRY_VERIFY(window->centralWidget()->findChild<KMessageWidget *>()->isVisible());
         const bool errorSound = isSound(window, "session with an error");
+        window->centralWidget()->findChild<QPushButton *>(QStringLiteral("showDetails"))->click();
+        const bool detailsSound = isSound(window, "session with the details of an error");
+        QVERIFY(!window->view()); // Not reconnected in the meantime
         window->close();
         QTRY_VERIFY(!window);
-        QVERIFY(warningSound && errorSound);
+        QVERIFY(warningSound && errorSound && detailsSound);
     }
 
 private:

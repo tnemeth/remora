@@ -265,7 +265,21 @@ A bar warns about a session that is not encrypted, or whose server is not verifi
 same protocol. The other warning still shows. The same menu entry brings them back.
 
 When a connection fails or is lost, the window stays open to say why. **Reconnect** connects
-again in the same window.
+again in the same window. **Show Details** gives advice and the technical error. **Copy
+Details** copies them with the address of the server, without your account or password.
+
+When an open session is lost, check **Reconnect automatically** to let Remora try again by
+itself, after 5, 10, 30, then every 60 seconds. **Stop Reconnecting** stops it for this time.
+The choice is remembered for this server. It is also in its settings, page **Advanced**.
+
+- Remora asks again for a password that is not saved, then waits for your answer.
+- It does not try again when this cannot help, such as after a refused password.
+- **Disconnect** always closes the window.
+
+With VNC, a server does not tell whether you logged out or whether it stopped. By default,
+the window then closes. With **Reconnect automatically**, Remora connects again after 10
+seconds, which can open a new desktop. To leave without closing the desktop, use
+**Disconnect**.
 
 
 ## Forget passwords and certificates

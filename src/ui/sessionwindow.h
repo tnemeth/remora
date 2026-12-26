@@ -8,6 +8,7 @@
 #include <KConfigGroup>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QMainWindow>
 #include <QPixmap>
 #include <QPointer>
@@ -31,7 +32,8 @@ class SharedFolderDialog;
 
 /**
  * Shows one remote session. Closing it asks for confirmation while connected, then ends the
- * session and deletes the window. After an error, it stays open to explain it and to reconnect.
+ * session and deletes the window. After an error, it stays open to explain it and to reconnect,
+ * by itself if the user has chosen it.
  */
 class SessionWindow : public QMainWindow
 {
@@ -116,6 +118,10 @@ private:
     void handleDisconnected();
     void endWithError(const ConnectionError &error);
     void releaseView();
+    /** Remembers the choice for this server. */
+    void setAutoReconnect(bool reconnect);
+    /** How many seconds to wait before the next automatic attempt. */
+    int reconnectDelay(const ConnectionError &error) const;
 
     RemoteViewFactory *const m_factory;
     const KConfigGroup m_settings;
@@ -143,4 +149,9 @@ private:
     std::optional<ConnectionError> m_error;
     bool m_wasConnected = false;
     QDateTime m_retriedAt; ///< The last reconnect(), until it succeeds
+    QElapsedTimer m_connectedTime; ///< Since the last session was established
+    bool m_recovering = false; ///< An established session was lost, and trying again can help
+    bool m_reconnectStopped = false; ///< By the user, until the next session
+    unsigned int m_attempts = 0; ///< Automatic ones, since the last stable session
+    bool m_detailsShown = false; ///< In the page that explains the error
 };

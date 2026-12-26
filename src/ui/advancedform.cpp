@@ -5,6 +5,7 @@
 
 #include "advancedform.h"
 
+#include "disconnectedpage.h"
 #include "problemlist.h"
 
 #include <KConfigGroup>
@@ -104,6 +105,8 @@ static bool isServer(const QString &text)
 AdvancedForm::AdvancedForm(QWidget *parent)
     : QWidget(parent)
 {
+    m_autoReconnect = new QCheckBox(i18nc("@option:check", "Reconnect automatically"), this);
+    m_autoReconnect->setObjectName(QStringLiteral("autoReconnect"));
     m_session = createSession();
     m_compression = createCompression();
     m_gateway = createGateway();
@@ -114,7 +117,7 @@ AdvancedForm::AdvancedForm(QWidget *parent)
     auto *content = new QWidget(this);
     auto *contentLayout = new QVBoxLayout(content);
     contentLayout->setContentsMargins({});
-    for (QWidget *part : {m_session, static_cast<QWidget *>(m_compression), static_cast<QWidget *>(m_gateway), static_cast<QWidget *>(m_proxy), static_cast<QWidget *>(m_tunnel)}) {
+    for (QWidget *part : {static_cast<QWidget *>(m_autoReconnect), m_session, static_cast<QWidget *>(m_compression), static_cast<QWidget *>(m_gateway), static_cast<QWidget *>(m_proxy), static_cast<QWidget *>(m_tunnel)}) {
         contentLayout->addWidget(part);
     }
     contentLayout->addStretch();
@@ -256,6 +259,7 @@ void AdvancedForm::setProtocol(const QString &protocol)
         part->setVisible(isRdp());
     }
     m_compression->setVisible(!isRdp());
+    m_autoReconnect->setToolTip(DisconnectedPage::autoReconnectToolTip(protocol));
     updateProblems();
 }
 
@@ -267,6 +271,7 @@ void AdvancedForm::setCustomQuality(bool custom)
 
 void AdvancedForm::load(const KConfigGroup &group)
 {
+    m_autoReconnect->setChecked(group.readEntry("autoReconnect", false));
     m_console->setChecked(group.readEntry("consoleMode", false));
     m_preventLock->setChecked(group.readEntry("PreventSessionLock", false));
 
@@ -293,7 +298,8 @@ void AdvancedForm::load(const KConfigGroup &group)
 
 void AdvancedForm::save(KConfigGroup &group) const
 {
-    for (const char *key : {"consoleMode",
+    for (const char *key : {"autoReconnect",
+                            "consoleMode",
                             "PreventSessionLock",
                             "useGateway",
                             "gatewayServer",
@@ -314,6 +320,9 @@ void AdvancedForm::save(KConfigGroup &group) const
         group.deleteEntry(key);
     }
 
+    if (m_autoReconnect->isChecked()) {
+        group.writeEntry("autoReconnect", true);
+    }
     if (m_tunnel->isChecked()) {
         group.writeEntry("use_ssh_tunnel", true);
         saveUnlessEmpty(group, "ssh_tunnel_user_name", m_tunnelAccount);
@@ -364,7 +373,7 @@ FormSummary::Lines AdvancedForm::summary() const
     constexpr auto Detail = FormSummary::Level::Detail;
     const QString missing = i18nc("@info a server that the user did not enter", "Not given");
 
-    FormSummary::Lines lines;
+    FormSummary::Lines lines{line(m_autoReconnect)};
     if (isRdp()) {
         lines.append(line(m_console));
         lines.append(line(m_preventLock));

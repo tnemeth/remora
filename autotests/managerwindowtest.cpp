@@ -268,7 +268,8 @@ private Q_SLOTS:
                                                   << QStringList{QStringLiteral("Share the clipboard: No")};
         // The server of a gateway that is not used has no effect
         QTest::newRow("RDP advanced") << rdp << RawSettings{{"gatewayServer", "gateway"}} << advanced
-                                      << QStringList{QStringLiteral("Connect to the console (administration) session: No"),
+                                      << QStringList{QStringLiteral("Reconnect automatically: No"),
+                                                     QStringLiteral("Connect to the console (administration) session: No"),
                                                      QStringLiteral("Keep the remote session from locking: No"),
                                                      QStringLiteral("Connect through a Remote Desktop Gateway: No"),
                                                      QStringLiteral("Connect through a proxy server: No"),
@@ -276,7 +277,8 @@ private Q_SLOTS:
         QTest::newRow("RDP routes") << rdp
                                     << RawSettings{{"useGateway", "true"}, {"gatewayServer", "gateway:4443"}, {"useProxy", "true"}, {"proxyProtocol", "1"}}
                                     << advanced
-                                    << QStringList{QStringLiteral("Connect to the console (administration) session: No"),
+                                    << QStringList{QStringLiteral("Reconnect automatically: No"),
+                                                   QStringLiteral("Connect to the console (administration) session: No"),
                                                    QStringLiteral("Keep the remote session from locking: No"),
                                                    QStringLiteral("Connect through a Remote Desktop Gateway: Yes"),
                                                    QStringLiteral("Server: gateway:4443"),
@@ -288,7 +290,7 @@ private Q_SLOTS:
                                                    QStringLiteral("Account: None"),
                                                    QStringLiteral("Connect through an SSH tunnel: No")};
         QTest::newRow("VNC advanced") << vnc << RawSettings{{"compressLevel", "8"}} << advanced
-                                      << QStringList{QStringLiteral("Connect through an SSH tunnel: No")};
+                                      << QStringList{QStringLiteral("Reconnect automatically: No"), QStringLiteral("Connect through an SSH tunnel: No")};
         QTest::newRow("VNC custom quality and tunnel") << vnc
                                                        << RawSettings{{"quality", "4"},
                                                                    {"compressLevel", "8"},
@@ -296,7 +298,8 @@ private Q_SLOTS:
                                                                    {"use_ssh_tunnel", "true"},
                                                                    {"ssh_tunnel_port", "2222"}}
                                                        << advanced
-                                                       << QStringList{QStringLiteral("Compression level: 8"),
+                                                       << QStringList{QStringLiteral("Reconnect automatically: No"),
+                                                                      QStringLiteral("Compression level: 8"),
                                                                       QStringLiteral("Allow JPEG compression, which loses details: No"),
                                                                       QStringLiteral("Connect through an SSH tunnel: Yes"),
                                                                       QStringLiteral("SSH account: Same name as on this computer"),
@@ -1629,7 +1632,8 @@ private Q_SLOTS:
             QVERIFY(group.keyList().isEmpty()); // Only defaults
         }
 
-        const QMap<QString, QString> tunnel{
+        const QMap<QString, QString> common{
+            {QStringLiteral("autoReconnect"), QStringLiteral("true")},
             {QStringLiteral("use_ssh_tunnel"), QStringLiteral("true")},
             {QStringLiteral("ssh_tunnel_user_name"), QStringLiteral("alice")},
             {QStringLiteral("ssh_tunnel_port"), QStringLiteral("2222")},
@@ -1648,12 +1652,12 @@ private Q_SLOTS:
             {QStringLiteral("proxyUsername"), QStringLiteral("carol")},
             {QStringLiteral("proxyProtocol"), QStringLiteral("1")},
         };
-        expectedRdp.insert(tunnel);
+        expectedRdp.insert(common);
         QMap<QString, QString> expectedVnc{
             {QStringLiteral("compressLevel"), QStringLiteral("8")},
             {QStringLiteral("jpegQuality"), QStringLiteral("2")},
         };
-        expectedVnc.insert(tunnel);
+        expectedVnc.insert(common);
         for (const auto &expected : {expectedRdp, expectedVnc}) {
             for (auto it = expected.cbegin(); it != expected.cend(); ++it) {
                 group.writeEntry(it.key(), it.value());
@@ -1672,6 +1676,7 @@ private Q_SLOTS:
         for (const char *route : {"gateway", "proxy", "tunnel"}) {
             form.findChild<QGroupBox *>(QLatin1String(route))->setChecked(false);
         }
+        form.findChild<QCheckBox *>(QStringLiteral("autoReconnect"))->setChecked(false);
         form.setCustomQuality(false);
         form.save(group);
         QVERIFY(group.keyList().isEmpty());

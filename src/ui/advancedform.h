@@ -51,6 +51,8 @@ private:
     bool isRdp() const;
     void updateProblems();
 
+    QCheckBox *m_autoReconnect = nullptr;
+
     QString m_protocol;
     bool m_customQuality = false;
 
