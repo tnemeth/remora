@@ -16,7 +16,6 @@
 #include <QEvent>
 #include <QFormLayout>
 #include <QGroupBox>
-#include <QLabel>
 #include <QLineEdit>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -37,8 +36,6 @@ static constexpr int RpcTransport = 2;
 static constexpr int HttpProxy = 0; // Default
 static constexpr int SocksProxy = 1;
 
-static constexpr int DefaultCompressionLevel = 5;
-static constexpr int DefaultJpegQuality = 7;
 static constexpr int DefaultSshPort = 22;
 
 static QLineEdit *createText(const QString &name, const QString &placeholder, QWidget *parent)
@@ -108,7 +105,6 @@ AdvancedForm::AdvancedForm(QWidget *parent)
     m_autoReconnect = new QCheckBox(i18nc("@option:check", "Reconnect automatically"), this);
     m_autoReconnect->setObjectName(QStringLiteral("autoReconnect"));
     m_session = createSession();
-    m_compression = createCompression();
     m_gateway = createGateway();
     m_proxy = createProxy();
     m_tunnel = createTunnel();
@@ -117,7 +113,7 @@ AdvancedForm::AdvancedForm(QWidget *parent)
     auto *content = new QWidget(this);
     auto *contentLayout = new QVBoxLayout(content);
     contentLayout->setContentsMargins({});
-    for (QWidget *part : {static_cast<QWidget *>(m_autoReconnect), m_session, static_cast<QWidget *>(m_compression), static_cast<QWidget *>(m_gateway), static_cast<QWidget *>(m_proxy), static_cast<QWidget *>(m_tunnel)}) {
+    for (QWidget *part : {static_cast<QWidget *>(m_autoReconnect), m_session, static_cast<QWidget *>(m_gateway), static_cast<QWidget *>(m_proxy), static_cast<QWidget *>(m_tunnel)}) {
         contentLayout->addWidget(part);
     }
     contentLayout->addStretch();
@@ -145,7 +141,6 @@ AdvancedForm::AdvancedForm(QWidget *parent)
     connect(m_tunnel, &QGroupBox::toggled, this, &AdvancedForm::tunnelChanged);
     connect(m_gatewayServer, &QLineEdit::textChanged, this, &AdvancedForm::updateProblems);
     connect(m_proxyServer, &QLineEdit::textChanged, this, &AdvancedForm::updateProblems);
-    setCustomQuality(false);
     setProtocol(QStringLiteral("rdp"));
 }
 
@@ -164,34 +159,6 @@ QWidget *AdvancedForm::createSession()
     layout->addWidget(m_console);
     layout->addWidget(m_preventLock);
     return session;
-}
-
-QGroupBox *AdvancedForm::createCompression()
-{
-    auto *group = new QGroupBox(i18nc("@title:group", "Custom quality"), this);
-    auto *hint = new QLabel(i18nc("@info", "Used when the quality is \"Custom\" on the Display page."), group);
-    hint->setWordWrap(true);
-
-    m_compressionFields = new QWidget(group);
-    m_compressionLevel = createNumber(QStringLiteral("compressionLevel"), 0, 9, DefaultCompressionLevel, m_compressionFields);
-    m_compressionLevel->setToolTip(i18nc("@info:tooltip", "From 0 (none) to 9 (smallest data, but more work for both computers)."));
-    m_jpeg = new QCheckBox(i18nc("@option:check", "Allow JPEG compression, which loses details"), m_compressionFields);
-    m_jpeg->setObjectName(QStringLiteral("jpeg"));
-    m_jpeg->setChecked(true);
-    m_jpegQuality = createNumber(QStringLiteral("jpegQuality"), 0, 9, DefaultJpegQuality, m_compressionFields);
-    m_jpegQuality->setToolTip(i18nc("@info:tooltip", "From 0 (worst image) to 9 (best image)."));
-    connect(m_jpeg, &QCheckBox::toggled, m_jpegQuality, &QWidget::setEnabled);
-
-    QFormLayout *fields = createLayout(m_compressionFields);
-    fields->setContentsMargins({});
-    fields->addRow(i18nc("@label:spinbox", "Compression level:"), m_compressionLevel);
-    fields->addRow(QString(), m_jpeg);
-    fields->addRow(i18nc("@label:spinbox", "JPEG quality:"), m_jpegQuality);
-
-    auto *layout = new QVBoxLayout(group);
-    layout->addWidget(hint);
-    layout->addWidget(m_compressionFields);
-    return group;
 }
 
 QGroupBox *AdvancedForm::createGateway()
@@ -258,15 +225,8 @@ void AdvancedForm::setProtocol(const QString &protocol)
     for (QWidget *part : {m_session, static_cast<QWidget *>(m_gateway), static_cast<QWidget *>(m_proxy)}) {
         part->setVisible(isRdp());
     }
-    m_compression->setVisible(!isRdp());
     m_autoReconnect->setToolTip(DisconnectedPage::autoReconnectToolTip(protocol));
     updateProblems();
-}
-
-void AdvancedForm::setCustomQuality(bool custom)
-{
-    m_customQuality = custom;
-    m_compressionFields->setEnabled(custom);
 }
 
 void AdvancedForm::load(const KConfigGroup &group)
@@ -285,10 +245,6 @@ void AdvancedForm::load(const KConfigGroup &group)
     m_proxyServer->setText(group.readEntry("proxyHost", QString()));
     m_proxyAccount->setText(group.readEntry("proxyUsername", QString()));
     select(m_proxyType, group.readEntry("proxyProtocol", HttpProxy));
-
-    m_compressionLevel->setValue(group.readEntry("compressLevel", DefaultCompressionLevel));
-    m_jpeg->setChecked(group.readEntry("enableJpeg", true));
-    m_jpegQuality->setValue(group.readEntry("jpegQuality", DefaultJpegQuality));
 
     m_tunnel->setChecked(group.readEntry("use_ssh_tunnel", false));
     m_tunnelAccount->setText(group.readEntry("ssh_tunnel_user_name", QString()));
@@ -310,9 +266,6 @@ void AdvancedForm::save(KConfigGroup &group) const
                             "proxyHost",
                             "proxyUsername",
                             "proxyProtocol",
-                            "compressLevel",
-                            "enableJpeg",
-                            "jpegQuality",
                             "use_ssh_tunnel",
                             "ssh_tunnel_user_name",
                             "ssh_tunnel_port",
@@ -333,14 +286,6 @@ void AdvancedForm::save(KConfigGroup &group) const
     }
 
     if (!isRdp()) {
-        if (m_customQuality) {
-            saveUnlessDefault(group, "compressLevel", m_compressionLevel->value(), DefaultCompressionLevel);
-            if (m_jpeg->isChecked()) {
-                saveUnlessDefault(group, "jpegQuality", m_jpegQuality->value(), DefaultJpegQuality);
-            } else {
-                group.writeEntry("enableJpeg", false);
-            }
-        }
         return;
     }
 
@@ -391,12 +336,6 @@ FormSummary::Lines AdvancedForm::summary() const
             lines.append(line(m_proxyType, m_proxyType->currentText(), Detail));
             lines.append(line(m_proxyServer, text(m_proxyServer, missing), Detail));
             lines.append(line(m_proxyAccount, text(m_proxyAccount, m_proxyAccount->placeholderText()), Detail));
-        }
-    } else if (m_customQuality) {
-        lines.append(line(m_compressionLevel, m_compressionLevel->text()));
-        lines.append(line(m_jpeg));
-        if (m_jpeg->isChecked()) {
-            lines.append(line(m_jpegQuality, m_jpegQuality->text(), Detail));
         }
     }
 

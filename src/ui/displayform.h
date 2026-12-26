@@ -9,12 +9,12 @@
 
 #include <QWidget>
 
-#include <optional>
-
 class KConfigGroup;
 class QCheckBox;
 class QComboBox;
 class QFormLayout;
+class QRadioButton;
+class QSlider;
 class QSpinBox;
 
 /** Size, scaling and colors of the remote desktop. The fields depend on the protocol. */
@@ -35,35 +35,37 @@ public:
     /** The settings that have an effect. */
     FormSummary::Lines summary() const;
 
-Q_SIGNALS:
-    /** The settings of the custom quality are in another form. */
-    void customQualityChanged(bool custom);
-
 private:
     QComboBox *createChoice(const QString &name);
     QSpinBox *createNumber(const QString &name, int minimum, int maximum, const QString &label);
+    QRadioButton *createSizeChoice(const QString &name, const QString &text, const QString &toolTip);
+    /** A slider from 0 to 9, with its value. Its parent is the row of the form. */
+    QSlider *createLevel(const QString &name, int value, const QString &label, const QString &toolTip);
     bool isRdp() const;
+    bool isCustomQuality() const;
     void updateFields();
 
     QString m_protocol;
-    // Empty until the user chooses: then the default of the protocol applies
-    std::optional<bool> m_scaleChoice;
-
     QFormLayout *m_layout = nullptr;
-    QCheckBox *m_scale = nullptr;
 
     // RDP only
     QComboBox *m_resolution = nullptr;
     QWidget *m_customSize = nullptr;
     QSpinBox *m_width = nullptr;
     QSpinBox *m_height = nullptr;
+    QCheckBox *m_scale = nullptr;
     QComboBox *m_rdpColors = nullptr;
     QWidget *m_desktopScaleRow = nullptr;
     QComboBox *m_desktopScale = nullptr;
     QSpinBox *m_customDesktopScale = nullptr;
 
     // VNC only
-    QCheckBox *m_resizeDesktop = nullptr;
+    QRadioButton *m_actualSize = nullptr;
+    QRadioButton *m_scaleImage = nullptr;
+    QRadioButton *m_resizeDesktop = nullptr;
     QComboBox *m_quality = nullptr;
+    QSlider *m_compressionLevel = nullptr;
+    QCheckBox *m_jpeg = nullptr;
+    QSlider *m_jpegQuality = nullptr;
     QComboBox *m_vncColors = nullptr;
 };

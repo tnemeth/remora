@@ -203,13 +203,12 @@ void MachineDetails::showMachine(const Machine &machine, const KConfigGroup &set
     SharesForm shares;
     AdvancedForm advanced;
     SecurityForm security;
-    connect(&display, &DisplayForm::customQualityChanged, &advanced, &AdvancedForm::setCustomQuality);
     const auto showForm = [&machine, &settings](auto &form, QGroupBox *group) {
         form.setProtocol(machine.protocol);
         form.load(settings);
         fill(group, form.summary());
     };
-    showForm(display, m_display); // Before the advanced settings, which depend on the quality
+    showForm(display, m_display);
     showForm(input, m_input);
     showForm(shares, m_shares);
     showForm(advanced, m_advanced);

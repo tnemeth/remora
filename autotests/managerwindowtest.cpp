@@ -45,12 +45,14 @@
 #include <QMimeData>
 #include <QPixmap>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QRegularExpression>
 #include <QScopeGuard>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSet>
 #include <QSignalSpy>
+#include <QSlider>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -239,11 +241,26 @@ private Q_SLOTS:
                                                            QStringLiteral("Scale the image to fit the window: No"),
                                                            QStringLiteral("Colors: Best available"),
                                                            QStringLiteral("Size of texts and windows: 150 %")};
-        QTest::newRow("VNC display") << vnc << RawSettings{{"quality", "4"}} << display
-                                     << QStringList{QStringLiteral("Resize the remote desktop to the window: No"),
-                                                    QStringLiteral("Scale the image to fit the window: No"),
-                                                    QStringLiteral("Quality: Custom"),
+        // The compression has no effect without the custom quality
+        QTest::newRow("VNC display") << vnc << RawSettings{{"compressLevel", "8"}} << display
+                                     << QStringList{QStringLiteral("Size: Actual size"),
+                                                    QStringLiteral("Quality: Medium"),
                                                     QStringLiteral("Colors: Depends on the quality")};
+        QTest::newRow("VNC custom quality") << vnc << RawSettings{{"windowedScale", "true"}, {"quality", "4"}, {"compressLevel", "8"}} << display
+                                            << QStringList{QStringLiteral("Size: Image scaled to the window"),
+                                                           QStringLiteral("Quality: Custom"),
+                                                           QStringLiteral("Compression level: 8"),
+                                                           QStringLiteral("Allow JPEG compression, which loses details: Yes"),
+                                                           QStringLiteral("JPEG quality: 7"),
+                                                           QStringLiteral("Colors: Depends on the quality")};
+        QTest::newRow("VNC without JPEG") << vnc
+                                          << RawSettings{{"windowedScale", "true"}, {"resizeDesktop", "true"}, {"quality", "4"}, {"enableJpeg", "false"}}
+                                          << display
+                                          << QStringList{QStringLiteral("Size: Remote desktop resized to the window"),
+                                                         QStringLiteral("Quality: Custom"),
+                                                         QStringLiteral("Compression level: 5"),
+                                                         QStringLiteral("Allow JPEG compression, which loses details: No"),
+                                                         QStringLiteral("Colors: Depends on the quality")};
         QTest::newRow("RDP input") << rdp << RawSettings{{"viewOnly", "true"}} << input
                                    << QStringList{QStringLiteral("Keyboard layout: Same as This Computer"), QStringLiteral("View only: Yes")};
         QTest::newRow("VNC input") << vnc << RawSettings{{"scroll_multiplier", "4"}} << input
@@ -289,22 +306,14 @@ private Q_SLOTS:
                                                    QStringLiteral("Server: Not given"),
                                                    QStringLiteral("Account: None"),
                                                    QStringLiteral("Connect through an SSH tunnel: No")};
-        QTest::newRow("VNC advanced") << vnc << RawSettings{{"compressLevel", "8"}} << advanced
+        QTest::newRow("VNC advanced") << vnc << RawSettings{} << advanced
                                       << QStringList{QStringLiteral("Reconnect automatically: No"), QStringLiteral("Connect through an SSH tunnel: No")};
-        QTest::newRow("VNC custom quality and tunnel") << vnc
-                                                       << RawSettings{{"quality", "4"},
-                                                                   {"compressLevel", "8"},
-                                                                   {"enableJpeg", "false"},
-                                                                   {"use_ssh_tunnel", "true"},
-                                                                   {"ssh_tunnel_port", "2222"}}
-                                                       << advanced
-                                                       << QStringList{QStringLiteral("Reconnect automatically: No"),
-                                                                      QStringLiteral("Compression level: 8"),
-                                                                      QStringLiteral("Allow JPEG compression, which loses details: No"),
-                                                                      QStringLiteral("Connect through an SSH tunnel: Yes"),
-                                                                      QStringLiteral("SSH account: Same name as on this computer"),
-                                                                      QStringLiteral("SSH port: 2222"),
-                                                                      QStringLiteral("The remote desktop only accepts local connections: No")};
+        QTest::newRow("VNC tunnel") << vnc << RawSettings{{"use_ssh_tunnel", "true"}, {"ssh_tunnel_port", "2222"}} << advanced
+                                    << QStringList{QStringLiteral("Reconnect automatically: No"),
+                                                   QStringLiteral("Connect through an SSH tunnel: Yes"),
+                                                   QStringLiteral("SSH account: Same name as on this computer"),
+                                                   QStringLiteral("SSH port: 2222"),
+                                                   QStringLiteral("The remote desktop only accepts local connections: No")};
         QTest::newRow("RDP security") << rdp << RawSettings{} << security
                                       << QStringList{QStringLiteral("Encrypted connection with certificates: Yes"), QStringLiteral("Unknown certificate: Ask")};
         QTest::newRow("VNC security") << vnc << RawSettings{{"certificateAuthority", "/a.pem"}} << security
@@ -1392,8 +1401,12 @@ private Q_SLOTS:
         auto *resolution = form.findChild<QComboBox *>(QStringLiteral("resolution"));
         const auto *quality = form.findChild<QComboBox *>(QStringLiteral("quality"));
         const auto *scale = form.findChild<QCheckBox *>(QStringLiteral("scale"));
+        const auto *actualSize = form.findChild<QRadioButton *>(QStringLiteral("actualSize"));
+        const auto *level = form.findChild<QSlider *>(QStringLiteral("compressionLevel"));
         const auto *width = form.findChild<QSpinBox *>(QStringLiteral("width"));
-        QVERIFY(resolution && quality && scale && width);
+        QVERIFY(resolution && quality && scale && actualSize && level && width);
+        QVERIFY(scale->isChecked());
+        QVERIFY(actualSize->isChecked());
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
         KConfigGroup group = config.group(QStringLiteral("host"));
 
@@ -1401,7 +1414,9 @@ private Q_SLOTS:
             form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
             QCOMPARE(resolution->isVisibleTo(&form), rdp);
             QCOMPARE(quality->isVisibleTo(&form), !rdp);
-            QCOMPARE(scale->isChecked(), rdp);
+            QCOMPARE(scale->isVisibleTo(&form), rdp);
+            QCOMPARE(actualSize->isVisibleTo(&form), !rdp);
+            QCOMPARE(level->isVisibleTo(&form), !rdp);
             form.save(group);
             QVERIFY(group.keyList().isEmpty()); // Only defaults
         }
@@ -1451,7 +1466,7 @@ private Q_SLOTS:
         // Nothing is left of RDP, whose colors have other values
         loaded.setProtocol(QStringLiteral("vnc"));
         loaded.save(copy);
-        QCOMPARE(copy.keyList(), QStringList{QStringLiteral("windowedScale")});
+        QVERIFY(copy.keyList().isEmpty());
     }
 
     void savesTheDisplayOfVnc()
@@ -1464,14 +1479,12 @@ private Q_SLOTS:
         auto *colors = form.findChild<QComboBox *>(QStringLiteral("vncColors"));
         quality->setCurrentIndex(quality->findData(3));
         colors->setCurrentIndex(colors->findData(2));
-        form.findChild<QCheckBox *>(QStringLiteral("scale"))->setChecked(true);
-        form.findChild<QCheckBox *>(QStringLiteral("resizeDesktop"))->setChecked(true);
+        form.findChild<QRadioButton *>(QStringLiteral("scaleImage"))->setChecked(true);
         form.save(group);
         const QMap<QString, QString> expected{
             {QStringLiteral("quality"), QStringLiteral("3")},
             {QStringLiteral("colorDepth"), QStringLiteral("2")},
             {QStringLiteral("windowedScale"), QStringLiteral("true")},
-            {QStringLiteral("resizeDesktop"), QStringLiteral("true")},
         };
         QCOMPARE(group.entryMap(), expected);
 
@@ -1481,6 +1494,37 @@ private Q_SLOTS:
         KConfigGroup copy = config.group(QStringLiteral("copy"));
         loaded.save(copy);
         QCOMPARE(copy.entryMap(), expected);
+    }
+
+    void choosesOneSizeForVnc()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        group.writeEntry("windowedScale", true);
+        group.writeEntry("resizeDesktop", true);
+        DisplayForm form;
+        form.setProtocol(QStringLiteral("vnc"));
+        const auto *resizeDesktop = form.findChild<QRadioButton *>(QStringLiteral("resizeDesktop"));
+        auto *scaleImage = form.findChild<QRadioButton *>(QStringLiteral("scaleImage"));
+        auto *actualSize = form.findChild<QRadioButton *>(QStringLiteral("actualSize"));
+        QVERIFY(resizeDesktop && scaleImage && actualSize);
+
+        form.load(group);
+        QVERIFY(resizeDesktop->isChecked());
+        form.save(group);
+        QCOMPARE(group.keyList(), QStringList{QStringLiteral("resizeDesktop")});
+
+        scaleImage->setChecked(true);
+        QVERIFY(!resizeDesktop->isChecked());
+        form.save(group);
+        QCOMPARE(group.keyList(), QStringList{QStringLiteral("windowedScale")});
+
+        actualSize->setChecked(true);
+        form.save(group);
+        QVERIFY(group.keyList().isEmpty());
+        scaleImage->setChecked(true);
+        form.load(group);
+        QVERIFY(actualSize->isChecked());
     }
 
     void savesTheKeyboardAndMouse()
@@ -1625,7 +1669,6 @@ private Q_SLOTS:
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
         KConfigGroup group = config.group(QStringLiteral("host"));
         AdvancedForm form;
-        form.setCustomQuality(true);
         for (const QString &protocol : {QStringLiteral("rdp"), QStringLiteral("vnc")}) {
             form.setProtocol(protocol);
             form.save(group);
@@ -1653,15 +1696,8 @@ private Q_SLOTS:
             {QStringLiteral("proxyProtocol"), QStringLiteral("1")},
         };
         expectedRdp.insert(common);
-        QMap<QString, QString> expectedVnc{
-            {QStringLiteral("compressLevel"), QStringLiteral("8")},
-            {QStringLiteral("jpegQuality"), QStringLiteral("2")},
-        };
-        expectedVnc.insert(common);
-        for (const auto &expected : {expectedRdp, expectedVnc}) {
-            for (auto it = expected.cbegin(); it != expected.cend(); ++it) {
-                group.writeEntry(it.key(), it.value());
-            }
+        for (auto it = expectedRdp.cbegin(); it != expectedRdp.cend(); ++it) {
+            group.writeEntry(it.key(), it.value());
         }
 
         form.load(group);
@@ -1669,7 +1705,7 @@ private Q_SLOTS:
             form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
             KConfigGroup copy = config.group(QStringLiteral("copy"));
             form.save(copy); // Also removes the settings of the other protocol
-            QCOMPARE(copy.entryMap(), rdp ? expectedRdp : expectedVnc);
+            QCOMPARE(copy.entryMap(), rdp ? expectedRdp : common);
         }
 
         // What is turned off leaves nothing
@@ -1677,7 +1713,6 @@ private Q_SLOTS:
             form.findChild<QGroupBox *>(QLatin1String(route))->setChecked(false);
         }
         form.findChild<QCheckBox *>(QStringLiteral("autoReconnect"))->setChecked(false);
-        form.setCustomQuality(false);
         form.save(group);
         QVERIFY(group.keyList().isEmpty());
         form.setProtocol(QStringLiteral("rdp"));
@@ -1716,23 +1751,35 @@ private Q_SLOTS:
         KConfigGroup group = config.group(QStringLiteral("host"));
         group.writeEntry("quality", 4);
         group.writeEntry("compressLevel", 8);
-        group.writeEntry("enableJpeg", false);
+        group.writeEntry("jpegQuality", 2);
         const QMap<QString, QString> expected = group.entryMap();
 
         Machine machine = example(QStringLiteral("Server"));
         machine.protocol = QStringLiteral("vnc");
         MachineDialog dialog(machine, QStringList{});
         auto *quality = dialog.findChild<QComboBox *>(QStringLiteral("quality"));
-        const auto *level = dialog.findChild<QSpinBox *>(QStringLiteral("compressionLevel"));
-        const auto *jpegQuality = dialog.findChild<QSpinBox *>(QStringLiteral("jpegQuality"));
-        QVERIFY(quality && level && jpegQuality);
+        const auto *level = dialog.findChild<QSlider *>(QStringLiteral("compressionLevel"));
+        auto *jpeg = dialog.findChild<QCheckBox *>(QStringLiteral("jpeg"));
+        const auto *jpegQuality = dialog.findChild<QSlider *>(QStringLiteral("jpegQuality"));
+        QVERIFY(quality && level && jpeg && jpegQuality);
         QVERIFY(!level->isEnabled());
+        QVERIFY(!jpeg->isEnabled());
+        QVERIFY(!jpegQuality->isEnabled());
 
         dialog.loadSettings(group);
         QVERIFY(level->isEnabled());
-        QVERIFY(!jpegQuality->isEnabled());
+        QVERIFY(jpegQuality->isEnabled());
+        const auto *shown = level->parentWidget()->findChild<QLabel *>();
+        QVERIFY(shown);
+        QCOMPARE(shown->text(), QStringLiteral("8"));
         dialog.saveSettings(group);
         QCOMPARE(group.entryMap(), expected);
+
+        jpeg->setChecked(false);
+        QVERIFY(!jpegQuality->isEnabled());
+        dialog.saveSettings(group);
+        QVERIFY(!group.readEntry("enableJpeg", true));
+        QVERIFY(!group.hasKey("jpegQuality"));
 
         quality->setCurrentIndex(quality->findData(3));
         QVERIFY(!level->isEnabled());

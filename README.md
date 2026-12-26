@@ -207,19 +207,26 @@ To hide this status bar, click **Status Bar** in the bar at the top, or uncheck
 **Settings > Show Status Bar in Sessions** in the main window. Full screen never shows it.
 
 
-## Resize the remote desktop with VNC
+## Size and quality of a VNC desktop
 
-With RDP, the remote desktop follows the size of the window by default. With VNC, check
-**Resize the remote desktop to the window** in the display settings of the server. The remote
-desktop then follows the size of the window, also in full screen.
+With RDP, the remote desktop follows the size of the window by default. With VNC, choose
+the **Size** on the **Display** page of the settings of the server:
 
-This option is off by default because it has effects outside Remora:
+- **Actual size**, the default, shows scroll bars if the remote desktop is too large;
+- **Image scaled to the window** only enlarges or reduces the image;
+- **Remote desktop resized to the window** makes the remote desktop follow the size of the
+  window, also in full screen.
+
+The last choice has effects outside Remora:
 
 - the size changes for all the users connected to the same desktop;
 - the desktop keeps its last size after the session.
 
-Some servers do not allow it. The session then works as without the option. In a view only
-session, Remora never changes the size.
+Some servers do not allow it. Scroll bars then appear if needed. In a view only session,
+Remora never changes the size.
+
+The **Quality** list has three levels, from lossless to slow connections. Choose
+**Custom** to set the compression and the JPEG quality yourself, with the sliders below.
 
 
 ## Exchange files during a VNC session

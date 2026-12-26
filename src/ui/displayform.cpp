@@ -13,7 +13,8 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QSignalBlocker>
+#include <QRadioButton>
+#include <QSlider>
 #include <QSpinBox>
 
 // Values that the engine reads. Its RDP and VNC plugins define them, which the window cannot link to.
@@ -50,6 +51,8 @@ static constexpr int HighQuality = 1;
 static constexpr int MediumQuality = 2; // Default
 static constexpr int LowQuality = 3;
 static constexpr int CustomQuality = 4;
+static constexpr int DefaultCompressionLevel = 5;
+static constexpr int DefaultJpegQuality = 7;
 
 // "colorDepth", VNC
 static constexpr int VncColorsOfQuality = 0; // Default
@@ -93,21 +96,42 @@ DisplayForm::DisplayForm(QWidget *parent)
     sizeLayout->addWidget(m_height);
     sizeLayout->addStretch();
 
-    m_resizeDesktop = new QCheckBox(i18nc("@option:check", "Resize the remote desktop to the window"), this);
-    m_resizeDesktop->setObjectName(QStringLiteral("resizeDesktop"));
-    m_resizeDesktop->setToolTip(i18nc("@info:tooltip",
-                                      "The size also changes for the other users of this desktop, and stays after the session. "
-                                      "Some servers do not allow it."));
-
     m_scale = new QCheckBox(i18nc("@option:check", "Scale the image to fit the window"), this);
     m_scale->setObjectName(QStringLiteral("scale"));
     m_scale->setToolTip(i18nc("@info:tooltip", "Otherwise, scroll bars appear when the remote desktop is larger than the window."));
+
+    m_actualSize = createSizeChoice(QStringLiteral("actualSize"),
+                                    i18nc("@option:radio size of the remote desktop", "Actual size"),
+                                    i18nc("@info:tooltip", "Scroll bars appear when the remote desktop is larger than the window."));
+    m_scaleImage = createSizeChoice(QStringLiteral("scaleImage"),
+                                    i18nc("@option:radio size of the remote desktop", "Image scaled to the window"),
+                                    i18nc("@info:tooltip", "The remote desktop keeps its size. Only its image is enlarged or reduced."));
+    m_resizeDesktop = createSizeChoice(QStringLiteral("resizeDesktop"),
+                                       i18nc("@option:radio size of the remote desktop", "Remote desktop resized to the window"),
+                                       i18nc("@info:tooltip",
+                                             "The size also changes for the other users of this desktop, and stays after the session. "
+                                             "Some servers do not allow it: scroll bars then appear if needed."));
+    m_actualSize->setChecked(true);
 
     m_quality = createChoice(QStringLiteral("quality"));
     m_quality->addItem(i18nc("@item:inlistbox quality", "High (lossless)"), HighQuality);
     m_quality->addItem(i18nc("@item:inlistbox quality", "Medium"), MediumQuality);
     m_quality->addItem(i18nc("@item:inlistbox quality", "Low (slow connection)"), LowQuality);
-    m_quality->addItem(i18nc("@item:inlistbox quality", "Custom (see the Advanced page)"), CustomQuality);
+    m_quality->addItem(i18nc("@item:inlistbox quality", "Custom"), CustomQuality);
+
+    const QString compressionLabel = i18nc("@label:slider", "Compression level:");
+    m_compressionLevel = createLevel(QStringLiteral("compressionLevel"),
+                                     DefaultCompressionLevel,
+                                     compressionLabel,
+                                     i18nc("@info:tooltip", "From 0 (none) to 9 (smallest data, but more work for both computers)."));
+    m_jpeg = new QCheckBox(i18nc("@option:check", "Allow JPEG compression, which loses details"), this);
+    m_jpeg->setObjectName(QStringLiteral("jpeg"));
+    m_jpeg->setChecked(true);
+    const QString jpegLabel = i18nc("@label:slider", "JPEG quality:");
+    m_jpegQuality = createLevel(QStringLiteral("jpegQuality"),
+                                DefaultJpegQuality,
+                                jpegLabel,
+                                i18nc("@info:tooltip", "From 0 (worst image) to 9 (best image)."));
 
     m_rdpColors = createChoice(QStringLiteral("rdpColors"));
     m_rdpColors->addItem(i18nc("@item:inlistbox colors", "Best available"), RdpBestColors);
@@ -140,23 +164,25 @@ DisplayForm::DisplayForm(QWidget *parent)
     m_layout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
     m_layout->addRow(i18nc("@label:listbox", "Resolution:"), m_resolution);
     m_layout->addRow(i18nc("@label:spinbox", "Custom size:"), m_customSize);
-    m_layout->addRow(QString(), m_resizeDesktop);
     m_layout->addRow(QString(), m_scale);
+    m_layout->addRow(i18nc("@label size of the remote desktop", "Size:"), m_actualSize);
+    m_layout->addRow(QString(), m_scaleImage);
+    m_layout->addRow(QString(), m_resizeDesktop);
     m_layout->addRow(i18nc("@label:listbox", "Quality:"), m_quality);
+    m_layout->addRow(compressionLabel, m_compressionLevel->parentWidget());
+    m_layout->addRow(QString(), m_jpeg);
+    m_layout->addRow(jpegLabel, m_jpegQuality->parentWidget());
     m_layout->addRow(i18nc("@label:listbox", "Colors:"), m_rdpColors);
     m_layout->addRow(i18nc("@label:listbox", "Colors:"), m_vncColors);
     m_layout->addRow(i18nc("@label:listbox", "Size of texts and windows:"), m_desktopScaleRow);
 
     m_width->setValue(DefaultWidth);
     m_height->setValue(DefaultHeight);
+    m_scale->setChecked(true);
     select(m_quality, MediumQuality, MediumQuality);
 
-    connect(m_scale, &QCheckBox::toggled, this, [this](bool scale) {
-        m_scaleChoice = scale;
-    });
-    connect(m_quality, &QComboBox::currentIndexChanged, this, [this] {
-        Q_EMIT customQualityChanged(m_quality->currentData().toInt() == CustomQuality);
-    });
+    connect(m_quality, &QComboBox::currentIndexChanged, this, &DisplayForm::updateFields);
+    connect(m_jpeg, &QCheckBox::toggled, this, &DisplayForm::updateFields);
     connect(m_resolution, &QComboBox::currentIndexChanged, this, &DisplayForm::updateFields);
     connect(m_desktopScale, &QComboBox::currentIndexChanged, this, &DisplayForm::updateFields);
     setProtocol(QStringLiteral("rdp"));
@@ -179,32 +205,77 @@ QSpinBox *DisplayForm::createNumber(const QString &name, int minimum, int maximu
     return number;
 }
 
+QRadioButton *DisplayForm::createSizeChoice(const QString &name, const QString &text, const QString &toolTip)
+{
+    auto *choice = new QRadioButton(text, this);
+    choice->setObjectName(name);
+    choice->setToolTip(toolTip);
+    return choice;
+}
+
+QSlider *DisplayForm::createLevel(const QString &name, int value, const QString &label, const QString &toolTip)
+{
+    auto *row = new QWidget(this);
+    row->setToolTip(toolTip);
+    auto *slider = new QSlider(Qt::Horizontal, row);
+    slider->setObjectName(name);
+    slider->setAccessibleName(label);
+    slider->setRange(0, 9);
+    slider->setPageStep(1);
+    slider->setValue(value);
+    auto *number = new QLabel(QString::number(value), row);
+    connect(slider, &QSlider::valueChanged, number, qOverload<int>(&QLabel::setNum));
+
+    auto *layout = new QHBoxLayout(row);
+    layout->setContentsMargins({});
+    layout->addWidget(slider);
+    layout->addWidget(number);
+    return slider;
+}
+
 void DisplayForm::setProtocol(const QString &protocol)
 {
     m_protocol = protocol;
-    for (QWidget *field : {static_cast<QWidget *>(m_resolution), m_customSize, static_cast<QWidget *>(m_rdpColors), m_desktopScaleRow}) {
+    for (QWidget *field :
+         {static_cast<QWidget *>(m_resolution), m_customSize, static_cast<QWidget *>(m_scale), static_cast<QWidget *>(m_rdpColors), m_desktopScaleRow}) {
         m_layout->setRowVisible(field, isRdp());
     }
-    m_layout->setRowVisible(m_resizeDesktop, !isRdp());
-    m_layout->setRowVisible(m_quality, !isRdp());
-    m_layout->setRowVisible(m_vncColors, !isRdp());
+    for (QWidget *field : {static_cast<QWidget *>(m_actualSize),
+                           static_cast<QWidget *>(m_scaleImage),
+                           static_cast<QWidget *>(m_resizeDesktop),
+                           static_cast<QWidget *>(m_quality),
+                           m_compressionLevel->parentWidget(),
+                           static_cast<QWidget *>(m_jpeg),
+                           m_jpegQuality->parentWidget(),
+                           static_cast<QWidget *>(m_vncColors)}) {
+        m_layout->setRowVisible(field, !isRdp());
+    }
     updateFields();
 }
 
 void DisplayForm::load(const KConfigGroup &group)
 {
-    const char *scaleKey = isRdp() ? "scaleToSize" : "windowedScale";
-    m_scaleChoice = group.hasKey(scaleKey) ? std::optional(group.readEntry(scaleKey, isRdp())) : std::nullopt;
     if (isRdp()) {
         select(m_resolution, group.readEntry("resolution", FollowWindow), FollowWindow);
         m_width->setValue(group.readEntry("width", DefaultWidth));
         m_height->setValue(group.readEntry("height", DefaultHeight));
+        m_scale->setChecked(group.readEntry("scaleToSize", true));
         select(m_rdpColors, group.readEntry("colorDepth", RdpBestColors), RdpBestColors);
         select(m_desktopScale, group.readEntry("desktopScaleFactor", ScaleOfScreen), ScaleOfScreen);
         m_customDesktopScale->setValue(group.readEntry("desktopScaleFactorCustom", DefaultDesktopScale));
     } else {
-        m_resizeDesktop->setChecked(group.readEntry("resizeDesktop", false));
+        // The file can have both. A desktop of the size of the window needs no scaling.
+        if (group.readEntry("resizeDesktop", false)) {
+            m_resizeDesktop->setChecked(true);
+        } else if (group.readEntry("windowedScale", false)) {
+            m_scaleImage->setChecked(true);
+        } else {
+            m_actualSize->setChecked(true);
+        }
         select(m_quality, group.readEntry("quality", MediumQuality), MediumQuality);
+        m_compressionLevel->setValue(group.readEntry("compressLevel", DefaultCompressionLevel));
+        m_jpeg->setChecked(group.readEntry("enableJpeg", true));
+        m_jpegQuality->setValue(group.readEntry("jpegQuality", DefaultJpegQuality));
         select(m_vncColors, group.readEntry("colorDepth", VncColorsOfQuality), VncColorsOfQuality);
     }
     updateFields();
@@ -222,18 +293,28 @@ void DisplayForm::save(KConfigGroup &group) const
                             "acceleration",
                             "desktopScaleFactor",
                             "desktopScaleFactorCustom",
-                            "quality"}) {
+                            "quality",
+                            "compressLevel",
+                            "enableJpeg",
+                            "jpegQuality"}) {
         group.deleteEntry(key);
     }
 
-    if (m_scaleChoice) {
-        group.writeEntry(isRdp() ? "scaleToSize" : "windowedScale", *m_scaleChoice);
-    }
     if (!isRdp()) {
         if (m_resizeDesktop->isChecked()) {
             group.writeEntry("resizeDesktop", true);
+        } else if (m_scaleImage->isChecked()) {
+            group.writeEntry("windowedScale", true);
         }
         saveUnlessDefault(group, "quality", m_quality->currentData().toInt(), MediumQuality);
+        if (isCustomQuality()) {
+            saveUnlessDefault(group, "compressLevel", m_compressionLevel->value(), DefaultCompressionLevel);
+            if (m_jpeg->isChecked()) {
+                saveUnlessDefault(group, "jpegQuality", m_jpegQuality->value(), DefaultJpegQuality);
+            } else {
+                group.writeEntry("enableJpeg", false);
+            }
+        }
         saveUnlessDefault(group, "colorDepth", m_vncColors->currentData().toInt(), VncColorsOfQuality);
         return;
     }
@@ -243,6 +324,9 @@ void DisplayForm::save(KConfigGroup &group) const
     if (resolution == CustomSize) {
         group.writeEntry("width", m_width->value());
         group.writeEntry("height", m_height->value());
+    }
+    if (!m_scale->isChecked()) {
+        group.writeEntry("scaleToSize", false);
     }
     const int colors = m_rdpColors->currentData().toInt();
     saveUnlessDefault(group, "colorDepth", colors, RdpBestColors);
@@ -258,13 +342,23 @@ FormSummary::Lines DisplayForm::summary() const
 {
     using FormSummary::line;
     if (!isRdp()) {
-        const bool custom = m_quality->currentData().toInt() == CustomQuality;
-        return {
-            line(m_resizeDesktop),
-            line(m_scale),
-            line(m_quality, custom ? i18nc("@info quality", "Custom") : m_quality->currentText()),
-            line(m_vncColors, m_vncColors->currentText()),
-        };
+        constexpr auto Detail = FormSummary::Level::Detail;
+        const QRadioButton *size = m_actualSize;
+        for (const QRadioButton *choice : {m_scaleImage, m_resizeDesktop}) {
+            if (choice->isChecked()) {
+                size = choice;
+            }
+        }
+        FormSummary::Lines lines{line(m_actualSize, size->text()), line(m_quality, m_quality->currentText())};
+        if (isCustomQuality()) {
+            lines.append(line(m_compressionLevel->parentWidget(), QString::number(m_compressionLevel->value()), Detail));
+            lines.append(line(m_jpeg, Detail));
+            if (m_jpeg->isChecked()) {
+                lines.append(line(m_jpegQuality->parentWidget(), QString::number(m_jpegQuality->value()), Detail));
+            }
+        }
+        lines.append(line(m_vncColors, m_vncColors->currentText()));
+        return lines;
     }
 
     FormSummary::Lines lines{line(m_resolution, m_resolution->currentText())};
@@ -284,13 +378,16 @@ bool DisplayForm::isRdp() const
     return m_protocol == QLatin1String("rdp");
 }
 
+bool DisplayForm::isCustomQuality() const
+{
+    return m_quality->currentData().toInt() == CustomQuality;
+}
+
 void DisplayForm::updateFields()
 {
-    {
-        // What the program selects is not a choice of the user
-        const QSignalBlocker blocker(m_scale);
-        m_scale->setChecked(m_scaleChoice.value_or(isRdp()));
-    }
     m_customSize->setEnabled(m_resolution->currentData().toInt() == CustomSize);
     m_customDesktopScale->setEnabled(m_desktopScale->currentData().toInt() == CustomDesktopScale);
+    m_compressionLevel->parentWidget()->setEnabled(isCustomQuality());
+    m_jpeg->setEnabled(isCustomQuality());
+    m_jpegQuality->parentWidget()->setEnabled(isCustomQuality() && m_jpeg->isChecked());
 }
