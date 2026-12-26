@@ -72,6 +72,9 @@ RestoreDialog::RestoreDialog(const QList<Question> &questions, const QList<Hidde
     explanation->setWordWrap(true);
     m_list = new QListWidget(this);
     m_list->setMinimumSize(fontMetrics().averageCharWidth() * 60, fontMetrics().height() * 10);
+    // By default, a label with several lines only reserves one, and the buttons cover the list
+    explanation->ensurePolished();
+    explanation->setMinimumHeight(explanation->heightForWidth(m_list->minimumWidth()));
     const auto addRow = [this](const QString &text) {
         auto *item = new QListWidgetItem(text, m_list);
         item->setToolTip(text);

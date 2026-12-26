@@ -52,7 +52,10 @@ ForgetDialog::ForgetDialog(const QStringList &passwords, const QStringList &cert
     m_all = new QCheckBox(i18nc("@option:check", "Select All"), this);
     m_tree = new QTreeWidget(this);
     m_tree->setHeaderHidden(true);
-    m_tree->setMinimumSize(fontMetrics().averageCharWidth() * 60, fontMetrics().height() * 16);
+    m_tree->setMinimumSize(fontMetrics().averageCharWidth() * 60, fontMetrics().height() * 6);
+    // By default, a label with several lines only reserves one, and the buttons cover the list
+    explanation->ensurePolished();
+    explanation->setMinimumHeight(explanation->heightForWidth(m_tree->minimumWidth()));
 
     // Sorted by server
     QMap<QString, QList<QTreeWidgetItem *>> servers;
@@ -105,6 +108,7 @@ ForgetDialog::ForgetDialog(const QStringList &passwords, const QStringList &cert
     layout->addWidget(m_all);
     layout->addWidget(m_tree);
     layout->addWidget(buttons);
+    resize(sizeHint() + QSize(0, fontMetrics().height() * 6)); // To see more of the list
 
     connect(m_tree, &QTreeWidget::itemChanged, this, &ForgetDialog::updateState);
     connect(m_all, &QCheckBox::clicked, this, [this] {

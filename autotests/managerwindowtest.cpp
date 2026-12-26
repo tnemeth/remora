@@ -16,6 +16,7 @@
 #include "ui/managerwindow.h"
 #include "ui/quickconnectdialog.h"
 #include "ui/rememberedcertificates.h"
+#include "ui/restoredialog.h"
 #include "ui/securityform.h"
 #include "ui/serversecrets.h"
 #include "ui/sharesform.h"
@@ -848,6 +849,22 @@ private Q_SLOTS:
         QVERIFY(dialog.certificates().isEmpty());
         QCOMPARE(all->checkState(), Qt::Unchecked);
         QVERIFY(!forget->isEnabled());
+    }
+
+    void keepsTheButtonsBelowTheLists()
+    {
+        ForgetDialog forget({QStringLiteral("rdp://alice@srv1")}, {}, {});
+        RestoreDialog restore({Questions::Question::Quit}, {}, {});
+        for (QDialog *dialog : {static_cast<QDialog *>(&forget), static_cast<QDialog *>(&restore)}) {
+            const auto *list = dialog->findChild<QAbstractItemView *>();
+            const auto *buttons = dialog->findChild<QDialogButtonBox *>();
+            QVERIFY(list && buttons);
+            dialog->show();
+            QVERIFY(list->geometry().bottom() < buttons->geometry().top());
+            dialog->resize(1, 1); // As small as it can be
+            QCoreApplication::processEvents();
+            QVERIFY(list->geometry().bottom() < buttons->geometry().top());
+        }
     }
 
     void forgetsCertificates()
