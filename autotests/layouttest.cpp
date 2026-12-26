@@ -369,6 +369,8 @@ private Q_SLOTS:
         QVERIFY(QTest::qWaitForWindowExposed(&dialog));
         verifyOpensWithLines(dialog, 1);
         QVERIFY(isSound(&dialog, "shared folder"));
+        dialog.findChild<QComboBox *>(QStringLiteral("sharedFolder"))->setProperty("folder", QStringLiteral("DynamicDrives"));
+        QVERIFY(isSound(&dialog, "shared drives"));
         QVERIFY(dialog.width() < 80 * dialog.fontMetrics().averageCharWidth()); // Whatever the length of the text
     }
 

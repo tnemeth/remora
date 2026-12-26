@@ -7,6 +7,7 @@
 
 class QDialog;
 class QLabel;
+class QString;
 class QWidget;
 
 /**
@@ -15,6 +16,15 @@ class QWidget;
  * one line. The other widgets then cover the text, or each other.
  */
 void keepAllLines(QWidget *text);
+
+/**
+ * Like keepAllLines(), without empty lines around the text. By default, a form gives a label with
+ * word wrap the height that it would need if it was narrow.
+ */
+void keepOnlyItsLines(QLabel *label);
+
+/** Replaces the text of @p label, which one of the functions above follows: its number of lines can change. */
+void changeText(QLabel *label, const QString &text);
 
 /**
  * Opens @p dialog wide enough for the lines of @p explanation, up to a limit: a longer line wraps.

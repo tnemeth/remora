@@ -6,7 +6,9 @@
 #include "sharesform.h"
 
 #include "remotefiles.h"
+#include "sharedfolderdialog.h"
 #include "sharedfolderfield.h"
+#include "wrappedtext.h"
 
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -14,15 +16,31 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
+#include <QLabel>
 #include <QLineEdit>
 #include <QSpinBox>
 
 #include <algorithm>
+#include <initializer_list>
 
 // "sound", as the RDP plugin reads it. The window cannot link to the plugin.
 static constexpr int SoundHere = 0; // Default
 static constexpr int SoundThere = 1;
 static constexpr int NoSound = 2;
+
+/** Creates the text that goes below a field, to tell what its value allows. */
+static QLabel *createHint(const char *name, QWidget *parent)
+{
+    auto *hint = new QLabel(parent);
+    hint->setObjectName(QLatin1String(name));
+    hint->setWordWrap(true);
+    // The whole width of the form: by default, a text with word wrap stays narrow and has more lines
+    QSizePolicy policy = hint->sizePolicy();
+    policy.setHorizontalPolicy(QSizePolicy::Expanding);
+    hint->setSizePolicy(policy);
+    keepOnlyItsLines(hint);
+    return hint;
+}
 
 SharesForm::SharesForm(QWidget *parent)
     : QWidget(parent)
@@ -48,7 +66,7 @@ SharesForm::SharesForm(QWidget *parent)
     // A long path must not widen the window
     m_folder->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     m_folder->setMinimumContentsLength(25);
-    m_folder->setToolTip(i18nc("@info:tooltip", "The remote desktop can read and change the files of this folder."));
+    m_folderHint = createHint("folderHint", this);
 
     m_sound = new QComboBox(this);
     m_sound->setObjectName(QStringLiteral("sound"));
@@ -56,7 +74,8 @@ SharesForm::SharesForm(QWidget *parent)
     m_sound->addItem(i18nc("@item:inlistbox sound", "On this computer"), SoundHere);
     m_sound->addItem(i18nc("@item:inlistbox sound", "On the remote computer"), SoundThere);
     m_sound->addItem(i18nc("@item:inlistbox sound", "None"), NoSound);
-    m_sound->setToolTip(i18nc("@info:tooltip", "Where the sound of the remote desktop is played. \"On this computer\" also lets the remote desktop use your microphone."));
+    m_sound->setToolTip(i18nc("@info:tooltip", "Where the sound of the remote desktop is played."));
+    m_soundHint = createHint("soundHint", this);
 
     m_filesAccount = new QLineEdit(this);
     m_filesAccount->setObjectName(QStringLiteral("filesAccount"));
@@ -77,9 +96,15 @@ SharesForm::SharesForm(QWidget *parent)
     m_layout->addRow(QString(), m_selection);
     m_layout->addRow(QString(), m_blockPasswords);
     m_layout->addRow(i18nc("@label:listbox", "Shared folder:"), m_folder);
+    m_layout->addRow(QString(), m_folderHint);
     m_layout->addRow(i18nc("@label:listbox", "Sound:"), m_sound);
+    m_layout->addRow(QString(), m_soundHint);
     m_layout->addRow(i18nc("@label:textbox", "SSH account for files:"), m_filesAccount);
     m_layout->addRow(i18nc("@label:spinbox", "SSH port for files:"), m_filesPort);
+
+    connect(m_folder, &SharedFolderField::folderChanged, this, &SharesForm::updateHints);
+    connect(m_sound, &QComboBox::currentIndexChanged, this, &SharesForm::updateHints);
+    updateHints();
 
     m_selection->setEnabled(m_clipboard->isChecked());
     connect(m_clipboard, &QCheckBox::toggled, m_selection, &QWidget::setEnabled);
@@ -92,10 +117,19 @@ void SharesForm::setProtocol(const QString &protocol)
 {
     m_protocol = protocol;
     m_layout->setRowVisible(m_blockPasswords, !isRdp());
-    m_layout->setRowVisible(m_folder, isRdp());
-    m_layout->setRowVisible(m_sound, isRdp());
+    for (QWidget *field : std::initializer_list<QWidget *>{m_folder, m_folderHint, m_sound, m_soundHint}) {
+        m_layout->setRowVisible(field, isRdp());
+    }
     m_layout->setRowVisible(m_filesAccount, !isRdp());
     m_layout->setRowVisible(m_filesPort, !isRdp());
+}
+
+void SharesForm::updateHints()
+{
+    changeText(m_folderHint, SharedFolderDialog::accessTo(m_folder->folder()));
+    changeText(m_soundHint,
+               m_sound->currentData().toInt() == SoundHere ? i18nc("@info", "The remote desktop can also use your microphone.")
+                                                           : i18nc("@info", "The remote desktop cannot use your microphone."));
 }
 
 void SharesForm::setTunnelUsed(bool used)

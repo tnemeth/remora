@@ -5,6 +5,7 @@
 
 #include "wrappedtext.h"
 
+#include <QCoreApplication>
 #include <QDialog>
 #include <QLabel>
 #include <QLayout>
@@ -18,8 +19,14 @@ namespace
 class LineKeeper : public QObject
 {
 public:
-    explicit LineKeeper(QWidget *text)
+    enum class Room {
+        AtLeastItsLines,
+        OnlyItsLines,
+    };
+
+    LineKeeper(QWidget *text, Room room)
         : QObject(text)
+        , m_room(room)
     {
         text->installEventFilter(this);
     }
@@ -46,19 +53,38 @@ public:
     }
 
 private:
-    static void reserveHeight(QWidget *text)
+    void reserveHeight(QWidget *text) const
     {
         text->setMinimumHeight(0); // A label counts it in the height it needs
         if (const int height = text->heightForWidth(text->width()); height > 0) {
             text->setMinimumHeight(height);
+            if (m_room == Room::OnlyItsLines) {
+                text->setMaximumHeight(height);
+            }
         }
     }
+
+    const Room m_room;
 };
 }
 
 void keepAllLines(QWidget *text)
 {
-    new LineKeeper(text);
+    new LineKeeper(text, LineKeeper::Room::AtLeastItsLines);
+}
+
+void keepOnlyItsLines(QLabel *label)
+{
+    new LineKeeper(label, LineKeeper::Room::OnlyItsLines);
+}
+
+void changeText(QLabel *label, const QString &text)
+{
+    label->setText(text);
+    if (label->isVisible()) { // Otherwise its width is not known yet
+        QEvent event(QEvent::LayoutRequest);
+        QCoreApplication::sendEvent(label, &event);
+    }
 }
 
 void fitToExplanation(QDialog *dialog, QLabel *explanation)

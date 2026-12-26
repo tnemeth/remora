@@ -13,6 +13,7 @@ class KConfigGroup;
 class QCheckBox;
 class QComboBox;
 class QFormLayout;
+class QLabel;
 class QLineEdit;
 class QSpinBox;
 class SharedFolderField;
@@ -38,6 +39,7 @@ public:
 
 private:
     bool isRdp() const;
+    void updateHints();
 
     QString m_protocol;
     QFormLayout *m_layout = nullptr;
@@ -45,7 +47,9 @@ private:
     QCheckBox *m_selection = nullptr;
     QCheckBox *m_blockPasswords = nullptr; // VNC only
     SharedFolderField *m_folder = nullptr; // RDP only
+    QLabel *m_folderHint = nullptr; // RDP only
     QComboBox *m_sound = nullptr; // RDP only
+    QLabel *m_soundHint = nullptr; // RDP only
     QLineEdit *m_filesAccount = nullptr; // VNC only
     QSpinBox *m_filesPort = nullptr; // VNC only
     bool m_tunnelUsed = false;

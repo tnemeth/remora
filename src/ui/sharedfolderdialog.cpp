@@ -40,7 +40,17 @@ SharedFolderDialog::SharedFolderDialog(const QString &folder, const QString &rem
         disconnect(follow);
     });
 
-    auto *explanation = new QLabel(i18nc("@info", "The remote desktop can read and change the files of this folder."), this);
+    auto *explanation = new QLabel(this);
+    explanation->setObjectName(QStringLiteral("folderHint"));
+    // Room for any choice
+    for (const QString &choice : {QString(), SharedFolderField::RemovableDrives, QStringLiteral("/")}) {
+        if (const QString text = accessTo(choice); text.size() > explanation->text().size()) {
+            explanation->setText(text);
+        }
+    }
+    connect(m_folder, &SharedFolderField::folderChanged, explanation, [explanation](const QString &chosen) {
+        changeText(explanation, accessTo(chosen));
+    });
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
@@ -53,6 +63,18 @@ SharedFolderDialog::SharedFolderDialog(const QString &folder, const QString &rem
     layout->addRow(explanation);
     layout->addRow(buttons);
     fitToExplanation(this, explanation);
+    explanation->setText(accessTo(folder));
+}
+
+QString SharedFolderDialog::accessTo(const QString &folder)
+{
+    if (folder.isEmpty()) {
+        return i18nc("@info", "The remote desktop cannot see the files of this computer.");
+    }
+    if (folder == SharedFolderField::RemovableDrives) {
+        return i18nc("@info", "The remote desktop can read and change the files of these drives.");
+    }
+    return i18nc("@info", "The remote desktop can read and change the files of this folder.");
 }
 
 QString SharedFolderDialog::folder() const

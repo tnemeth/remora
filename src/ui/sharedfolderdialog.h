@@ -22,6 +22,9 @@ public:
      */
     SharedFolderDialog(const QString &folder, const QString &rememberedFolder, QWidget *parent = nullptr);
 
+    /** What the remote desktop can do with @p folder, in the form of the engine's settings. */
+    static QString accessTo(const QString &folder);
+
     /** Empty to share nothing. */
     QString folder() const;
 

@@ -37,6 +37,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
+#include <QFormLayout>
 #include <QGroupBox>
 #include <QImage>
 #include <QLabel>
@@ -1852,6 +1853,30 @@ private Q_SLOTS:
         }
     }
 
+    void keepsTheHintsOfTheSharesOnOneLine()
+    {
+        SharesForm form;
+        form.resize(110 * form.fontMetrics().averageCharWidth(), form.sizeHint().height());
+        form.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&form));
+        auto *sound = form.findChild<QComboBox *>(QStringLiteral("sound"));
+        const auto *folderHint = form.findChild<QLabel *>(QStringLiteral("folderHint"));
+        const auto *soundHint = form.findChild<QLabel *>(QStringLiteral("soundHint"));
+        const auto *folder = form.findChild<QComboBox *>(QStringLiteral("sharedFolder"));
+        const auto *layout = qobject_cast<QFormLayout *>(form.layout());
+        QVERIFY(sound && folderHint && soundHint && folder && layout);
+        for (int index = 0; index < sound->count(); ++index) {
+            sound->setCurrentIndex(index);
+            QCoreApplication::processEvents(); // The layout follows the new text
+            for (const QLabel *hint : {folderHint, soundHint}) {
+                QVERIFY2(hint->height() < 2 * hint->fontMetrics().lineSpacing(), qPrintable(hint->text()));
+            }
+            // No empty line between the fields
+            const int room = sound->geometry().top() - folder->geometry().bottom();
+            QVERIFY2(room < 1.5 * folderHint->fontMetrics().lineSpacing() + 2 * layout->verticalSpacing(), qPrintable(QString::number(room)));
+        }
+    }
+
     void savesTheShares()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -1870,6 +1895,11 @@ private Q_SLOTS:
             form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
             QCOMPARE(folder->isVisibleTo(&form), rdp);
             QCOMPARE(sound->isVisibleTo(&form), rdp);
+            for (const char *hint : {"folderHint", "soundHint"}) {
+                const auto *label = form.findChild<QLabel *>(QLatin1String(hint));
+                QVERIFY(label);
+                QCOMPARE(label->isVisibleTo(&form), rdp);
+            }
             QVERIFY(selection->isVisibleTo(&form));
             QCOMPARE(blockPasswords->isVisibleTo(&form), !rdp);
             QCOMPARE(filesAccount->isVisibleTo(&form), !rdp);
@@ -1878,9 +1908,17 @@ private Q_SLOTS:
             QVERIFY(group.keyList().isEmpty()); // Only defaults
         }
 
+        const auto *folderHint = form.findChild<QLabel *>(QStringLiteral("folderHint"));
+        const auto *soundHint = form.findChild<QLabel *>(QStringLiteral("soundHint"));
+        QVERIFY(folderHint->text().contains(QStringLiteral("cannot see")));
+        QVERIFY(!soundHint->text().contains(QStringLiteral("cannot")));
+        QVERIFY(folder->setProperty("folder", QStringLiteral("DynamicDrives")));
+        QVERIFY(folderHint->text().contains(QStringLiteral("these drives")));
         const QString path = QStringLiteral("/srv/a folder");
         QVERIFY(folder->setProperty("folder", path));
+        QVERIFY(folderHint->text().contains(QStringLiteral("this folder")));
         sound->setCurrentIndex(sound->findData(2)); // None
+        QVERIFY(soundHint->text().contains(QStringLiteral("cannot")));
         selection->setChecked(true);
         blockPasswords->setChecked(true);
         clipboard->setChecked(false);
