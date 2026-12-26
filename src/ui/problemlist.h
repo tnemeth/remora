@@ -15,7 +15,7 @@ class ProblemList : public QWidget
     Q_OBJECT
 
 public:
-    /** @p name is the object name of the message. */
+    /** @p name is the object name of the message. With 0 @p lines, it only takes room when there is a message, next to a scroll area. */
     ProblemList(const QString &name, int lines, QWidget *parent = nullptr);
 
     void setProblems(const QStringList &errors, const QStringList &warnings = {});

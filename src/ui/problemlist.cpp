@@ -5,6 +5,8 @@
 
 #include "problemlist.h"
 
+#include "wrappedtext.h"
+
 #include <KMessageWidget>
 
 #include <QIcon>
@@ -18,7 +20,11 @@ ProblemList::ProblemList(const QString &name, int lines, QWidget *parent)
     m_message->setCloseButtonVisible(false);
     m_message->setWordWrap(true);
     m_message->hide();
-    setMinimumHeight(lines * fontMetrics().lineSpacing());
+    if (lines > 0) {
+        setMinimumHeight(lines * fontMetrics().lineSpacing());
+    } else {
+        keepAllLines(m_message);
+    }
 
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins({});

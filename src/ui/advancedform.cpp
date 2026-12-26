@@ -116,7 +116,6 @@ AdvancedForm::AdvancedForm(QWidget *parent)
     // All of this does not fit on a small screen
     auto *content = new QWidget(this);
     auto *contentLayout = new QVBoxLayout(content);
-    contentLayout->setContentsMargins({});
     const QWidgetList parts{m_autoReconnect, m_recordHistory, m_session, m_gateway, m_proxy, m_tunnel};
     for (QWidget *part : parts) {
         contentLayout->addWidget(part);
@@ -134,10 +133,10 @@ AdvancedForm::AdvancedForm(QWidget *parent)
         field->installEventFilter(this);
     }
 
-    m_problems = new ProblemList(QStringLiteral("advancedProblems"), 5, this);
+    m_problems = new ProblemList(QStringLiteral("advancedProblems"), 0, this);
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
-    layout->addWidget(scrollArea);
+    layout->addWidget(scrollArea, 1);
     layout->addWidget(m_problems);
 
     for (const QGroupBox *route : {m_gateway, m_proxy, m_tunnel}) {
