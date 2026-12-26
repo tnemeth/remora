@@ -681,6 +681,14 @@ void VncTest::resizesDesktop()
     QTRY_COMPARE_WITH_TIMEOUT(m_view->framebufferSize(), QSize(500, 200), Timeout);
     expected << QStringLiteral("500x200 500x200+0+0");
     QCOMPARE(m_server->desktopSizeRequests, expected);
+
+    // Whatever the zoom
+    m_view->enableScaling(false);
+    m_view->setZoomFactor(2);
+    m_view->scaleResize(600, 400);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->framebufferSize(), QSize(600, 400), Timeout);
+    QCOMPARE(m_view->actualSize(), QSizeF(600, 400));
+    QCOMPARE(m_view->size(), QSize(1200, 800));
 }
 
 void VncTest::keepsDesktopSize_data()

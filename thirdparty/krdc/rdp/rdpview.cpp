@@ -1007,6 +1007,16 @@ qreal RdpView::currentZoom() const
     return remoteSize.isEmpty() ? 1.0 : width() * m_session->outputScale() / remoteSize.width();
 }
 
+QSizeF RdpView::actualSize() const
+{
+    if (!m_session) {
+        return {};
+    }
+
+    const QSize remoteSize = m_fullscreenMonitorRect.isEmpty() ? m_session->size() : m_fullscreenMonitorRect.size();
+    return QSizeF(remoteSize) / m_session->outputScale();
+}
+
 void RdpView::switchFullscreen(bool on)
 {
     if (m_hostSettings->resolution() != RdpHostSettings::Resolution::AllScreens) {

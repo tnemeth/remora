@@ -210,6 +210,9 @@ public:
      */
     virtual qreal currentZoom() const;
 
+    /** Returns the size of the view with a zoom of 1.0, or an empty size before it is known. */
+    virtual QSizeF actualSize() const;
+
     /**
      * Sends a combination this computer would otherwise handle, such as Ctrl+Alt+Del.
      * Supports Delete, Print and F1 to F12.

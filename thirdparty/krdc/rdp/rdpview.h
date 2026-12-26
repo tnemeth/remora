@@ -65,6 +65,7 @@ public:
     bool scaling() const override;
     void enableScaling(bool scale) override;
     qreal currentZoom() const override;
+    QSizeF actualSize() const override;
     void switchFullscreen(bool on) override;
     void setFullscreenMinimized(bool minimized) override;
 

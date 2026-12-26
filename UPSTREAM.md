@@ -215,6 +215,17 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - Files changed: `core/remoteview.h`, `rdp/rdpview.cpp` and `vnc/vncview`.
 
 
+### Zoom
+
+- The engine tells the application the size of the remote desktop without zoom. Remora can
+  then fit its width or its height to the window. This adds `actualSize()` to
+  `core/remoteview`.
+- The zoom of a VNC session does not change the size that Remora asks the server for, as
+  with RDP. KRDC asks for a smaller desktop when the zoom is larger.
+- Files changed: `core/remoteview`, `rdp/rdpview` and `vnc/vncview`. In `autotests/`:
+  `vnctest.cpp`.
+
+
 ### Shortcut of the full screen
 
 - One action of the application can keep its shortcuts while the keyboard is captured. Remora

@@ -322,6 +322,11 @@ qreal VncView::currentZoom() const
     return m_horizontalFactor;
 }
 
+QSizeF VncView::actualSize() const
+{
+    return QSizeF(m_framebufferSize / devicePixelRatioF());
+}
+
 void VncView::requestPassword(bool includingUsername, bool readable, bool rejected)
 {
     if (m_quitFlag || !m_vncThread) {
@@ -670,8 +675,8 @@ void VncView::requestDesktopSize()
     if (area.isEmpty()) {
         return;
     }
-    // Rounded down, or scroll bars could appear
-    const qreal factor = devicePixelRatioF() / (m_scale ? 1.0 : m_zoom);
+    // The zoom only changes the displayed size, as with RDP. Rounded down, or scroll bars could appear.
+    const qreal factor = devicePixelRatioF();
     const auto pixels = [factor](int length) {
         return qBound(MIN_DESKTOP_SIZE, qFloor(length * factor), MAX_DESKTOP_SIZE);
     };
@@ -796,7 +801,7 @@ void VncView::applyZoom()
         return;
     }
 
-    const QSize size = (QSizeF(m_framebufferSize / devicePixelRatioF()) * m_zoom).toSize();
+    const QSize size = (actualSize() * m_zoom).toSize();
     setMaximumSize(size); // This is a hack to force Qt to center the view in the scroll area
     setMinimumSize(size);
     resize(size);

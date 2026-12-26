@@ -43,6 +43,7 @@ public:
     bool supportsViewOnly() const override;
     bool supportsClipboardSharing() const override;
     qreal currentZoom() const override;
+    QSizeF actualSize() const override;
 
     HostSettings *hostSettings() override;
 

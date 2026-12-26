@@ -404,6 +404,11 @@ qreal RemoteView::currentZoom() const
     return scaling() ? 1.0 : m_zoom;
 }
 
+QSizeF RemoteView::actualSize() const
+{
+    return {};
+}
+
 void RemoteView::sendKeyCombination(QKeyCombination combination)
 {
     QList<NativeKey> keys;
