@@ -14,6 +14,7 @@
 #include "sessionbar.h"
 #include "sharedfolderdialog.h"
 #include "wrappedtext.h"
+#include "zoommenu.h"
 
 #include <KLocalizedString>
 #include <KMessageDialog>
@@ -118,11 +119,6 @@ void SessionWindow::createView()
     const HostSettings *hostSettings = m_view->hostSettings();
     m_view->showLocalCursor(hostSettings->showLocalCursor() ? RemoteView::CursorOn : RemoteView::CursorOff);
     m_view->setViewOnly(hostSettings->viewOnly());
-    m_view->setZoomFactor(hostSettings->zoomFactor() / 100.0);
-    // The RDP view has its own setting, which it already follows. This call would overwrite it.
-    if (!m_view->scaling()) {
-        m_view->enableScaling(hostSettings->windowedScale());
-    }
     m_area->setWidget(m_view);
     createBar();
 
@@ -161,13 +157,16 @@ void SessionWindow::createBar()
     addAction(m_fullScreenAction); // The bar can be folded
     m_view->setLocalAction(m_fullScreenAction);
 
-    QAction *fit = createAction("fitToWindow",
-                                "zoom-fit-best",
-                                i18nc("@action:button", "Fit to Window"),
-                                i18nc("@info:tooltip", "Scale the remote desktop to the size of the window"));
-    fit->setCheckable(true);
-    fit->setChecked(m_view->scaling());
-    connect(fit, &QAction::toggled, this, &SessionWindow::fitToWindow);
+    QAction *zoom = createAction("zoom", "zoom", QString(), QString());
+    auto *zoomMenu = new ZoomMenu(m_view, m_area);
+    zoom->setMenu(zoomMenu);
+    const auto showZoom = [zoom](int percent) {
+        zoom->setText(i18nc("@action:button %1 is a number", "Zoom: %1 %", percent));
+        // The button only has its icon in a narrow window
+        zoom->setToolTip(i18nc("@info:tooltip %1 is a number", "Enlarge or reduce the image of the remote desktop, now at %1 %", percent));
+    };
+    showZoom(zoomMenu->percent());
+    connect(zoomMenu, &ZoomMenu::percentChanged, zoom, showZoom);
 
     QAction *keys = createAction("sendKeys",
                                  "input-keyboard",
@@ -215,7 +214,7 @@ void SessionWindow::createBar()
         createAction("disconnect", "network-disconnect", i18nc("@action:button", "Disconnect"), i18nc("@info:tooltip", "End the session and close this window"));
     connect(end, &QAction::triggered, this, &SessionWindow::endSession);
 
-    m_connectedActions = {m_fullScreenAction, fit, screenshot, folder, files};
+    m_connectedActions = {m_fullScreenAction, zoom, screenshot, folder, files};
     keys->setEnabled(false);
     if (!m_view->viewOnly()) {
         m_connectedActions.append(keys);
@@ -223,7 +222,7 @@ void SessionWindow::createBar()
     for (QAction *action : std::as_const(m_connectedActions)) {
         action->setEnabled(false);
     }
-    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, keys, screenshot, folder, files, m_statusBarAction, m_minimizeAction, end});
+    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, zoom, keys, screenshot, folder, files, m_statusBarAction, m_minimizeAction, end});
     updateFullScreen();
 }
 
@@ -339,16 +338,6 @@ RemoteView *SessionWindow::view() const
 QPixmap SessionWindow::screenshot() const
 {
     return m_view && m_view->status() == RemoteView::Connected ? m_view->takeScreenshot() : QPixmap();
-}
-
-void SessionWindow::fitToWindow(bool fit)
-{
-    m_view->enableScaling(fit);
-    HostSettings *hostSettings = m_view->hostSettings();
-    if (m_url.scheme() == QLatin1String("vnc")) {
-        hostSettings->setWindowedScale(fit); // The RDP view saves its own setting
-    }
-    hostSettings->configGroup().sync();
 }
 
 QMenu *SessionWindow::createKeysMenu()

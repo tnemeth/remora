@@ -177,8 +177,8 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 
 - **Show Servers** opens the main window;
 - **Full Screen** shows the remote desktop on the screen where the window is;
-- **Fit to Window** scales the remote desktop to the window, and is remembered for this
-  server;
+- **Zoom** enlarges or reduces the image of the remote desktop, and shows the current
+  zoom;
 - **Send Keys** sends keys that your computer would keep for itself, or types the text of
   the clipboard;
 - **Screenshot** saves the remote desktop to a PNG file, at its actual size;
@@ -191,6 +191,13 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 **Ctrl+Alt+Enter** enters and leaves the full screen, even while the keyboard is captured. In
 full screen, the bar also shows the name of the server and can minimize the window. **Pin**
 keeps it visible.
+
+The **Zoom** menu has a slider from 25 to 400 %. **Fit to Window** shows the whole remote
+desktop. **Fit to Width** and **Fit to Height** fill one side of the window. Use the
+scroll bar to see the rest.
+
+Your choice is remembered for this server, and is also used in full screen. The zoom never
+changes the resolution of the remote desktop.
 
 **Send Keys > Type Clipboard Text** presses the keys of each character. Use it where
 pasting does not work, such as a login screen. Remora tells you how many characters could
@@ -226,7 +233,10 @@ the **Size** on the **Display** page of the settings of the server:
 - **Remote desktop resized to the window** makes the remote desktop follow the size of the
   window, also in full screen.
 
-The last choice has effects outside Remora:
+If you chose another zoom during a session, it is also in this list. Any other choice
+forgets it.
+
+Resizing the remote desktop has effects outside Remora:
 
 - the size changes for all the users connected to the same desktop;
 - the desktop keeps its last size after the session.

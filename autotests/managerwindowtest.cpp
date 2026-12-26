@@ -253,6 +253,10 @@ private Q_SLOTS:
                                                            QStringLiteral("Allow JPEG compression, which loses details: Yes"),
                                                            QStringLiteral("JPEG quality: 7"),
                                                            QStringLiteral("Colors: Depends on the quality")};
+        QTest::newRow("VNC zoom") << vnc << RawSettings{{"zoomFactor", "150"}} << display
+                                  << QStringList{QStringLiteral("Size: Zoom of 150 %"),
+                                                 QStringLiteral("Quality: Medium"),
+                                                 QStringLiteral("Colors: Depends on the quality")};
         QTest::newRow("VNC without JPEG") << vnc
                                           << RawSettings{{"windowedScale", "true"}, {"resizeDesktop", "true"}, {"quality", "4"}, {"enableJpeg", "false"}}
                                           << display
@@ -1525,6 +1529,47 @@ private Q_SLOTS:
         scaleImage->setChecked(true);
         form.load(group);
         QVERIFY(actualSize->isChecked());
+    }
+
+    void keepsTheZoomOfTheSession()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        DisplayForm form;
+        form.setProtocol(QStringLiteral("vnc"));
+        form.load(group);
+        const auto *sessionZoom = form.findChild<QRadioButton *>(QStringLiteral("sessionZoom"));
+        auto *actualSize = form.findChild<QRadioButton *>(QStringLiteral("actualSize"));
+        QVERIFY(sessionZoom && actualSize);
+        QVERIFY(sessionZoom->isHidden());
+
+        for (const auto &[key, value] : {std::pair{"zoomFactor", 150}, std::pair{"windowedFit", 1}, std::pair{"windowedFit", 2}}) {
+            group.writeEntry(key, value);
+            form.load(group);
+            QVERIFY(!sessionZoom->isHidden());
+            QVERIFY(sessionZoom->isChecked());
+            form.save(group);
+            QCOMPARE(group.keyList(), QStringList{QLatin1String(key)});
+            QCOMPARE(group.readEntry(key, 0), value);
+
+            actualSize->setChecked(true);
+            form.save(group);
+            QVERIFY(group.keyList().isEmpty());
+        }
+        form.load(group);
+        QVERIFY(sessionZoom->isHidden());
+
+        // With RDP, only fitting to the window forgets it
+        group.writeEntry("scaleToSize", false);
+        group.writeEntry("zoomFactor", 150);
+        form.setProtocol(QStringLiteral("rdp"));
+        form.load(group);
+        QVERIFY(sessionZoom->isHidden());
+        form.save(group);
+        QCOMPARE(group.readEntry("zoomFactor", 0), 150);
+        form.findChild<QCheckBox *>(QStringLiteral("scale"))->setChecked(true);
+        form.save(group);
+        QVERIFY(group.keyList().isEmpty());
     }
 
     void savesTheKeyboardAndMouse()

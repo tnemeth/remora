@@ -30,6 +30,14 @@ static constexpr int FirstSizeOfWindow = 7;
 static constexpr int DefaultWidth = 1920;
 static constexpr int DefaultHeight = 1080;
 
+// "windowedFit"
+static constexpr int NoFit = 0; // Default
+static constexpr int FitWidth = 1;
+static constexpr int FitHeight = 2;
+
+// "zoomFactor", in percent
+static constexpr int DefaultZoom = 100;
+
 // "colorDepth", RDP
 static constexpr int RdpBestColors = 0; // Default
 static constexpr int Rdp24Bits = 2;
@@ -103,6 +111,9 @@ DisplayForm::DisplayForm(QWidget *parent)
     m_actualSize = createSizeChoice(QStringLiteral("actualSize"),
                                     i18nc("@option:radio size of the remote desktop", "Actual size"),
                                     i18nc("@info:tooltip", "Scroll bars appear when the remote desktop is larger than the window."));
+    m_sessionZoom = createSizeChoice(QStringLiteral("sessionZoom"),
+                                     QString(),
+                                     i18nc("@info:tooltip", "Chosen with the zoom menu during a session. Any other choice here forgets it."));
     m_scaleImage = createSizeChoice(QStringLiteral("scaleImage"),
                                     i18nc("@option:radio size of the remote desktop", "Image scaled to the window"),
                                     i18nc("@info:tooltip", "The remote desktop keeps its size. Only its image is enlarged or reduced."));
@@ -166,6 +177,7 @@ DisplayForm::DisplayForm(QWidget *parent)
     m_layout->addRow(i18nc("@label:spinbox", "Custom size:"), m_customSize);
     m_layout->addRow(QString(), m_scale);
     m_layout->addRow(i18nc("@label size of the remote desktop", "Size:"), m_actualSize);
+    m_layout->addRow(QString(), m_sessionZoom);
     m_layout->addRow(QString(), m_scaleImage);
     m_layout->addRow(QString(), m_resizeDesktop);
     m_layout->addRow(i18nc("@label:listbox", "Quality:"), m_quality);
@@ -250,11 +262,36 @@ void DisplayForm::setProtocol(const QString &protocol)
                            static_cast<QWidget *>(m_vncColors)}) {
         m_layout->setRowVisible(field, !isRdp());
     }
+    m_layout->setRowVisible(m_sessionZoom, !isRdp() && m_sessionZoom->isChecked());
     updateFields();
+}
+
+void DisplayForm::loadZoom(const KConfigGroup &group)
+{
+    m_zoom = group.readEntry("zoomFactor", DefaultZoom);
+    m_fit = group.readEntry("windowedFit", NoFit);
+    switch (m_fit) {
+    case FitWidth:
+        m_sessionZoom->setText(i18nc("@option:radio size of the remote desktop", "Image fitted to the width of the window"));
+        break;
+    case FitHeight:
+        m_sessionZoom->setText(i18nc("@option:radio size of the remote desktop", "Image fitted to the height of the window"));
+        break;
+    default:
+        m_fit = NoFit;
+        m_sessionZoom->setText(i18nc("@option:radio size of the remote desktop, %1 is a number", "Zoom of %1 %", m_zoom));
+    }
+}
+
+void DisplayForm::saveZoom(KConfigGroup &group) const
+{
+    saveUnlessDefault(group, "zoomFactor", m_zoom, DefaultZoom);
+    saveUnlessDefault(group, "windowedFit", m_fit, NoFit);
 }
 
 void DisplayForm::load(const KConfigGroup &group)
 {
+    loadZoom(group);
     if (isRdp()) {
         select(m_resolution, group.readEntry("resolution", FollowWindow), FollowWindow);
         m_width->setValue(group.readEntry("width", DefaultWidth));
@@ -269,9 +306,12 @@ void DisplayForm::load(const KConfigGroup &group)
             m_resizeDesktop->setChecked(true);
         } else if (group.readEntry("windowedScale", false)) {
             m_scaleImage->setChecked(true);
+        } else if (m_zoom != DefaultZoom || m_fit != NoFit) {
+            m_sessionZoom->setChecked(true);
         } else {
             m_actualSize->setChecked(true);
         }
+        m_layout->setRowVisible(m_sessionZoom, m_sessionZoom->isChecked());
         select(m_quality, group.readEntry("quality", MediumQuality), MediumQuality);
         m_compressionLevel->setValue(group.readEntry("compressLevel", DefaultCompressionLevel));
         m_jpeg->setChecked(group.readEntry("enableJpeg", true));
@@ -288,6 +328,8 @@ void DisplayForm::save(KConfigGroup &group) const
                             "height",
                             "scaleToSize",
                             "windowedScale",
+                            "windowedFit",
+                            "zoomFactor",
                             "resizeDesktop",
                             "colorDepth",
                             "acceleration",
@@ -305,6 +347,8 @@ void DisplayForm::save(KConfigGroup &group) const
             group.writeEntry("resizeDesktop", true);
         } else if (m_scaleImage->isChecked()) {
             group.writeEntry("windowedScale", true);
+        } else if (m_sessionZoom->isChecked()) {
+            saveZoom(group);
         }
         saveUnlessDefault(group, "quality", m_quality->currentData().toInt(), MediumQuality);
         if (isCustomQuality()) {
@@ -327,6 +371,7 @@ void DisplayForm::save(KConfigGroup &group) const
     }
     if (!m_scale->isChecked()) {
         group.writeEntry("scaleToSize", false);
+        saveZoom(group);
     }
     const int colors = m_rdpColors->currentData().toInt();
     saveUnlessDefault(group, "colorDepth", colors, RdpBestColors);
@@ -344,7 +389,7 @@ FormSummary::Lines DisplayForm::summary() const
     if (!isRdp()) {
         constexpr auto Detail = FormSummary::Level::Detail;
         const QRadioButton *size = m_actualSize;
-        for (const QRadioButton *choice : {m_scaleImage, m_resizeDesktop}) {
+        for (const QRadioButton *choice : {m_sessionZoom, m_scaleImage, m_resizeDesktop}) {
             if (choice->isChecked()) {
                 size = choice;
             }

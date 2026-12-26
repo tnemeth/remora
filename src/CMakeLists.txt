@@ -68,6 +68,8 @@ add_library(remora_ui STATIC
     ui/sharesform.h
     ui/wrappedtext.cpp
     ui/wrappedtext.h
+    ui/zoommenu.cpp
+    ui/zoommenu.h
     # Also part of the plugins, which the window cannot link to
     ${PROJECT_SOURCE_DIR}/thirdparty/krdc/rdp/rdpkeyboard.cpp
     ${PROJECT_SOURCE_DIR}/thirdparty/krdc/rdp/sharedfolderfield.cpp

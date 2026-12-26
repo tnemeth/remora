@@ -80,6 +80,11 @@ void SessionBar::addButton(QAction *action)
     connect(action, &QAction::visibleChanged, button, [action, button] {
         button->setVisible(action->isVisible());
     });
+    connect(action, &QAction::changed, this, [this] {
+        if (isUnfolded()) {
+            arrange(); // The text can be longer
+        }
+    });
     if (QMenu *menu = action->menu()) {
         button->setPopupMode(QToolButton::InstantPopup);
         connect(menu, &QMenu::aboutToHide, this, &SessionBar::fold);

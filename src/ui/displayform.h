@@ -44,9 +44,14 @@ private:
     bool isRdp() const;
     bool isCustomQuality() const;
     void updateFields();
+    /** The zoom chosen in a session. */
+    void loadZoom(const KConfigGroup &group);
+    void saveZoom(KConfigGroup &group) const;
 
     QString m_protocol;
     QFormLayout *m_layout = nullptr;
+    int m_zoom = 100; ///< In percent
+    int m_fit = 0;
 
     // RDP only
     QComboBox *m_resolution = nullptr;
@@ -61,6 +66,7 @@ private:
 
     // VNC only
     QRadioButton *m_actualSize = nullptr;
+    QRadioButton *m_sessionZoom = nullptr; ///< Only shown when a session has left a zoom
     QRadioButton *m_scaleImage = nullptr;
     QRadioButton *m_resizeDesktop = nullptr;
     QComboBox *m_quality = nullptr;

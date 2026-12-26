@@ -96,7 +96,6 @@ private:
     void toggleFullScreen();
     /** Adapts the content to the state of the window. */
     void updateFullScreen();
-    void fitToWindow(bool fit);
     /** The key combinations that this computer would keep for itself, and the text of the clipboard. */
     QMenu *createKeysMenu();
     void sendKeys(QKeyCombination keys);

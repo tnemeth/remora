@@ -16,6 +16,7 @@
 #include "ui/sessionbar.h"
 #include "ui/sessionwindow.h"
 #include "ui/sharedfolderdialog.h"
+#include "ui/zoommenu.h"
 
 #include <KAboutData>
 #include <KActionCollection>
@@ -44,7 +45,10 @@
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QSignalSpy>
+#include <QSlider>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QStatusBar>
@@ -700,7 +704,7 @@ private Q_SLOTS:
         const auto button = [&window](const char *name) {
             return window->findChild<SessionBar *>()->findChild<QToolButton *>(QLatin1String(name));
         };
-        QVERIFY(!button("fitToWindow")->isEnabled());
+        QVERIFY(!button("zoom")->isEnabled());
         QVERIFY(!button("sendKeys")->isEnabled());
         QVERIFY(!button("screenshot")->isEnabled());
         QVERIFY(button("disconnect")->isEnabled());
@@ -708,9 +712,11 @@ private Q_SLOTS:
         QVERIFY(button("sendKeys")->isEnabled());
 
         const QSize remoteSize(100, 100); // Of the fake server
-        QVERIFY(!button("fitToWindow")->isChecked());
+        auto *fit = window->findChild<QAction *>(QStringLiteral("fitToWindow"));
+        QVERIFY(button("zoom")->isEnabled());
+        QVERIFY(!fit->isChecked());
         QTRY_COMPARE(window->view()->size(), remoteSize);
-        button("fitToWindow")->click();
+        fit->trigger();
         QVERIFY(settings.readEntry("windowedScale", false));
         QVERIFY(window->view()->scaling());
         QTRY_VERIFY(window->view()->width() > remoteSize.width());
@@ -734,13 +740,144 @@ private Q_SLOTS:
         QVERIFY(error);
         delete error;
 
-        button("fitToWindow")->click();
+        window->findChild<QAction *>(QStringLiteral("zoomActualSize"))->trigger();
         QVERIFY(!settings.readEntry("windowedScale", true));
         QTRY_COMPARE(window->view()->size(), remoteSize);
         m_config.deleteGroup(QStringLiteral("host"));
 
         button("disconnect")->click(); // Without a question
         QTRY_VERIFY(!window);
+    }
+
+    void changesTheZoom()
+    {
+        const KConfigGroup settings = m_config.group(QStringLiteral("host"));
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE(window->view()->size(), QSize(100, 100)); // Of the fake server
+        const auto trigger = [&window](const char *name) {
+            window->findChild<QAction *>(QLatin1String(name))->trigger();
+        };
+        const auto *button = window->findChild<SessionBar *>()->findChild<QToolButton *>(QStringLiteral("zoom"));
+        auto *menu = window->findChild<ZoomMenu *>();
+        auto *slider = window->findChild<QSlider *>(QStringLiteral("zoomSlider"));
+        QVERIFY(button && menu && slider);
+        QCOMPARE(button->defaultAction()->menu(), menu);
+        QVERIFY(button->text().contains(QLatin1String("100")));
+
+        trigger("zoomIn");
+        QCOMPARE(window->view()->size(), QSize(125, 125));
+        QVERIFY(button->text().contains(QLatin1String("125")));
+        QCOMPARE(slider->value(), 125);
+        QCOMPARE(settings.readEntry("zoomFactor", 0), 125);
+        trigger("zoomOut");
+        trigger("zoomOut");
+        QCOMPARE(window->view()->size(), QSize(75, 75));
+
+        // Between two steps, and only remembered at the end
+        slider->setValue(110);
+        QCOMPARE(window->view()->size(), QSize(110, 110));
+        QCOMPARE(settings.readEntry("zoomFactor", 0), 75);
+        Q_EMIT menu->aboutToHide();
+        QCOMPARE(settings.readEntry("zoomFactor", 0), 110);
+        trigger("zoomOut");
+        QCOMPARE(menu->percent(), 100);
+        QVERIFY(!settings.hasKey("zoomFactor"));
+
+        const auto *zoomIn = window->findChild<QAction *>(QStringLiteral("zoomIn"));
+        const auto *zoomOut = window->findChild<QAction *>(QStringLiteral("zoomOut"));
+        slider->setValue(400);
+        QVERIFY(!zoomIn->isEnabled());
+        slider->setValue(25);
+        QVERIFY(zoomIn->isEnabled());
+        QVERIFY(!zoomOut->isEnabled());
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+    void fitsOneSide_data()
+    {
+        QTest::addColumn<QString>("action");
+        QTest::addColumn<QSize>("windowSize");
+        QTest::addColumn<int>("fit");
+
+        // The remote desktop is a square
+        QTest::newRow("width, with a scroll bar") << QStringLiteral("fitToWidth") << QSize(1000, 600) << 1;
+        QTest::newRow("width, with room below") << QStringLiteral("fitToWidth") << QSize(700, 1000) << 1;
+        QTest::newRow("height, with room beside") << QStringLiteral("fitToHeight") << QSize(1000, 600) << 2;
+        QTest::newRow("height, with a scroll bar") << QStringLiteral("fitToHeight") << QSize(700, 1000) << 2;
+    }
+
+    void fitsOneSide()
+    {
+        QFETCH(QString, action);
+        QFETCH(QSize, windowSize);
+        QFETCH(int, fit);
+        const bool isWidth = fit == 1;
+        const KConfigGroup settings = m_config.group(QStringLiteral("host"));
+        FakeVncServer server;
+        QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+
+        // The side fills the room that is left, and only the other one can have a scroll bar
+        const auto fills = [&window, isWidth] {
+            const auto *area = window->findChild<QScrollArea *>();
+            const QSize view = window->view()->size();
+            const QSize room = area->viewport()->size();
+            const auto *bar = isWidth ? area->horizontalScrollBar() : area->verticalScrollBar();
+            const auto *otherBar = isWidth ? area->verticalScrollBar() : area->horizontalScrollBar();
+            const bool larger = isWidth ? view.height() > room.height() : view.width() > room.width();
+            return (isWidth ? view.width() == room.width() : view.height() == room.height()) && !bar->isVisible() && otherBar->isVisible() == larger;
+        };
+        window->findChild<QAction *>(action)->trigger();
+        QTRY_VERIFY(fills());
+        QCOMPARE(settings.readEntry("windowedFit", 0), fit);
+        QVERIFY(!window->view()->scaling());
+        window->resize(windowSize);
+        QTRY_COMPARE(window->size(), windowSize);
+        QTRY_VERIFY(fills());
+        window->endSession();
+        QTRY_VERIFY(!window);
+
+        // Also in the next session
+        window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QVERIFY(window->findChild<QAction *>(action)->isChecked());
+        QTRY_VERIFY(window->view()->width() > 100);
+        QTRY_VERIFY(fills());
+        window->findChild<QAction *>(QStringLiteral("zoomActualSize"))->trigger();
+        QCOMPARE(window->view()->size(), QSize(100, 100));
+        QVERIFY(!settings.hasKey("windowedFit"));
+        QVERIFY(!window->findChild<QAction *>(action)->isChecked());
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+    void remembersTheZoomOfRdp()
+    {
+        const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
+        QVERIFY2(result, qPrintable(result.errorText));
+        KConfigGroup group = m_config.group(QStringLiteral("rdpZoom"));
+        const QUrl url(QStringLiteral("rdp://127.0.0.1"));
+        {
+            const SessionWindow window(result.plugin, url, group); // Never connects
+            QVERIFY(window.findChild<QAction *>(QStringLiteral("fitToWindow"))->isChecked()); // The default
+            window.findChild<QSlider *>(QStringLiteral("zoomSlider"))->setValue(150);
+            Q_EMIT window.findChild<ZoomMenu *>()->aboutToHide();
+            QVERIFY(!window.view()->scaling());
+        }
+        QCOMPARE(group.readEntry("zoomFactor", 0), 150);
+        QVERIFY(!group.readEntry("scaleToSize", true));
+
+        const SessionWindow window(result.plugin, url, group);
+        QVERIFY(!window.view()->scaling());
+        QCOMPARE(window.view()->zoomFactor(), 1.5);
+        window.findChild<QAction *>(QStringLiteral("fitToWindow"))->trigger();
+        QVERIFY(window.view()->scaling());
+        QVERIFY(group.readEntry("scaleToSize", false));
+        QVERIFY(!group.hasKey("zoomFactor"));
+        QVERIFY(!group.hasKey("windowedScale")); // Only for VNC
     }
 
     void sendsKeys_data()
