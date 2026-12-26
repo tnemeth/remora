@@ -718,6 +718,26 @@ private Q_SLOTS:
         trigger(window, "disconnect_machine");
     }
 
+    void deletesByName()
+    {
+        addMachines({QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C"), QStringLiteral("c")});
+        ManagerWindow window(openConfig());
+        const auto *model = window.findChild<MachineModel *>();
+
+        QCOMPARE(window.deleteServer(QStringLiteral("b")), QString());
+        const QStringList left{QStringLiteral("A"), QStringLiteral("C"), QStringLiteral("c")};
+        QCOMPARE(names(model), left);
+
+        // Unknown, then ambiguous
+        for (const QString &name : {QStringLiteral("B"), QStringLiteral("C")}) {
+            QVERIFY(!window.deleteServer(name).isEmpty());
+            QCOMPARE(names(model), left);
+        }
+        // The command line shows the errors
+        QVERIFY(!window.findChild<KMessageDialog *>());
+        QVERIFY(!window.isVisible());
+    }
+
     void refusesInvalidAddresses()
     {
         ManagerWindow window(openConfig());

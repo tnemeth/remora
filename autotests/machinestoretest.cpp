@@ -160,6 +160,18 @@ private Q_SLOTS:
         QVERIFY(m_store->duplicate(QStringLiteral("unknown"), QStringLiteral("Copy")).isEmpty());
     }
 
+    void findsByName()
+    {
+        const QString id = m_store->add(example(QStringLiteral("Office")));
+        m_store->add(example(QStringLiteral("Office 2")));
+        QCOMPARE(m_store->machinesNamed(QStringLiteral("office")).size(), 1);
+        QCOMPARE(m_store->machinesNamed(QStringLiteral("office")).first().id, id);
+        QVERIFY(m_store->machinesNamed(QString()).isEmpty());
+
+        m_store->add(example(QStringLiteral("OFFICE")));
+        QCOMPARE(m_store->machinesNamed(QStringLiteral("office")).size(), 2);
+    }
+
     void removes()
     {
         const QString id = m_store->add(example(QStringLiteral("Secret name"), QStringLiteral("Office")));

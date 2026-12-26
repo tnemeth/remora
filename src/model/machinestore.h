@@ -38,6 +38,8 @@ public:
     /** Without the empty name, for the machines in no group. */
     QStringList groups() const;
     std::optional<Machine> machine(const QString &id) const;
+    /** Ignores case. Several machines can have the same name if the file was changed by hand. */
+    QList<Machine> machinesNamed(const QString &name) const;
 
     /** Adds a machine at the end of its group and returns its new id. */
     QString add(Machine machine, const MachineFile::Settings &settings = {});

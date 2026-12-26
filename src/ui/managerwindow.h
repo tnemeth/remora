@@ -47,6 +47,11 @@ public:
      * Only shows the session if there is already one. Shows an error if @p server is neither.
      */
     void connectToServer(const QString &server);
+    /**
+     * Deletes a machine by name, without asking. Keeps its passwords and its certificate.
+     * Returns why it could not, for the command line, or nothing if it is deleted.
+     */
+    QString deleteServer(const QString &name);
     /** Shows this window above the others. Selects the machine @p id, unless it is empty. */
     void present(const QString &id = QString());
 

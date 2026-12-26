@@ -16,11 +16,43 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDBusReply>
 #include <QDir>
 #include <QIcon>
 
 #include <algorithm>
 #include <cstdio>
+
+// The name that KDBusService gives to the program, from its domain
+static constexpr char DBusService[] = "io.github.tnemeth.remora";
+static constexpr char CommandsPath[] = "/Commands";
+static constexpr char CommandsInterface[] = "io.github.tnemeth.remora.Commands";
+
+/** What another Remora can ask on D-Bus, when its command line needs an answer to print. */
+class Commands : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "io.github.tnemeth.remora.Commands")
+
+public:
+    explicit Commands(ManagerWindow &window)
+        : m_window(window)
+    {
+    }
+
+public Q_SLOTS:
+    /** Returns the error, or nothing. */
+    QString deleteServer(const QString &name)
+    {
+        return m_window.deleteServer(name);
+    }
+
+private:
+    ManagerWindow &m_window;
+};
 
 namespace
 {
@@ -102,6 +134,30 @@ int forgetPasswords()
     return QApplication::exec();
 }
 
+/** Asks the Remora that already runs, if any: it has the list in memory, and knows the open sessions. */
+int deleteServer(const QString &name)
+{
+    QString error;
+    const QDBusConnection bus = QDBusConnection::sessionBus();
+    if (bus.isConnected() && bus.interface()->isServiceRegistered(QLatin1String(DBusService))) {
+        QDBusMessage call = QDBusMessage::createMethodCall(QLatin1String(DBusService),
+                                                           QLatin1String(CommandsPath),
+                                                           QLatin1String(CommandsInterface),
+                                                           QStringLiteral("deleteServer"));
+        call << name;
+        const QDBusReply<QString> reply = bus.call(call);
+        error = reply.isValid() ? reply.value() : reply.error().message();
+    } else {
+        ManagerWindow window; // Never shown
+        error = window.deleteServer(name);
+    }
+    if (!error.isEmpty()) {
+        return reportErrors({error});
+    }
+    std::printf("%s\n", qPrintable(i18n("Server \"%1\" deleted.", name)));
+    return 0;
+}
+
 /** Does what a command line asks for, from this program or from a later one. */
 void handleRequest(ManagerWindow &window, const QCommandLineParser &parser, const QCommandLineOption &connectOption, const QString &folder)
 {
@@ -147,14 +203,24 @@ int main(int argc, char *argv[])
     const QCommandLineOption connectOption(QStringLiteral("connect"),
                                            i18n("Connect to the server with this name or address, without showing the main window."),
                                            i18n("server"));
+    const QCommandLineOption deleteOption(QStringLiteral("delete"),
+                                          i18n("Delete the server with this name from the list, without asking, then exit."),
+                                          i18n("server"));
     parser.addOption(forgetPasswordsOption);
     parser.addOption(forgetCertificatesOption);
     parser.addOption(connectOption);
+    parser.addOption(deleteOption);
     parser.addPositionalArgument(QStringLiteral("file"), i18n("A .remora file. Its servers are added to the list."), QStringLiteral("[file]"));
     about.setupCommandLine(&parser);
     parser.process(app);
     about.processCommandLine(&parser);
 
+    // Together, they could seem to forget only the passwords of this server
+    if (parser.isSet(deleteOption)
+        && (parser.isSet(connectOption) || parser.isSet(forgetPasswordsOption) || parser.isSet(forgetCertificatesOption)
+            || !parser.positionalArguments().isEmpty())) {
+        return reportErrors({i18n("--delete cannot be used with a file or another option.")});
+    }
     if (parser.isSet(forgetPasswordsOption) || parser.isSet(forgetCertificatesOption)) {
         const int certificates = parser.isSet(forgetCertificatesOption) ? forgetCertificates() : 0;
         const int passwords = parser.isSet(forgetPasswordsOption) ? forgetPasswords() : 0;
@@ -167,12 +233,18 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    if (parser.isSet(deleteOption)) {
+        return deleteServer(parser.value(deleteOption));
+    }
+
     // If Remora already runs, gives it the command line and exits. Without D-Bus, only starts.
     const KDBusService service(KDBusService::Unique | KDBusService::NoExitOnFailure);
 
     // The main window can be hidden while it still has sessions
     QApplication::setQuitOnLastWindowClosed(false);
     ManagerWindow window;
+    Commands commands(window);
+    QDBusConnection::sessionBus().registerObject(QLatin1String(CommandsPath), &commands, QDBusConnection::ExportAllSlots);
     QObject::connect(&window, &ManagerWindow::finished, &app, &QCoreApplication::quit);
     QObject::connect(&service, &KDBusService::activateRequested, &window, [&](const QStringList &arguments, const QString &folder) {
         // Already checked by the program that sends it. Empty when it comes from the desktop.
@@ -183,3 +255,5 @@ int main(int argc, char *argv[])
 
     return QApplication::exec();
 }
+
+#include "main.moc"

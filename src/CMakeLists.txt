@@ -110,6 +110,7 @@ target_compile_definitions(remora PRIVATE
 )
 target_link_libraries(remora PRIVATE
     remora_ui
+    Qt6::DBus
     KF6::ColorScheme
     KF6::CoreAddons
     KF6::Crash

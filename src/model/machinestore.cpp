@@ -63,6 +63,15 @@ std::optional<Machine> MachineStore::machine(const QString &id) const
     return index < 0 ? std::nullopt : std::optional(m_machines.at(index));
 }
 
+QList<Machine> MachineStore::machinesNamed(const QString &name) const
+{
+    QList<Machine> machines;
+    std::copy_if(m_machines.begin(), m_machines.end(), std::back_inserter(machines), [&name](const Machine &machine) {
+        return machine.name.compare(name, Qt::CaseInsensitive) == 0;
+    });
+    return machines;
+}
+
 QString MachineStore::add(Machine machine, const MachineFile::Settings &settings)
 {
     cleanUp(machine);

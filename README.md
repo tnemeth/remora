@@ -142,6 +142,15 @@ If the server is already connected, `--connect` shows its window.
 
 Servers that are already in the list with the same settings are left as they are.
 
+To delete a server of the list, give its name:
+
+```sh
+remora --delete Accounting
+```
+
+Remora does not ask for confirmation, and keeps the passwords and the certificate of this
+server. It refuses to delete a server that has an open session.
+
 
 ## Use several accounts on a server
 

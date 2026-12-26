@@ -626,6 +626,32 @@ void ManagerWindow::connectToServer(const QString &server)
     }
 }
 
+QString ManagerWindow::deleteServer(const QString &name)
+{
+    const QList<Machine> machines = m_store->machinesNamed(name);
+    if (machines.isEmpty()) {
+        return i18n("No server has the name \"%1\".", name);
+    }
+    if (machines.size() > 1) {
+        return i18n("Several servers have the name \"%1\". None was deleted.", name);
+    }
+    const QString id = machines.first().id;
+    if (isActive(id)) {
+        return i18n("The server \"%1\" has an open session. Disconnect it before deleting it.", name);
+    }
+    if (SessionWindow *window = m_sessions.value(id)) {
+        window->close(); // It only explains why the session is over
+    }
+
+    bool saved = true;
+    const auto connection = connect(m_store, &MachineStore::saveFailed, this, [&saved] {
+        saved = false;
+    });
+    m_store->remove(id);
+    disconnect(connection);
+    return saved ? QString() : i18n("Remora could not save the list of servers. Check the free space and the permissions of your settings folder.");
+}
+
 void ManagerWindow::saveMachine()
 {
     if (const auto machine = m_store->machine(m_list->currentId())) {
@@ -834,11 +860,8 @@ QStringList ManagerWindow::otherNames(const QString &id) const
 
 std::optional<Machine> ManagerWindow::machineNamed(const QString &name) const
 {
-    const QList<Machine> machines = m_store->machines();
-    const auto it = std::find_if(machines.begin(), machines.end(), [&name](const Machine &machine) {
-        return machine.name.compare(name, Qt::CaseInsensitive) == 0;
-    });
-    return it == machines.end() ? std::nullopt : std::optional(*it);
+    const QList<Machine> machines = m_store->machinesNamed(name);
+    return machines.isEmpty() ? std::nullopt : std::optional(machines.first());
 }
 
 QString ManagerWindow::copyName(const QString &name) const

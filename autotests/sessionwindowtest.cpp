@@ -820,6 +820,41 @@ private Q_SLOTS:
         QTRY_COMPARE(finished.size(), 1);
     }
 
+    void doesNotDeleteAConnectedServer()
+    {
+        const QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("remora")));
+        QVERIFY(QFile::link(QStringLiteral(VNC_PLUGIN_FILE), dir.filePath(QStringLiteral("remora/vncplugin.so"))));
+        QApplication::addLibraryPath(dir.path());
+
+        FakeVncServer server;
+        ManagerWindow manager(KSharedConfig::openConfig(dir.filePath(QStringLiteral("machines")), KConfig::SimpleConfig));
+        QApplication::removeLibraryPath(dir.path());
+        auto *store = manager.findChild<MachineStore *>();
+        const QString name = QStringLiteral("Test");
+        store->add(Machine{
+            .id = {},
+            .name = name,
+            .group = {},
+            .protocol = QStringLiteral("vnc"),
+            .address = QStringLiteral("127.0.0.1"),
+            .port = server.serverPort(),
+            .account = {},
+        });
+        manager.connectToServer(name);
+        QCOMPARE(sessionWindows().size(), 1);
+        const QPointer<SessionWindow> window = sessionWindows().first();
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+
+        QVERIFY(!manager.deleteServer(name).isEmpty());
+        QCOMPARE(store->machines().size(), 1);
+
+        window->endSession();
+        QTRY_VERIFY(!window);
+        QCOMPARE(manager.deleteServer(name), QString());
+        QVERIFY(store->machines().isEmpty());
+    }
+
     void choosesWhatToRestore()
     {
         using Questions::Scope;
