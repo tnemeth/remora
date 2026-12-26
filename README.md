@@ -251,6 +251,19 @@ When a connection fails or is lost, the window stays open to say why. **Reconnec
 again in the same window.
 
 
+## Forget passwords and certificates
+
+**Settings > Forget Passwords and Certificates…** lists what Remora has saved for each
+server, to choose what to forget. The command line can forget everything at once:
+
+```sh
+remora --forget-passwords      # deletes all the saved passwords
+remora --forget-certificates   # deletes all the remembered certificates
+```
+
+Remora then asks again at the next connection. Both options can be used together.
+
+
 ## Uninstall
 
 ```sh

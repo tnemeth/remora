@@ -5,6 +5,7 @@
 
 #include "savedpasswords.h"
 #include "ui/managerwindow.h"
+#include "ui/rememberedcertificates.h"
 
 #include <KAboutData>
 #include <KCrash>
@@ -18,6 +19,7 @@
 #include <QDir>
 #include <QIcon>
 
+#include <algorithm>
 #include <cstdio>
 
 namespace
@@ -70,14 +72,32 @@ void addKrdcCredits(KAboutData &about)
                     QStringLiteral("http://libvncserver.sourceforge.net/"));
 }
 
+/** Prints the errors. Returns the exit code of the program. */
+int reportErrors(const QStringList &errors)
+{
+    for (const QString &error : errors) {
+        std::fprintf(stderr, "%s\n", qPrintable(error));
+    }
+    return errors.isEmpty() ? 0 : 1;
+}
+
+int forgetCertificates()
+{
+    const QStringList files = RememberedCertificates::files();
+    QStringList errors;
+    const QStringList failed = RememberedCertificates::forget(files);
+    for (const QString &file : failed) {
+        errors.append(i18n("Could not delete %1", file));
+    }
+    std::printf("%s\n", qPrintable(i18np("%1 certificate forgotten.", "%1 certificates forgotten.", files.size() - failed.size())));
+    return reportErrors(errors);
+}
+
 int forgetPasswords()
 {
     SavedPasswords::forgetAll(qApp, [](const SavedPasswords::Result &result) {
         std::printf("%s\n", qPrintable(i18np("%1 password forgotten.", "%1 passwords forgotten.", result.forgotten)));
-        for (const QString &error : result.errors) {
-            std::fprintf(stderr, "%s\n", qPrintable(error));
-        }
-        QCoreApplication::exit(result.errors.isEmpty() ? 0 : 1);
+        QCoreApplication::exit(reportErrors(result.errors));
     });
     return QApplication::exec();
 }
@@ -121,19 +141,24 @@ int main(int argc, char *argv[])
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("preferences-desktop-remote-desktop")));
 
     QCommandLineParser parser;
-    const QCommandLineOption forgetOption(QStringLiteral("forget-passwords"), i18n("Delete all passwords saved by Remora, then exit."));
+    const QCommandLineOption forgetPasswordsOption(QStringLiteral("forget-passwords"), i18n("Delete all passwords saved by Remora, then exit."));
+    const QCommandLineOption forgetCertificatesOption(QStringLiteral("forget-certificates"),
+                                                      i18n("Delete all server certificates remembered by Remora, then exit."));
     const QCommandLineOption connectOption(QStringLiteral("connect"),
                                            i18n("Connect to the server with this name or address, without showing the main window."),
                                            i18n("server"));
-    parser.addOption(forgetOption);
+    parser.addOption(forgetPasswordsOption);
+    parser.addOption(forgetCertificatesOption);
     parser.addOption(connectOption);
     parser.addPositionalArgument(QStringLiteral("file"), i18n("A .remora file. Its servers are added to the list."), QStringLiteral("[file]"));
     about.setupCommandLine(&parser);
     parser.process(app);
     about.processCommandLine(&parser);
 
-    if (parser.isSet(forgetOption)) {
-        return forgetPasswords();
+    if (parser.isSet(forgetPasswordsOption) || parser.isSet(forgetCertificatesOption)) {
+        const int certificates = parser.isSet(forgetCertificatesOption) ? forgetCertificates() : 0;
+        const int passwords = parser.isSet(forgetPasswordsOption) ? forgetPasswords() : 0;
+        return std::max(certificates, passwords);
     }
 
     const QStringList files = parser.positionalArguments();
