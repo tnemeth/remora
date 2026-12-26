@@ -55,8 +55,14 @@ public:
     /** Connects again in this window, with the account of the last session. Only after it has ended. */
     void reconnect();
 
-    /** The address for the next reconnect(), when the user has changed it. */
-    void setNextUrl(const QUrl &url);
+    /** Replaces the session, or the page that explains why it ended, to use the new settings. */
+    void restart();
+
+    /**
+     * The address for the next session of this window, when the user has changed it.
+     * @p factory is for another protocol. Null keeps the current one.
+     */
+    void setNextUrl(const QUrl &url, RemoteViewFactory *factory = nullptr);
 
     /** Null once the session has ended. */
     RemoteView *view() const;
@@ -129,7 +135,7 @@ private:
     /** How many seconds to wait before the next automatic attempt. */
     int reconnectDelay(const ConnectionError &error) const;
 
-    RemoteViewFactory *const m_factory;
+    RemoteViewFactory *m_factory;
     const KConfigGroup m_settings;
     QUrl m_url;
     bool m_urlReplaced = false; ///< By setNextUrl(), since the session started

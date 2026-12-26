@@ -1172,6 +1172,90 @@ private Q_SLOTS:
         QCOMPARE(result, QStringList({QStringLiteral("A"), QStringLiteral("A (copy 2)"), QStringLiteral("A (copy)")}));
     }
 
+    void appliesWithoutClosing()
+    {
+        addMachines({QStringLiteral("A")});
+        ManagerWindow window(openConfig());
+        trigger(window, "configure_machine");
+        const QPointer<MachineDialog> dialog = window.findChild<MachineDialog *>();
+        QVERIFY(dialog);
+        QPushButton *apply = dialog->button(QDialogButtonBox::Apply);
+        const auto *connection = dialog->findChild<QPushButton *>(QStringLiteral("applyAndConnect"));
+        auto *viewOnly = dialog->findChild<QCheckBox *>(QStringLiteral("viewOnly"));
+        QVERIFY(apply && connection && viewOnly);
+        QVERIFY(!apply->isEnabled());
+        QVERIFY(connection->isEnabled());
+        QCOMPARE(connection->text(), QStringLiteral("Connect"));
+
+        viewOnly->click();
+        QTRY_VERIFY(apply->isEnabled());
+        QCOMPARE(connection->text(), QStringLiteral("Apply and Connect"));
+        viewOnly->click(); // As before
+        QTRY_VERIFY(!apply->isEnabled());
+
+        viewOnly->click();
+        field(dialog, "name")->setText(QStringLiteral("B"));
+        QTRY_VERIFY(apply->isEnabled());
+        apply->click();
+        QVERIFY(dialog && dialog->isVisible());
+        QVERIFY(!apply->isEnabled());
+        QVERIFY(dialog->windowTitle().startsWith(QLatin1String("B")));
+        {
+            const MachineStore store(openConfig());
+            QCOMPARE(store.machines().first().name, QStringLiteral("B"));
+            QVERIFY(store.settings(store.machines().first().id).readEntry("viewOnly", false));
+        }
+
+        field(dialog, "name")->clear();
+        QTRY_VERIFY(!connection->isEnabled());
+        QVERIFY(!apply->isEnabled());
+        dialog->reject();
+        QTRY_VERIFY(!dialog);
+        QCOMPARE(MachineStore(openConfig()).machines().first().name, QStringLiteral("B"));
+
+        // A new server is not in the list yet
+        trigger(window, "new_machine");
+        auto *creation = window.findChild<MachineDialog *>();
+        QVERIFY(creation);
+        QVERIFY(!creation->button(QDialogButtonBox::Apply));
+        QVERIFY(!creation->findChild<QPushButton *>(QStringLiteral("applyAndConnect")));
+    }
+
+    void keepsWhatTheSessionChanges()
+    {
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        group.writeEntry("viewOnly", true);
+        Machine machine = example(QStringLiteral("Server"));
+        machine.id = QStringLiteral("id");
+        machine.protocol = QStringLiteral("vnc");
+        MachineDialog dialog(machine, QStringList{});
+        dialog.loadSettings(group);
+
+        // Changed by the session while the dialog is open
+        group.writeEntry("zoomFactor", 150);
+        group.writeEntry("filesAccount", "bob");
+        auto *quality = dialog.findChild<QComboBox *>(QStringLiteral("quality"));
+        quality->setCurrentIndex(quality->findData(3));
+        for (int i = 0; i < 2; ++i) { // Each time
+            dialog.applySettings(group);
+            QCOMPARE(group.readEntry("zoomFactor", 0), 150);
+            QCOMPARE(group.readEntry("filesAccount"), QStringLiteral("bob"));
+            QCOMPARE(group.readEntry("quality", 0), 3);
+            QVERIFY(group.readEntry("viewOnly", false));
+        }
+
+        // Another choice of size replaces the zoom, but nothing else
+        dialog.findChild<QRadioButton *>(QStringLiteral("scaleImage"))->setChecked(true);
+        dialog.applySettings(group);
+        QVERIFY(!group.hasKey("zoomFactor"));
+        QVERIFY(group.readEntry("windowedScale", false));
+        QCOMPARE(group.readEntry("filesAccount"), QStringLiteral("bob"));
+        dialog.findChild<QLineEdit *>(QStringLiteral("filesAccount"))->setText(QStringLiteral("carol"));
+        dialog.applySettings(group);
+        QCOMPARE(group.readEntry("filesAccount"), QStringLiteral("carol"));
+    }
+
     void editsThePort()
     {
         Machine machine = example(QStringLiteral("Server"));

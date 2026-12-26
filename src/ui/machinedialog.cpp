@@ -11,28 +11,34 @@
 #include "problemlist.h"
 #include "quickconnectdialog.h"
 #include "securityform.h"
+#include "sharedfolderfield.h"
 #include "sharesform.h"
 
+#include <KConfig>
 #include <KConfigGroup>
 #include <KLocalizedString>
 
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QGroupBox>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QRegularExpressionValidator>
+#include <QSlider>
+#include <QSpinBox>
 
 #include <algorithm>
+#include <utility>
 
 MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, const QStringList &takenNames, QWidget *parent)
     : KPageDialog(parent)
     , m_id(machine.id)
     , m_takenNames(takenNames)
 {
-    setWindowTitle(machine.name.isEmpty() ? i18nc("@title:window", "New Server") : i18nc("@title:window %1 is a server", "%1 – Settings", machine.name));
+    updateTitle(machine.name);
     setFaceType(KPageDialog::List);
-    setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    createButtons();
 
     KPageWidgetItem *general = addPage(createGeneralPage(groups), i18nc("@title:tab", "General"));
     general->setIcon(QIcon::fromTheme(QStringLiteral("computer")));
@@ -71,7 +77,79 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     connect(m_protocol, &QComboBox::currentIndexChanged, this, &MachineDialog::updateProtocol);
     updateProtocol();
     updateProblems();
+    m_appliedMachine = this->machine();
+    m_appliedValues = values();
+    watchFields();
+    updateButtons();
     m_name->setFocus();
+}
+
+void MachineDialog::createButtons()
+{
+    if (m_id.isEmpty()) {
+        setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+        return;
+    }
+    setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Apply | QDialogButtonBox::Cancel);
+    connect(button(QDialogButtonBox::Apply), &QPushButton::clicked, this, &MachineDialog::applyRequested);
+    m_connect = new QPushButton(this);
+    m_connect->setObjectName(QStringLiteral("applyAndConnect"));
+    m_connect->setAutoDefault(false); // The Enter key is for OK
+    addActionButton(m_connect);
+    connect(m_connect, &QPushButton::clicked, this, &MachineDialog::connectRequested);
+}
+
+void MachineDialog::watchFields()
+{
+    m_buttonsTimer.setSingleShot(true);
+    m_buttonsTimer.setInterval(0);
+    connect(&m_buttonsTimer, &QTimer::timeout, this, &MachineDialog::updateButtons);
+
+    const auto watch = [this]<typename Field>(auto signal) {
+        const auto fields = findChildren<Field *>();
+        for (const Field *field : fields) {
+            connect(field, signal, &m_buttonsTimer, qOverload<>(&QTimer::start));
+        }
+    };
+    watch.operator()<QLineEdit>(&QLineEdit::textChanged);
+    watch.operator()<QComboBox>(&QComboBox::currentIndexChanged);
+    watch.operator()<QComboBox>(&QComboBox::currentTextChanged);
+    watch.operator()<SharedFolderField>(&SharedFolderField::folderChanged);
+    watch.operator()<QAbstractButton>(&QAbstractButton::toggled);
+    watch.operator()<QGroupBox>(&QGroupBox::toggled);
+    watch.operator()<QSpinBox>(&QSpinBox::valueChanged);
+    watch.operator()<QSlider>(&QSlider::valueChanged);
+}
+
+void MachineDialog::updateTitle(const QString &name)
+{
+    setWindowTitle(name.isEmpty() ? i18nc("@title:window", "New Server") : i18nc("@title:window %1 is a server", "%1 – Settings", name));
+}
+
+void MachineDialog::setConnected(bool connected)
+{
+    m_connected = connected;
+    updateButtons();
+}
+
+void MachineDialog::updateButtons()
+{
+    button(QDialogButtonBox::Ok)->setEnabled(m_valid);
+    if (!m_connect) {
+        return;
+    }
+    const bool modified = machine() != m_appliedMachine || values() != m_appliedValues;
+    button(QDialogButtonBox::Apply)->setEnabled(m_valid && modified);
+    m_connect->setEnabled(m_valid);
+    if (m_connected) {
+        m_connect->setText(modified ? i18nc("@action:button", "Apply and Reconnect") : i18nc("@action:button", "Reconnect"));
+        m_connect->setIcon(QIcon::fromTheme(QStringLiteral("view-refresh")));
+        m_connect->setToolTip(i18nc("@info:tooltip", "Replace the current session with a new one, which uses these settings. This window stays open."));
+    } else {
+        m_connect->setText(modified ? i18nc("@action:button", "Apply and Connect") : i18nc("@action:button", "Connect"));
+        m_connect->setIcon(QIcon::fromTheme(QStringLiteral("network-connect")));
+        m_connect->setToolTip(i18nc("@info:tooltip", "Connect with these settings. This window stays open."));
+    }
 }
 
 Machine MachineDialog::machine() const
@@ -95,6 +173,9 @@ void MachineDialog::loadSettings(const KConfigGroup &settings)
     m_shares->load(settings);
     m_advanced->load(settings);
     m_security->load(settings);
+    m_storedValues = settings.entryMap();
+    m_appliedValues = values();
+    updateButtons();
 }
 
 void MachineDialog::saveSettings(KConfigGroup &settings) const
@@ -104,6 +185,52 @@ void MachineDialog::saveSettings(KConfigGroup &settings) const
     m_shares->save(settings);
     m_advanced->save(settings);
     m_security->save(settings);
+}
+
+MachineDialog::Values MachineDialog::values() const
+{
+    KConfig config(QString(), KConfig::SimpleConfig); // In memory
+    KConfigGroup settings = config.group(QStringLiteral("Settings"));
+    saveSettings(settings);
+    return settings.entryMap();
+}
+
+void MachineDialog::applySettings(KConfigGroup &settings)
+{
+    // They make only one choice, the size of the image
+    static const QStringList sizeKeys{QStringLiteral("scaleToSize"),
+                                      QStringLiteral("windowedScale"),
+                                      QStringLiteral("windowedFit"),
+                                      QStringLiteral("zoomFactor"),
+                                      QStringLiteral("resizeDesktop")};
+    const Values edited = values();
+    const auto isEdited = [this, &edited](const QString &key) {
+        return edited.value(key) != m_appliedValues.value(key);
+    };
+    const bool sizeEdited = std::any_of(sizeKeys.begin(), sizeKeys.end(), isEdited);
+
+    const Values found = settings.entryMap();
+    const Values previous = std::exchange(m_storedValues, {});
+    saveSettings(settings);
+    // Without what is restored below, which must still be restored the next time
+    m_storedValues = settings.entryMap();
+    const QStringList keys = found.keys() + previous.keys();
+    for (const QString &key : keys) {
+        const bool changedElsewhere = found.value(key) != previous.value(key);
+        if (!changedElsewhere || (sizeKeys.contains(key) ? sizeEdited : isEdited(key))) {
+            continue;
+        }
+        if (found.contains(key)) {
+            settings.writeEntry(key, found.value(key));
+        } else {
+            settings.deleteEntry(key);
+        }
+    }
+
+    m_appliedMachine = machine();
+    m_appliedValues = edited;
+    updateTitle(m_appliedMachine.name);
+    updateButtons();
 }
 
 QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
@@ -213,7 +340,8 @@ void MachineDialog::updateProblems()
         messages.append(i18nc("@info", "The port must be between 1 and 65535."));
     }
     m_problems->setProblems(messages);
-    button(QDialogButtonBox::Ok)->setEnabled(!problems && !nameTaken);
+    m_valid = !problems && !nameTaken;
+    updateButtons();
 }
 
 void MachineDialog::updateProtocol()

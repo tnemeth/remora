@@ -10,11 +10,13 @@
 #include <KXmlGuiWindow>
 
 #include <QHash>
+#include <QPointer>
 #include <QUrl>
 
 #include <optional>
 
 class MachineDetails;
+class MachineDialog;
 class MachineList;
 class MachineModel;
 class QDialog;
@@ -86,6 +88,12 @@ private:
     void moveBy(int rows);
     void renameGroup();
     void connectMachine();
+    /** Shows the session of a machine, or starts one. */
+    void connectTo(const QString &id);
+    /** Replaces the session of a machine, if there is one, to use its new settings. */
+    void connectAgain(const QString &id);
+    /** Saves what was edited in m_settingsDialog. */
+    void applyDialog();
     void disconnectMachine();
     void quickConnect();
     /** Lets the user choose which passwords and certificates to forget. */
@@ -133,6 +141,7 @@ private:
     /** The addresses of all the session windows, quick connections included. */
     QHash<SessionWindow *, QUrl> m_windows;
 
+    QPointer<MachineDialog> m_settingsDialog; ///< Of a machine that exists
     QAction *m_showPreviews = nullptr;
     QAction *m_showSessionStatusBars = nullptr;
     QStackedWidget *m_pages = nullptr;

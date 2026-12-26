@@ -324,8 +324,27 @@ int SessionWindow::reconnectDelay(const ConnectionError &error) const
     return isClosedWithoutReason(error) ? std::max(delay, 10) : delay;
 }
 
-void SessionWindow::setNextUrl(const QUrl &url)
+void SessionWindow::restart()
 {
+    releaseView();
+    if (isFullScreen()) {
+        toggleFullScreen(); // As after an error
+    }
+    m_warningSetAside = false;
+    m_keyboardLabel->hide();
+    m_resolutionLabel->hide();
+    statusBar()->clearMessage();
+    m_recovering = false;
+    m_reconnectStopped = false;
+    m_attempts = 0;
+    reconnect();
+}
+
+void SessionWindow::setNextUrl(const QUrl &url, RemoteViewFactory *factory)
+{
+    if (factory) {
+        m_factory = factory;
+    }
     m_url = url;
     m_urlReplaced = true;
 }

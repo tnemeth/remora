@@ -8,7 +8,9 @@
 #include "remoteviewfactory.h"
 #include "settings.h"
 #include "testcertificates.h"
+#include "model/machinestore.h"
 #include "ui/filesaccountdialog.h"
+#include "ui/machinedialog.h"
 #include "ui/managerwindow.h"
 #include "ui/questions.h"
 #include "ui/remotefiles.h"
@@ -338,6 +340,81 @@ private Q_SLOTS:
         QCOMPARE(second.connectionCount(), 1);
         window->endSession();
         QTRY_VERIFY(!window);
+    }
+
+    void restartsTheSession()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        for (int connection = 1; connection <= 3; ++connection) {
+            QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->status() == RemoteView::Connected, Timeout);
+            QVERIFY(window->view()); // Not ended by a late signal of the previous session
+            QCOMPARE(server.connectionCount(), connection);
+            QVERIFY(!window->isFullScreen());
+            window->findChild<QAction *>(QStringLiteral("fullScreen"))->trigger();
+            window->restart();
+            QVERIFY(window->view());
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+
+        // Also from the page that explains an error
+        loseSession(window);
+        window->restart();
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+    void triesSettingsFromTheirDialog()
+    {
+        const QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("remora")));
+        QVERIFY(QFile::link(QStringLiteral(VNC_PLUGIN_FILE), dir.filePath(QStringLiteral("remora/vncplugin.so"))));
+        FakeVncServer server;
+        const auto config = KSharedConfig::openConfig(dir.filePath(QStringLiteral("machines")), KConfig::SimpleConfig);
+        QString id;
+        {
+            MachineStore store(config);
+            Machine machine;
+            machine.name = QStringLiteral("Server");
+            machine.protocol = QStringLiteral("vnc");
+            machine.address = QStringLiteral("127.0.0.1");
+            machine.port = server.serverPort();
+            id = store.add(machine);
+        }
+        QApplication::addLibraryPath(dir.path());
+        ManagerWindow manager(config);
+        QApplication::removeLibraryPath(dir.path());
+        manager.present(id);
+        manager.actionCollection()->action(QStringLiteral("configure_machine"))->trigger();
+        const QPointer<MachineDialog> dialog = manager.findChild<MachineDialog *>();
+        QVERIFY(dialog);
+        auto *button = dialog->findChild<QPushButton *>(QStringLiteral("applyAndConnect"));
+        auto *viewOnly = dialog->findChild<QCheckBox *>(QStringLiteral("viewOnly"));
+        QVERIFY(button && viewOnly);
+        QCOMPARE(button->text(), QStringLiteral("Connect"));
+
+        button->click();
+        QCOMPARE(sessionWindows().size(), 1);
+        const QPointer<SessionWindow> window = sessionWindows().first();
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QCOMPARE(button->text(), QStringLiteral("Reconnect"));
+        QVERIFY(!window->view()->viewOnly());
+
+        viewOnly->setChecked(true);
+        QTRY_COMPARE(button->text(), QStringLiteral("Apply and Reconnect"));
+        button->click();
+        QVERIFY(window->view()->viewOnly());
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QCOMPARE(sessionWindows(), QList<SessionWindow *>{window});
+        QCOMPARE(server.connectionCount(), 2);
+        QVERIFY(dialog && dialog->isVisible());
+
+        window->endSession();
+        QTRY_VERIFY(!window);
+        QCOMPARE(button->text(), QStringLiteral("Connect"));
+        dialog->reject();
+        QTRY_VERIFY(!dialog);
     }
 
     void asksOnceBeforeQuitting()

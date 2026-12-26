@@ -160,6 +160,19 @@ Remora does not ask for confirmation, and keeps the passwords and the certificat
 server. It refuses to delete a server that has an open session.
 
 
+## Try the settings of a server
+
+Select the server, then click **Configure…**. To compare several settings, keep this
+window open:
+
+1. Change a setting.
+2. Click **Apply and Reconnect**, or **Apply and Connect** if there is no session yet.
+3. Look at the result in the session window, then start again.
+
+**Apply** only saves. Most settings are used at the next connection. **Cancel** does not
+undo what is already applied.
+
+
 ## Use several accounts on a server
 
 Add the server to the list once for each account:

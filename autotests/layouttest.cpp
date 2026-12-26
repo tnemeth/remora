@@ -288,7 +288,10 @@ private Q_SLOTS:
         settings.writeEntry("useGateway", true);
         settings.writeEntry("useProxy", true);
         settings.writeEntry("use_ssh_tunnel", true);
-        MachineDialog dialog(example(protocol), QStringList{});
+        Machine machine = example(protocol);
+        machine.id = QStringLiteral("id"); // Has more buttons than a new one
+        MachineDialog dialog(machine, QStringList{});
+        dialog.setConnected(true); // The longest text
         dialog.loadSettings(settings);
         dialog.show();
         QVERIFY(QTest::qWaitForWindowExposed(&dialog));

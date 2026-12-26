@@ -398,6 +398,9 @@ void ManagerWindow::updateActions()
     enable("rename_group", !m_list->currentGroup().isEmpty());
     enable("connect_machine", selected && !active && factoryFor(machine->url()) != nullptr);
     enable("disconnect_machine", active);
+    if (m_settingsDialog) {
+        m_settingsDialog->setConnected(isActive(m_settingsDialog->machine().id));
+    }
 }
 
 void ManagerWindow::updateSummary()
@@ -454,18 +457,31 @@ void ManagerWindow::configureMachine()
     auto *dialog = new MachineDialog(*machine, m_store->groups(), otherNames(machine->id), this);
     dialog->loadSettings(m_store->settings(machine->id));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    connect(dialog, &QDialog::accepted, this, [this, dialog] {
-        const Machine edited = dialog->machine();
-        KConfigGroup settings = m_store->settings(edited.id);
-        dialog->saveSettings(settings);
-        const auto previous = m_store->machine(edited.id);
-        m_store->update(edited); // Also writes the settings to the disk
-        SessionWindow *window = m_sessions.value(edited.id);
-        if (window && previous && previous->url() != edited.url()) {
-            window->setNextUrl(edited.url());
-        }
+    m_settingsDialog = dialog;
+    dialog->setConnected(isActive(machine->id));
+    connect(dialog, &QDialog::accepted, this, &ManagerWindow::applyDialog);
+    connect(dialog, &MachineDialog::applyRequested, this, &ManagerWindow::applyDialog);
+    connect(dialog, &MachineDialog::connectRequested, this, [this, id = machine->id] {
+        applyDialog();
+        connectAgain(id);
     });
     dialog->open();
+}
+
+void ManagerWindow::applyDialog()
+{
+    const Machine edited = m_settingsDialog->machine();
+    const auto previous = m_store->machine(edited.id);
+    if (!previous) {
+        return; // Deleted from the command line in the meantime
+    }
+    KConfigGroup settings = m_store->settings(edited.id);
+    m_settingsDialog->applySettings(settings);
+    m_store->update(edited); // Also writes the settings to the disk
+    SessionWindow *window = m_sessions.value(edited.id);
+    if (window && previous->url() != edited.url()) {
+        window->setNextUrl(edited.url(), factoryFor(edited.url()));
+    }
 }
 
 void ManagerWindow::duplicateMachine()
@@ -768,11 +784,28 @@ void ManagerWindow::renameGroup()
 
 void ManagerWindow::connectMachine()
 {
-    const auto machine = m_store->machine(m_list->currentId());
+    connectTo(m_list->currentId());
+}
+
+void ManagerWindow::connectAgain(const QString &id)
+{
+    SessionWindow *window = m_sessions.value(id);
+    const auto machine = m_store->machine(id);
+    if (!window || !machine) {
+        connectTo(id);
+        return;
+    }
+    window->setWindowTitle(machine->name);
+    window->restart();
+    bringToFront(window);
+}
+
+void ManagerWindow::connectTo(const QString &id)
+{
+    const auto machine = m_store->machine(id);
     if (!machine) {
         return;
     }
-    const QString id = machine->id;
     SessionWindow *previous = m_sessions.value(id);
     if (previous && previous->view()) {
         bringToFront(previous);
