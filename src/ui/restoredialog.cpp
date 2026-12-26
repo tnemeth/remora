@@ -5,6 +5,8 @@
 
 #include "restoredialog.h"
 
+#include "wrappedtext.h"
+
 #include <KGuiItem>
 #include <KLocalizedString>
 
@@ -70,11 +72,9 @@ RestoreDialog::RestoreDialog(const QList<Question> &questions, const QList<Hidde
 
     auto *explanation = new QLabel(i18nc("@info", "Remora will show again what is checked. The rest stays hidden."), this);
     explanation->setWordWrap(true);
+    keepAllLines(explanation);
     m_list = new QListWidget(this);
     m_list->setMinimumSize(fontMetrics().averageCharWidth() * 60, fontMetrics().height() * 10);
-    // By default, a label with several lines only reserves one, and the buttons cover the list
-    explanation->ensurePolished();
-    explanation->setMinimumHeight(explanation->heightForWidth(m_list->minimumWidth()));
     const auto addRow = [this](const QString &text) {
         auto *item = new QListWidgetItem(text, m_list);
         item->setToolTip(text);

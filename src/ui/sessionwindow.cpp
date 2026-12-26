@@ -12,6 +12,7 @@
 #include "remoteviewfactory.h"
 #include "sessionbar.h"
 #include "sharedfolderdialog.h"
+#include "wrappedtext.h"
 
 #include <KLocalizedString>
 #include <KMessageDialog>
@@ -92,6 +93,7 @@ void SessionWindow::createView()
     m_securityWarning->setMessageType(KMessageWidget::Warning);
     m_securityWarning->setPosition(KMessageWidget::Header);
     m_securityWarning->setWordWrap(true);
+    keepAllLines(m_securityWarning);
     m_securityWarning->hide();
     addHidingChoices();
 
@@ -99,7 +101,8 @@ void SessionWindow::createView()
     auto *layout = new QVBoxLayout(content);
     layout->setContentsMargins({});
     layout->setSpacing(0);
-    layout->addWidget(m_securityWarning);
+    // Otherwise the layout centers it, as if its text had fewer lines, and it covers the area
+    layout->addWidget(m_securityWarning, 0, Qt::AlignTop);
     layout->addWidget(m_area, 1);
     setCentralWidget(content);
 
@@ -711,6 +714,8 @@ void SessionWindow::endWithError(const ConnectionError &error)
     message->setIcon(QIcon::fromTheme(QStringLiteral("dialog-error")));
     message->setCloseButtonVisible(false);
     message->setWordWrap(true);
+    keepAllLines(message);
+    content->setMinimumWidth(50 * content->fontMetrics().averageCharWidth()); // The status bar can be hidden
     auto *reconnectButton = new QPushButton(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:button", "Reconnect"), content);
     reconnectButton->setObjectName(QStringLiteral("reconnect"));
     reconnectButton->setAutoDefault(true); // Enter also presses it

@@ -7,6 +7,7 @@
 
 #include "rememberedcertificates.h"
 #include "serversecrets.h"
+#include "wrappedtext.h"
 
 #include <KGuiItem>
 #include <KLocalizedString>
@@ -49,13 +50,11 @@ ForgetDialog::ForgetDialog(const QStringList &passwords, const QStringList &cert
                                          "All the accounts of a server share its certificate."),
                                    this);
     explanation->setWordWrap(true);
+    keepAllLines(explanation);
     m_all = new QCheckBox(i18nc("@option:check", "Select All"), this);
     m_tree = new QTreeWidget(this);
     m_tree->setHeaderHidden(true);
     m_tree->setMinimumSize(fontMetrics().averageCharWidth() * 60, fontMetrics().height() * 6);
-    // By default, a label with several lines only reserves one, and the buttons cover the list
-    explanation->ensurePolished();
-    explanation->setMinimumHeight(explanation->heightForWidth(m_tree->minimumWidth()));
 
     // Sorted by server
     QMap<QString, QList<QTreeWidgetItem *>> servers;
