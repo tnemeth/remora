@@ -47,5 +47,15 @@ target_compile_definitions(sessionwindowtest PRIVATE
 add_dependencies(sessionwindowtest krdc_rdpplugin krdc_vncplugin)
 set_tests_properties(sessionwindowtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+ecm_add_test(layouttest.cpp
+    ${KRDC_TESTS_DIR}/fakevncserver.cpp
+    TEST_NAME layouttest
+    LINK_LIBRARIES remora_ui Qt6::Network Qt6::Test PkgConfig::VNCSERVER
+)
+target_include_directories(layouttest PRIVATE ${KRDC_TESTS_DIR})
+target_compile_definitions(layouttest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")
+add_dependencies(layouttest krdc_vncplugin)
+set_tests_properties(layouttest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # They can write to the same settings file: never at the same time
-set_tests_properties(managerwindowtest savedpasswordstest sessionwindowtest PROPERTIES RESOURCE_LOCK settings)
+set_tests_properties(layouttest managerwindowtest savedpasswordstest sessionwindowtest PROPERTIES RESOURCE_LOCK settings)
