@@ -38,12 +38,14 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QFileDialog>
+#include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
+#include <QScreen>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStatusBar>
@@ -58,6 +60,12 @@ using namespace std::chrono_literals;
 
 static constexpr auto PreviewInterval = 10s;
 static constexpr auto FirstPreviewDelay = 1s;
+
+/** The main window opens with a width that follows the font, so that its texts are not folded. */
+static int inLines(int count)
+{
+    return count * QFontMetrics(QApplication::font()).height();
+}
 
 /** Why a file cannot be loaded. The text can be formatted. */
 static QString explain(const MachineFile::Content &content, const QString &path)
@@ -123,7 +131,9 @@ ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
     setCentralWidget(createContent());
     m_summary = new QLabel(this);
     statusBar()->addWidget(m_summary);
-    setupGUI(QSize(1100, 700), Keys | StatusBar | Save | Create, QStringLiteral("remoraui.rc"));
+    // The height does not follow the font: the list and the details scroll
+    const QSize size = QSize(inLines(61), 700).boundedTo(screen()->availableSize() * 0.9);
+    setupGUI(size, Keys | StatusBar | Save | Create, QStringLiteral("remoraui.rc"));
     setAttribute(Qt::WA_DeleteOnClose, false); // Still needed by the sessions
 
     connect(m_list, &MachineList::currentChanged, this, &ManagerWindow::updateCurrent);
@@ -370,7 +380,7 @@ QWidget *ManagerWindow::createContent()
     m_splitter->setChildrenCollapsible(false);
     m_splitter->setStretchFactor(1, 1);
     if (!m_splitter->restoreState(stateGroup().readEntry("Splitter", QByteArray()))) {
-        m_splitter->setSizes({280, 820});
+        m_splitter->setSizes({inLines(15), inLines(46)});
     }
 
     m_pages = new QStackedWidget(content);

@@ -539,12 +539,23 @@ private Q_SLOTS:
         settings.writeEntry("useProxy", true);
         settings.writeEntry("use_ssh_tunnel", true);
         settings.writeEntry("requireEncryption", true);
-        for (const QString &protocol : {QStringLiteral("rdp"), QStringLiteral("vnc")}) {
+        const QFont font = QApplication::font();
+        const auto restore = qScopeGuard([font] {
+            QApplication::setFont(font);
+        });
+        QFont largeFont = font;
+        largeFont.setPointSizeF(font.pointSizeF() * 1.4);
+        const QList<std::pair<QString, QFont>> cases{{QStringLiteral("rdp"), font},
+                                                     {QStringLiteral("vnc"), font},
+                                                     {QStringLiteral("rdp"), largeFont},
+                                                     {QStringLiteral("vnc"), largeFont}};
+        for (const auto &[protocol, caseFont] : cases) {
+            QApplication::setFont(caseFont);
             Machine machine = example(QStringLiteral("Server"));
             machine.protocol = protocol;
             MachineDetails details({});
             details.showMachine(machine, settings);
-            details.resize(800, 600); // What the main window leaves when it opens for the first time
+            details.resize(46 * details.fontMetrics().height(), 600); // What the main window leaves when it opens for the first time
             details.show();
             QVERIFY(QTest::qWaitForWindowExposed(&details));
             for (const char *name : {"display", "input", "shares", "advanced", "security"}) {
