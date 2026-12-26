@@ -194,7 +194,7 @@ int main(int argc, char *argv[])
     about.setBugAddress(QByteArrayLiteral("tnemeth@free.fr"));
     KAboutData::setApplicationData(about);
     KCrash::initialize();
-    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("preferences-desktop-remote-desktop")));
+    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("remora")));
 
     QCommandLineParser parser;
     const QCommandLineOption forgetPasswordsOption(QStringLiteral("forget-passwords"), i18n("Delete all passwords saved by Remora, then exit."));

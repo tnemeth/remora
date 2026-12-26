@@ -45,5 +45,6 @@ if (BUILD_TESTING)
 endif()
 
 install(PROGRAMS data/remora.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+install(FILES data/remora.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)
