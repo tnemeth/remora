@@ -52,8 +52,8 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     KPageWidgetItem *shares = addPage(m_shares, i18nc("@title:tab", "Shares"));
     shares->setIcon(QIcon::fromTheme(QStringLiteral("folder-network")));
     m_advanced = new AdvancedForm(this);
-    KPageWidgetItem *advanced = addPage(m_advanced, i18nc("@title:tab", "Advanced"));
-    advanced->setIcon(QIcon::fromTheme(QStringLiteral("configure")));
+    KPageWidgetItem *advanced = addPage(m_advanced, i18nc("@title:tab", "Connection"));
+    advanced->setIcon(QIcon::fromTheme(QStringLiteral("network-wired")));
     connect(m_advanced, &AdvancedForm::tunnelChanged, m_shares, &SharesForm::setTunnelUsed);
     m_security = new SecurityForm(this);
     KPageWidgetItem *security = addPage(m_security, i18nc("@title:tab", "Security"));
@@ -123,7 +123,7 @@ void MachineDialog::watchFields()
 
 void MachineDialog::updateTitle(const QString &name)
 {
-    setWindowTitle(name.isEmpty() ? i18nc("@title:window", "New Server") : i18nc("@title:window %1 is a server", "%1 – Settings", name));
+    setWindowTitle(name.isEmpty() ? i18nc("@title:window", "New Server") : i18nc("@title:window %1 is a server", "Configure %1", name));
 }
 
 void MachineDialog::setConnected(bool connected)
@@ -286,7 +286,7 @@ QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
     auto *layout = new QFormLayout(page);
     // Some styles keep the fields at their minimum width
     layout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
-    layout->addRow(i18nc("@label:textbox", "Fill from a URI:"), m_uri);
+    layout->addRow(i18nc("@label:textbox", "Fill from an address:"), m_uri);
     layout->addRow(i18nc("@label:textbox", "Name:"), m_name);
     layout->addRow(i18nc("@label:listbox", "Group:"), m_group);
     layout->addRow(i18nc("@label:listbox", "Protocol:"), m_protocol);
@@ -319,7 +319,7 @@ void MachineDialog::updateProblems()
         if (!url.isValid() || !Machine::protocols().contains(url.scheme())) {
             // Only a hint: the fields below are what counts
             messages.append(i18nc("@info %1 is a list such as rdp, vnc",
-                                  "The URI must have the form protocol://[user@]server[:port]. Supported protocols: %1",
+                                  "The address must have the form protocol://[user@]server[:port]. Supported protocols: %1",
                                   Machine::protocols().join(QLatin1String(", "))));
         }
     }

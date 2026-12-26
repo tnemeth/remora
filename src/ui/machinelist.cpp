@@ -90,7 +90,7 @@ MachineList::MachineList(MachineModel *model, QWidget *parent)
     , m_view(new QTreeView(this))
     , m_buttons(new QHBoxLayout)
 {
-    m_search->setPlaceholderText(i18nc("@info:placeholder", "Search…"));
+    m_search->setPlaceholderText(i18nc("@info:placeholder", "Search"));
     m_search->setClearButtonEnabled(true);
 
     m_proxy->setFilterRole(MachineModel::SearchRole);

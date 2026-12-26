@@ -62,17 +62,17 @@ void addKrdcCredits(KAboutData &about)
     const QString krdcUrl = QStringLiteral("https://invent.kde.org/network/krdc");
 
     about.setCopyrightStatement(
-        i18n("(c) 2026, Thomas Nemeth\n"
+        i18n("© 2026, Thomas Nemeth\n"
              "\n"
              "Connection engine from KRDC:\n"
-             "(c) 2007-2016, Urs Wolfer\n"
-             "(c) 2001-2003, Tim Jansen\n"
-             "(c) 2002-2003, Arend van Beelen jr.\n"
-             "(c) 2000-2002, Const Kaplinsky\n"
-             "(c) 2000, Tridia Corporation\n"
-             "(c) 1999, AT&T Laboratories Boston\n"
-             "(c) 1999-2003, Matthew Chapman\n"
-             "(c) 2009, Collabora Ltd"));
+             "© 2007-2016, Urs Wolfer\n"
+             "© 2001-2003, Tim Jansen\n"
+             "© 2002-2003, Arend van Beelen jr.\n"
+             "© 2000-2002, Const Kaplinsky\n"
+             "© 2000, Tridia Corporation\n"
+             "© 1999, AT&T Laboratories Boston\n"
+             "© 1999-2003, Matthew Chapman\n"
+             "© 2009, Collabora Ltd"));
     about.setOtherText(
         i18n("The connection engine comes from KRDC, the KDE remote desktop client. "
              "All credit for it goes to the KRDC authors. "
@@ -154,7 +154,7 @@ int deleteServer(const QString &name)
     if (!error.isEmpty()) {
         return reportErrors({error});
     }
-    std::printf("%s\n", qPrintable(i18n("Server \"%1\" deleted.", name)));
+    std::printf("%s\n", qPrintable(i18n("Server “%1” deleted.", name)));
     return 0;
 }
 

@@ -23,7 +23,7 @@ QuickConnectDialog::QuickConnectDialog(const QStringList &protocols, QWidget *pa
     : QDialog(parent)
     , m_protocols(protocols)
 {
-    setWindowTitle(i18nc("@title:window", "Quick Connection"));
+    setWindowTitle(i18nc("@title:window", "Quick Connect"));
 
     m_address = new QLineEdit(this);
     m_address->setObjectName(QStringLiteral("quickAddress"));

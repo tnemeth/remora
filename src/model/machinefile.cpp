@@ -62,7 +62,7 @@ static const QStringList &knownKeys()
         QStringLiteral("certificateAuthority"),
         QStringLiteral("clientCertificate"),
         QStringLiteral("clientKey"),
-        // Advanced
+        // Connection
         QStringLiteral("autoReconnect"),
         QStringLiteral("recordHistory"),
         QStringLiteral("consoleMode"),

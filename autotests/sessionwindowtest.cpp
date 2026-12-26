@@ -959,11 +959,11 @@ private Q_SLOTS:
         QTest::addColumn<QSize>("windowSize");
         QTest::addColumn<int>("fit");
 
-        // The remote desktop is a square
+        // The remote desktop is a square. The bar needs a wide window: without an icon theme, it keeps its texts.
         QTest::newRow("width, with a scroll bar") << QStringLiteral("fitToWidth") << QSize(1000, 600) << 1;
-        QTest::newRow("width, with room below") << QStringLiteral("fitToWidth") << QSize(700, 1000) << 1;
+        QTest::newRow("width, with room below") << QStringLiteral("fitToWidth") << QSize(850, 1200) << 1;
         QTest::newRow("height, with room beside") << QStringLiteral("fitToHeight") << QSize(1000, 600) << 2;
-        QTest::newRow("height, with a scroll bar") << QStringLiteral("fitToHeight") << QSize(700, 1000) << 2;
+        QTest::newRow("height, with a scroll bar") << QStringLiteral("fitToHeight") << QSize(850, 1200) << 2;
     }
 
     void fitsOneSide()

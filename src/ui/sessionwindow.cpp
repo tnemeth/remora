@@ -182,20 +182,20 @@ void SessionWindow::createBar()
 
     QAction *screenshot = createAction("screenshot",
                                        "camera-photo",
-                                       i18nc("@action:button", "Screenshot"),
+                                       i18nc("@action:button", "Save Screenshot…"),
                                        i18nc("@info:tooltip", "Save an image of the remote desktop to a file"));
     connect(screenshot, &QAction::triggered, this, &SessionWindow::saveScreenshot);
 
     QAction *folder = createAction("sharedFolder",
                                    "folder-network",
-                                   i18nc("@action:button", "Shared Folder"),
+                                   i18nc("@action:button", "Share Folder…"),
                                    i18nc("@info:tooltip", "Choose the folder of this computer that the remote desktop can use"));
     folder->setVisible(m_view->supportsFolderSharing());
     connect(folder, &QAction::triggered, this, &SessionWindow::chooseSharedFolder);
 
     QAction *files = createAction("files",
                                   "folder-remote",
-                                  i18nc("@action:button", "Files"),
+                                  i18nc("@action:button", "Open Files"),
                                   i18nc("@info:tooltip", "Open the files of the server in your file manager, with SSH"));
     files->setVisible(m_url.scheme() == QLatin1String("vnc")); // RDP has the shared folder
     connect(files, &QAction::triggered, this, &SessionWindow::openFiles);
@@ -646,7 +646,7 @@ void SessionWindow::confirmClosing()
         new KMessageDialog(KMessageDialog::WarningContinueCancel, xi18nc("@info", "Disconnect from <resource>%1</resource>?", windowTitle()), this);
     m_closeQuestion = dialog;
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setCaption(i18nc("@title:window", "Close Session"));
+    dialog->setCaption(i18nc("@title:window", "Disconnect"));
     dialog->setButtons(KGuiItem(i18nc("@action:button", "Disconnect"), QStringLiteral("network-disconnect")), KGuiItem(), KStandardGuiItem::cancel());
     dialog->setDontAskAgainText(i18nc("@option:check", "Do not ask again"));
     connect(dialog, &QDialog::finished, this, [this, dialog](int result) {

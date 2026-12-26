@@ -136,7 +136,7 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
     m_display = createGroup("display", i18nc("@title:group", "Display"));
     m_input = createGroup("input", i18nc("@title:group", "Keyboard and Mouse"));
     m_shares = createGroup("shares", i18nc("@title:group", "Shares"));
-    m_advanced = createGroup("advanced", i18nc("@title:group", "Advanced"));
+    m_advanced = createGroup("advanced", i18nc("@title:group", "Connection"));
     m_security = createGroup("security", i18nc("@title:group", "Security"));
 
     m_previewGroup = new QGroupBox(i18nc("@title:group", "Preview"), content);

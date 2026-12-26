@@ -67,7 +67,7 @@ SharesForm::SharesForm(QWidget *parent)
     m_filesPort->setValue(RemoteFiles::DefaultPort);
     for (QWidget *field : {static_cast<QWidget *>(m_filesAccount), static_cast<QWidget *>(m_filesPort)}) {
         field->setToolTip(i18nc("@info:tooltip",
-                                "The \"Files\" button of a session opens the files of the server with SSH. "
+                                "The “Open Files” button of a session opens the files of the server with SSH. "
                                 "With an SSH tunnel, it uses the account and the port of the tunnel."));
     }
 

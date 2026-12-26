@@ -1351,7 +1351,7 @@ private Q_SLOTS:
         apply->click();
         QVERIFY(dialog && dialog->isVisible());
         QVERIFY(!apply->isEnabled());
-        QVERIFY(dialog->windowTitle().startsWith(QLatin1String("B")));
+        QVERIFY(dialog->windowTitle().endsWith(QLatin1String(" B")));
         {
             const MachineStore store(openConfig());
             QCOMPARE(store.machines().first().name, QStringLiteral("B"));

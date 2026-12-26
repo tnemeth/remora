@@ -225,7 +225,7 @@ void ManagerWindow::createActions()
     actions->setDefaultShortcut(newAction, QKeySequence::New);
 
     QAction *quickAction =
-        createAction(QStringLiteral("quick_connect"), QStringLiteral("network-connect"), i18nc("@action", "Quick Connection…"), &ManagerWindow::quickConnect);
+        createAction(QStringLiteral("quick_connect"), QStringLiteral("quickopen"), i18nc("@action", "Quick Connect…"), &ManagerWindow::quickConnect);
     quickAction->setEnabled(!m_factories.isEmpty());
 
     QAction *loadAction =
@@ -242,9 +242,7 @@ void ManagerWindow::createActions()
     configureAction->setIconText(i18nc("@action:button", "Configure"));
     actions->setDefaultShortcut(configureAction, Qt::CTRL | Qt::Key_E);
 
-    QAction *historyAction =
-        createAction(QStringLiteral("show_history"), QStringLiteral("view-history"), i18nc("@action", "History…"), &ManagerWindow::showHistory);
-    historyAction->setIconText(i18nc("@action:button", "History"));
+    createAction(QStringLiteral("show_history"), QStringLiteral("view-history"), i18nc("@action", "Show History"), &ManagerWindow::showHistory);
 
     createAction(QStringLiteral("duplicate_machine"), QStringLiteral("edit-copy"), i18nc("@action", "Duplicate"), &ManagerWindow::duplicateMachine);
 
@@ -269,7 +267,7 @@ void ManagerWindow::createActions()
                  &ManagerWindow::disconnectMachine);
 
     createAction(QStringLiteral("forget"),
-                 QStringLiteral("edit-clear-history"),
+                 QStringLiteral("document-decrypt"),
                  i18nc("@action:inmenu", "Forget Passwords and Certificates…"),
                  &ManagerWindow::forget);
     createAction(QStringLiteral("clear_history"),
@@ -293,7 +291,7 @@ void ManagerWindow::createActions()
         updatePreview();
     });
 
-    m_showSessionStatusBars = new QAction(i18nc("@option:check", "Show Status Bar in Sessions"), this);
+    m_showSessionStatusBars = new QAction(QIcon::fromTheme(QStringLiteral("kt-show-statusbar")), i18nc("@option:check", "Show Status Bar in Sessions"), this);
     m_showSessionStatusBars->setCheckable(true);
     m_showSessionStatusBars->setChecked(optionsGroup().readEntry("ShowSessionStatusBars", true));
     actions->addAction(QStringLiteral("show_session_status_bars"), m_showSessionStatusBars);
@@ -667,14 +665,14 @@ QString ManagerWindow::deleteServer(const QString &name)
 {
     const QList<Machine> machines = m_store->machinesNamed(name);
     if (machines.isEmpty()) {
-        return i18n("No server has the name \"%1\".", name);
+        return i18n("No server has the name “%1”.", name);
     }
     if (machines.size() > 1) {
-        return i18n("Several servers have the name \"%1\". None was deleted.", name);
+        return i18n("Several servers have the name “%1”. None was deleted.", name);
     }
     const QString id = machines.first().id;
     if (isActive(id)) {
-        return i18n("The server \"%1\" has an open session. Disconnect it before deleting it.", name);
+        return i18n("The server “%1” has an open session. Disconnect it before deleting it.", name);
     }
     if (SessionWindow *window = m_sessions.value(id)) {
         window->close(); // It only explains why the session is over

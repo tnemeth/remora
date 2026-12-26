@@ -20,7 +20,7 @@
 FilesAccountDialog::FilesAccountDialog(const QString &host, const QString &account, QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(i18nc("@title:window", "Files of the Server"));
+    setWindowTitle(i18nc("@title:window", "Open Files"));
 
     auto *explanation = new QLabel(xi18nc("@info",
                                           "Your file manager will connect to the SSH server of <resource>%1</resource>.<nl/>"

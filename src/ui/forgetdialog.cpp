@@ -51,7 +51,7 @@ ForgetDialog::ForgetDialog(const QStringList &passwords, const QStringList &cert
                                    this);
     explanation->setWordWrap(true);
     keepAllLines(explanation);
-    m_all = new QCheckBox(i18nc("@option:check", "Select All"), this);
+    m_all = new QCheckBox(i18nc("@option:check", "Select all"), this);
     m_tree = new QTreeWidget(this);
     m_tree->setHeaderHidden(true);
     m_tree->setMinimumSize(fontMetrics().averageCharWidth() * 60, fontMetrics().height() * 6);

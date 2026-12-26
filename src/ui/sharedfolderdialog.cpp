@@ -18,7 +18,7 @@
 SharedFolderDialog::SharedFolderDialog(const QString &folder, const QString &rememberedFolder, QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(i18nc("@title:window", "Shared Folder"));
+    setWindowTitle(i18nc("@title:window", "Share Folder"));
 
     m_folder = new SharedFolderField(this);
     m_folder->setObjectName(QStringLiteral("sharedFolder"));

@@ -232,7 +232,7 @@ private Q_SLOTS:
     {
         QFETCH_GLOBAL(const bool, longTexts);
         const QuickConnectDialog dialog(QStringList{});
-        QCOMPARE(dialog.windowTitle(), longTexts ? QStringLiteral("Quick Connection words w") : QStringLiteral("Quick Connection"));
+        QCOMPARE(dialog.windowTitle(), longTexts ? QStringLiteral("Quick Connect words") : QStringLiteral("Quick Connect"));
     }
 
     void welcome()

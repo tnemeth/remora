@@ -187,7 +187,7 @@ of several accounts can be open at the same time.
 ## See the last connections to a server
 
 The details of a server show when the last connection was, and how long it lasted.
-**History…** lists the last 100 connections: start, end, duration, and why they ended.
+**Show History** lists the last 100 connections: start, end, duration, and why they ended.
 
 - The attempts that failed are in the list too. The automatic ones are not, as a server
   that is off for a night would fill the list.
@@ -199,7 +199,8 @@ The details of a server show when the last connection was, and how long it laste
 History…** does it for all the servers. Deleting a server also erases its history.
 
 To stop adding the connections of a server, uncheck **Record the connection history** in
-its settings, page **Advanced**. What is already in the history stays until you erase it.
+its settings, page **Connection**. What is already in the history stays until you erase
+it.
 
 The history is in its own file, `~/.local/state/remorahistoryrc`, which only you can read.
 It is never in the files saved from Remora.
@@ -215,10 +216,10 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
   zoom;
 - **Send Keys** sends keys that your computer would keep for itself, or types the text of
   the clipboard;
-- **Screenshot** saves the remote desktop to a PNG file, at its actual size;
-- **Shared Folder** chooses the folder of your computer that the remote desktop can use,
+- **Save Screenshot…** saves the remote desktop to a PNG file, at its actual size;
+- **Share Folder…** chooses the folder of your computer that the remote desktop can use,
   with RDP only;
-- **Files** opens the files of the server in your file manager, with VNC only;
+- **Open Files** opens the files of the server in your file manager, with VNC only;
 - **Status Bar** shows or hides the status bar of all the sessions;
 - **Disconnect** ends the session.
 
@@ -284,8 +285,8 @@ The **Quality** list has three levels, from lossless to slow connections. Choose
 
 ## Exchange files during a VNC session
 
-VNC cannot exchange files. The **Files** button uses SSH instead: it opens the files of the
-server in your file manager, such as Dolphin. Copy files in both directions there.
+VNC cannot exchange files. The **Open Files** button uses SSH instead: it opens the files
+of the server in your file manager, such as Dolphin. Copy files in both directions there.
 
 - The server needs an SSH server that your computer can reach.
 - Your computer needs the package `kio-extras`.
@@ -330,7 +331,7 @@ Details** copies them with the address of the server, without your account or pa
 
 When an open session is lost, check **Reconnect automatically** to let Remora try again by
 itself, after 5, 10, 30, then every 60 seconds. **Stop Reconnecting** stops it for this time.
-The choice is remembered for this server. It is also in its settings, page **Advanced**.
+The choice is remembered for this server. It is also in its settings, page **Connection**.
 
 - Remora asks again for a password that is not saved, then waits for your answer.
 - It does not try again when this cannot help, such as after a refused password.
