@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr> -->
+<!-- SPDX-License-Identifier: FSFAP -->
+<component type="desktop-application">
+  <id>io.github.tnemeth.remora</id>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <name>Remora</name>
+  <summary>Manage and open RDP and VNC remote desktops</summary>
+  <summary xml:lang="fr">Gérer et ouvrir des bureaux à distance RDP et VNC</summary>
+  <developer id="io.github.tnemeth">
+    <name>Thomas Nemeth</name>
+  </developer>
+  <description>
+    <p>
+      Remora keeps a list of remote computers, with their settings, and opens each session in
+      its own window. It is made for KDE Plasma.
+    </p>
+    <ul>
+      <li>Connects with the RDP and VNC protocols, directly or through an SSH tunnel</li>
+      <li>Sorts the servers into groups, and copies them to another computer with a file</li>
+      <li>Saves the passwords in the system wallet</li>
+      <li>Warns when a session is not encrypted or when its server is not verified</li>
+      <li>Shares the clipboard, and a folder with RDP</li>
+    </ul>
+    <p>
+      The connection engine comes from KRDC, the KDE remote desktop client. Remora is an
+      independent project, neither published nor endorsed by KDE.
+    </p>
+  </description>
+  <launchable type="desktop-id">remora.desktop</launchable>
+  <icon type="stock">remora</icon>
+  <categories>
+    <category>Network</category>
+    <category>RemoteAccess</category>
+  </categories>
+  <provides>
+    <binary>remora</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-23"/>
+  </releases>
+</component>

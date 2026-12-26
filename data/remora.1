@@ -1,0 +1,115 @@
+.\" SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+.\" SPDX-License-Identifier: GPL-2.0-or-later
+.TH REMORA 1 "December 2026" "Remora 0.1.0" "User Commands"
+.SH NAME
+remora \- remote desktop manager for RDP and VNC
+.SH SYNOPSIS
+.B remora
+.RB [ \-\-connect
+.IR server ]
+.RI [ file ]
+.br
+.B remora \-\-delete
+.I server
+.br
+.B remora
+.RB [ \-\-forget\-passwords ]
+.RB [ \-\-forget\-certificates ]
+.SH DESCRIPTION
+Remora keeps a list of remote computers, with their settings, and opens each session in its
+own window.
+.PP
+Without arguments, it shows the main window.
+With a
+.IR file ,
+it first adds the servers of this
+.I .remora
+file to the list.
+Servers that are already in the list with the same settings are left as they are.
+.PP
+Remora runs only once.
+A second launch passes its command line to the first one, then exits.
+.SH OPTIONS
+.TP
+.BI \-\-connect " server"
+Connect to a server without showing the main window.
+.I server
+is the name of a server of the list, or an address such as
+.IR \%rdp://alice@192.168.1.10:3389 .
+A server given by its address is not added to the list.
+If the server is already connected, its window is shown.
+.TP
+.BI \-\-delete " server"
+Delete a server and its settings from the list, without asking, then exit.
+.I server
+is its name in the list.
+Its saved passwords and its remembered certificate are kept.
+This also works while Remora runs.
+A server that has an open session is not deleted.
+Cannot be used with a file or another option.
+.TP
+.B \-\-forget\-passwords
+Delete all the passwords saved by Remora, then exit.
+.TP
+.B \-\-forget\-certificates
+Delete all the server certificates that you asked Remora to remember, then exit.
+Remora asks again about these servers at the next connection.
+Can be used with
+.BR \-\-forget\-passwords .
+.TP
+.BR \-h ", " \-\-help
+Show the options, then exit.
+.TP
+.BR \-v ", " \-\-version
+Show the version, then exit.
+.PP
+Remora also accepts the usual options of Qt and KDE applications.
+.B \-\-help\-all
+lists those of Qt.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+The options are not valid, the server could not be deleted, or some passwords or certificates could not be deleted.
+.SH FILES
+.TP
+.I ~/.config/remoramachinesrc
+The list of servers and their settings.
+It contains no passwords: they are kept in the system wallet.
+.TP
+.I ~/.config/remorarc
+The settings of the application.
+.SH EXAMPLES
+Add the servers of a file to the list:
+.PP
+.RS
+.EX
+remora servers.remora
+.EE
+.RE
+.PP
+Connect to a server of the list:
+.PP
+.RS
+.EX
+remora \-\-connect Accounting
+.EE
+.RE
+.PP
+Connect to an address:
+.PP
+.RS
+.EX
+remora \-\-connect rdp://alice@192.168.1.10:3389
+.EE
+.RE
+.SH AUTHORS
+Thomas Nemeth.
+The connection engine comes from KRDC, the KDE remote desktop client.
+All credit for it goes to the KRDC authors.
+.SH REPORTING BUGS
+Write to <tnemeth@free.fr>.
+.SH SEE ALSO
+.BR xfreerdp3 (1)

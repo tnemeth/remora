@@ -3,7 +3,13 @@
 Remora is a remote desktop manager for KDE Plasma 6. It supports the RDP and VNC
 protocols.
 
-The project is just starting. The application only shows an empty window.
+- It keeps a list of servers, sorted into groups, with their settings.
+- Each session opens in its own window. Several sessions can be open at the same time.
+- It can connect through an SSH tunnel.
+- It saves the passwords in the system wallet, never in its own files.
+- It warns when a session is not encrypted, or when its server is not verified.
+
+The first version, 0.1.0, is still in development.
 
 
 ## Build and package
@@ -85,6 +91,8 @@ Copy the contents of `dist/` to the machine, then run this command in that folde
 ```sh
 sudo apt install ./remora_*.deb
 ```
+
+Remora then appears in the application menu. `man remora` describes its command line.
 
 
 ## Save and load servers

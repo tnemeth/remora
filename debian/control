@@ -56,4 +56,6 @@ Description: remote desktop manager for RDP and VNC
  Remora keeps a list of remote machines, with their settings, and opens each
  session in its own window. It is made for KDE Plasma.
  .
- This early version only shows an empty main window.
+ Sessions can go through an SSH tunnel. Remora saves the passwords in the system
+ wallet, and warns when a session is not encrypted or when its server is not
+ verified.
