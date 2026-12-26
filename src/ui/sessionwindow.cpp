@@ -23,10 +23,12 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QClipboard>
 #include <QCloseEvent>
 #include <QFileDialog>
 #include <QLabel>
 #include <QMenu>
+#include <QMimeData>
 #include <QRegularExpression>
 #include <QResizeEvent>
 #include <QScrollArea>
@@ -129,6 +131,10 @@ void SessionWindow::createView()
     connect(m_view, &RemoteView::disconnected, this, &SessionWindow::handleDisconnected);
     connect(m_view, &RemoteView::remoteResolutionChanged, this, &SessionWindow::showResolution);
     connect(m_view, &RemoteView::keyboardCapturedChanged, m_keyboardLabel, &QWidget::setVisible);
+    connect(m_view, &RemoteView::typingStarted, this, [this] {
+        statusBar()->showMessage(i18nc("@info:status", "Typing the text of the clipboard…"));
+    });
+    connect(m_view, &RemoteView::typingFinished, this, &SessionWindow::showTypingResult);
     connect(m_view, &RemoteView::keyboardReleaseRequested, this, [this] {
         setFocus(Qt::OtherFocusReason);
     });
@@ -163,11 +169,11 @@ void SessionWindow::createBar()
     fit->setChecked(m_view->scaling());
     connect(fit, &QAction::toggled, this, &SessionWindow::fitToWindow);
 
-    QAction *ctrlAltDel = createAction("ctrlAltDel",
-                                       "input-keyboard",
-                                       i18nc("@action:button", "Ctrl+Alt+Del"),
-                                       i18nc("@info:tooltip", "Send this key combination to the remote desktop"));
-    connect(ctrlAltDel, &QAction::triggered, this, &SessionWindow::sendCtrlAltDel);
+    QAction *keys = createAction("sendKeys",
+                                 "input-keyboard",
+                                 i18nc("@action:button", "Send Keys"),
+                                 i18nc("@info:tooltip", "Send special keys or the text of the clipboard to the remote desktop"));
+    keys->setMenu(createKeysMenu());
 
     QAction *screenshot = createAction("screenshot",
                                        "camera-photo",
@@ -210,14 +216,14 @@ void SessionWindow::createBar()
     connect(end, &QAction::triggered, this, &SessionWindow::endSession);
 
     m_connectedActions = {m_fullScreenAction, fit, screenshot, folder, files};
-    ctrlAltDel->setEnabled(false);
+    keys->setEnabled(false);
     if (!m_view->viewOnly()) {
-        m_connectedActions.append(ctrlAltDel);
+        m_connectedActions.append(keys);
     }
     for (QAction *action : std::as_const(m_connectedActions)) {
         action->setEnabled(false);
     }
-    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, ctrlAltDel, screenshot, folder, files, m_statusBarAction, m_minimizeAction, end});
+    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, fit, keys, screenshot, folder, files, m_statusBarAction, m_minimizeAction, end});
     updateFullScreen();
 }
 
@@ -345,10 +351,85 @@ void SessionWindow::fitToWindow(bool fit)
     hostSettings->configGroup().sync();
 }
 
-void SessionWindow::sendCtrlAltDel()
+QMenu *SessionWindow::createKeysMenu()
 {
+    auto *menu = new QMenu(m_area);
+    menu->setObjectName(QStringLiteral("keysMenu"));
+    const auto addKeys = [this](QMenu *parent, const QString &name, const QString &text, QKeyCombination keys) {
+        QAction *action = parent->addAction(text, this, [this, keys] {
+            sendKeys(keys);
+        });
+        action->setObjectName(name);
+    };
+    constexpr Qt::KeyboardModifiers CtrlAlt = Qt::ControlModifier | Qt::AltModifier;
+    addKeys(menu, QStringLiteral("ctrlAltDel"), i18nc("@action:inmenu keys to send", "Ctrl+Alt+Del"), QKeyCombination(CtrlAlt, Qt::Key_Delete));
+    addKeys(menu, QStringLiteral("meta"), i18nc("@action:inmenu key to send", "Meta (Windows Key)"), QKeyCombination(Qt::Key_Meta));
+    addKeys(menu, QStringLiteral("printScreen"), i18nc("@action:inmenu key to send", "Print Screen"), QKeyCombination(Qt::Key_Print));
+
+    // Only VNC can show the real screen of a Linux computer
+    if (m_url.scheme() == QLatin1String("vnc")) {
+        QMenu *terminals = menu->addMenu(i18nc("@title:menu the text consoles of Linux", "Virtual Terminals"));
+        terminals->setObjectName(QStringLiteral("virtualTerminals"));
+        for (int number = 1; number <= 12; ++number) {
+            addKeys(terminals,
+                    QStringLiteral("terminal%1").arg(number),
+                    i18nc("@action:inmenu keys to send, %1 is the number of the key", "Ctrl+Alt+F%1", number),
+                    QKeyCombination(CtrlAlt, static_cast<Qt::Key>(Qt::Key_F1 + number - 1)));
+        }
+    }
+
+    menu->addSeparator();
+    QAction *type = menu->addAction(i18nc("@action:inmenu", "Type Clipboard Text"), this, &SessionWindow::typeClipboard);
+    type->setObjectName(QStringLiteral("typeClipboard"));
+    QAction *stop = menu->addAction(i18nc("@action:inmenu", "Stop Typing"), m_view, &RemoteView::stopTyping);
+    stop->setObjectName(QStringLiteral("stopTyping"));
+    connect(menu, &QMenu::aboutToShow, this, [this, type, stop] {
+        const QMimeData *content = QApplication::clipboard()->mimeData();
+        const bool typing = m_view && m_view->isTyping();
+        type->setVisible(!typing);
+        type->setEnabled(content && content->hasText());
+        stop->setVisible(typing);
+    });
+    return menu;
+}
+
+void SessionWindow::sendKeys(QKeyCombination keys)
+{
+    if (!m_view) {
+        return; // The session ended while the menu was open
+    }
     m_view->setFocus(Qt::OtherFocusReason); // The next keys are often a password
-    m_view->sendKeyCombination(QKeyCombination(Qt::ControlModifier | Qt::AltModifier, Qt::Key_Delete));
+    m_view->sendKeyCombination(keys);
+}
+
+void SessionWindow::typeClipboard()
+{
+    if (!m_view) {
+        return;
+    }
+    QString text = QApplication::clipboard()->text();
+    text.replace(QLatin1String("\r\n"), QLatin1String("\n"));
+    m_view->setFocus(Qt::OtherFocusReason);
+    m_view->typeText(text);
+}
+
+void SessionWindow::showTypingResult(int skipped)
+{
+    statusBar()->clearMessage();
+    if (skipped == 0) {
+        return;
+    }
+    // Not in the status bar, which can be hidden
+    auto *dialog = new KMessageDialog(KMessageDialog::Information,
+                                      i18ncp("@info",
+                                             "%1 character of the clipboard could not be typed on the remote desktop.",
+                                             "%1 characters of the clipboard could not be typed on the remote desktop.",
+                                             skipped),
+                                      this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setCaption(i18nc("@title:window", "Type Clipboard Text"));
+    dialog->setButtons(KStandardGuiItem::ok());
+    dialog->open();
 }
 
 void SessionWindow::saveScreenshot()

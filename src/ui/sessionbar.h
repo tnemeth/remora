@@ -25,7 +25,7 @@ public:
     /**
      * Stays at the top of @p area, above its other children, and keeps it wide enough for all the
      * buttons. Each of the @p actions has a button with the same object name, shown while the
-     * action is visible.
+     * action is visible. The button of an action with a menu opens it.
      */
     SessionBar(QWidget *area, const QList<QAction *> &actions);
 
@@ -42,6 +42,7 @@ protected:
 private:
     void addButton(QAction *action);
     bool isUnfolded() const;
+    bool isMenuOpen() const;
     void setUnfolded(bool unfolded);
     /** Unless it is pinned. */
     void fold();

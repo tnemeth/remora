@@ -701,11 +701,11 @@ private Q_SLOTS:
             return window->findChild<SessionBar *>()->findChild<QToolButton *>(QLatin1String(name));
         };
         QVERIFY(!button("fitToWindow")->isEnabled());
-        QVERIFY(!button("ctrlAltDel")->isEnabled());
+        QVERIFY(!button("sendKeys")->isEnabled());
         QVERIFY(!button("screenshot")->isEnabled());
         QVERIFY(button("disconnect")->isEnabled());
         QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
-        QVERIFY(button("ctrlAltDel")->isEnabled());
+        QVERIFY(button("sendKeys")->isEnabled());
 
         const QSize remoteSize(100, 100); // Of the fake server
         QVERIFY(!button("fitToWindow")->isChecked());
@@ -714,11 +714,6 @@ private Q_SLOTS:
         QVERIFY(settings.readEntry("windowedScale", false));
         QVERIFY(window->view()->scaling());
         QTRY_VERIFY(window->view()->width() > remoteSize.width());
-
-        server.keyboardEvents.clear();
-        button("ctrlAltDel")->click();
-        QTRY_COMPARE_WITH_TIMEOUT(server.keyboardEvents.size(), 6, Timeout);
-        QCOMPARE(server.keyboardEvents.at(2), QStringLiteral("sym 0xffff down"));
 
         const QTemporaryDir dir;
         const QString path = dir.filePath(QStringLiteral("image.png"));
@@ -745,6 +740,124 @@ private Q_SLOTS:
         m_config.deleteGroup(QStringLiteral("host"));
 
         button("disconnect")->click(); // Without a question
+        QTRY_VERIFY(!window);
+    }
+
+    void sendsKeys_data()
+    {
+        QTest::addColumn<QString>("action");
+        QTest::addColumn<QStringList>("expected");
+
+        const QStringList ctrlAlt{QStringLiteral("sym 0xffe3 down"), QStringLiteral("sym 0xffe9 down")};
+        const QStringList ctrlAltUp{QStringLiteral("sym 0xffe9 up"), QStringLiteral("sym 0xffe3 up")};
+        const auto key = [](const QString &symbol) {
+            return QStringList{QStringLiteral("sym %1 down").arg(symbol), QStringLiteral("sym %1 up").arg(symbol)};
+        };
+        QTest::newRow("Ctrl+Alt+Del") << QStringLiteral("ctrlAltDel") << ctrlAlt + key(QStringLiteral("0xffff")) + ctrlAltUp;
+        QTest::newRow("Meta") << QStringLiteral("meta") << key(QStringLiteral("0xffeb"));
+        QTest::newRow("Print Screen") << QStringLiteral("printScreen") << key(QStringLiteral("0xff61"));
+        QTest::newRow("first terminal") << QStringLiteral("terminal1") << ctrlAlt + key(QStringLiteral("0xffbe")) + ctrlAltUp;
+        QTest::newRow("last terminal") << QStringLiteral("terminal12") << ctrlAlt + key(QStringLiteral("0xffc9")) + ctrlAltUp;
+    }
+
+    void sendsKeys()
+    {
+        QFETCH(QString, action);
+        QFETCH(QStringList, expected);
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        server.keyboardEvents.clear();
+        auto *item = window->findChild<QAction *>(action);
+        QVERIFY(item);
+        item->trigger();
+        QTRY_COMPARE_WITH_TIMEOUT(server.keyboardEvents.size(), expected.size(), Timeout);
+        QCOMPARE(QStringList(server.keyboardEvents), expected);
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+    void typesTheClipboard()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        auto *menu = window->findChild<QMenu *>(QStringLiteral("keysMenu"));
+        const auto *type = window->findChild<QAction *>(QStringLiteral("typeClipboard"));
+        auto *stop = window->findChild<QAction *>(QStringLiteral("stopTyping"));
+        QVERIFY(menu && type && stop);
+
+        QApplication::clipboard()->clear();
+        Q_EMIT menu->aboutToShow();
+        QVERIFY(type->isVisible());
+        QVERIFY(!type->isEnabled());
+        QVERIFY(!stop->isVisible());
+
+        // Windows line ends count as one Enter
+        QApplication::clipboard()->setText(QStringLiteral("a\r\nb"));
+        Q_EMIT menu->aboutToShow();
+        QVERIFY(type->isEnabled());
+        server.keyboardEvents.clear();
+        const QSignalSpy finished(window->view(), &RemoteView::typingFinished);
+        window->findChild<QAction *>(QStringLiteral("typeClipboard"))->trigger();
+        QTRY_COMPARE_WITH_TIMEOUT(finished.size(), 1, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(server.keyboardEvents.size(), 6, Timeout);
+        QCOMPARE(server.keyboardEvents.at(2), QStringLiteral("sym 0xff0d down"));
+        QVERIFY(!window->findChild<KMessageDialog *>()); // Nothing to report
+
+        QApplication::clipboard()->setText(QStringLiteral("a\x01\x02"));
+        window->findChild<QAction *>(QStringLiteral("typeClipboard"))->trigger();
+        QTRY_COMPARE_WITH_TIMEOUT(finished.size(), 2, Timeout);
+        auto *dialog = window->findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        delete dialog;
+
+        QApplication::clipboard()->setText(QString(5000, QLatin1Char('a')));
+        window->findChild<QAction *>(QStringLiteral("typeClipboard"))->trigger();
+        Q_EMIT menu->aboutToShow();
+        QVERIFY(!type->isVisible());
+        QVERIFY(stop->isVisible());
+        stop->trigger();
+        QCOMPARE(finished.size(), 3);
+        QVERIFY(!window->view()->isTyping());
+        QVERIFY(!window->findChild<KMessageDialog *>());
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+    void sendsNoKeysWhenOnlyViewing()
+    {
+        m_config.group(QStringLiteral("host")).writeEntry("viewOnly", true);
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QVERIFY(!window->findChild<QAction *>(QStringLiteral("sendKeys"))->isEnabled());
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+    void keepsTheBarUnderItsMenu()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        auto *bar = window->findChild<SessionBar *>();
+        const auto *button = bar->findChild<QToolButton *>(QStringLiteral("sendKeys"));
+        QMenu *menu = button->defaultAction()->menu();
+        QVERIFY(menu);
+        QCOMPARE(button->popupMode(), QToolButton::InstantPopup);
+
+        QEnterEvent enter(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1));
+        QApplication::sendEvent(bar, &enter);
+        QTRY_VERIFY(button->isVisible());
+        menu->popup(button->mapToGlobal(QPoint(0, button->height())));
+        QTRY_VERIFY(menu->isVisible());
+        QEvent leave(QEvent::Leave);
+        QApplication::sendEvent(bar, &leave);
+        QVERIFY(button->isVisible());
+        menu->close();
+        QVERIFY(!button->isVisible());
+        window->endSession();
         QTRY_VERIFY(!window);
     }
 

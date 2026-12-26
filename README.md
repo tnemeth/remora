@@ -179,7 +179,8 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 - **Full Screen** shows the remote desktop on the screen where the window is;
 - **Fit to Window** scales the remote desktop to the window, and is remembered for this
   server;
-- **Ctrl+Alt+Del** sends these keys to the remote desktop;
+- **Send Keys** sends keys that your computer would keep for itself, or types the text of
+  the clipboard;
 - **Screenshot** saves the remote desktop to a PNG file, at its actual size;
 - **Shared Folder** chooses the folder of your computer that the remote desktop can use,
   with RDP only;
@@ -190,6 +191,14 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 **Ctrl+Alt+Enter** enters and leaves the full screen, even while the keyboard is captured. In
 full screen, the bar also shows the name of the server and can minimize the window. **Pin**
 keeps it visible.
+
+**Send Keys > Type Clipboard Text** presses the keys of each character. Use it where
+pasting does not work, such as a login screen. Remora tells you how many characters could
+not be typed. If your text is long, **Stop Typing** in the same menu interrupts it.
+
+**Send Keys > Virtual Terminals**, with VNC only, switches between the desktop and the
+text consoles of a Linux computer. It only helps when VNC shows the real screen of the
+computer, for example with a virtual machine.
 
 The remote desktop can read and change the files of the shared folder. Choose
 **Not shared** to stop sharing it. Close the files that the remote desktop has open first.

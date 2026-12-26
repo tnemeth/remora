@@ -11,9 +11,11 @@
 #include <QEnterEvent>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMenu>
 #include <QPainter>
 #include <QToolButton>
 
+#include <algorithm>
 #include <chrono>
 
 using namespace std::chrono_literals;
@@ -78,7 +80,10 @@ void SessionBar::addButton(QAction *action)
     connect(action, &QAction::visibleChanged, button, [action, button] {
         button->setVisible(action->isVisible());
     });
-    if (!action->isCheckable()) { // Otherwise, the new state must stay visible
+    if (QMenu *menu = action->menu()) {
+        button->setPopupMode(QToolButton::InstantPopup);
+        connect(menu, &QMenu::aboutToHide, this, &SessionBar::fold);
+    } else if (!action->isCheckable()) { // Otherwise, the new state must stay visible
         connect(button, &QToolButton::clicked, this, &SessionBar::fold);
     }
     m_buttons->layout()->addWidget(button);
@@ -114,7 +119,7 @@ void SessionBar::leaveEvent(QEvent *event)
 {
     QWidget::leaveEvent(event);
     m_unfoldTimer.stop();
-    if (!isUnfolded()) {
+    if (!isUnfolded() || isMenuOpen()) {
         return;
     }
     if (m_fullScreen) {
@@ -152,6 +157,16 @@ void SessionBar::paintEvent(QPaintEvent *)
 bool SessionBar::isUnfolded() const
 {
     return !m_buttons->isHidden();
+}
+
+bool SessionBar::isMenuOpen() const
+{
+    const auto buttons = m_buttons->findChildren<QToolButton *>();
+    return std::any_of(buttons.begin(), buttons.end(), [](const QToolButton *button) {
+        // Not the menu of the button, which has none of its own
+        const QMenu *menu = button->defaultAction()->menu();
+        return menu && menu->isVisible();
+    });
 }
 
 void SessionBar::fold()

@@ -9,6 +9,7 @@
 
 #include <QDateTime>
 #include <QElapsedTimer>
+#include <QKeyCombination>
 #include <QMainWindow>
 #include <QPixmap>
 #include <QPointer>
@@ -24,6 +25,7 @@ class KMessageDialog;
 class KMessageWidget;
 class QAction;
 class QLabel;
+class QMenu;
 class QScrollArea;
 class QToolButton;
 class RemoteViewFactory;
@@ -95,7 +97,12 @@ private:
     /** Adapts the content to the state of the window. */
     void updateFullScreen();
     void fitToWindow(bool fit);
-    void sendCtrlAltDel();
+    /** The key combinations that this computer would keep for itself, and the text of the clipboard. */
+    QMenu *createKeysMenu();
+    void sendKeys(QKeyCombination keys);
+    /** Presses the keys of each character, for the places where pasting does not work. */
+    void typeClipboard();
+    void showTypingResult(int skipped);
     /** Takes a screenshot now, then asks where to save it. */
     void saveScreenshot();
     /** Lets the user choose, change or stop the shared folder of this session. */
