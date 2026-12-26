@@ -6,6 +6,7 @@
 #include "filesaccountdialog.h"
 
 #include "remotefiles.h"
+#include "wrappedtext.h"
 
 #include <KLocalizedString>
 
@@ -50,6 +51,7 @@ FilesAccountDialog::FilesAccountDialog(const QString &host, const QString &accou
     layout->addRow(i18nc("@label:textbox", "SSH account:"), m_account);
     layout->addRow(i18nc("@label:spinbox", "SSH port:"), m_port);
     layout->addRow(buttons);
+    fitToExplanation(this, explanation);
 }
 
 QString FilesAccountDialog::account() const

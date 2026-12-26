@@ -5,8 +5,12 @@
 
 #include "wrappedtext.h"
 
+#include <QDialog>
+#include <QLabel>
+#include <QLayout>
 #include <QResizeEvent>
-#include <QWidget>
+
+#include <algorithm>
 
 namespace
 {
@@ -55,4 +59,20 @@ private:
 void keepAllLines(QWidget *text)
 {
     new LineKeeper(text);
+}
+
+void fitToExplanation(QDialog *dialog, QLabel *explanation)
+{
+    const int character = explanation->fontMetrics().averageCharWidth();
+    explanation->setWordWrap(false);
+    const int longestLine = explanation->sizeHint().width() + character;
+    explanation->setWordWrap(true);
+    // Not less than the longest word, which can be the name of a server
+    explanation->setMinimumWidth(std::max(explanation->minimumSizeHint().width(), 50 * character));
+    keepAllLines(explanation);
+
+    const QMargins margins = dialog->layout()->contentsMargins();
+    const int width = std::max(std::min(longestLine, 110 * character) + margins.left() + margins.right(), dialog->minimumSizeHint().width());
+    const int height = dialog->heightForWidth(width);
+    dialog->resize(width, height > 0 ? height : dialog->sizeHint().height());
 }

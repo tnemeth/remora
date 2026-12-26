@@ -5,6 +5,8 @@
 
 #pragma once
 
+class QDialog;
+class QLabel;
 class QWidget;
 
 /**
@@ -13,3 +15,9 @@ class QWidget;
  * one line. The other widgets then cover the text, or each other.
  */
 void keepAllLines(QWidget *text);
+
+/**
+ * Opens @p dialog wide enough for the lines of @p explanation, up to a limit: a longer line wraps.
+ * The user can still make the dialog smaller. Call it once the layout of the dialog is complete.
+ */
+void fitToExplanation(QDialog *dialog, QLabel *explanation);

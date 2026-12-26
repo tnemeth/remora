@@ -6,6 +6,7 @@
 #include "sharedfolderdialog.h"
 
 #include "sharedfolderfield.h"
+#include "wrappedtext.h"
 
 #include <KLocalizedString>
 
@@ -39,6 +40,8 @@ SharedFolderDialog::SharedFolderDialog(const QString &folder, const QString &rem
         disconnect(follow);
     });
 
+    auto *explanation = new QLabel(i18nc("@info", "The remote desktop can read and change the files of this folder."), this);
+
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
@@ -47,8 +50,9 @@ SharedFolderDialog::SharedFolderDialog(const QString &folder, const QString &rem
     layout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
     layout->addRow(i18nc("@label:listbox", "Shared folder:"), m_folder);
     layout->addRow(QString(), m_remember);
-    layout->addRow(new QLabel(i18nc("@info", "The remote desktop can read and change the files of this folder."), this));
+    layout->addRow(explanation);
     layout->addRow(buttons);
+    fitToExplanation(this, explanation);
 }
 
 QString SharedFolderDialog::folder() const
