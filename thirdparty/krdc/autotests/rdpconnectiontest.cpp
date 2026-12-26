@@ -11,6 +11,7 @@
 #include <KConfig>
 #include <KConfigGroup>
 #include <KMessageDialog>
+#include <KPasswordDialog>
 #include <KPluginFactory>
 #include <KPluginMetaData>
 
@@ -53,6 +54,8 @@ private Q_SLOTS:
     void refuseCertificate();
     void acceptCertificate_data();
     void acceptCertificate();
+    void certificateBeforePassword_data();
+    void certificateBeforePassword();
     void acceptedCertificatesAreNotShared();
     void refuseUnknownCertificate();
     void refuseChangedCertificate();
@@ -206,6 +209,50 @@ void RdpConnectionTest::acceptCertificate()
     createView(UntrustedHost);
     QVERIFY(m_view->start());
     QCOMPARE(waitForCertificateDialog() == nullptr, remember);
+}
+
+void RdpConnectionTest::certificateBeforePassword_data()
+{
+    QTest::addColumn<bool>("logIn");
+
+    QTest::newRow("log in") << true;
+    QTest::newRow("cancel") << false;
+}
+
+// Without NLA, FreeRDP asks for the password first
+void RdpConnectionTest::certificateBeforePassword()
+{
+    QFETCH(bool, logIn);
+
+    m_server->onLogin = [this] {
+        m_loggedIn = true;
+    };
+    const QUrl url(QStringLiteral("rdp://alice@%1:%2").arg(UntrustedHost).arg(m_server->serverPort()));
+    m_view.reset(m_factory->createView(nullptr, url, m_config.group(QStringLiteral("host"))));
+    QVERIFY(m_view->start());
+    const auto asked = [this] {
+        return m_view->findChild<QDialog *>() != nullptr;
+    };
+    QVERIFY(QTest::qWaitFor(asked, Timeout));
+    auto *certificate = m_view->findChild<KMessageDialog *>();
+    QVERIFY(certificate);
+    certificate->done(KMessageDialog::PrimaryAction);
+
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->findChild<KPasswordDialog *>(), Timeout);
+    auto *login = m_view->findChild<KPasswordDialog *>();
+    QCOMPARE(login->username(), QStringLiteral("alice"));
+    if (!logIn) {
+        login->reject();
+        QVERIFY(waitForStopped());
+        QVERIFY(m_view->canceledByUser());
+        QVERIFY(!m_loggedIn);
+        return;
+    }
+    login->setPassword(QStringLiteral("secret"));
+    login->accept();
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    QCOMPARE(m_server->userName, QStringLiteral("alice"));
+    QCOMPARE(m_server->password, QStringLiteral("secret"));
 }
 
 // Returns the error, which has an unknown stage if there was none

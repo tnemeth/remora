@@ -325,6 +325,17 @@ BOOL RdpSession::authenticateEx(freerdp *instance, char **username, char **passw
 {
     auto session = reinterpret_cast<RdpContext *>(instance->context)->session;
 
+    // FreeRDP asks before it checks the certificate, unless the server uses NLA. The user should know the server first.
+    const bool knowsLogin = session->m_firstPasswordTry && !session->m_user.isEmpty() && !session->m_password.isEmpty();
+    if (reason == AUTH_TLS && !knowsLogin) {
+        session->m_askForLoginAfterTls = true; // See connectTls()
+        return true;
+    }
+    return authenticate(session, username, password, domain, reason);
+}
+
+bool RdpSession::authenticate(RdpSession *session, char **username, char **password, char **domain, rdp_auth_reason reason)
+{
     // Without a gateway user name, the gateway uses the same login as the remote computer.
     const bool gateway = reason == GW_AUTH_HTTP || reason == GW_AUTH_RDG || reason == GW_AUTH_RPC;
     const bool authenticated =
@@ -738,17 +749,52 @@ int RdpSession::connectToTunnel(rdpContext *context, rdpSettings *settings, cons
     return session->m_tcpConnect(context, settings, session->m_tunnelHost.constData(), session->m_tunnelPort, timeout);
 }
 
-bool RdpSession::setTunnelSettings(rdpContext *context)
+// Also checks the certificate. Asks for the login next, if authenticateEx() left it for later.
+BOOL RdpSession::connectTls(rdpTransport *transport)
 {
-    if (m_tunnelHost.isEmpty()) {
+    rdpContext *context = transport_get_context(transport);
+    const auto session = reinterpret_cast<RdpContext *>(context)->session;
+    const bool askForLogin = std::exchange(session->m_askForLoginAfterTls, false);
+    if (!session->m_tlsConnect(transport)) {
+        return false;
+    }
+    if (!askForLogin) {
         return true;
     }
+
+    rdpSettings *settings = context->settings;
+    const auto copy = [settings](FreeRDP_Settings_Keys_String key) {
+        const char *value = freerdp_settings_get_string(settings, key);
+        return value ? _strdup(value) : nullptr;
+    };
+    char *username = copy(FreeRDP_Username);
+    char *password = copy(FreeRDP_Password);
+    char *domain = copy(FreeRDP_Domain);
+    const bool authenticated = authenticate(session, &username, &password, &domain, AUTH_TLS);
+    const bool ok = authenticated && freerdp_settings_set_string(settings, FreeRDP_Username, username)
+        && freerdp_settings_set_string(settings, FreeRDP_Password, password) && freerdp_settings_set_string(settings, FreeRDP_Domain, domain);
+    free(username);
+    free(password);
+    free(domain);
+    if (!authenticated) {
+        freerdp_set_last_error(context, FREERDP_ERROR_CONNECT_CANCELLED); // As FreeRDP does, or it would connect again
+    }
+    return ok;
+}
+
+bool RdpSession::setTransportSettings(rdpContext *context)
+{
     const rdpTransportIo *defaultIo = freerdp_get_io_callbacks(context);
-    if (!defaultIo || !defaultIo->TCPConnect) {
+    if (!defaultIo || !defaultIo->TCPConnect || !defaultIo->TLSConnect) {
         return false;
     }
     m_tcpConnect = defaultIo->TCPConnect;
+    m_tlsConnect = defaultIo->TLSConnect;
     rdpTransportIo io = *defaultIo;
+    io.TLSConnect = connectTls;
+    if (m_tunnelHost.isEmpty()) {
+        return freerdp_set_io_callbacks(context, &io);
+    }
     io.TCPConnect = connectToTunnel;
     // FreeRDP would otherwise look for a proxy in the environment
     return freerdp_set_io_callbacks(context, &io) && freerdp_settings_set_uint32(context->settings, FreeRDP_ProxyType, PROXY_TYPE_IGNORE);
@@ -900,7 +946,7 @@ int RdpSession::clientContextStart(rdpContext *context)
     if (!setGatewaySettings(settings, *preferences, gatewayPassword)) {
         return -1;
     }
-    if (!session->setTunnelSettings(context)) {
+    if (!session->setTransportSettings(context)) {
         return -1;
     }
 

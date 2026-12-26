@@ -150,6 +150,8 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `autotests/rdpcertificatetest.cpp`.
 - Accepted certificates are kept in Remora's data folder. KRDC uses FreeRDP's folder,
   shared with other applications.
+- The question about the certificate always comes before the one about the password. In
+  KRDC, the password comes first with the servers that do not use NLA, such as xrdp.
 - Files changed: the top-level `CMakeLists.txt`, those of `rdp/` and `autotests/`, and in
   `rdp/`: `rdphostsettings`, `rdpsession` and `rdpview`. In `autotests/`: `fakerdpserver`
   and `rdpconnectiontest.cpp`.

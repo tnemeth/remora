@@ -226,6 +226,7 @@ public:
     static void postDisconnect(freerdp *);
     static void postFinalDisconnect(freerdp *);
 
+    static bool authenticate(RdpSession *session, char **username, char **password, char **domain, rdp_auth_reason reason);
     static BOOL authenticateEx(freerdp *instance, char **username, char **password, char **domain, rdp_auth_reason reason);
     static DWORD verifyCertificateEx(freerdp *, const char *, UINT16 port, const char *, const char *, const char *, const char *, DWORD);
     static DWORD verifyChangedCertificateEx(freerdp *,
@@ -241,6 +242,7 @@ public:
                                             DWORD);
     static int verifyX509Certificate(freerdp *instance, const BYTE *data, size_t length, const char *host, UINT16 port, DWORD flags);
     static int connectToTunnel(rdpContext *context, rdpSettings *settings, const char *host, int port, DWORD timeout);
+    static BOOL connectTls(rdpTransport *transport);
     static BOOL endPaint(rdpContext *);
     static BOOL resizeDisplay(rdpContext *);
     static BOOL playSound(rdpContext *, const PLAY_SOUND_UPDATE *);
@@ -267,7 +269,7 @@ public:
     static bool initializeMultiMonitor(rdpSettings *settings, RdpSession *session);
     bool addDeviceChannels(rdpSettings *settings);
     bool setCertificateSettings(rdpContext *context);
-    bool setTunnelSettings(rdpContext *context);
+    bool setTransportSettings(rdpContext *context);
 
     static RDP_CLIENT_ENTRY_POINTS RdpClientEntry();
 
@@ -329,6 +331,8 @@ private:
     QByteArray m_tunnelHost; // Empty without a tunnel
     int m_tunnelPort = -1;
     pTCPConnect m_tcpConnect = nullptr;
+    pTransportFkt m_tlsConnect = nullptr;
+    bool m_askForLoginAfterTls = false;
     QSize m_size;
     bool m_firstPasswordTry;
 

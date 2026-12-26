@@ -47,6 +47,9 @@ public:
     QStringList mouseEvents;
     /** The Windows keyboard layout ID the client announced. */
     quint32 keyboardLayout = 0;
+    /** The login that the client sent. */
+    QString userName;
+    QString password;
     /** Called when a client has logged in, while it waits for the server to set up the session. */
     std::function<void()> onLogin;
 

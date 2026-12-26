@@ -220,8 +220,11 @@ static BOOL accept(freerdp_peer *)
 
 static BOOL logIn(freerdp_peer *peer)
 {
-    if (const auto &onLogin = reinterpret_cast<PeerContext *>(peer->context)->server->onLogin) {
-        onLogin();
+    auto *server = reinterpret_cast<PeerContext *>(peer->context)->server;
+    server->userName = QString::fromUtf8(freerdp_settings_get_string(peer->context->settings, FreeRDP_Username));
+    server->password = QString::fromUtf8(freerdp_settings_get_string(peer->context->settings, FreeRDP_Password));
+    if (server->onLogin) {
+        server->onLogin();
     }
     return TRUE;
 }
