@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    machinemodel.cpp
+ *  \brief   Lines of the list of servers, and drag and drop.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "machinemodel.h"
 
 #include "model/machinestore.h"
@@ -17,6 +25,11 @@
 #include <algorithm>
 
 
+/**
+ *  \brief Gives the type of the data for the drag and drop of a machine.
+ *
+ * @return  the MIME type, only known by Remora
+ */
 static QString machineMimeType()
 {
     return QStringLiteral("application/x-remora-machine");

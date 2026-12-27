@@ -3,6 +3,15 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    sharesform.h
+ *  \brief   Page of the server settings about the clipboard, files, sound and devices.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
+
 #ifndef REMORA_SHARESFORM_H
 #define REMORA_SHARESFORM_H
 
@@ -20,42 +29,88 @@ class QSpinBox;
 class SharedFolderField;
 
 
-/** What this computer shares with the remote desktop. The fields depend on the protocol. */
+/**
+ *  \brief What this computer shares with the remote desktop.
+ *
+ *      The fields depend on the protocol.
+ */
 class SharesForm : public QWidget
 {
     Q_OBJECT
 
 public:
+    /**
+     *  \brief Creates the page, with the fields of RDP.
+     *
+     * @param parent  owner of this widget
+     */
     explicit SharesForm(QWidget *parent = nullptr);
 
+    /**
+     *  \brief Shows the fields of a protocol and hides the others.
+     *
+     * @param protocol  URL scheme of the protocol, see Machine::protocols()
+     */
     void setProtocol(const QString &protocol);
-    /** An SSH tunnel has its own account, which then also gives access to the files. */
+
+    /**
+     *  \brief Tells whether the connection uses an SSH tunnel.
+     *
+     *      An SSH tunnel has its own account, which then also gives access to the files.
+     *
+     * @param used  whether there is a tunnel
+     */
     void setTunnelUsed(bool used);
 
-    /** Reads the settings of the engine. */
+    /**
+     *  \brief Reads the settings of the engine.
+     *
+     * @param group  settings of a machine
+     */
     void load(const KConfigGroup &group);
-    /** Writes them. A setting at its default, or of the other protocol, is removed. */
+
+    /**
+     *  \brief Writes the settings of the engine.
+     *
+     *      A setting at its default, or of the other protocol, is removed.
+     *
+     * @param group  settings of a machine
+     */
     void save(KConfigGroup &group) const;
-    /** The settings that have an effect. */
+
+    /**
+     *  \brief Describes the settings that have an effect.
+     *
+     * @return  the labels and values, in the order of the page
+     */
     FormSummary::Lines summary() const;
 
 private:
+    /**
+     *  \brief Tells which protocol the page is for.
+     *
+     * @return  whether it is RDP, otherwise it is VNC
+     */
     bool isRdp() const;
+
+    /**
+     *  \brief Explains what the remote desktop can do with the shared folder.
+     */
     void updateFolderHint();
 
-    QString m_protocol;
-    QFormLayout *m_layout = nullptr;
-    QCheckBox *m_clipboard = nullptr;
-    QCheckBox *m_selection = nullptr;
-    QCheckBox *m_blockPasswords = nullptr;
-    SharedFolderField *m_folder = nullptr; // RDP only
-    QLabel *m_folderHint = nullptr; // RDP only
-    QComboBox *m_sound = nullptr; // RDP only
-    QCheckBox *m_microphone = nullptr; // RDP only
-    QCheckBox *m_printers = nullptr; // RDP only
-    QLineEdit *m_filesAccount = nullptr; // VNC only
-    QSpinBox *m_filesPort = nullptr; // VNC only
-    bool m_tunnelUsed = false;
+    QString m_protocol;                    /*!< URL scheme of the current protocol.                 */
+    QFormLayout *m_layout = nullptr;       /*!< Rows of the page.                                   */
+    QCheckBox *m_clipboard = nullptr;      /*!< Whether to share the clipboard.                     */
+    QCheckBox *m_selection = nullptr;      /*!< Whether to share the selected text.                 */
+    QCheckBox *m_blockPasswords = nullptr; /*!< Whether to keep the passwords of password managers. */
+    SharedFolderField *m_folder = nullptr; /*!< Shared folder, RDP only.                            */
+    QLabel *m_folderHint = nullptr;        /*!< What the remote desktop can do with it, RDP only.   */
+    QComboBox *m_sound = nullptr;          /*!< Where the sound is played, RDP only.                */
+    QCheckBox *m_microphone = nullptr;     /*!< Whether to share the microphone, RDP only.          */
+    QCheckBox *m_printers = nullptr;       /*!< Whether to share the printers, RDP only.            */
+    QLineEdit *m_filesAccount = nullptr;   /*!< SSH account for the files, VNC only.                */
+    QSpinBox *m_filesPort = nullptr;       /*!< SSH port for the files, VNC only.                   */
+    bool m_tunnelUsed = false;             /*!< Whether the connection uses an SSH tunnel.          */
 };
 
 

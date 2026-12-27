@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    machinelist.cpp
+ *  \brief   Drawing of the list, search and selection.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "machinelist.h"
 
 #include "machinemodel.h"
@@ -24,6 +32,12 @@
 #include <QVBoxLayout>
 
 
+/**
+ *  \brief Gives the icon of the state of a session.
+ *
+ * @param status  one of RemoteConnection::RemoteStatus
+ * @return        the icon
+ */
 static QIcon statusIcon(int status)
 {
     switch (status) {
@@ -37,13 +51,23 @@ static QIcon statusIcon(int status)
 }
 
 
-/** Shows the status of a machine as an icon at the end of its line. */
+/**
+ *  \brief Shows the status of a machine as an icon at the end of its line.
+ */
 class MachineDelegate : public QStyledItemDelegate
 {
 public:
+    /*! Same constructor as the base class. */
     using QStyledItemDelegate::QStyledItemDelegate;
 
 
+    /**
+     *  \brief Draws a line of the list, with the status at its end.
+     *
+     * @param painter  where to draw
+     * @param option   place and style of the line
+     * @param index    line to draw
+     */
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
     {
         const QVariant status = index.data(MachineModel::StatusRole);
@@ -67,6 +91,13 @@ public:
     }
 
 
+    /**
+     *  \brief Gives the size of a line, with room for the status.
+     *
+     * @param option  style of the line
+     * @param index   line to measure
+     * @return        the size, in pixels
+     */
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override
     {
         QSize size = QStyledItemDelegate::sizeHint(option, index);
@@ -78,9 +109,15 @@ public:
 
 
 private:
-    static constexpr int Margin = 4;
+    static constexpr int Margin = 4; /*!< Space around the icon, in pixels. */
 
 
+    /**
+     *  \brief Gives the size of the status icon.
+     *
+     * @param option  style of the line
+     * @return        the width and height, in pixels
+     */
     static int iconSize(const QStyleOptionViewItem &option)
     {
         const QStyle *style = option.widget ? option.widget->style() : QApplication::style();

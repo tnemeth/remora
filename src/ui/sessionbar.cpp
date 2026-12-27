@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    sessionbar.cpp
+ *  \brief   Drawing and movements of the bar over a remote desktop.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
 #include "sessionbar.h"
 
 #include <KLocalizedString>
@@ -21,16 +29,33 @@
 
 using namespace std::chrono_literals;
 
-// The line takes a quarter of the area, to be easy to reach
+/*! Smallest width of the line, in pixels.
+ *
+ *      The line takes a quarter of the area, to be easy to reach.
+ */
 static constexpr int MinimumLineWidth = 120;
+/*! Height of the line, in pixels. */
 static constexpr int LineHeight = 5;
+/*! Radius of the bottom corners, in pixels. */
 static constexpr int CornerRadius = 5;
-static constexpr int Padding = 4; ///< Around the buttons
-// Shows the remote desktop through the line, which must still stand out from it
+/*! Space around the buttons, in pixels. */
+static constexpr int Padding = 4;
+
+/*! Opacity of the line, from 0 to 1.
+ *
+ *      Shows the remote desktop through the line, which must still stand out from it.
+ */
 static constexpr float LineOpacity = 0.6f;
+/*! Largest width of the title, in pixels. */
 static constexpr int MaximumTitleWidth = 300;
-// Not when the mouse only crosses the line, for example to reach the title bar
+
+/*! Time over the line before the bar unfolds.
+ *
+ *      The bar must not unfold when the mouse only crosses the line, for example to reach the
+ *      title bar.
+ */
 static constexpr auto UnfoldDelay = 150ms;
+/*! Time out of the bar before it folds. */
 static constexpr auto FoldDelay = 800ms;
 
 

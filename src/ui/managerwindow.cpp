@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    managerwindow.cpp
+ *  \brief   Actions of the main window: servers, files, sessions, history and questions.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "managerwindow.h"
 
 #include "forgetdialog.h"
@@ -59,18 +67,34 @@
 
 using namespace std::chrono_literals;
 
+/*! Time between two images of the preview. */
 static constexpr auto PreviewInterval = 10s;
+/*! Time before the first image, for the remote desktop to be drawn. */
 static constexpr auto FirstPreviewDelay = 1s;
 
 
-/** The main window opens with a width that follows the font, so that its texts are not folded. */
+/**
+ *  \brief Converts a number of lines to pixels.
+ *
+ *      The main window opens with a width that follows the font, so that its texts are not
+ *      folded.
+ *
+ * @param count  number of lines
+ * @return       the height of these lines, in pixels
+ */
 static int inLines(int count)
 {
     return count * QFontMetrics(QApplication::font()).height();
 }
 
 
-/** Why a file cannot be loaded. The text can be formatted. */
+/**
+ *  \brief Explains why a file cannot be loaded.
+ *
+ * @param content  result of the reading
+ * @param path     path of the file
+ * @return         the text for the user, which can be formatted, empty without error
+ */
 static QString explain(const MachineFile::Content &content, const QString &path)
 {
     switch (content.error) {
@@ -101,12 +125,22 @@ static QString explain(const MachineFile::Content &content, const QString &path)
 }
 
 
+/**
+ *  \brief Gives the kind of files to load and save.
+ *
+ * @return  the filter for a file dialog
+ */
 static QString fileFilter()
 {
     return i18nc("@item:inlistbox file type", "Remora servers (*.remora)");
 }
 
 
+/**
+ *  \brief Shows a window above the others.
+ *
+ * @param window  window to show, even if it is minimized
+ */
 static void bringToFront(QWidget *window)
 {
     window->setWindowState(window->windowState() & ~Qt::WindowMinimized);
@@ -116,12 +150,22 @@ static void bringToFront(QWidget *window)
 }
 
 
+/**
+ *  \brief Opens the state of the main window, such as its sizes.
+ *
+ * @return  the group of the state file
+ */
 static KConfigGroup stateGroup()
 {
     return KSharedConfig::openStateConfig()->group(QStringLiteral("ManagerWindow"));
 }
 
 
+/**
+ *  \brief Opens the choices of the user in the menus.
+ *
+ * @return  the group of the configuration file
+ */
 static KConfigGroup optionsGroup()
 {
     return KSharedConfig::openConfig()->group(QStringLiteral("ManagerWindow"));

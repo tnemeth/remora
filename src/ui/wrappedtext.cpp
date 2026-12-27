@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    wrappedtext.cpp
+ *  \brief   Height of the texts of several lines.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-26
+ */
+
 #include "wrappedtext.h"
 
 #include <QCoreApplication>
@@ -16,15 +24,25 @@
 
 namespace
 {
-/** Follows the width of a text, which gives its number of lines. */
+/**
+ *  \brief Follows the width of a text, which gives its number of lines.
+ */
 class LineKeeper : public QObject
 {
 public:
+    /*! Height given to the text. */
     enum class Room {
-        AtLeastItsLines,
-        OnlyItsLines,
+        AtLeastItsLines, /*!< The text can have empty lines around it.      */
+        OnlyItsLines,    /*!< The text has exactly the height of its lines. */
     };
 
+
+    /**
+     *  \brief Starts to follow a text.
+     *
+     * @param text  widget to follow, and owner of this object
+     * @param room  height to give to the text
+     */
     LineKeeper(QWidget *text, Room room)
         : QObject(text)
         , m_room(room)
@@ -33,6 +51,13 @@ public:
     }
 
 
+    /**
+     *  \brief Checks the height when the width, the font or the text changes.
+     *
+     * @param watched  the text
+     * @param event    event to check
+     * @return         whether the event stops here
+     */
     bool eventFilter(QObject *watched, QEvent *event) override
     {
         switch (event->type()) {
@@ -62,6 +87,11 @@ public:
 
 
 private:
+    /**
+     *  \brief Gives the text the height that it needs for its width.
+     *
+     * @param text  widget to change
+     */
     void reserveHeight(QWidget *text) const
     {
         text->setMinimumHeight(0); // A label counts it in the height it needs
@@ -74,7 +104,7 @@ private:
     }
 
 
-    const Room m_room;
+    const Room m_room; /*!< Height to give to the text. */
 };
 }
 

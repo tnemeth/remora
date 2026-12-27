@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    problemlist.cpp
+ *  \brief   Display of the messages about the mistakes in a form.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "problemlist.h"
 
 #include "wrappedtext.h"

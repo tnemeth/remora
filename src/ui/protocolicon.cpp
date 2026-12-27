@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    protocolicon.cpp
+ *  \brief   Drawing of the icons of the protocols.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "protocolicon.h"
 
 #include <QFontDatabase>
@@ -12,10 +20,17 @@
 #include <algorithm>
 
 
-/** Draws the icon at the size asked for, so it is sharp on any screen. */
+/**
+ *  \brief Draws the icon at the size asked for, so it is sharp on any screen.
+ */
 class ProtocolIconEngine : public QIconEngine
 {
 public:
+    /**
+     *  \brief Prepares the letter and the color of a protocol.
+     *
+     * @param protocol  URL scheme of the protocol
+     */
     explicit ProtocolIconEngine(const QString &protocol)
         : m_letter(protocol.left(1).toUpper())
         , m_color(protocol == QLatin1String("rdp")       ? QColor(0x29, 0x80, 0xb9)
@@ -25,6 +40,12 @@ public:
     }
 
 
+    /**
+     *  \brief Draws the icon.
+     *
+     * @param painter  where to draw
+     * @param rect     place of the icon
+     */
     void paint(QPainter *painter, const QRect &rect, QIcon::Mode, QIcon::State) override
     {
         // The drawing is 16 units wide
@@ -51,6 +72,14 @@ public:
     }
 
 
+    /**
+     *  \brief Draws the icon in an image.
+     *
+     * @param size   size of the image, in pixels
+     * @param mode   not used, as Qt changes the image itself
+     * @param state  not used
+     * @return       the image, transparent around the icon
+     */
     QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override
     {
         QPixmap result(size);
@@ -61,6 +90,11 @@ public:
     }
 
 
+    /**
+     *  \brief Copies this object, as Qt requires.
+     *
+     * @return  the copy
+     */
     QIconEngine *clone() const override
     {
         return new ProtocolIconEngine(*this);
@@ -68,8 +102,8 @@ public:
 
 
 private:
-    const QString m_letter;
-    const QColor m_color;
+    const QString m_letter; /*!< First letter of the protocol. */
+    const QColor m_color;   /*!< Color of the screen.          */
 };
 
 

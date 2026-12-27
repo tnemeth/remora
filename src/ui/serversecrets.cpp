@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    serversecrets.cpp
+ *  \brief   Reading of the keys of the saved passwords, and search of the useless entries.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
 #include "serversecrets.h"
 
 #include "rememberedcertificates.h"
@@ -12,6 +20,12 @@
 #include <QUrlQuery>
 
 
+/**
+ *  \brief Finds the account in an address.
+ *
+ * @param url  address, with the domain as a parameter if there is one
+ * @return     the account with its domain, as DOMAIN\\user, or an empty text
+ */
 static QString accountOf(const QUrl &url)
 {
     const QString domain = QUrlQuery(url).queryItemValue(QStringLiteral("domain"), QUrl::FullyDecoded);

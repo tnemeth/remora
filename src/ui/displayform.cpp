@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    displayform.cpp
+ *  \brief   Fields of the page about the display, and their settings in the engine.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "displayform.h"
 
 #include <KConfigGroup>
@@ -20,55 +28,62 @@
 // Values that the engine reads. Its RDP and VNC plugins define them, which the window cannot link to.
 
 // "resolution", RDP
-static constexpr int Size1280x720 = 0;
-static constexpr int Size1600x900 = 1;
-static constexpr int Size1920x1080 = 2;
-static constexpr int FollowWindow = 3; // Default
-static constexpr int SizeOfScreen = 4;
-static constexpr int CustomSize = 5;
-static constexpr int FirstSizeOfWindow = 7;
-static constexpr int DefaultWidth = 1920;
-static constexpr int DefaultHeight = 1080;
+static constexpr int Size1280x720 = 0;      /*!< 1280 × 720 pixels.                                     */
+static constexpr int Size1600x900 = 1;      /*!< 1600 × 900 pixels.                                     */
+static constexpr int Size1920x1080 = 2;     /*!< 1920 × 1080 pixels.                                    */
+static constexpr int FollowWindow = 3;      /*!< Size of the window, even when it changes, the default. */
+static constexpr int SizeOfScreen = 4;      /*!< Size of the local screen.                              */
+static constexpr int CustomSize = 5;        /*!< Size given by the "width" and "height" settings.       */
+static constexpr int FirstSizeOfWindow = 7; /*!< Size of the window when connecting.                    */
+static constexpr int DefaultWidth = 1920;   /*!< Custom width at first, in pixels.                      */
+static constexpr int DefaultHeight = 1080;  /*!< Custom height at first, in pixels.                     */
 
 // "windowedFit"
-static constexpr int NoFit = 0; // Default
-static constexpr int FitWidth = 1;
-static constexpr int FitHeight = 2;
+static constexpr int NoFit = 0;     /*!< The zoom does not follow the window, the default. */
+static constexpr int FitWidth = 1;  /*!< The image fills the width of the window.          */
+static constexpr int FitHeight = 2; /*!< The image fills the height of the window.         */
 
 // "zoomFactor", in percent
-static constexpr int DefaultZoom = 100;
+static constexpr int DefaultZoom = 100; /*!< Actual size. */
 
 // "colorDepth", RDP
-static constexpr int RdpBestColors = 0; // Default
-static constexpr int Rdp24Bits = 2;
-static constexpr int Rdp16Bits = 3;
-static constexpr int Rdp8Bits = 4;
+static constexpr int RdpBestColors = 0; /*!< Best depth available, the default. */
+static constexpr int Rdp24Bits = 2;     /*!< 24 bits per pixel.                 */
+static constexpr int Rdp16Bits = 3;     /*!< 16 bits per pixel.                 */
+static constexpr int Rdp8Bits = 4;      /*!< 8 bits per pixel.                  */
 
 // "acceleration", RDP. The accelerated modes always use 32 bits.
-static constexpr int BestAcceleration = 0; // Default
-static constexpr int NoAcceleration = 3;
+static constexpr int BestAcceleration = 0; /*!< Best mode available, the default.              */
+static constexpr int NoAcceleration = 3;   /*!< No acceleration, needed for less than 32 bits. */
 
 // "desktopScaleFactor", RDP
-static constexpr int ScaleOfScreen = 0; // Default
-static constexpr int NoDesktopScale = 1;
-static constexpr int CustomDesktopScale = 2;
-static constexpr int DefaultDesktopScale = 100;
+static constexpr int ScaleOfScreen = 0;         /*!< Scale of the local screen, the default.    */
+static constexpr int NoDesktopScale = 1;        /*!< Normal size.                               */
+static constexpr int CustomDesktopScale = 2;    /*!< Scale given by "desktopScaleFactorCustom". */
+static constexpr int DefaultDesktopScale = 100; /*!< Custom scale at first, in percent.         */
 
 // "quality", VNC
-static constexpr int HighQuality = 1;
-static constexpr int MediumQuality = 2; // Default
-static constexpr int LowQuality = 3;
-static constexpr int CustomQuality = 4;
-static constexpr int DefaultCompressionLevel = 5;
-static constexpr int DefaultJpegQuality = 7;
+static constexpr int HighQuality = 1;             /*!< No loss.                                 */
+static constexpr int MediumQuality = 2;           /*!< The default.                             */
+static constexpr int LowQuality = 3;              /*!< For slow connections.                    */
+static constexpr int CustomQuality = 4;           /*!< Compression set by the user.             */
+static constexpr int DefaultCompressionLevel = 5; /*!< Compression level at first, from 0 to 9. */
+static constexpr int DefaultJpegQuality = 7;      /*!< JPEG quality at first, from 0 to 9.      */
 
 // "colorDepth", VNC
-static constexpr int VncColorsOfQuality = 0; // Default
-static constexpr int Vnc24Bits = 1;
-static constexpr int Vnc16Bits = 2;
-static constexpr int Vnc8Bits = 3;
+static constexpr int VncColorsOfQuality = 0; /*!< Depth chosen from the quality, the default. */
+static constexpr int Vnc24Bits = 1;          /*!< 24 bits per pixel.                          */
+static constexpr int Vnc16Bits = 2;          /*!< 16 bits per pixel.                          */
+static constexpr int Vnc8Bits = 3;           /*!< 8 bits per pixel.                           */
 
 
+/**
+ *  \brief Selects a value in a list, or the default one if the value is unknown.
+ *
+ * @param choice        list to change
+ * @param value         value of the engine
+ * @param defaultValue  value to select instead of an unknown one
+ */
 static void select(QComboBox *choice, int value, int defaultValue)
 {
     const int index = choice->findData(value);
@@ -76,6 +91,14 @@ static void select(QComboBox *choice, int value, int defaultValue)
 }
 
 
+/**
+ *  \brief Writes a number, unless the engine would use it anyway.
+ *
+ * @param group         settings of a machine
+ * @param key           key of the setting
+ * @param value         value to write
+ * @param defaultValue  value that the engine uses without this setting
+ */
 static void saveUnlessDefault(KConfigGroup &group, const char *key, int value, int defaultValue)
 {
     if (value != defaultValue) {

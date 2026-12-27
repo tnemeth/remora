@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    zoommenu.cpp
+ *  \brief   Computation of the zoom, and its settings in the engine.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-26
+ */
+
 #include "zoommenu.h"
 
 #include "hostsettings.h"
@@ -23,13 +31,29 @@
 #include <algorithm>
 #include <array>
 
+/*! Zoom of the actual size, in percent. */
 static constexpr int ActualSize = 100;
-/** Of Zoom In and Zoom Out. The first and last ones are the limits of the slider. */
+
+/*! Zooms used by Zoom In and Zoom Out, in percent.
+ *
+ *      The first and last ones are the limits of the slider.
+ */
 static constexpr std::array Steps{25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 350, 400};
-/** Servers round the size they are asked for. Filling such a small gap would only blur the image. */
+
+/*! Gap that is not worth a zoom, in pixels.
+ *
+ *      Servers round the size they are asked for. Filling such a small gap would only blur the
+ *      image.
+ */
 static constexpr qreal RoundedSize = 4;
 
 
+/**
+ *  \brief Writes a zoom for the user.
+ *
+ * @param percent  zoom, in percent
+ * @return         the text
+ */
 static QString percentText(int percent)
 {
     return i18nc("@info zoom, %1 is a number", "%1 %", percent);

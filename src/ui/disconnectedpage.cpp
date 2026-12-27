@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    disconnectedpage.cpp
+ *  \brief   Content of the page shown when a session is over, and its countdown.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-26
+ */
+
 #include "disconnectedpage.h"
 
 #include "connectionerror.h"
@@ -29,16 +37,30 @@
 
 using namespace std::chrono_literals;
 
-/** A new attempt can fail at once, with the same message. It goes away this long to be noticed. */
+/*! Time during which the message goes away after a new attempt.
+ *
+ *      A new attempt can fail at once, with the same message. This lets the user notice it.
+ */
 static constexpr std::chrono::milliseconds RetryNotice = 500ms;
 
-/** Tries anyway after this time, in case Remora is wrong about the server. */
+/*! Time before trying to reach a server that does not answer, in seconds.
+ *
+ *      Remora tries anyway, in case it is wrong about the server.
+ */
 static constexpr int UnreachableDelay = 60;
 
+/*! Space between two buttons, in pixels. */
 static constexpr int ButtonSpacing = 8;
 
 
-/** Everything that helps to understand @p error, without the account nor the password. */
+/**
+ *  \brief Gathers everything that helps to understand an error, without the account nor the
+ *         password.
+ *
+ * @param error   error to describe
+ * @param server  address of the server
+ * @return        a text of several lines, for the user or a bug report
+ */
 static QString detailsText(const ConnectionError &error, const QString &server)
 {
     QStringList lines{

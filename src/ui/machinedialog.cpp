@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    machinedialog.cpp
+ *  \brief   Pages and buttons of the window with the settings of a server.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "machinedialog.h"
 
 #include "advancedform.h"

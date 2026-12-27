@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    forgetdialog.cpp
+ *  \brief   Content of the dialog that lists the passwords and certificates by server.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
 #include "forgetdialog.h"
 
 #include "rememberedcertificates.h"
@@ -27,16 +35,23 @@
 
 namespace
 {
+/*! Kinds of rows below a server. */
 enum EntryType {
-    PasswordEntry = QTreeWidgetItem::UserType,
-    CertificateEntry,
+    PasswordEntry = QTreeWidgetItem::UserType, /*!< Saved password.         */
+    CertificateEntry,                          /*!< Remembered certificate. */
 };
 
 
-/** The key of a password or the file of a certificate. */
+/*! Role of the data of a row: the key of a password or the file of a certificate. */
 constexpr int EntryRole = Qt::UserRole;
 
 
+/**
+ *  \brief Describes a server.
+ *
+ * @param server  protocol, host and port of the server
+ * @return        a text such as "example.org:3389 (RDP)"
+ */
 QString serverText(const QUrl &server)
 {
     return i18nc("@item:inlistbox %1 is a server and its port, %2 a protocol such as RDP", "%1 (%2)", server.authority(), server.scheme().toUpper());

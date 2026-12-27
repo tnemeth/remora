@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    advancedform.cpp
+ *  \brief   Fields of the page about the connection, and their settings in the engine.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "advancedform.h"
 
 #include "disconnectedpage.h"
@@ -28,17 +36,25 @@
 // Values that the engine reads. Its RDP and VNC plugins define them, which the window cannot link to.
 
 // "gatewayTransportType"
-static constexpr int AnyTransport = 0; // Default
-static constexpr int HttpTransport = 1;
-static constexpr int RpcTransport = 2;
+static constexpr int AnyTransport = 0;  /*!< The engine chooses, the default. */
+static constexpr int HttpTransport = 1; /*!< Only HTTP.                       */
+static constexpr int RpcTransport = 2;  /*!< Only RPC, for old gateways.      */
 
 // "proxyProtocol"
-static constexpr int HttpProxy = 0; // Default
-static constexpr int SocksProxy = 1;
+static constexpr int HttpProxy = 0;  /*!< HTTP proxy, the default. */
+static constexpr int SocksProxy = 1; /*!< SOCKS proxy.             */
 
-static constexpr int DefaultSshPort = 22;
+static constexpr int DefaultSshPort = 22; /*!< Usual port of the SSH servers. */
 
 
+/**
+ *  \brief Creates a text field, wide enough for its placeholder.
+ *
+ * @param name         name of the object, for the tests
+ * @param placeholder  text shown while the field is empty
+ * @param parent       owner of the field
+ * @return             the field
+ */
 static QLineEdit *createText(const QString &name, const QString &placeholder, QWidget *parent)
 {
     auto *edit = new QLineEdit(parent);
@@ -50,6 +66,16 @@ static QLineEdit *createText(const QString &name, const QString &placeholder, QW
 }
 
 
+/**
+ *  \brief Creates a field for a number.
+ *
+ * @param name     name of the object, for the tests
+ * @param minimum  lowest value
+ * @param maximum  highest value
+ * @param value    initial value
+ * @param parent   owner of the field
+ * @return         the field
+ */
 static QSpinBox *createNumber(const QString &name, int minimum, int maximum, int value, QWidget *parent)
 {
     auto *number = new QSpinBox(parent);
@@ -60,6 +86,12 @@ static QSpinBox *createNumber(const QString &name, int minimum, int maximum, int
 }
 
 
+/**
+ *  \brief Creates the layout of a part of the page, where the fields use all the width.
+ *
+ * @param parent  the part of the page
+ * @return        the layout
+ */
 static QFormLayout *createLayout(QWidget *parent)
 {
     auto *layout = new QFormLayout(parent);
@@ -68,6 +100,14 @@ static QFormLayout *createLayout(QWidget *parent)
 }
 
 
+/**
+ *  \brief Creates a part of the page that the user can turn on, off at first.
+ *
+ * @param name    name of the object, for the tests
+ * @param title   title of the part, next to its check box
+ * @param parent  owner of the part
+ * @return        the part, still empty
+ */
 static QGroupBox *createRoute(const QString &name, const QString &title, QWidget *parent)
 {
     auto *group = new QGroupBox(title, parent);
@@ -78,12 +118,26 @@ static QGroupBox *createRoute(const QString &name, const QString &title, QWidget
 }
 
 
+/**
+ *  \brief Selects a value in a list, or the first one if the value is unknown.
+ *
+ * @param choice  list to change
+ * @param value   value of the engine
+ */
 static void select(QComboBox *choice, int value)
 {
     choice->setCurrentIndex(std::max(0, choice->findData(value)));
 }
 
 
+/**
+ *  \brief Writes a number, unless the engine would use it anyway.
+ *
+ * @param group         settings of a machine
+ * @param key           key of the setting
+ * @param value         value to write
+ * @param defaultValue  value that the engine uses without this setting
+ */
 static void saveUnlessDefault(KConfigGroup &group, const char *key, int value, int defaultValue)
 {
     if (value != defaultValue) {
@@ -92,6 +146,13 @@ static void saveUnlessDefault(KConfigGroup &group, const char *key, int value, i
 }
 
 
+/**
+ *  \brief Writes the text of a field, unless it is empty.
+ *
+ * @param group  settings of a machine
+ * @param key    key of the setting
+ * @param edit   field to read
+ */
 static void saveUnlessEmpty(KConfigGroup &group, const char *key, const QLineEdit *edit)
 {
     if (const QString text = edit->text().trimmed(); !text.isEmpty()) {
@@ -100,7 +161,14 @@ static void saveUnlessEmpty(KConfigGroup &group, const char *key, const QLineEdi
 }
 
 
-/** Reads the address as the engine does, which refuses to connect if it cannot use it. */
+/**
+ *  \brief Tells whether a text is the address of a server.
+ *
+ *      Reads the address as the engine does, which refuses to connect if it cannot use it.
+ *
+ * @param text  text typed by the user
+ * @return      whether the engine can use this address
+ */
 static bool isServer(const QString &text)
 {
     const QUrl url = QUrl::fromUserInput(text.trimmed());

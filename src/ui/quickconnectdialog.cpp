@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    quickconnectdialog.cpp
+ *  \brief   Content of the window to connect to any server, and check of its address.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "quickconnectdialog.h"
 
 #include "securityform.h"

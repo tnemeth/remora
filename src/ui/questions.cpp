@@ -3,6 +3,17 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    questions.cpp
+ *  \brief   Storage of the questions and warnings that the user turned off.
+ *
+ *           Each one is an entry in the configuration file of Remora. It is removed when the
+ *           user restores it.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
 #include "questions.h"
 
 #include "model/machine.h"
@@ -19,18 +30,34 @@ using Questions::Scope;
 using Questions::Warning;
 
 
+/**
+ *  \brief Opens the list of the questions.
+ *
+ * @return  the group of the configuration file
+ */
 static KConfigGroup group()
 {
     return KSharedConfig::openConfig()->group(QStringLiteral("Questions"));
 }
 
 
+/**
+ *  \brief Opens the list of the hidden warnings.
+ *
+ * @return  the group of the configuration file
+ */
 static KConfigGroup warningsGroup()
 {
     return KSharedConfig::openConfig()->group(QStringLiteral("HiddenWarnings"));
 }
 
 
+/**
+ *  \brief Gives the entry of a question.
+ *
+ * @param question  question to look for
+ * @return          the key in the configuration file
+ */
 static const char *key(Question question)
 {
     switch (question) {
@@ -43,12 +70,26 @@ static const char *key(Question question)
 }
 
 
+/**
+ *  \brief Gives the name of a warning in the configuration file.
+ *
+ * @param warning  warning to look for
+ * @return         the start of its keys
+ */
 static QString name(Warning warning)
 {
     return warning == Warning::NotSecure ? QStringLiteral("NotSecure") : QStringLiteral("ServerNotVerified");
 }
 
 
+/**
+ *  \brief Gives the entry of a hidden warning.
+ *
+ * @param warning  warning to look for
+ * @param url      address of the server
+ * @param scope    whether the entry is for the server or for its protocol
+ * @return         the key in the configuration file
+ */
 static QString key(Warning warning, const QUrl &url, Scope scope)
 {
     return name(warning) + QLatin1Char(' ') + (scope == Scope::Server ? Machine::serverOf(url).toString() : url.scheme());

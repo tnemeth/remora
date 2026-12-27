@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    sessionwindow.cpp
+ *  \brief   Life of a session: connection, bar, status, errors and reconnection.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "sessionwindow.h"
 
 #include "disconnectedpage.h"
@@ -49,37 +57,65 @@ using namespace std::chrono_literals;
 
 namespace
 {
-/** The user could miss that an attempt failed, if it took less than this. */
+/*! Time under which the user could miss that an attempt failed. */
 constexpr std::chrono::milliseconds RecentAttempt = 500ms;
-/** A session that lasted this long was not cut by the problem of the previous one. */
+/*! Length of a session that was not cut by the problem of the previous one. */
 constexpr std::chrono::milliseconds StableSession = 1min;
-/** A message above the remote desktop must leave it most of the window. */
+
+/*! Largest number of lines of a message of the gateway.
+ *
+ *      A message above the remote desktop must leave it most of the window.
+ */
 constexpr qsizetype MaximumMessageLines = 10;
+/*! Largest number of characters of a message of the gateway. */
 constexpr qsizetype MaximumMessageLength = 1000;
 
 
-/** VNC does not say that the user logged out: the server only closes the connection. */
+/**
+ *  \brief Tells whether the server ended the session without saying why.
+ *
+ *      VNC does not say that the user logged out: the server only closes the connection.
+ *
+ * @param error  why the session is over
+ * @return       whether it can be a logout
+ */
 bool isClosedWithoutReason(const ConnectionError &error)
 {
     return error.stage == ConnectionError::Stage::SessionEnded && error.message.isEmpty();
 }
 
 
-/** For the history, which must not keep the account: the message can contain it, except when the server ends the session. */
+/**
+ *  \brief Gives the reason to keep in the history.
+ *
+ *      The history must not keep the account: the message can contain it, except when the
+ *      server ends the session.
+ *
+ * @param error  why the session is over
+ * @return       a short text for the user
+ */
 QString shortReason(const ConnectionError &error)
 {
     return error.stage == ConnectionError::Stage::SessionEnded && !error.message.isEmpty() ? error.message : error.title;
 }
 
 
-/** Tells the view how much room it has, so it can scale or change the remote resolution. */
+/**
+ *  \brief Tells the view how much room it has, so it can scale or change the remote resolution.
+ */
 class SessionArea : public QScrollArea
 {
 public:
+    /*! Same constructors as the base class. */
     using QScrollArea::QScrollArea;
 
 
 protected:
+    /**
+     *  \brief Gives the new size to the view.
+     *
+     * @param event  event with the new size
+     */
     void resizeEvent(QResizeEvent *event) override
     {
         QScrollArea::resizeEvent(event);

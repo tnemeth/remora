@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    formsummary.cpp
+ *  \brief   Description of the fields of a form.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
 #include "formsummary.h"
 
 #include <KLocalizedString>
@@ -14,6 +22,14 @@
 #include <QLineEdit>
 
 
+/**
+ *  \brief Describes an option that is on or off.
+ *
+ * @param option   name of the option
+ * @param checked  whether it is on
+ * @param level    place of the line
+ * @return         the line of the summary, with "Yes" or "No"
+ */
 static FormSummary::Line yesOrNo(const QString &option, bool checked, FormSummary::Level level)
 {
     return {.label = i18nc("@label %1 is an option that is on or off", "%1:", option),

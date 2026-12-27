@@ -3,6 +3,15 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    formsummary.h
+ *  \brief   Text version of the settings of a server, for the panel next to the list.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
+
 #ifndef REMORA_FORMSUMMARY_H
 #define REMORA_FORMSUMMARY_H
 
@@ -15,30 +24,63 @@ class QLineEdit;
 class QWidget;
 
 
-/** Describes the settings of a form in words, with the labels of its fields. */
+/**
+ *  \brief Describes the settings of a form in words, with the labels of its fields.
+ */
 namespace FormSummary
 {
+/*! Place of a line in the summary. */
 enum class Level {
-    Setting,
-    Detail, ///< Completes the setting above it
+    Setting, /*!< Setting of its own.             */
+    Detail,  /*!< Completes the setting above it. */
 };
 
 
+/**
+ *  \brief A setting in words.
+ */
 struct Line {
-    QString label;
-    QString value;
-    Level level = Level::Setting;
+    QString label;                /*!< Name of the setting, as in the form. */
+    QString value;                /*!< Value of the setting.                */
+    Level level = Level::Setting; /*!< Place of the line.                   */
 };
+/*! Settings of a form, in order. */
 using Lines = QList<Line>;
 
-/** @p field is a row of a QFormLayout, which has its label. */
+/**
+ *  \brief Describes a field of a form.
+ *
+ * @param field  row of a QFormLayout, which has its label
+ * @param value  value to show
+ * @param level  place of the line
+ * @return       the line of the summary
+ */
 Line line(QWidget *field, const QString &value, Level level = Level::Setting);
-/** "Yes" or "No". */
+
+/**
+ *  \brief Describes an option of a form.
+ *
+ * @param box    check box of the option
+ * @param level  place of the line
+ * @return       the line of the summary, with "Yes" or "No"
+ */
 Line line(const QCheckBox *box, Level level = Level::Setting);
-/** "Yes" or "No", for a group that can be checked. */
+
+/**
+ *  \brief Describes a part of a form that can be turned on.
+ *
+ * @param group  part of the form, with its check box
+ * @return       the line of the summary, with "Yes" or "No"
+ */
 Line line(const QGroupBox *group);
 
-/** The text of @p edit, or @p fallback if it is empty. */
+/**
+ *  \brief Reads a text field.
+ *
+ * @param edit      field to read
+ * @param fallback  text to use if the field is empty
+ * @return          the text of the field, or the fallback
+ */
 QString text(const QLineEdit *edit, const QString &fallback);
 }
 

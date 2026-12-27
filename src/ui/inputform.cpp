@@ -3,6 +3,15 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    inputform.cpp
+ *  \brief   Fields of the page about the keyboard and the mouse, and their settings in the
+ *           engine.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "inputform.h"
 
 #include "rdpkeyboard.h"
@@ -16,8 +25,8 @@
 #include <QSpinBox>
 
 // The limits of the VNC plugin, which the window cannot link to
-static constexpr int DefaultWheelSpeed = 1;
-static constexpr int MaximumWheelSpeed = 128;
+static constexpr int DefaultWheelSpeed = 1;   /*!< Normal speed of the wheel.  */
+static constexpr int MaximumWheelSpeed = 128; /*!< Highest speed of the wheel. */
 
 
 InputForm::InputForm(QWidget *parent)

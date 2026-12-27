@@ -3,6 +3,15 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    sessionwindow.h
+ *  \brief   Window of a remote session.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
+
 #ifndef REMORA_SESSIONWINDOW_H
 #define REMORA_SESSIONWINDOW_H
 
@@ -38,160 +47,413 @@ class SharedFolderDialog;
 
 
 /**
- * Shows one remote session. Closing it asks for confirmation while connected, then ends the
- * session and deletes the window. After an error, it stays open to explain it and to reconnect,
- * by itself if the user has chosen it.
+ *  \brief Shows one remote session.
+ *
+ *      Closing it asks for confirmation while connected, then ends the session and deletes the
+ *      window. After an error, it stays open to explain it and to reconnect, by itself if the
+ *      user has chosen it.
  */
 class SessionWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    /** @p settings are the engine's settings for this machine. */
+    /**
+     *  \brief Creates the window, without connecting.
+     *
+     * @param factory   plugin of the protocol
+     * @param url       address of the server
+     * @param settings  settings of the engine for this machine
+     * @param parent    owner of this window
+     */
     SessionWindow(RemoteViewFactory *factory, const QUrl &url, const KConfigGroup &settings, QWidget *parent = nullptr);
+
+    /**
+     *  \brief Deletes the view without listening to its last signals.
+     */
     ~SessionWindow() override;
 
-    /** Shows the window, then connects: the engine needs the final size and screen. */
+    /**
+     *  \brief Shows the window, then connects: the engine needs the final size and screen.
+     */
     void open();
 
-    /** Ends the session and closes the window, without asking. */
+    /**
+     *  \brief Ends the session and closes the window, without asking.
+     */
     void endSession();
 
-    /** Connects again in this window, with the account of the last session. Only after it has ended. */
+    /**
+     *  \brief Connects again in this window, with the account of the last session. Only after
+     *         it has ended.
+     */
     void reconnect();
 
-    /** Replaces the session, or the page that explains why it ended, to use the new settings. */
+    /**
+     *  \brief Replaces the session, or the page that explains why it ended, to use the new
+     *         settings.
+     */
     void restart();
 
     /**
-     * The address for the next session of this window, when the user has changed it.
-     * @p factory is for another protocol. Null keeps the current one.
+     *  \brief Gives the address for the next session of this window, when the user has changed
+     *         it.
+     *
+     * @param url      new address
+     * @param factory  plugin of another protocol, or a null pointer to keep the current one
      */
     void setNextUrl(const QUrl &url, RemoteViewFactory *factory = nullptr);
 
-    /** Null once the session has ended. */
+    /**
+     *  \brief Gives the remote desktop.
+     *
+     * @return  the view, or a null pointer once the session has ended
+     */
     RemoteView *view() const;
 
-    /** The remote desktop as it is now. Null when not connected. */
+    /**
+     *  \brief Gives the image of the remote desktop as it is now.
+     *
+     * @return  the image, null when not connected
+     */
     QPixmap screenshot() const;
 
-    /** Full screen never has a status bar. */
+    /**
+     *  \brief Shows or hides the status bar. Full screen never has one.
+     *
+     * @param shown  whether to show it
+     */
     void setStatusBarShown(bool shown);
 
+    /**
+     *  \brief Describes the state of a session.
+     *
+     * @param status  state to describe
+     * @return        a short text for the user
+     */
     static QString statusText(RemoteConnection::RemoteStatus status);
 
 Q_SIGNALS:
+    /**
+     *  \brief Emitted when the state of the session changes.
+     *
+     * @param status  new state
+     */
     void statusChanged(RemoteConnection::RemoteStatus status);
-    /** For the history of the connections. Emitted again after each reconnection. */
+
+    /**
+     *  \brief Emitted when a session starts, for the history of the connections. Emitted again
+     *         after each reconnection.
+     */
     void sessionStarted();
-    /** Follows sessionStarted(). @p reason is empty if the user ended the session. */
+
+    /**
+     *  \brief Emitted when the session is over, after sessionStarted().
+     *
+     * @param reason  why it is over, empty if the user ended it
+     */
     void sessionEnded(const QString &reason);
-    /** An attempt of the user failed. Not emitted for the automatic ones, which can be numerous. */
+
+    /**
+     *  \brief Emitted when an attempt of the user failed.
+     *
+     *      Not emitted for the automatic ones, which can be numerous.
+     *
+     * @param start   when the attempt started
+     * @param reason  why it failed
+     */
     void connectionFailed(const QDateTime &start, const QString &reason);
-    /** The user wants to see the main window. */
+
+    /**
+     *  \brief Emitted when the user wants to see the main window.
+     */
     void managerRequested();
-    /** The user does not want to see a question or a warning again. */
+
+    /**
+     *  \brief Emitted when the user does not want to see a question or a warning again.
+     */
     void questionStopped();
-    /** The user has shown or hidden the status bar from this window. The choice is for all the sessions. */
+
+    /**
+     *  \brief Emitted when the user has shown or hidden the status bar from this window.
+     *
+     *      The choice is for all the sessions.
+     *
+     * @param shown  whether to show the status bar
+     */
     void statusBarToggled(bool shown);
-    /** The user wants to see the files of the server, which are at this address. */
+
+    /**
+     *  \brief Emitted when the user wants to see the files of the server.
+     *
+     * @param address  address of the files
+     */
     void filesRequested(const QUrl &address);
 
 protected:
+    /**
+     *  \brief Follows the full screen, and gives the keyboard back to the remote desktop.
+     *
+     * @param event  event to check
+     */
     void changeEvent(QEvent *event) override;
+
+    /**
+     *  \brief Asks for confirmation while connected, otherwise ends the session.
+     *
+     * @param event  event of the window system
+     */
     void closeEvent(QCloseEvent *event) override;
 
 private:
-    /** Creates the view for m_url, and what surrounds it. */
+    /**
+     *  \brief Creates the view for m_url, and what surrounds it.
+     */
     void createView();
-    /** Connects. The window must be visible. */
+
+    /**
+     *  \brief Connects. The window must be visible.
+     */
     void start();
-    /** Adds the bar at the top of the remote desktop. */
+
+    /**
+     *  \brief Adds the bar at the top of the remote desktop.
+     */
     void createBar();
+
+    /**
+     *  \brief Creates the texts of the status bar.
+     */
     void createStatusBar();
-    /** Uses the screen where the window is. */
+
+    /**
+     *  \brief Enters or leaves the full screen, on the screen where the window is.
+     */
     void toggleFullScreen();
-    /** Adapts the content to the state of the window. */
+
+    /**
+     *  \brief Adapts the content to the state of the window.
+     */
     void updateFullScreen();
-    /** The key combinations that this computer would keep for itself, and the text of the clipboard. */
+
+    /**
+     *  \brief Creates the menu with the key combinations that this computer would keep for
+     *         itself, and the text of the clipboard.
+     *
+     * @return  the menu
+     */
     QMenu *createKeysMenu();
+
+    /**
+     *  \brief Sends a key combination to the remote desktop.
+     *
+     * @param keys  keys to press together
+     */
     void sendKeys(QKeyCombination keys);
-    /** Presses the keys of each character, for the places where pasting does not work. */
+
+    /**
+     *  \brief Presses the keys of each character of the clipboard, for the places where pasting
+     *         does not work.
+     */
     void typeClipboard();
+
+    /**
+     *  \brief Tells whether the whole text was typed.
+     *
+     * @param skipped  number of characters that could not be typed
+     */
     void showTypingResult(int skipped);
-    /** Takes a screenshot now, then asks where to save it. */
+
+    /**
+     *  \brief Takes a screenshot now, then asks where to save it.
+     */
     void saveScreenshot();
-    /** Lets the user choose, change or stop the shared folder of this session. */
+
+    /**
+     *  \brief Lets the user choose, change or stop the shared folder of this session.
+     */
     void chooseSharedFolder();
+
+    /**
+     *  \brief Changes the shared folder.
+     *
+     * @param folder    folder in the form of the engine's settings, empty to share nothing
+     * @param remember  whether the next sessions share it too
+     */
     void shareFolder(const QString &folder, bool remember);
-    /** Asks for the SSH account first, if it is not known. */
+
+    /**
+     *  \brief Asks to open the files of the server. Asks for the SSH account first, if it is
+     *         not known.
+     */
     void openFiles();
+
+    /**
+     *  \brief Shows the size of the remote desktop in the status bar.
+     */
     void showResolution();
+
+    /**
+     *  \brief Asks whether to end the session.
+     */
     void confirmClosing();
+
+    /**
+     *  \brief Adapts the window to the state of the session.
+     *
+     * @param status  new state
+     */
     void updateStatus(RemoteConnection::RemoteStatus status);
+
+    /**
+     *  \brief Warns the user if the session is not secure, unless the warning is hidden.
+     */
     void showSecurity();
-    /** Shows @p text, or only its beginning if it is long. The gateway chooses it. */
+
+    /**
+     *  \brief Shows a message of the gateway, or only its beginning if it is long.
+     *
+     * @param text  message, chosen by the gateway
+     */
     void showGatewayMessage(const QString &text);
-    /** What to warn about in this session, if anything. */
+
+    /**
+     *  \brief Tells what to warn about in this session.
+     *
+     * @return  the warning, or nothing
+     */
     std::optional<Questions::Warning> securityWarning() const;
-    /** Adds the button that hides the warning for good. */
+
+    /**
+     *  \brief Adds the button that hides the warning for good.
+     */
     void addHidingChoices();
-    /** The buttons of the warning: the one that opens these choices, and the one that only closes it. */
+
+    /**
+     *  \brief Finds the buttons of the warning.
+     *
+     * @return  the one that opens the choices of addHidingChoices(), and the one that only
+     *          closes the warning
+     */
     QList<QToolButton *> warningButtons() const;
+
+    /**
+     *  \brief Hides the current warning for good.
+     *
+     * @param scope  whether this is for the server or for its protocol
+     */
     void hideSecurityWarning(Questions::Scope scope);
+
+    /**
+     *  \brief Remembers an error, and ends the session if it is fatal.
+     *
+     * @param error  error of the engine
+     */
     void handleError(const ConnectionError &error);
+
+    /**
+     *  \brief Closes the window or explains what happened, once the connection is over.
+     */
     void handleDisconnected();
+
+    /**
+     *  \brief Replaces the remote desktop by the page that explains why the session is over.
+     *
+     * @param error  why it is over
+     */
     void endWithError(const ConnectionError &error);
-    /** Ends the session, if any. Without @p error, the user ended it. */
+
+    /**
+     *  \brief Ends the session, if any.
+     *
+     * @param error  why it is over, or nothing if the user ended it
+     */
     void releaseView(const std::optional<ConnectionError> &error = std::nullopt);
-    /** Remembers the choice for this server. */
+
+    /**
+     *  \brief Remembers for this server whether to reconnect automatically.
+     *
+     * @param reconnect  choice of the user
+     */
     void setAutoReconnect(bool reconnect);
-    /** How many seconds to wait before the next automatic attempt. */
+
+    /**
+     *  \brief Chooses the time before the next automatic attempt.
+     *
+     * @param error  why the last session is over
+     * @return       the time, in seconds, longer after each attempt
+     */
     int reconnectDelay(const ConnectionError &error) const;
-    /** Reconnects after @p delay seconds or, if the server cannot be reached, as soon as it answers. */
+
+    /**
+     *  \brief Reconnects after some time or, if the server cannot be reached, as soon as it
+     *         answers.
+     *
+     * @param page   page that shows the countdown
+     * @param delay  time to wait, in seconds
+     */
     void waitToReconnect(DisconnectedPage *page, int delay);
+
+    /**
+     *  \brief Cancels waitToReconnect().
+     *
+     * @param page  page that shows the countdown
+     */
     void stopWaiting(DisconnectedPage *page);
+
+    /**
+     *  \brief Stops checking whether the server can be reached.
+     */
     void stopWatching();
-    /** What to connect to first: the server, or its SSH server. Invalid if a gateway or a proxy is in between. */
+
+    /**
+     *  \brief Finds what to connect to first: the server, or its SSH server.
+     *
+     * @return  the address, invalid if a gateway or a proxy is in between
+     */
     QUrl firstServer() const;
 
-    RemoteViewFactory *m_factory;
-    const KConfigGroup m_settings;
-    QUrl m_url;
-    /** Typed but not saved, to reconnect without the user. Empty unless the user has chosen to reconnect automatically. */
+    RemoteViewFactory *m_factory;  /*!< Plugin of the protocol.                 */
+    const KConfigGroup m_settings; /*!< Settings of the engine for this server. */
+    QUrl m_url;                    /*!< Address of the server.                  */
+
+    /*! Passwords typed but not saved, to reconnect without the user.
+     *
+     *      Empty unless the user has chosen to reconnect automatically.
+     */
     const std::shared_ptr<RemoteConnection::KeptPasswords> m_keptPasswords;
-    bool m_urlReplaced = false; ///< By setNextUrl(), since the session started
-    QPointer<KMessageDialog> m_closeQuestion;
-    QPointer<SharedFolderDialog> m_folderDialog;
-    QPointer<FilesAccountDialog> m_filesDialog;
-    QPointer<ServerWatch> m_serverWatch; ///< While waiting to reconnect
-    KMessageWidget *m_securityWarning = nullptr;
-    KMessageWidget *m_gatewayMessage = nullptr;
-    QScrollArea *m_area = nullptr;
-    RemoteView *m_view = nullptr;
-    SessionBar *m_bar = nullptr;
-    QAction *m_fullScreenAction = nullptr;
-    QAction *m_minimizeAction = nullptr;
-    QAction *m_statusBarAction = nullptr;
-    bool m_isFullScreen = false; ///< What the content is adapted to
-    bool m_warningSetAside = false; ///< Until the end of the full screen
-    bool m_statusBarShown = true;
-    QList<QAction *> m_connectedActions; ///< Those of the bar that need a connected session
-    QLabel *m_statusLabel = nullptr;
-    QLabel *m_keyboardLabel = nullptr;
-    QLabel *m_resolutionLabel = nullptr;
-    QLabel *m_protocolLabel = nullptr;
-    QLabel *m_serverLabel = nullptr;
-    std::optional<ConnectionError> m_error;
-    bool m_wasConnected = false;
-    bool m_automaticAttempt = false; ///< Not asked by the user
-    QDateTime m_startedAt; ///< The current attempt
-    QDateTime m_retriedAt; ///< The last reconnect(), until it succeeds
-    QElapsedTimer m_connectedTime; ///< Since the last session was established
-    bool m_recovering = false; ///< An established session was lost, and trying again can help
-    bool m_reconnectStopped = false; ///< By the user, until the next session
-    unsigned int m_attempts = 0; ///< Automatic ones, since the last stable session
-    bool m_detailsShown = false; ///< In the page that explains the error
+    bool m_urlReplaced = false;                  /*!< Whether setNextUrl() was used since the session started.       */
+    QPointer<KMessageDialog> m_closeQuestion;    /*!< Confirmation before closing, null when closed.                 */
+    QPointer<SharedFolderDialog> m_folderDialog; /*!< Choice of the shared folder, null when closed.                 */
+    QPointer<FilesAccountDialog> m_filesDialog;  /*!< Question about the SSH account, null when closed.              */
+    QPointer<ServerWatch> m_serverWatch;         /*!< Checks the server while waiting to reconnect.                  */
+    KMessageWidget *m_securityWarning = nullptr; /*!< Warning above the remote desktop.                              */
+    KMessageWidget *m_gatewayMessage = nullptr;  /*!< Message of the gateway, above the remote desktop.              */
+    QScrollArea *m_area = nullptr;               /*!< Scroll area of the view.                                       */
+    RemoteView *m_view = nullptr;                /*!< Remote desktop, null once the session has ended.               */
+    SessionBar *m_bar = nullptr;                 /*!< Bar over the remote desktop.                                   */
+    QAction *m_fullScreenAction = nullptr;       /*!< Enters or leaves the full screen.                              */
+    QAction *m_minimizeAction = nullptr;         /*!< Minimizes the window, in full screen.                          */
+    QAction *m_statusBarAction = nullptr;        /*!< Shows or hides the status bar.                                 */
+    bool m_isFullScreen = false;                 /*!< What the content is adapted to.                                */
+    bool m_warningSetAside = false;              /*!< Whether the warning comes back after the full screen.          */
+    bool m_statusBarShown = true;                /*!< Whether the user wants the status bar.                         */
+    QList<QAction *> m_connectedActions;         /*!< Those of the bar that need a connected session.                */
+    QLabel *m_statusLabel = nullptr;             /*!< State of the session.                                          */
+    QLabel *m_keyboardLabel = nullptr;           /*!< Shown while the keyboard is captured.                          */
+    QLabel *m_resolutionLabel = nullptr;         /*!< Size of the remote desktop.                                    */
+    QLabel *m_protocolLabel = nullptr;           /*!< Protocol.                                                      */
+    QLabel *m_serverLabel = nullptr;             /*!< Host and port of the server.                                   */
+    std::optional<ConnectionError> m_error;      /*!< Last error of the current session.                             */
+    bool m_wasConnected = false;                 /*!< Whether the current session was established.                   */
+    bool m_automaticAttempt = false;             /*!< Whether the user did not ask for the current attempt.          */
+    QDateTime m_startedAt;                       /*!< Start of the current attempt.                                  */
+    QDateTime m_retriedAt;                       /*!< The last reconnect(), until it succeeds.                       */
+    QElapsedTimer m_connectedTime;               /*!< Since the last session was established.                        */
+    bool m_recovering = false;                   /*!< An established session was lost, and trying again can help.    */
+    bool m_reconnectStopped = false;             /*!< Whether the user stopped the attempts, until the next session. */
+    unsigned int m_attempts = 0;                 /*!< Automatic attempts since the last stable session.              */
+    bool m_detailsShown = false;                 /*!< Whether the page that explains the error shows its details.    */
 };
 
 

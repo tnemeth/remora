@@ -3,6 +3,15 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    machinedetails.h
+ *  \brief   Panel next to the list, with the settings of the selected server.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
+
 #ifndef REMORA_MACHINEDETAILS_H
 #define REMORA_MACHINEDETAILS_H
 
@@ -18,36 +27,69 @@ class QPixmap;
 class QScrollArea;
 
 
-/** Shows all the settings of a machine, below its name and buttons to act on it, which never scroll. */
+/**
+ *  \brief Shows all the settings of a machine, below its name and buttons to act on it, which
+ *         never scroll.
+ */
 class MachineDetails : public QWidget
 {
     Q_OBJECT
 
 public:
-    /** Shows a button for each action, with a line between the groups. The last group is at the right edge. */
+    /**
+     *  \brief Creates the panel, empty.
+     *
+     *      Shows a button for each action, with a line between the groups. The last group is at
+     *      the right edge.
+     *
+     * @param actionGroups  actions on the machine, by group
+     * @param parent        owner of this widget
+     */
     explicit MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent = nullptr);
 
-    /** @p settings are those of the engine. @p lastConnection is a text to show, unless it is empty. */
+    /**
+     *  \brief Shows a machine.
+     *
+     * @param machine         machine to show
+     * @param settings        settings of the engine for this machine
+     * @param lastConnection  text about the last connection, not shown if it is empty
+     */
     void showMachine(const Machine &machine, const KConfigGroup &settings, const QString &lastConnection = QString());
-    /** Shows @p screenshot at a small size, or a short text if it is null. */
+
+    /**
+     *  \brief Shows the image of the session at a small size.
+     *
+     * @param screenshot  image of the remote desktop, or a null image to show a short text
+     *                    instead
+     */
     void setPreview(const QPixmap &screenshot);
+
+    /**
+     *  \brief Shows or hides the preview.
+     *
+     * @param visible  whether to show it
+     */
     void setPreviewVisible(bool visible);
 
-    /** Wide enough for all the buttons and settings. */
+    /**
+     *  \brief Gives the smallest size of the panel.
+     *
+     * @return  a size wide enough for all the buttons and settings
+     */
     QSize minimumSizeHint() const override;
 
 private:
-    QLabel *m_name = nullptr;
-    QScrollArea *m_scrollArea = nullptr;
+    QLabel *m_name = nullptr;            /*!< Name of the machine.                   */
+    QScrollArea *m_scrollArea = nullptr; /*!< Everything below the buttons.          */
     // One for each page of the settings
-    QGroupBox *m_general = nullptr;
-    QGroupBox *m_display = nullptr;
-    QGroupBox *m_input = nullptr;
-    QGroupBox *m_shares = nullptr;
-    QGroupBox *m_advanced = nullptr;
-    QGroupBox *m_security = nullptr;
-    QGroupBox *m_previewGroup = nullptr;
-    QLabel *m_preview = nullptr;
+    QGroupBox *m_general = nullptr;      /*!< Page "General".                        */
+    QGroupBox *m_display = nullptr;      /*!< Page "Display".                        */
+    QGroupBox *m_input = nullptr;        /*!< Page "Keyboard and Mouse".             */
+    QGroupBox *m_shares = nullptr;       /*!< Page "Shares".                         */
+    QGroupBox *m_advanced = nullptr;     /*!< Page "Connection".                     */
+    QGroupBox *m_security = nullptr;     /*!< Page "Security".                       */
+    QGroupBox *m_previewGroup = nullptr; /*!< Frame of the preview.                  */
+    QLabel *m_preview = nullptr;         /*!< Image of the session, or a short text. */
 };
 
 

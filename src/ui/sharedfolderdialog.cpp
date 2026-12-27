@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    sharedfolderdialog.cpp
+ *  \brief   Content of the dialog that chooses the folder to share.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-25
+ */
+
 #include "sharedfolderdialog.h"
 
 #include "sharedfolderfield.h"

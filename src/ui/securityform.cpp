@@ -3,6 +3,15 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    securityform.cpp
+ *  \brief   Fields of the page about the security, their settings in the engine, and check of
+ *           the files.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "securityform.h"
 
 #include "problemlist.h"
@@ -29,11 +38,18 @@
 using namespace std::chrono_literals;
 
 // Values of "serverVerification", the same in the RDP and VNC settings
-static constexpr int AskIfUnknown = 0;
-static constexpr int RefuseIfUnknown = 1;
-static constexpr int ChosenAuthorityOnly = 2;
+static constexpr int AskIfUnknown = 0;        /*!< Asks the user, the default of the page.                */
+static constexpr int RefuseIfUnknown = 1;     /*!< Refuses the connection.                                */
+static constexpr int ChosenAuthorityOnly = 2; /*!< Only accepts the certificates of the chosen authority. */
 
 
+/**
+ *  \brief Writes a setting, or removes it.
+ *
+ * @param group   settings of a machine
+ * @param key     key of the setting
+ * @param choice  value to write, invalid to remove the setting
+ */
 static void saveChoice(KConfigGroup &group, const char *key, const QVariant &choice)
 {
     if (choice.isValid()) {
@@ -44,13 +60,28 @@ static void saveChoice(KConfigGroup &group, const char *key, const QVariant &cho
 }
 
 
+/**
+ *  \brief Prepares the path of a file for saveChoice().
+ *
+ * @param used  whether the field has an effect
+ * @param path  path of the file, can be empty
+ * @return      the path, or an invalid value if there is nothing to write
+ */
 static QVariant pathToSave(bool used, const QString &path)
 {
     return used && !path.isEmpty() ? QVariant(path) : QVariant();
 }
 
 
-/** Only opens regular files: reading a pipe could block. */
+/**
+ *  \brief Checks a client certificate and its key.
+ *
+ *      Only opens regular files: reading a pipe could block.
+ *
+ * @param certificate  path of the certificate
+ * @param key          path of the private key
+ * @return             what is wrong, or VncClientCertificate::Problem::None
+ */
 static VncClientCertificate::Problem checkClientCertificate(const QString &certificate, const QString &key)
 {
     if (!QFileInfo(certificate).isFile()) {

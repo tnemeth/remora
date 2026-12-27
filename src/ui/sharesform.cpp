@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    sharesform.cpp
+ *  \brief   Fields of the page about the shares, and their settings in the engine.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "sharesform.h"
 
 #include "remotefiles.h"
@@ -24,9 +32,9 @@
 #include <initializer_list>
 
 // "sound", as the RDP plugin reads it. The window cannot link to the plugin.
-static constexpr int SoundHere = 0; // Default
-static constexpr int SoundThere = 1;
-static constexpr int NoSound = 2;
+static constexpr int SoundHere = 0;  /*!< On this computer, the default. */
+static constexpr int SoundThere = 1; /*!< On the remote computer.        */
+static constexpr int NoSound = 2;    /*!< Nowhere.                       */
 
 
 SharesForm::SharesForm(QWidget *parent)

@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    rememberedcertificates.cpp
+ *  \brief   Access to the files with the accepted certificates.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
 #include "rememberedcertificates.h"
 
 #include <QDir>

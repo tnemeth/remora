@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    machinedetails.cpp
+ *  \brief   Layout of the panel with the settings of a server, and texts of its fields.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "machinedetails.h"
 
 #include "advancedform.h"
@@ -29,9 +37,16 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
-static constexpr QSize PreviewSize(240, 135);
+static constexpr QSize PreviewSize(240, 135); /*!< Size of the preview, in pixels. */
 
 
+/**
+ *  \brief Creates the label of a setting.
+ *
+ * @param line    setting to show
+ * @param parent  owner of the label
+ * @return        the label, moved to the right for a detail
+ */
 static QLabel *createLabel(const FormSummary::Line &line, QWidget *parent)
 {
     auto *label = new QLabel(line.label, parent);
@@ -49,7 +64,14 @@ static QLabel *createLabel(const FormSummary::Line &line, QWidget *parent)
 }
 
 
-/** A grey field, whose text can be copied but not changed. */
+/**
+ *  \brief Creates the value of a setting: a grey field, whose text can be copied but not
+ *         changed.
+ *
+ * @param line    setting to show
+ * @param parent  owner of the field
+ * @return        the field
+ */
 static QLineEdit *createValue(const FormSummary::Line &line, QWidget *parent)
 {
     auto *value = new QLineEdit(line.value, parent);
@@ -72,7 +94,16 @@ static QLineEdit *createValue(const FormSummary::Line &line, QWidget *parent)
 }
 
 
-/** Replaces the content of @p group. The two numbers share its width between the labels and the values. */
+/**
+ *  \brief Replaces the content of a group of settings.
+ *
+ *      The two numbers share the width of the group between the labels and the values.
+ *
+ * @param group         group to fill
+ * @param lines         settings to show
+ * @param labelStretch  part of the width for the labels
+ * @param valueStretch  part of the width for the values
+ */
 static void fill(QGroupBox *group, const FormSummary::Lines &lines, int labelStretch, int valueStretch)
 {
     delete group->layout();

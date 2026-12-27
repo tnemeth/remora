@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    restoredialog.cpp
+ *  \brief   Content of the dialog that lists the hidden questions and warnings.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
 #include "restoredialog.h"
 
 #include "wrappedtext.h"
@@ -22,6 +30,12 @@ using Questions::Question;
 
 namespace
 {
+/**
+ *  \brief Describes a question.
+ *
+ * @param question  question to describe
+ * @return          the text of its line
+ */
 QString questionText(Question question)
 {
     switch (question) {
@@ -34,6 +48,13 @@ QString questionText(Question question)
 }
 
 
+/**
+ *  \brief Describes the servers for which a warning is hidden.
+ *
+ * @param warning   warning to describe
+ * @param machines  machines whose names can replace the address
+ * @return          the names, the address, or the protocol
+ */
 QString placeText(const HiddenWarning &warning, const QList<Machine> &machines)
 {
     const QString protocol = warning.url.scheme().toUpper();
@@ -53,6 +74,13 @@ QString placeText(const HiddenWarning &warning, const QList<Machine> &machines)
 }
 
 
+/**
+ *  \brief Describes a hidden warning.
+ *
+ * @param warning   warning to describe
+ * @param machines  machines whose names can replace the address
+ * @return          the text of its line
+ */
 QString warningText(const HiddenWarning &warning, const QList<Machine> &machines)
 {
     const QString place = placeText(warning, machines);

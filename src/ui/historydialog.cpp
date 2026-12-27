@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    historydialog.cpp
+ *  \brief   Content of the window with the connection history, and texts about the connections.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-26
+ */
+
 #include "historydialog.h"
 
 #include "model/connectionhistory.h"
@@ -25,26 +33,45 @@
 
 namespace
 {
+/*! Columns of the list. */
 enum Column {
-    StartColumn,
-    EndColumn,
-    DurationColumn,
-    ReasonColumn,
+    StartColumn,    /*!< Start of the session or of the attempt. */
+    EndColumn,      /*!< End of the session, or its state.       */
+    DurationColumn, /*!< Duration of the session.                */
+    ReasonColumn,   /*!< Why the session ended.                  */
 };
 
 
+/**
+ *  \brief Writes a date and time, in the same way in all the languages, to compare them easily.
+ *
+ * @param time  date and time
+ * @return      the local date and time, without seconds
+ */
 QString timeText(const QDateTime &time)
 {
     return time.toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm")); // The same in all the languages, easy to compare
 }
 
 
+/**
+ *  \brief Writes the duration of a session.
+ *
+ * @param connection  connection to read
+ * @return            the duration in words
+ */
 QString durationText(const Connection &connection)
 {
     return KFormat().formatSpelloutDuration(static_cast<quint64>(connection.duration().count()));
 }
 
 
+/**
+ *  \brief Writes a connection for the list.
+ *
+ * @param connection  connection to read
+ * @return            one text for each Column
+ */
 QStringList columns(const Connection &connection)
 {
     const QString start = timeText(connection.start);

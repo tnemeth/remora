@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    filesaccountdialog.cpp
+ *  \brief   Content of the dialog that asks for the SSH account of a server.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-25
+ */
+
 #include "filesaccountdialog.h"
 
 #include "remotefiles.h"

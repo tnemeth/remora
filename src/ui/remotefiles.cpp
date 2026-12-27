@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    remotefiles.cpp
+ *  \brief   Address of the files of a server, and start of the file manager.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-25
+ */
+
 #include "remotefiles.h"
 
 #include <KApplicationTrader>
@@ -14,12 +22,24 @@
 #include <KStandardGuiItem>
 
 
+/**
+ *  \brief Tells whether the machine is reached through an SSH tunnel.
+ *
+ * @param settings  settings of the machine
+ * @return          whether the tunnel is on
+ */
 static bool usesTunnel(const KConfigGroup &settings)
 {
     return settings.readEntry("use_ssh_tunnel", false);
 }
 
 
+/**
+ *  \brief Shows an error without blocking the program.
+ *
+ * @param text    message for the user
+ * @param window  window that the message belongs to
+ */
 static void showError(const QString &text, QWidget *window)
 {
     auto *error = new KMessageDialog(KMessageDialog::Error, text, window);
