@@ -10,20 +10,19 @@ responsible for these adaptations.
 - [Imported files](#imported-files)
 - [Changes made for Remora](#changes-made-for-remora)
 - [KRDC bugs fixed in Remora](#krdc-bugs-fixed-in-remora)
-- [Bringing over a KRDC fix](#bringing-over-a-krdc-fix)
+- [Moving to a newer KRDC](#moving-to-a-newer-krdc)
 - [Licenses](#licenses)
 - [KRDC authors](#krdc-authors)
 
 
 ## Origin
 
-| Item                 | Value                                 |
-|----------------------|---------------------------------------|
-| Repository           | <https://invent.kde.org/network/krdc> |
-| Branch               | `master`, future version 27.04        |
-| Version              | 27.03.70                              |
-| Imported commit      | `ea98845e`                            |
-| Last commit reviewed | `ea98845e`                            |
+| Item            | Value                                 |
+|-----------------|---------------------------------------|
+| Repository      | <https://invent.kde.org/network/krdc> |
+| Branch          | `master`, future version 27.04        |
+| Version         | 27.03.70                              |
+| Imported commit | `ea98845e`                            |
 
 The first import came from commit `19d4a73e`, of 22 December 2026. The Git branch
 `krdc-upstream` has KRDC's code without any change, one commit for each import.
@@ -324,40 +323,57 @@ Remora keeps it.
 This changes `rdp/rdpsession.cpp`. No test checks it, as FreeRDP does not fail on demand.
 
 
-## Bringing over a KRDC fix
+## Moving to a newer KRDC
 
-This is for one fix. To move to a newer KRDC as a whole, copy its code to the branch
-`krdc-upstream`, commit it there, then merge that branch.
+KRDC 27.04 is not released yet: its code still changes. All its changes come to Remora the
+same way, even a single fix. A fix applied directly to `main` could conflict with the next
+import.
 
-Paths in `thirdparty/krdc/` are the same as in KRDC, so most fixes should apply as they
-are.
+`scripts/krdc-update.sh` needs Git and a network access, but not Docker:
 
-1. In a KRDC clone, list the new commits:
+| Command           | Effect                                                         |
+|-------------------|----------------------------------------------------------------|
+| `check`           | Lists what is new in the imported folders, and changes nothing |
+| `import`          | Copies KRDC's code to `krdc-upstream`, in one commit           |
+| `import <commit>` | The same, up to this commit of KRDC                            |
+| `diff`            | Writes Remora's changes as patches in `build/krdc-changes/`    |
+
+
+### When to check
+
+- Once a month, until KRDC creates its branch `release/27.04`.
+- When this branch appears, then at the release of 27.04 and of its bug fix versions.
+- At once, for a security fix.
+
+The script follows `release/27.04` as soon as it exists, and `master` before that. From then
+on, `master` prepares the next version of KRDC. Moving to that one is a separate decision:
+change `KRDC_RELEASE` in the script.
+
+
+### Steps
+
+1. Run `scripts/krdc-update.sh check`, and read the new commits. If a new test is about SPICE
+   or KRDC's own windows, add it to `LEFT_OUT` in the script.
+2. Run `scripts/krdc-update.sh import`. `main` and the current files do not change.
+3. Merge in a separate branch, so that `main` stays usable:
 
    ```sh
-   git log ea98845e..origin/master -- core rdp vnc autotests cmake
+   git switch --create krdc-update main
+   git merge --no-ff --no-commit krdc-upstream
    ```
 
-2. Export the chosen fix, limited to the imported code:
+4. Solve the conflicts. When KRDC now has a feature or a fix that Remora had added, keep only
+   one version, KRDC's if possible.
+5. Update this file: [Origin](#origin), and the changes that KRDC made useless.
+6. If texts changed, run `scripts/translations.sh`, then translate them.
+7. Run `scripts/full-check.sh`, then try the application on a real desktop: RDP, VNC and SSH
+   tunnels.
+8. Commit the merge, then the translations, and bring the branch to `main`:
 
    ```sh
-   git format-patch -1 <commit> --stdout -- core rdp vnc autotests cmake > fix.patch
+   git switch main
+   git merge --ff-only krdc-update
    ```
-
-3. Apply it in Remora. The original author and date are kept:
-
-   ```sh
-   git am --directory=thirdparty/krdc fix.patch
-   ```
-
-4. Add the original commit number to the message, with `git commit --amend`:
-
-   ```text
-   Cherry-picked from KRDC commit <commit>.
-   ```
-
-5. Run `scripts/test.sh`.
-6. Update the last commit reviewed in this file, here and in [Origin](#origin).
 
 
 ## Licenses

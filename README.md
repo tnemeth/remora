@@ -16,7 +16,8 @@ The first version, 0.1.0, is still in development.
 
 ## Build and package
 
-Docker is the only tool you need.
+Docker is the only tool you need. Only `scripts/krdc-update.sh`, described in
+[UPSTREAM.md](UPSTREAM.md#moving-to-a-newer-krdc), uses Git instead.
 
 | Command                   | Effect                                  |
 |---------------------------|-----------------------------------------|
@@ -28,6 +29,7 @@ Docker is the only tool you need.
 | `scripts/check.sh`        | Tests the package in a fresh container  |
 | `scripts/full-check.sh`   | Does it all again before a release      |
 | `scripts/translations.sh` | Updates the files to translate          |
+| `scripts/krdc-update.sh`  | Follows the changes of KRDC             |
 | `scripts/run.sh`          | Runs the application from the container |
 | `scripts/shell.sh`        | Opens a shell in the container          |
 | `scripts/test-servers.sh` | Starts or stops the test servers        |
