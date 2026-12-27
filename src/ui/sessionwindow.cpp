@@ -846,6 +846,14 @@ void SessionWindow::addHidingChoices()
         }
     });
     m_securityWarning->addAction(hide);
+
+    // The message widget gives no parent to the layout of its buttons, which then ignores the right-to-left languages
+    QLayout *layout = m_securityWarning->layout();
+    for (int i = 0; i < layout->count(); ++i) {
+        if (QLayout *buttons = layout->itemAt(i)->layout()) {
+            buttons->setParent(layout);
+        }
+    }
 }
 
 void SessionWindow::hideSecurityWarning(Questions::Scope scope)

@@ -408,6 +408,7 @@ private Q_SLOTS:
         window->open();
         QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
         QTRY_VERIFY(window->findChild<KMessageWidget *>()->isVisible()); // Not encrypted
+        verifyButtonsAreAtTheEnd(window->findChild<KMessageWidget *>(QStringLiteral("securityWarning")));
         const bool warningSound = isSound(window, "session with a warning");
         Q_EMIT window->view()->gatewayMessage(QStringLiteral("The gateway restarts at noon.\nSave your work before, then wait for ten minutes."));
         const bool messageSound = isSound(window, "session with a message from the gateway");
@@ -437,6 +438,17 @@ private:
             }
         }
         QVERIFY(dialog.width() < 130 * dialog.fontMetrics().averageCharWidth());
+    }
+
+    /** The buttons of @p message must be on the right, or on the left in a right-to-left language. */
+    static void verifyButtonsAreAtTheEnd(const KMessageWidget *message)
+    {
+        QFETCH_GLOBAL(const bool, rightToLeft);
+        const auto buttons = message->findChildren<QToolButton *>();
+        QCOMPARE(buttons.size(), 2); // One hides the warning for good, the other one closes it
+        for (const QToolButton *button : buttons) {
+            QTRY_COMPARE(button->geometry().center().x() < message->width() / 2, rightToLeft);
+        }
     }
 
     /** The tests can run without an icon theme. Qt always shows the text of a button without icon. */
