@@ -17,9 +17,11 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QHostAddress>
 #include <QMessageBox>
+#include <QPointer>
 #include <QSignalSpy>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -152,7 +154,9 @@ private Q_SLOTS:
     void forwardTargetHost_data();
     void forwardTargetHost();
     void destroyWhileWaitingForPrompt();
+    void stopsWithoutWaitingForTheServer();
     void viewConnectsThroughTunnel();
+    void viewTellsThatTheTunnelIsLost();
     void cancelViewPrompt_data();
     void cancelViewPrompt();
 
@@ -570,6 +574,46 @@ void SshTunnelTest::destroyWhileWaitingForPrompt()
     tunnel.reset();
     QCOMPARE(readySpy.size(), 0);
     QCOMPARE(errorSpy.size(), 0);
+}
+
+// The window would otherwise freeze when a session is closed while the network is cut.
+void SshTunnelTest::stopsWithoutWaitingForTheServer()
+{
+    QTcpServer silentServer;
+    QVERIFY(silentServer.listen(QHostAddress::LocalHost, 0));
+    const QPointer<SshTunnelThread> tunnel =
+        new SshTunnelThread(QByteArrayLiteral("127.0.0.1"), 1, 0, silentServer.serverPort(), QByteArrayLiteral("testuser"), true);
+    tunnel->start();
+    QVERIFY(silentServer.waitForNewConnection(int(std::chrono::milliseconds(Timeout).count())));
+
+    QElapsedTimer elapsed;
+    elapsed.start();
+    tunnel->stopInBackground();
+    QVERIFY(elapsed.elapsed() < 1000);
+
+    delete silentServer.nextPendingConnection();
+    QTRY_VERIFY_WITH_TIMEOUT(!tunnel, Timeout);
+}
+
+void SshTunnelTest::viewTellsThatTheTunnelIsLost()
+{
+    auto server = std::make_unique<FakeSshServer>();
+    QVERIFY(trustHostKey(*server));
+    TunneledView view(*server);
+    const QSignalSpy errors(&view, &RemoteView::connectionError);
+    QVERIFY(view.start());
+    QTRY_VERIFY_WITH_TIMEOUT(view.findChild<KPasswordDialog *>(), Timeout);
+    auto *dialog = view.findChild<KPasswordDialog *>();
+    dialog->setPassword(QStringLiteral("secret"));
+    dialog->accept();
+    QTRY_VERIFY_WITH_TIMEOUT(view.connecting, Timeout);
+
+    server.reset();
+    QTRY_COMPARE_WITH_TIMEOUT(errors.size(), 1, Timeout);
+    const auto error = errors.first().first().value<ConnectionError>();
+    QCOMPARE(error.stage, ConnectionError::Stage::ConnectionLost);
+    QVERIFY(error.transient); // Or Remora would not reconnect
+    QVERIFY(view.quitting);
 }
 
 void SshTunnelTest::viewConnectsThroughTunnel()

@@ -205,6 +205,20 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - `autotests/tunnelcertificatetest.cpp` is Remora's own.
 
 
+### Network cuts
+
+- A connection is lost when the server has not answered for 30 seconds. KRDC gives up after
+  about 4 seconds with VNC, and FreeRDP after about 10. This adds `core/lostconnection`.
+- KRDC does not notice that the connection of an SSH tunnel is cut. Remora does, and tells it
+  as the loss of the session.
+- Closing a session does not wait for the SSH server any more, as this froze the application.
+  This adds `stopInBackground()` to `core/sshtunnelthread`.
+- An attempt to connect to a VNC server lasts at most 20 seconds, instead of 60.
+- Files changed: `core/CMakeLists.txt`, `core/remoteview.cpp`, `core/sshtunnelthread`,
+  `rdp/rdpsession.cpp` and `vnc/vncclientthread`. In `autotests/`: `fakevncserver.cpp` and
+  `sshtunneltest.cpp`.
+
+
 ### Resolution and screenshots
 
 - The engine tells the application the resolution of the remote desktop, even when the image

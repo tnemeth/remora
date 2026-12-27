@@ -41,6 +41,7 @@
 #include <QEnterEvent>
 #include <QFile>
 #include <QFileDialog>
+#include <QHostAddress>
 #include <QImage>
 #include <QLabel>
 #include <QLineEdit>
@@ -195,7 +196,7 @@ private Q_SLOTS:
 
         box->click();
         QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
-        QCOMPARE(server.connectionCount(), 2);
+        QVERIFY(server.connectionCount() >= 2); // Remora also checks that the server answers
 
         // The session did not last: wait longer
         loseSession(window);
@@ -205,6 +206,49 @@ private Q_SLOTS:
         QVERIFY(!pageWidget<QLabel>(window, "countdown")->isVisibleTo(window));
         QVERIFY(settings.readEntry("autoReconnect", false)); // Only stopped for this time
         pageWidget<QPushButton>(window, "close")->click();
+        QTRY_VERIFY(!window);
+    }
+
+    void reconnectsAsSoonAsTheServerIsBack()
+    {
+        m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
+        auto server = std::make_unique<FakeVncServer>();
+        const quint16 port = server->serverPort();
+        const QPointer<SessionWindow> window = openWindow(port);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        server.reset();
+        waitForPage(window);
+        QTRY_VERIFY(pageWidget<QLabel>(window, "countdown")->text().startsWith(QStringLiteral("Waiting for the server")));
+        QVERIFY(pageWidget<QPushButton>(window, "stopReconnecting")->isVisibleTo(window));
+
+        server = std::make_unique<FakeVncServer>();
+        server->close();
+        QVERIFY(server->listen(QHostAddress::LocalHost, port));
+        // Long before the end of the countdown
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+    void stopsWatchingTheServer()
+    {
+        m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
+        auto server = std::make_unique<FakeVncServer>();
+        const quint16 port = server->serverPort();
+        const QPointer<SessionWindow> window = openWindow(port);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        server.reset();
+        waitForPage(window);
+        QTRY_VERIFY(pageWidget<QLabel>(window, "countdown")->text().startsWith(QStringLiteral("Waiting for the server")));
+        pageWidget<QPushButton>(window, "stopReconnecting")->click();
+        QVERIFY(!pageWidget<QLabel>(window, "countdown")->isVisibleTo(window));
+
+        server = std::make_unique<FakeVncServer>();
+        server->close();
+        QVERIFY(server->listen(QHostAddress::LocalHost, port));
+        QTest::qWait(2500); // Longer than between two checks
+        QVERIFY(!window->view());
+        window->close();
         QTRY_VERIFY(!window);
     }
 

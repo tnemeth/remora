@@ -497,9 +497,9 @@ void RemoteView::startQuitting()
     startQuittingConnection();
 
 #ifdef USE_SSH_TUNNEL
-    if (m_sshTunnelThread) {
-        delete m_sshTunnelThread;
-        m_sshTunnelThread = nullptr;
+    if (SshTunnelThread *tunnel = std::exchange(m_sshTunnelThread, nullptr)) {
+        tunnel->disconnect(this);
+        tunnel->stopInBackground();
     }
 #endif
 }
@@ -1182,10 +1182,10 @@ void RemoteView::sshConfirmHostKey(const QString &host, int port, const QString 
     dialog->setEscapeButton(QMessageBox::Cancel);
 
     const QPointer<SshTunnelThread> tunnel(m_sshTunnelThread);
-    connect(tunnel, &QObject::destroyed, dialog, &QObject::deleteLater);
+    connect(tunnel, &SshTunnelThread::stopping, dialog, &QObject::deleteLater);
     connect(dialog, &QMessageBox::finished, this, [this, dialog, trustButton, tunnel] {
-        if (!tunnel) {
-            return;
+        if (!tunnel || tunnel != m_sshTunnelThread) {
+            return; // Already stopped
         }
         if (dialog->clickedButton() == trustButton) {
             tunnel->acceptHostKey();
@@ -1210,6 +1210,9 @@ void RemoteView::sshRequestPassword(SshTunnelThread::PasswordRequestFlags flags)
         return;
     }
     readWalletSshPassword([this](const QString &walletPassword) {
+        if (!m_sshTunnelThread) {
+            return; // Stopped in the meantime
+        }
         if (walletPassword.isNull()) {
             askForSshPassword();
         } else {
@@ -1228,10 +1231,10 @@ void RemoteView::askForSshPassword(bool savedPasswordRefused)
     dialog->setPrompt(account.isEmpty() ? i18nc("@label %1 is a server address", "Enter your password on the SSH server %1.", m_url.host())
                                         : i18nc("@label %1 is an account, %2 a server address", "Enter the password of %1 on the SSH server %2.", account, m_url.host()));
 
-    connect(tunnel, &QObject::destroyed, dialog, &QObject::deleteLater);
+    connect(tunnel, &SshTunnelThread::stopping, dialog, &QObject::deleteLater);
     connect(dialog, &QDialog::finished, this, [this, dialog, tunnel](int result) {
-        if (!tunnel) {
-            return;
+        if (!tunnel || tunnel != m_sshTunnelThread) {
+            return; // Already stopped
         }
         if (result == QDialog::Accepted) {
             m_saveSshPassword = acceptPasswordDialog(*dialog);
@@ -1262,6 +1265,7 @@ void RemoteView::sshErrorMessage(const QString &message, SshTunnelThread::Failur
             i18nc("@info", "Check the host name, and that the computer is reachable from this network."),
             i18nc("@info", "Check that no firewall blocks SSH connections."),
         };
+        error.transient = true; // Also seen while the network is down
         break;
     case SshTunnelThread::Failure::Authentication:
         error.title = i18nc("@title connection error", "SSH login failed");
@@ -1285,6 +1289,9 @@ void RemoteView::sshErrorMessage(const QString &message, SshTunnelThread::Failur
         error.message = message;
         error.details.clear();
         error.steps = {i18nc("@info", "Confirm the SSH host key fingerprint with the server administrator before connecting again.")};
+        break;
+    case SshTunnelThread::Failure::Lost:
+        error = ConnectionError::create(ConnectionError::Stage::ConnectionLost, QString(), message);
         break;
     }
     // Report first: quitting emits disconnected().

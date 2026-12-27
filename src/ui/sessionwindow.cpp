@@ -11,6 +11,7 @@
 #include "model/machine.h"
 #include "remotefiles.h"
 #include "remoteviewfactory.h"
+#include "serverwatch.h"
 #include "sessionbar.h"
 #include "sharedfolderdialog.h"
 #include "wrappedtext.h"
@@ -301,6 +302,7 @@ void SessionWindow::reconnect()
     if (m_view) {
         return;
     }
+    stopWatching();
     m_error.reset();
     m_wasConnected = false;
     m_retriedAt = QDateTime::currentDateTime();
@@ -329,6 +331,53 @@ int SessionWindow::reconnectDelay(const ConnectionError &error) const
     const int delay = Delays[std::min<std::size_t>(m_attempts, Delays.size() - 1)];
     // A server that restarts needs some time, and the user may want to stop after logging out
     return isClosedWithoutReason(error) ? std::max(delay, 10) : delay;
+}
+
+QUrl SessionWindow::firstServer() const
+{
+    QUrl server = Machine::serverOf(m_url);
+    const HostSettings settings(m_settings);
+    if (settings.useSshTunnel()) {
+        server.setPort(settings.sshTunnelPort());
+        return server;
+    }
+    // The settings of an RDP session, see RdpHostSettings
+    const bool direct = !m_settings.readEntry("useGateway", false) && !m_settings.readEntry("useProxy", false);
+    return direct || m_url.scheme() != QLatin1String("rdp") ? server : QUrl();
+}
+
+void SessionWindow::waitToReconnect(DisconnectedPage *page, int delay)
+{
+    page->startCountdown(delay);
+    const QUrl server = firstServer();
+    if (!server.isValid()) {
+        return;
+    }
+    stopWatching();
+    m_serverWatch = new ServerWatch(server.host(), static_cast<quint16>(server.port()), page);
+    connect(m_serverWatch, &ServerWatch::unreachable, page, &DisconnectedPage::waitForServer);
+    connect(m_serverWatch, &ServerWatch::back, this, [this, page] {
+        page->stopCountdown();
+        m_attempts = 0; // The next problem is another one
+        m_automaticAttempt = true;
+        reconnect();
+    });
+    m_serverWatch->start();
+}
+
+void SessionWindow::stopWatching()
+{
+    if (m_serverWatch) {
+        m_serverWatch->disconnect();
+        m_serverWatch->deleteLater(); // It may be emitting the signal that got us here
+        m_serverWatch.clear();
+    }
+}
+
+void SessionWindow::stopWaiting(DisconnectedPage *page)
+{
+    stopWatching();
+    page->stopCountdown();
 }
 
 void SessionWindow::restart()
@@ -850,7 +899,8 @@ void SessionWindow::endWithError(const ConnectionError &error)
         m_automaticAttempt = true;
         reconnect();
     });
-    connect(page, &DisconnectedPage::stopped, this, [this] {
+    connect(page, &DisconnectedPage::stopped, this, [this, page] {
+        stopWaiting(page);
         m_reconnectStopped = true;
     });
     connect(page, &DisconnectedPage::closeRequested, this, &QWidget::close);
@@ -873,13 +923,13 @@ void SessionWindow::endWithError(const ConnectionError &error)
             setAutoReconnect(checked);
             m_reconnectStopped = false; // A new choice
             if (checked) {
-                page->startCountdown(delay);
+                waitToReconnect(page, delay);
             } else {
-                page->stopCountdown();
+                stopWaiting(page);
             }
         });
         if (automatic && !m_reconnectStopped) {
-            page->startCountdown(delay);
+            waitToReconnect(page, delay);
         }
     }
     setCentralWidget(page); // Deletes the previous one

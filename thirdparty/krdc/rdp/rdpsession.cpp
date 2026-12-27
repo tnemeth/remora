@@ -55,6 +55,7 @@
 #include "rdpview.h"
 
 #include "krdc_debug.h"
+#include "lostconnection.h"
 
 namespace
 {
@@ -800,6 +801,16 @@ bool RdpSession::setTransportSettings(rdpContext *context)
     return freerdp_set_io_callbacks(context, &io) && freerdp_settings_set_uint32(context->settings, FreeRDP_ProxyType, PROXY_TYPE_IGNORE);
 }
 
+/** FreeRDP would give up after about ten seconds. */
+static bool setTimeoutSettings(rdpSettings *settings)
+{
+    return freerdp_settings_set_bool(settings, FreeRDP_TcpKeepAlive, true)
+        && freerdp_settings_set_uint32(settings, FreeRDP_TcpKeepAliveDelay, LostConnection::IdleSeconds)
+        && freerdp_settings_set_uint32(settings, FreeRDP_TcpKeepAliveInterval, LostConnection::ProbeIntervalSeconds)
+        && freerdp_settings_set_uint32(settings, FreeRDP_TcpKeepAliveRetries, LostConnection::Probes)
+        && freerdp_settings_set_uint32(settings, FreeRDP_TcpAckTimeout, LostConnection::TimeoutSeconds * 1000);
+}
+
 static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &preferences)
 {
     if (!preferences.useProxy()) {
@@ -939,7 +950,7 @@ int RdpSession::clientContextStart(rdpContext *context)
         return -1;
     }
 
-    if (!setProxySettings(settings, *preferences)) {
+    if (!setTimeoutSettings(settings) || !setProxySettings(settings, *preferences)) {
         return -1;
     }
     const QString gatewayPassword = session->m_ignoreSavedGatewayPassword ? QString() : session->m_savedGatewayPassword;

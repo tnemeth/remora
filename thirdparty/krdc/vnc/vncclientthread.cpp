@@ -6,6 +6,7 @@
 
 #include "vncclientthread.h"
 #include "krdc_debug.h"
+#include "lostconnection.h"
 #include "vncclientcertificate.h"
 
 #include <QDeadlineTimer>
@@ -36,6 +37,8 @@
 static constexpr QLatin1StringView INTEL_AMT_KVM_STRING{"Intel(r) AMT KVM"};
 // Collapse complex dirty regions to their bounding rect to bound region and copy overhead.
 static constexpr int MAX_DIRTY_RECTS = 64;
+// libvncclient waits for 60 seconds, which delays the next attempt when the network comes back
+static constexpr int ConnectTimeoutSeconds = 20;
 
 struct VncClientThread::DnsLookup {
     std::mutex mutex;
@@ -1170,7 +1173,7 @@ bool VncClientThread::clientCreate()
     qCDebug(KRDC) << "--------------------- trying init ---------------------";
 
     // Connect here rather than in libvncclient, which reports every connection failure the same way.
-    const int sock = connectToServer(cl->connectTimeout);
+    const int sock = connectToServer(ConnectTimeoutSeconds);
     if (sock < 0) {
         rfbClientCleanup(cl);
         cl = nullptr;
@@ -1218,7 +1221,6 @@ bool VncClientThread::clientCreate()
         encryption = RemoteView::Encryption::ServerNotVerified;
     }
     Q_EMIT clientConnected(encryption);
-    clientSetKeepalive();
     return true;
 }
 
@@ -1365,6 +1367,8 @@ int VncClientThread::connectToServer(int timeoutSeconds)
     // as libvncclient sets up its own connections
     const int noDelay = 1;
     setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, &noDelay, sizeof(noDelay));
+    // libvncclient does not. Before the login, which can also be cut.
+    LostConnection::detect(sock);
     return sock;
 }
 
@@ -1411,44 +1415,6 @@ void VncClientThread::closeStopSocket()
         close(m_stopSocket);
         m_stopSocket = -1;
     }
-}
-
-/**
- * The VNC client library does not make use of keepalives. We go behind its
- * back to set it up.
- */
-void VncClientThread::clientSetKeepalive()
-{
-    const int intervalSeconds = 1;
-    const int failedProbes = 3;
-    int optval;
-    socklen_t optlen = sizeof(optval);
-
-    // Try to set the option active
-    optval = 1;
-    if (setsockopt(cl->sock, SOL_SOCKET, SO_KEEPALIVE, &optval, optlen) < 0) {
-        qCritical(KRDC) << "setsockopt(SO_KEEPALIVE)" << strerror(errno);
-        return;
-    }
-
-    optval = intervalSeconds;
-    if (setsockopt(cl->sock, IPPROTO_TCP, TCP_KEEPIDLE, &optval, optlen) < 0) {
-        qCritical(KRDC) << "setsockopt(TCP_KEEPIDLE)" << strerror(errno);
-        return;
-    }
-
-    optval = intervalSeconds;
-    if (setsockopt(cl->sock, IPPROTO_TCP, TCP_KEEPINTVL, &optval, optlen) < 0) {
-        qCritical(KRDC) << "setsockopt(TCP_KEEPINTVL)" << strerror(errno);
-        return;
-    }
-
-    optval = failedProbes;
-    if (setsockopt(cl->sock, IPPROTO_TCP, TCP_KEEPCNT, &optval, optlen) < 0) {
-        qCritical(KRDC) << "setsockopt(TCP_KEEPCNT)" << strerror(errno);
-        return;
-    }
-    qCDebug(KRDC) << "TCP keepalive set";
 }
 
 ClientEvent::~ClientEvent()

@@ -329,9 +329,16 @@ When a connection fails or is lost, the window stays open to say why. **Reconnec
 again in the same window. **Show Details** gives advice and the technical error. **Copy
 Details** copies them with the address of the server, without your account or password.
 
+A short network cut, of less than about 30 seconds, does not end the session. The image
+freezes, then goes on.
+
 When an open session is lost, check **Reconnect automatically** to let Remora try again by
 itself, after 5, 10, 30, then every 60 seconds. **Stop Reconnecting** stops it for this time.
 The choice is remembered for this server. It is also in its settings, page **Connection**.
+
+If the server cannot be reached any more, Remora checks every few seconds whether it is back,
+then reconnects at once. This also works with an SSH tunnel, but not with an RDP gateway or a
+proxy.
 
 - Remora asks again for a password that is not saved, then waits for your answer.
 - It does not try again when this cannot help, such as after a refused password.

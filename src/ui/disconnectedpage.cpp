@@ -32,6 +32,9 @@ using namespace std::chrono_literals;
 /** A new attempt can fail at once, with the same message. It goes away this long to be noticed. */
 static constexpr std::chrono::milliseconds RetryNotice = 500ms;
 
+/** Tries anyway after this time, in case Remora is wrong about the server. */
+static constexpr int UnreachableDelay = 60;
+
 static constexpr int ButtonSpacing = 8;
 
 /** Everything that helps to understand @p error, without the account nor the password. */
@@ -192,7 +195,15 @@ void DisconnectedPage::setDetailsShown(bool shown)
 void DisconnectedPage::startCountdown(int seconds)
 {
     m_seconds = seconds;
+    m_serverUnreachable = false;
     m_timer->start();
+    updateCountdown();
+}
+
+void DisconnectedPage::waitForServer()
+{
+    startCountdown(UnreachableDelay);
+    m_serverUnreachable = true;
     updateCountdown();
 }
 
@@ -216,7 +227,8 @@ void DisconnectedPage::countDown()
 void DisconnectedPage::updateCountdown()
 {
     const bool waiting = m_timer->isActive();
-    m_countdown->setText(i18ncp("@info", "Reconnecting in %1 second…", "Reconnecting in %1 seconds…", m_seconds));
+    m_countdown->setText(m_serverUnreachable ? i18nc("@info", "Waiting for the server, to reconnect as soon as it answers…")
+                                             : i18ncp("@info", "Reconnecting in %1 second…", "Reconnecting in %1 seconds…", m_seconds));
     m_countdown->setVisible(waiting);
     m_stop->setVisible(waiting);
     m_reconnect->setText(waiting ? i18nc("@action:button", "Reconnect Now") : i18nc("@action:button", "Reconnect"));

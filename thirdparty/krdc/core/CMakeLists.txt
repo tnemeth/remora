@@ -14,6 +14,7 @@ target_sources(krdccore PRIVATE
     hostsettingsdialog.cpp
     hostsettings.cpp
     connectionerror.cpp
+    lostconnection.cpp
     savedpasswords.cpp
 )
 

@@ -353,9 +353,6 @@ private:
     void clientDestroy();
     void closeStopSocket();
 
-    // Turn on keepalive support.
-    void clientSetKeepalive();
-
 private Q_SLOTS:
     void checkOutputErrorMessage();
 };

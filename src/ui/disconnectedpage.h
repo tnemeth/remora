@@ -34,6 +34,8 @@ public:
 
     /** Emits waited() after this time, unless the user decides otherwise. */
     void startCountdown(int seconds);
+    /** Replaces the countdown while the server cannot be reached. Still emits waited() from time to time. */
+    void waitForServer();
     void stopCountdown();
 
     /** What the choice to reconnect automatically does, which depends on the protocol. */
@@ -56,6 +58,7 @@ private:
     void updateCountdown();
 
     int m_seconds = 0; ///< Until the next attempt
+    bool m_serverUnreachable = false;
     QTimer *m_timer = nullptr;
     KMessageWidget *m_message = nullptr;
     QLabel *m_countdown = nullptr;

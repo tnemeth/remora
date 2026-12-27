@@ -118,7 +118,7 @@ void FakeVncServer::incomingConnection(qintptr socket)
 
     m_client = rfbNewClient(m_screen, int(socket));
     if (!m_client) {
-        qFatal("Cannot create VNC client");
+        return; // Already gone, as when the client only checks that the server answers
     }
 
     m_notifier = new QSocketNotifier(socket, QSocketNotifier::Read, this);

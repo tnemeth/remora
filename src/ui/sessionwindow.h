@@ -20,6 +20,7 @@
 #include "questions.h"
 #include "remoteview.h"
 
+class DisconnectedPage;
 class FilesAccountDialog;
 class KMessageDialog;
 class KMessageWidget;
@@ -29,6 +30,7 @@ class QMenu;
 class QScrollArea;
 class QToolButton;
 class RemoteViewFactory;
+class ServerWatch;
 class SessionBar;
 class SharedFolderDialog;
 
@@ -141,6 +143,12 @@ private:
     void setAutoReconnect(bool reconnect);
     /** How many seconds to wait before the next automatic attempt. */
     int reconnectDelay(const ConnectionError &error) const;
+    /** Reconnects after @p delay seconds or, if the server cannot be reached, as soon as it answers. */
+    void waitToReconnect(DisconnectedPage *page, int delay);
+    void stopWaiting(DisconnectedPage *page);
+    void stopWatching();
+    /** What to connect to first: the server, or its SSH server. Invalid if a gateway or a proxy is in between. */
+    QUrl firstServer() const;
 
     RemoteViewFactory *m_factory;
     const KConfigGroup m_settings;
@@ -149,6 +157,7 @@ private:
     QPointer<KMessageDialog> m_closeQuestion;
     QPointer<SharedFolderDialog> m_folderDialog;
     QPointer<FilesAccountDialog> m_filesDialog;
+    QPointer<ServerWatch> m_serverWatch; ///< While waiting to reconnect
     KMessageWidget *m_securityWarning = nullptr;
     QScrollArea *m_area = nullptr;
     RemoteView *m_view = nullptr;

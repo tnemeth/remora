@@ -62,6 +62,8 @@ add_library(remora_ui STATIC
     ui/securityform.h
     ui/serversecrets.cpp
     ui/serversecrets.h
+    ui/serverwatch.cpp
+    ui/serverwatch.h
     ui/sessionbar.cpp
     ui/sessionbar.h
     ui/sessionwindow.cpp
@@ -93,6 +95,7 @@ target_include_directories(remora_ui
 # Only for the numbers of the keyboard layouts. SYSTEM hides the warnings of these headers.
 target_include_directories(remora_ui SYSTEM PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR})
 target_link_libraries(remora_ui PUBLIC
+    Qt6::Network
     Qt6::Widgets
     KF6::ConfigWidgets
     KF6::CoreAddons

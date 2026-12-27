@@ -7,6 +7,7 @@
 
 #include "sshtunnelthread.h"
 #include "krdc_debug.h"
+#include "lostconnection.h"
 
 #include <KLocalizedString>
 
@@ -21,8 +22,10 @@
 #include <sys/socket.h>
 #include <vector>
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QMutex>
+#include <QScopeGuard>
 
 static QString serverFingerprint(ssh_session session)
 {
@@ -56,10 +59,44 @@ SshTunnelThread::SshTunnelThread(const QByteArray &host, int port, int tunnelPor
 
 SshTunnelThread::~SshTunnelThread()
 {
+    stop();
+    wait();
+}
+
+void SshTunnelThread::stop()
+{
     m_stop_thread = true;
     // Closing the connection must also wake a thread waiting for the dialog.
     m_promptAnswered.release();
-    wait();
+    const QMutexLocker lock(&m_loginSocketMutex);
+    if (m_loginSocket != -1) {
+        shutdown(m_loginSocket, SHUT_RDWR);
+    }
+}
+
+void SshTunnelThread::stopInBackground()
+{
+    Q_EMIT stopping();
+    connect(this, &QThread::finished, this, &QObject::deleteLater);
+    // It must not outlive the application though.
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [this] {
+        if (!wait(1000)) {
+            qCWarning(KRDC) << "SSH tunnel thread did not stop before application exit";
+        }
+    });
+    stop();
+    if (!isRunning()) {
+        deleteLater();
+    }
+}
+
+void SshTunnelThread::setLoginSocket(int socket)
+{
+    const QMutexLocker lock(&m_loginSocketMutex);
+    if (m_loginSocket != -1) {
+        close(m_loginSocket);
+    }
+    m_loginSocket = socket == -1 ? -1 : fcntl(socket, F_DUPFD_CLOEXEC, 0);
 }
 
 int SshTunnelThread::tunnelPort() const
@@ -91,6 +128,9 @@ bool SshTunnelThread::connectToServer(ssh_session session)
         return false;
     }
     if (ssh_connect(session) == SSH_OK) {
+        const int socket = ssh_get_fd(session);
+        LostConnection::detect(socket);
+        setLoginSocket(socket);
         return !m_stop_thread;
     }
     Q_EMIT errorMessage(i18n("Error connecting to %1: %2", QString::fromUtf8(m_host), QString::fromLocal8Bit(ssh_get_error(session))), Failure::Connect);
@@ -112,6 +152,7 @@ bool SshTunnelThread::verifyHostKey(ssh_session session)
         }
 
         // The server can close an unauthenticated session while the user checks the fingerprint.
+        setLoginSocket(-1);
         ssh_disconnect(session);
         Q_EMIT hostKeyConfirmationRequested(QString::fromUtf8(m_host), m_sshPort, fingerprint);
         m_promptAnswered.acquire();
@@ -159,6 +200,17 @@ bool SshTunnelThread::verifyHostKey(ssh_session session)
     return false;
 }
 
+void SshTunnelThread::reportAuthenticationFailure(ssh_session session, int result)
+{
+    if (m_stop_thread) {
+        return;
+    }
+    const QString details = QString::fromLocal8Bit(ssh_get_error(session));
+    // The server says it when it ends the connection itself, such as after too many tries
+    const bool lost = result == SSH_AUTH_ERROR && !details.contains(QLatin1String("SSH_MSG_DISCONNECT"));
+    Q_EMIT errorMessage(i18n("Error authenticating with password: %1", details), lost ? Failure::Lost : Failure::Authentication);
+}
+
 void SshTunnelThread::run()
 {
     struct CleanupHelper {
@@ -189,6 +241,9 @@ void SshTunnelThread::run()
     }
 
     cleanup.session = session;
+    const auto forgetSocket = qScopeGuard([this] {
+        setLoginSocket(-1);
+    });
 
     ssh_options_set(session, SSH_OPTIONS_HOST, m_host.constData());
     ssh_options_set(session, SSH_OPTIONS_USER, m_sshUserName.constData());
@@ -202,6 +257,11 @@ void SshTunnelThread::run()
     int res = ssh_userauth_agent(session, nullptr);
 
     if (res != SSH_AUTH_SUCCESS) {
+        if (!ssh_is_connected(session)) {
+            reportAuthenticationFailure(session, res);
+            return;
+        }
+
         // If ssh agent didn't work, try with password
         Q_EMIT passwordRequest(NoFlags);
         m_promptAnswered.acquire();
@@ -222,9 +282,11 @@ void SshTunnelThread::run()
     }
 
     if (res != SSH_AUTH_SUCCESS) {
-        Q_EMIT errorMessage(i18n("Error authenticating with password: %1", QString::fromLocal8Bit(ssh_get_error(session))), Failure::Authentication);
+        reportAuthenticationFailure(session, res);
         return;
     }
+    // From here, the thread notices by itself that it must stop, and can send the last data
+    setLoginSocket(-1);
 
     const int server_sock = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);
     if (server_sock == -1) {
@@ -439,5 +501,10 @@ void SshTunnelThread::run()
                 ++it;
             }
         }
+    }
+
+    // Before the local sockets are closed, or the remote desktop would seem to have ended the session
+    if (!m_stop_thread) {
+        Q_EMIT errorMessage(QString::fromLocal8Bit(ssh_get_error(session)), Failure::Lost);
     }
 }
