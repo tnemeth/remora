@@ -1,0 +1,4953 @@
+# Ukrainian translation of Remora, not reviewed by a native speaker.
+# The texts about security stay in English until someone reviews them.
+# SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Remora\n"
+"Report-Msgid-Bugs-To: tnemeth@free.fr\n"
+"PO-Revision-Date: 2026-12-27 12:00+0100\n"
+"Last-Translator: Thomas Nemeth <tnemeth@free.fr>\n"
+"Language-Team: Ukrainian\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"© 2026, Thomas Nemeth\n"
+"\n"
+"Connection engine from KRDC:\n"
+"© 2007-2016, Urs Wolfer\n"
+"© 2001-2003, Tim Jansen\n"
+"© 2002-2003, Arend van Beelen jr.\n"
+"© 2000-2002, Const Kaplinsky\n"
+"© 2000, Tridia Corporation\n"
+"© 1999, AT&T Laboratories Boston\n"
+"© 1999-2003, Matthew Chapman\n"
+"© 2009, Collabora Ltd"
+msgstr ""
+"© 2026, Thomas Nemeth\n"
+"\n"
+"Рушій з’єднання з KRDC:\n"
+"© 2007-2016, Urs Wolfer\n"
+"© 2001-2003, Tim Jansen\n"
+"© 2002-2003, Arend van Beelen jr.\n"
+"© 2000-2002, Const Kaplinsky\n"
+"© 2000, Tridia Corporation\n"
+"© 1999, AT&T Laboratories Boston\n"
+"© 1999-2003, Matthew Chapman\n"
+"© 2009, Collabora Ltd"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"The connection engine comes from KRDC, the KDE remote desktop client. All "
+"credit for it goes to the KRDC authors. Remora is an independent project, "
+"not published or endorsed by KDE."
+msgstr "Рушій з’єднання походить із KRDC, клієнта віддаленої стільниці KDE. Уся заслуга за нього належить авторам KRDC. Remora — незалежний проєкт, який не видається і не схвалюється спільнотою KDE."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC"
+msgstr "KRDC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "RDP and VNC connection engine"
+msgstr "Рушій з’єднань RDP і VNC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: developer, maintainer"
+msgstr "KRDC: розробник, супровідник"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: developer"
+msgstr "KRDC: розробник"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: former developer"
+msgstr "KRDC: колишній розробник"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: initial RDP backend"
+msgstr "KRDC: початковий модуль RDP"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: Google Summer of Code 2007 project mentor"
+msgstr "KRDC: наставник проєкту Google Summer of Code 2007"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: contributor"
+msgstr "KRDC: учасник"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "All other KRDC contributors"
+msgstr "Усі інші учасники KRDC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Listed in UPSTREAM.md and in the KRDC history"
+msgstr "Перелічені в UPSTREAM.md та в історії KRDC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "LibVNCServer / LibVNCClient developers"
+msgstr "Розробники LibVNCServer / LibVNCClient"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "VNC client library"
+msgstr "Бібліотека клієнта VNC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Could not delete %1"
+msgstr "Не вдалося видалити %1"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "%1 certificate forgotten."
+msgid_plural "%1 certificates forgotten."
+msgstr[0] "Забуто %1 сертифікат."
+msgstr[1] "Забуто %1 сертифікати."
+msgstr[2] "Забуто %1 сертифікатів."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "%1 password forgotten."
+msgid_plural "%1 passwords forgotten."
+msgstr[0] "Забуто %1 пароль."
+msgstr[1] "Забуто %1 паролі."
+msgstr[2] "Забуто %1 паролів."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Server “%1” deleted."
+msgstr "Сервер «%1» видалено."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Remora"
+msgstr "Remora"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Remote desktop manager for RDP and VNC"
+msgstr "Менеджер віддалених стільниць для RDP і VNC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Delete all passwords saved by Remora, then exit."
+msgstr "Видалити всі паролі, збережені Remora, і вийти."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Delete all server certificates remembered by Remora, then exit."
+msgstr "Видалити всі сертифікати серверів, запам’ятовані Remora, і вийти."
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"Connect to the server with this name or address, without showing the main "
+"window."
+msgstr "З’єднатися із сервером із цією назвою або адресою, не показуючи головне вікно."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "server"
+msgstr "сервер"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"Delete the server with this name from the list, without asking, then exit."
+msgstr "Видалити зі списку сервер із цією назвою без підтвердження і вийти."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "A .remora file. Its servers are added to the list."
+msgstr "Файл .remora. Сервери з нього додаються до списку."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "--delete cannot be used with a file or another option."
+msgstr "Параметр --delete не можна використовувати разом із файлом чи іншим параметром."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Only one file can be loaded."
+msgstr "Можна завантажити лише один файл."
+
+#: src/ui/advancedform.cpp src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Reconnect automatically"
+msgstr "Повторно з’єднуватися автоматично"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Record the connection history"
+msgstr "Вести журнал з’єднань"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Keeps the date, the duration and the end of each connection, only on this "
+"computer."
+msgstr "Зберігає дату, тривалість і причину завершення кожного з’єднання, лише на цьому комп’ютері."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Connect to the console (administration) session"
+msgstr "З’єднуватися з консольним сеансом (адміністрування)"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The session used to manage a Windows server, instead of a new user session."
+msgstr "Сеанс для керування сервером Windows замість нового сеансу користувача."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Keep the remote session from locking"
+msgstr "Не давати віддаленому сеансу блокуватися"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Moves the remote pointer every few minutes, so that the session does not "
+"look idle."
+msgstr "Пересуває віддалений вказівник кожні кілька хвилин, щоб сеанс не здавався бездіяльним."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connect through a Remote Desktop Gateway"
+msgstr "З’єднуватися через шлюз віддалених стільниць"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "server[:port]"
+msgstr "сервер[:порт]"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Same as for the remote desktop"
+msgstr "Той самий, що для віддаленої стільниці"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox gateway transport"
+msgid "Automatic"
+msgstr "Автоматично"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox gateway transport"
+msgid "HTTP"
+msgstr "HTTP"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox gateway transport"
+msgid "RPC"
+msgstr "RPC"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Server:"
+msgstr "Сервер:"
+
+#: src/ui/advancedform.cpp src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Account:"
+msgstr "Обліковий запис:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Domain:"
+msgstr "Домен:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Transport:"
+msgstr "Транспорт:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connect through a proxy server"
+msgstr "З’єднуватися через проксі-сервер"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "None"
+msgstr "Немає"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Remora does not support the proxy servers that ask for a password."
+msgstr "Remora не підтримує проксі-серверів, які вимагають пароль."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox proxy type"
+msgid "HTTP"
+msgstr "HTTP"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox proxy type"
+msgid "SOCKS"
+msgstr "SOCKS"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Type:"
+msgstr "Тип:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connect through an SSH tunnel"
+msgstr "З’єднуватися через тунель SSH"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Encrypts the connection with the SSH server of the remote computer. The SSH "
+"server uses the host given on the General page."
+msgstr "Шифрує з’єднання за допомогою SSH-сервера віддаленого комп’ютера. Для SSH-сервера використовується вузол, вказаний на сторінці «Загальні»."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Same name as on this computer"
+msgstr "Те саме ім’я, що на цьому комп’ютері"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The port of the SSH server, usually 22. The port of the remote desktop is on "
+"the General page."
+msgstr "Порт SSH-сервера, зазвичай 22. Порт віддаленої стільниці вказано на сторінці «Загальні»."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "The remote desktop only accepts local connections"
+msgstr "Віддалена стільниця приймає лише локальні з’єднання"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"At the end of the tunnel, connects to 127.0.0.1 instead of the host given on "
+"the General page."
+msgstr "У кінці тунелю з’єднується з 127.0.0.1, а не з вузлом, вказаним на сторінці «Загальні»."
+
+#: src/ui/advancedform.cpp src/ui/filesaccountdialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "SSH account:"
+msgstr "Обліковий запис SSH:"
+
+#: src/ui/advancedform.cpp src/ui/filesaccountdialog.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "SSH port:"
+msgstr "Порт SSH:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info a server that the user did not enter"
+msgid "Not given"
+msgstr "Не вказано"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Enter the address of the gateway, such as gateway.example.org or "
+"gateway.example.org:443."
+msgstr "Введіть адресу шлюзу, наприклад gateway.example.org або gateway.example.org:443."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Enter the address of the proxy server, such as proxy.example.org or "
+"proxy.example.org:8080."
+msgstr "Введіть адресу проксі-сервера, наприклад proxy.example.org або proxy.example.org:8080."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The SSH tunnel cannot be used together with a gateway or a proxy server."
+msgstr "Тунель SSH не можна використовувати разом зі шлюзом або проксі-сервером."
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is an address"
+msgid "Server: %1"
+msgstr "Сервер: %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is what Remora was doing"
+msgid "Step: %1"
+msgstr "Етап: %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is the kind of error"
+msgid "Error: %1"
+msgstr "Помилка: %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is a technical text"
+msgid "Technical details: %1"
+msgstr "Технічні подробиці: %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info before a list"
+msgid "What you can try:"
+msgstr "Що можна спробувати:"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Stop Reconnecting"
+msgstr "Припинити спроби"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Close"
+msgstr "Закрити"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Copy Details"
+msgstr "Копіювати подробиці"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is a time"
+msgid "Last attempt at %1"
+msgstr "Остання спроба: %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Hide Details"
+msgstr "Сховати подробиці"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Show Details"
+msgstr "Показати подробиці"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Waiting for the server, to reconnect as soon as it answers…"
+msgstr "Очікування на сервер, щоб повторно з’єднатися, щойно він відповість…"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Reconnecting in %1 second…"
+msgid_plural "Reconnecting in %1 seconds…"
+msgstr[0] "Повторне з’єднання через %1 секунду…"
+msgstr[1] "Повторне з’єднання через %1 секунди…"
+msgstr[2] "Повторне з’єднання через %1 секунд…"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Reconnect Now"
+msgstr "З’єднатися зараз"
+
+#: src/ui/disconnectedpage.cpp src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Reconnect"
+msgstr "З’єднатися повторно"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Connects again when the session is lost. VNC does not tell whether you "
+"logged out: Remora can then open a new desktop. To leave without closing the "
+"desktop, use Disconnect."
+msgstr "З’єднується знову, коли сеанс втрачено. VNC не повідомляє, чи ви вийшли із системи: тоді Remora може відкрити нову стільницю. Щоб піти, не закриваючи стільницю, скористайтеся «Від’єднатися»."
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Connects again when the session is lost, but not after you log out."
+msgstr "З’єднується знову, коли сеанс втрачено, але не після виходу із системи."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Follow the size of the window"
+msgstr "Відповідно до розміру вікна"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Size of the window when connecting"
+msgstr "Розмір вікна під час з’єднання"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Size of the screen of this computer"
+msgstr "Розмір екрана цього комп’ютера"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "1280 × 720"
+msgstr "1280 × 720"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "1600 × 900"
+msgstr "1600 × 900"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "1920 × 1080"
+msgstr "1920 × 1080"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Custom"
+msgstr "Інша"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox accessible name"
+msgid "Width in pixels"
+msgstr "Ширина в пікселях"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox accessible name"
+msgid "Height in pixels"
+msgstr "Висота в пікселях"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label between a width and a height"
+msgid "×"
+msgstr "×"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Scale the image to fit the window"
+msgstr "Масштабувати зображення за розміром вікна"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Otherwise, scroll bars appear when the remote desktop is larger than the "
+"window."
+msgstr "Інакше, якщо віддалена стільниця більша за вікно, з’являються смужки гортання."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Actual size"
+msgstr "Справжній розмір"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Scroll bars appear when the remote desktop is larger than the window."
+msgstr "Якщо віддалена стільниця більша за вікно, з’являються смужки гортання."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Chosen with the zoom menu during a session. Any other choice here forgets it."
+msgstr "Вибирається в меню масштабу під час сеансу. Будь-який інший вибір тут скасовує його."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Image scaled to the window"
+msgstr "Зображення масштабується за розміром вікна"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The remote desktop keeps its size. Only its image is enlarged or reduced."
+msgstr "Віддалена стільниця зберігає свій розмір. Збільшується чи зменшується лише її зображення."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Remote desktop resized to the window"
+msgstr "Розмір віддаленої стільниці підлаштовується під вікно"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The size also changes for the other users of this desktop, and stays after "
+"the session. Some servers do not allow it: scroll bars then appear if needed."
+msgstr "Розмір змінюється і для інших користувачів цієї стільниці та зберігається після сеансу. Деякі сервери цього не дозволяють: тоді за потреби з’являються смужки гортання."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "High (lossless)"
+msgstr "Висока (без втрат)"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "Medium"
+msgstr "Середня"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "Low (slow connection)"
+msgstr "Низька (повільне з’єднання)"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "Custom"
+msgstr "Інша"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:slider"
+msgid "Compression level:"
+msgstr "Рівень стискання:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "From 0 (none) to 9 (smallest data, but more work for both computers)."
+msgstr "Від 0 (без стискання) до 9 (найменший обсяг даних, але більше навантаження на обидва комп’ютери)."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Allow JPEG compression, which loses details"
+msgstr "Дозволити стискання JPEG із втратою деталей"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:slider"
+msgid "JPEG quality:"
+msgstr "Якість JPEG:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "From 0 (worst image) to 9 (best image)."
+msgstr "Від 0 (найгірше зображення) до 9 (найкраще зображення)."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "Best available"
+msgstr "Найкращі доступні"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "24 bits, without acceleration"
+msgstr "24 біти, без прискорення"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "16 bits, without acceleration"
+msgstr "16 бітів, без прискорення"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "8 bits, without acceleration"
+msgstr "8 бітів, без прискорення"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "Depends on the quality"
+msgstr "Залежно від якості"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "24 bits"
+msgstr "24 біти"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "16 bits"
+msgstr "16 бітів"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "8 bits"
+msgstr "8 бітів"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox scale of the remote desktop"
+msgid "Automatic"
+msgstr "Автоматично"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox scale of the remote desktop"
+msgid "Normal (100 %)"
+msgstr "Звичайний (100 %)"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox scale of the remote desktop"
+msgid "Custom"
+msgstr "Інший"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Enlarges the texts and windows of the remote desktop. Automatic uses the "
+"scale set in Plasma for the screen of this computer. Some servers ignore it."
+msgstr "Збільшує текст і вікна віддаленої стільниці. У режимі «Автоматично» використовується масштаб, заданий у Plasma для екрана цього комп’ютера. Деякі сервери не зважають на нього."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox accessible name"
+msgid "Scale of the remote desktop in percent"
+msgstr "Масштаб віддаленої стільниці у відсотках"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:valuesuffix percent"
+msgid " %"
+msgstr " %"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Resolution:"
+msgstr "Роздільність:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Custom size:"
+msgstr "Власний розмір:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label size of the remote desktop"
+msgid "Size:"
+msgstr "Розмір:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Quality:"
+msgstr "Якість:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Colors:"
+msgstr "Кольори:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Size of texts and windows:"
+msgstr "Розмір тексту і вікон:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Image fitted to the width of the window"
+msgstr "Зображення за шириною вікна"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Image fitted to the height of the window"
+msgstr "Зображення за висотою вікна"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop, %1 is a number"
+msgid "Zoom of %1 %"
+msgstr "Масштаб %1 %"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a width and %2 a height, in pixels"
+msgid "%1 × %2"
+msgstr "%1 × %2"
+
+#: src/ui/filesaccountdialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Open Files"
+msgstr "Відкриття файлів"
+
+#: src/ui/filesaccountdialog.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"Your file manager will connect to the SSH server of <resource>%1</resource>."
+"<nl/>This account is remembered. You can change it in the settings of the "
+"server."
+msgstr "Програма керування файлами з’єднається із SSH-сервером <resource>%1</resource>.<nl/>Цей обліковий запис запам’ятовується. Його можна змінити в параметрах сервера."
+
+#: src/ui/forgetdialog.cpp src/ui/restoredialog.cpp
+#, kde-format
+msgctxt ""
+"@item:inlistbox %1 is a server and its port, %2 a protocol such as RDP"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+#: src/ui/forgetdialog.cpp src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Forget Passwords and Certificates"
+msgstr "Забути паролі та сертифікати"
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora will ask again for what it forgets, at the next connection. All the "
+"accounts of a server share its certificate."
+msgstr "Під час наступного з’єднання Remora знову запитає те, що забуде. Усі облікові записи сервера мають спільний сертифікат."
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Select all"
+msgstr "Вибрати все"
+
+#: src/ui/forgetdialog.cpp src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Certificate"
+msgstr "Сертифікат"
+
+#: src/ui/forgetdialog.cpp src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:intext separator of a list of names"
+msgid ", "
+msgstr ","
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 the names that the user gave to it"
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Forget"
+msgstr "Забути"
+
+#: src/ui/formsummary.cpp
+#, kde-format
+msgctxt "@label %1 is an option that is on or off"
+msgid "%1:"
+msgstr "%1:"
+
+#: src/ui/formsummary.cpp
+#, kde-format
+msgctxt "@info the option is on"
+msgid "Yes"
+msgstr "Так"
+
+#: src/ui/formsummary.cpp
+#, kde-format
+msgctxt "@info the option is off"
+msgid "No"
+msgstr "Ні"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable end of a session"
+msgid "In progress"
+msgstr "Триває"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable end of a session"
+msgid "Unknown"
+msgstr "Невідомо"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable why a session ended"
+msgid "Remora or this computer stopped during the session"
+msgstr "Remora або цей комп’ютер припинили роботу під час сеансу"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable why a session ended"
+msgid "You disconnected or logged out"
+msgstr "Ви від’єдналися або вийшли із системи"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable %1 is why, such as: Server not found"
+msgid "Could not connect: %1"
+msgstr "Не вдалося з’єднатися: %1"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:window %1 is the name of a server"
+msgid "Connection History of %1"
+msgstr "Журнал з’єднань %1"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info %1 is a number"
+msgid ""
+"Remora keeps the last %1 connections of this server, for one year at most."
+msgstr "Remora зберігає останні %1 з’єднань із цим сервером, щонайдовше один рік."
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"New connections are not added: the history is turned off in the settings of "
+"this server."
+msgstr "Нові з’єднання не додаються: журнал вимкнено в параметрах цього сервера."
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column of a session"
+msgid "Start"
+msgstr "Початок"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column of a session"
+msgid "End"
+msgstr "Кінець"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column of a session"
+msgid "Duration"
+msgstr "Тривалість"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column why a session ended"
+msgid "Reason"
+msgstr "Причина"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Clear History…"
+msgstr "Очистити журнал…"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info last connection of a server"
+msgid "None in the history"
+msgstr "У журналі немає"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info last connection of a server, %1 is a date and time"
+msgid "In progress, since %1"
+msgstr "Триває, з %1"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt ""
+"@info last connection of a server, %1 is a date and time, %2 a duration"
+msgid "%1, for %2"
+msgstr "%1, упродовж %2"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The keyboard layout that the remote desktop uses to read the keys you press."
+msgstr "Розкладка клавіатури, за якою віддалена стільниця розпізнає натиснуті клавіші."
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@item:valuesuffix the wheel is this many times faster"
+msgid " ×"
+msgstr " ×"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Increase it if the mouse wheel scrolls too slowly in the remote desktop."
+msgstr "Збільште значення, якщо коліщатко миші гортає у віддаленій стільниці занадто повільно."
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "View only"
+msgstr "Лише перегляд"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The remote desktop gets neither the keyboard nor the mouse. The clipboard is "
+"not shared either."
+msgstr "Віддалена стільниця не отримує ні введення з клавіатури, ні дій миші. Буфер обміну теж не передається."
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Keyboard layout:"
+msgstr "Розкладка клавіатури:"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Mouse wheel speed:"
+msgstr "Швидкість коліщатка миші:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "General"
+msgstr "Загальні"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Display"
+msgstr "Екран"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Keyboard and Mouse"
+msgstr "Клавіатура і миша"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Shares"
+msgstr "Спільні ресурси"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connection"
+msgstr "З’єднання"
+
+#: src/ui/machinedetails.cpp src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Security"
+msgstr "Безпека"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Preview"
+msgstr "Перегляд"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Group:"
+msgstr "Група:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@info group of a server"
+msgid "None"
+msgstr "Немає"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Protocol:"
+msgstr "Протокол:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Host:"
+msgstr "Вузол:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Port:"
+msgstr "Порт:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Account:"
+msgstr "Обліковий запис:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@info account of a server"
+msgid "Asked when connecting"
+msgstr "Запитується під час з’єднання"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Last connection:"
+msgstr "Останнє з’єднання:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Shown while connected"
+msgstr "Показується під час з’єднання"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "General"
+msgstr "Загальні"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Display"
+msgstr "Екран"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Keyboard and Mouse"
+msgstr "Клавіатура і миша"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Shares"
+msgstr "Спільні ресурси"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Connection"
+msgstr "З’єднання"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Security"
+msgstr "Безпека"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "New Server"
+msgstr "Новий сервер"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:window %1 is a server"
+msgid "Configure %1"
+msgstr "Налаштування %1"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Apply and Reconnect"
+msgstr "Застосувати і перез’єднатися"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Replace the current session with a new one, which uses these settings. This "
+"window stays open."
+msgstr "Замінити поточний сеанс новим із цими параметрами. Це вікно залишиться відкритим."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Apply and Connect"
+msgstr "Застосувати і з’єднатися"
+
+#: src/ui/machinedialog.cpp src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Connect"
+msgstr "З’єднатися"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Connect with these settings. This window stays open."
+msgstr "З’єднатися з цими параметрами. Це вікно залишиться відкритим."
+
+#: src/ui/machinedialog.cpp src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "protocol://[user@]server[:port]"
+msgstr "protocol://[користувач@]сервер[:порт]"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "None, or the name of a group"
+msgstr "Немає або назва групи"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Host name or IP address"
+msgstr "Назва вузла або IP-адреса"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Asked when connecting"
+msgstr "Запитується під час з’єднання"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Fill from an address:"
+msgstr "Заповнити з адреси:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name:"
+msgstr "Назва:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Group:"
+msgstr "Група:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Protocol:"
+msgstr "Протокол:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Host:"
+msgstr "Вузол:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Port:"
+msgstr "Порт:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info %1 is a list such as rdp, vnc"
+msgid ""
+"The address must have the form protocol://[user@]server[:port]. Supported "
+"protocols: %1"
+msgstr "Адреса повинна мати вигляд protocol://[користувач@]сервер[:порт]. Підтримувані протоколи: %1"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Give this server a name."
+msgstr "Дайте назву цьому серверу."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Another server already has this name."
+msgstr "Сервер із такою назвою вже є."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Enter the host name or IP address of the server."
+msgstr "Введіть назву вузла або IP-адресу сервера."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The host must only be a name or an IP address. The port and the account have "
+"their own fields."
+msgstr "У полі вузла має бути лише назва або IP-адреса. Для порту та облікового запису є окремі поля."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The port must be between 1 and 65535."
+msgstr "Номер порту має бути від 1 до 65535."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder %1 is a port number"
+msgid "Default (%1)"
+msgstr "Типовий (%1)"
+
+#: src/ui/machinelist.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search"
+msgstr "Пошук"
+
+#: src/ui/machinelist.cpp
+#, kde-format
+msgctxt "@label accessible name of the list"
+msgid "Servers"
+msgstr "Сервери"
+
+#: src/ui/machinemodel.cpp
+#, kde-format
+msgctxt "@info accessible text: name, protocol and status of a server"
+msgid "%1, %2, %3"
+msgstr "%1, %2, %3"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> cannot be read."
+msgstr "Не вдається прочитати файл <filename>%1</filename>."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> is not a valid file of Remora."
+msgstr "Файл <filename>%1</filename> не є коректним файлом Remora."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> comes from a newer version of Remora."
+msgstr "Файл <filename>%1</filename> створено новішою версією Remora."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> does not contain any server."
+msgstr "Файл <filename>%1</filename> не містить жодного сервера."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Nothing was loaded from <filename>%1</filename>.</para><para>Check the "
+"name, protocol, host and port of the server <resource>%2</resource>.</para>"
+msgstr "<para>З файла <filename>%1</filename> нічого не завантажено.</para><para>Перевірте назву, протокол, вузол і порт сервера <resource>%2</resource>.</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Nothing was loaded from <filename>%1</filename>.</para><para>It has "
+"several servers with the name <resource>%2</resource>.</para>"
+msgstr "<para>З файла <filename>%1</filename> нічого не завантажено.</para><para>У ньому кілька серверів із назвою <resource>%2</resource>.</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Remora servers (*.remora)"
+msgstr "Сервери Remora (*.remora)"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora could not save the list of servers. Check the free space and the "
+"permissions of your settings folder."
+msgstr "Remora не вдалося зберегти список серверів. Перевірте вільне місце і права доступу до теки параметрів."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "New Server…"
+msgstr "Новий сервер…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Quick Connect…"
+msgstr "Швидке з’єднання…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Load Servers…"
+msgstr "Завантажити сервери…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Save All Servers…"
+msgstr "Зберегти всі сервери…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Save to a File…"
+msgstr "Зберегти у файл…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Configure…"
+msgstr "Налаштувати…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Configure"
+msgstr "Налаштувати"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Show History"
+msgstr "Показати журнал"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Duplicate"
+msgstr "Дублювати"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Delete…"
+msgstr "Видалити…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Delete"
+msgstr "Видалити"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Move Up"
+msgstr "Пересунути вгору"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Move Down"
+msgstr "Пересунути вниз"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Rename Group…"
+msgstr "Перейменувати групу…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Connect"
+msgstr "З’єднатися"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Disconnect"
+msgstr "Від’єднатися"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Forget Passwords and Certificates…"
+msgstr "Забути паролі та сертифікати…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Clear All Connection History…"
+msgstr "Очистити весь журнал з’єднань…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Restore Hidden Questions and Warnings…"
+msgstr "Відновити приховані запитання та попередження…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Show Previews"
+msgstr "Показувати попередній перегляд"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Show Status Bar in Sessions"
+msgstr "Показувати смужку стану в сеансах"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The RDP and VNC plugins were not found. Check that Remora is correctly "
+"installed."
+msgstr "Модулі RDP і VNC не знайдено. Перевірте, чи правильно встановлено Remora."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Welcome to Remora. Add a first server to connect to it."
+msgstr "Вітаємо в Remora. Додайте перший сервер, щоб з’єднатися з ним."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "New Server…"
+msgstr "Новий сервер…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Load Servers…"
+msgstr "Завантажити сервери…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Quick Connect…"
+msgstr "Швидке з’єднання…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Select a server to see its details."
+msgstr "Виберіть сервер, щоб побачити подробиці про нього."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "%1 server"
+msgid_plural "%1 servers"
+msgstr[0] "%1 сервер"
+msgstr[1] "%1 сервери"
+msgstr[2] "%1 серверів"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "%1 connected"
+msgid_plural "%1 connected"
+msgstr[0] "%1 з’єднаний"
+msgstr[1] "%1 з’єднані"
+msgstr[2] "%1 з’єднаних"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status %1 is the number of servers, %2 how many are connected"
+msgid "%1, %2"
+msgstr "%1, %2"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Load Servers"
+msgstr "Завантаження серверів"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 a folder"
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server"
+msgid "%1: microphone"
+msgstr "%1: мікрофон"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server"
+msgid "%1: printers"
+msgstr "%1: принтери"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"These servers are already in the list, with other settings. Replace them?"
+msgstr "Ці сервери вже є у списку, але з іншими параметрами. Замінити їх?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Replace"
+msgstr "Замінити"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Keep Both"
+msgstr "Залишити обидва"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Nothing was loaded. Disconnect from these servers before replacing them:"
+msgstr "Нічого не завантажено. Від’єднайтеся від цих серверів, перш ніж замінювати їх:"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"These servers can be used without a secure connection. Others on the network "
+"could then see or change the session. Load them?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"When connected, these servers will have access to a part of this computer. "
+"Load them?"
+msgstr ""
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Load"
+msgstr "Завантажити"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "No server has the name <resource>%1</resource>."
+msgstr "Немає сервера з назвою <resource>%1</resource>."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid "No server has the name “%1”."
+msgstr "Немає сервера з назвою «%1»."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid "Several servers have the name “%1”. None was deleted."
+msgstr "Назву «%1» мають кілька серверів. Жодного не видалено."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid "The server “%1” has an open session. Disconnect it before deleting it."
+msgstr "Із сервером «%1» відкрито сеанс. Від’єднайтеся, перш ніж видаляти його."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid ""
+"Remora could not save the list of servers. Check the free space and the "
+"permissions of your settings folder."
+msgstr "Remora не вдалося зберегти список серверів. Перевірте вільне місце і права доступу до теки параметрів."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item suggested file name"
+msgid "servers"
+msgstr "сервери"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Save Servers"
+msgstr "Збереження серверів"
+
+#: src/ui/managerwindow.cpp src/ui/sessionwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> cannot be written."
+msgstr "Не вдається записати файл <filename>%1</filename>."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Delete the server <resource>%1</resource> and its settings?</para>"
+msgstr "<para>Видалити сервер <resource>%1</resource> і його параметри?</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Delete the server <resource>%1</resource> and its settings?</"
+"para><para>Remora also remembers for this server:</para>"
+msgstr "<para>Видалити сервер <resource>%1</resource> і його параметри?</para><para>Для цього сервера Remora також пам’ятає:</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Delete Server"
+msgstr "Видалення сервера"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also forget its saved passwords"
+msgstr "Також забути його збережені паролі"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also forget its certificate"
+msgstr "Також забути його сертифікат"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also forget its saved passwords and its certificate"
+msgstr "Також забути його збережені паролі та сертифікат"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Rename Group"
+msgstr "Перейменування групи"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name of the group:"
+msgstr "Назва групи:"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item name of a duplicated server"
+msgid "%1 (copy)"
+msgstr "%1 (копія)"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item name of a duplicated server, %2 is a number from 2"
+msgid "%1 (copy %2)"
+msgstr "%1 (копія %2)"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Quit Remora and disconnect from these servers?"
+msgstr "Вийти з Remora і від’єднатися від цих серверів?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Quit Remora"
+msgstr "Вихід із Remora"
+
+#: src/ui/managerwindow.cpp src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Do not ask again"
+msgstr "Більше не запитувати"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "The chosen questions and warnings are restored."
+msgstr "Вибрані запитання та попередження відновлено."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Remora has no saved passwords or remembered certificates."
+msgstr "У Remora немає збережених паролів чи запам’ятованих сертифікатів."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "Clear the connection history of <resource>%1</resource>?"
+msgstr "Очистити журнал з’єднань <resource>%1</resource>?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Clear the connection history of all the servers?"
+msgstr "Очистити журнал з’єднань усіх серверів?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Clear History"
+msgstr "Очищення журналу"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora could not erase the history from the disk. Check the free space and "
+"the permissions of your state folder."
+msgstr "Remora не вдалося стерти журнал із диска. Перевірте вільне місце і права доступу до теки стану."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora could not forget everything. Check the keychain and the permissions "
+"of these files:"
+msgstr "Remora не вдалося забути все. Перевірте сховище ключів і права доступу до цих файлів:"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Quick Connect"
+msgstr "Швидке з’єднання"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Address:"
+msgstr "Адреса:"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info %1 is a list such as rdp, vnc"
+msgid "Supported protocols: %1"
+msgstr "Підтримувані протоколи: %1"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This address is not valid. Use the form protocol://[user@]server[:port], for "
+"example rdp://alice@192.168.1.10:3389."
+msgstr "Ця адреса некоректна. Використовуйте вигляд protocol://[користувач@]сервер[:порт], наприклад rdp://alice@192.168.1.10:3389."
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Remora does not support the “%1” protocol. Supported protocols: %2"
+msgstr "Remora не підтримує протокол «%1». Підтримувані протоколи: %2"
+
+#: src/ui/remotefiles.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"This computer cannot open the files of a server. Install the package "
+"<resource>kio-extras</resource>."
+msgstr "Цей комп’ютер не може відкривати файли сервера. Встановіть пакунок <resource>kio-extras</resource>."
+
+#: src/ui/remotefiles.cpp
+#, kde-format
+msgctxt "@info"
+msgid "There is no file manager on this computer."
+msgstr "На цьому комп’ютері немає програми керування файлами."
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a question"
+msgid "Confirm before closing a session"
+msgstr "Підтверджувати закриття сеансу"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a question"
+msgid "Confirm before quitting"
+msgstr "Підтверджувати вихід"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:intext %1 is VNC or RDP"
+msgid "all %1 servers"
+msgstr "усі сервери %1"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a warning, %1 is one or more servers"
+msgid "Session not secure: %1"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a warning, %1 is one or more servers"
+msgid "Server not verified: %1"
+msgstr ""
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Restore Hidden Questions and Warnings"
+msgstr "Відновлення прихованих запитань і попереджень"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Remora will show again what is checked. The rest stays hidden."
+msgstr "Remora знову показуватиме позначене. Решта залишиться прихованою."
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Restore"
+msgstr "Відновити"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Encrypted connection with certificates"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "When this is off, the connection may not be encrypted."
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Certificates (*.pem *.crt *.cer);;All files (*)"
+msgstr "Сертифікати (*.pem *.crt *.cer);;Усі файли (*)"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Certificate file (PEM)"
+msgstr "Файл сертифіката (PEM)"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Certificate Authority"
+msgstr "Вибір центру сертифікації"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "None, or a certificate file (PEM)"
+msgstr "Немає або файл сертифіката (PEM)"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Client Certificate"
+msgstr "Вибір сертифіката клієнта"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "In the file of the certificate"
+msgstr "У файлі сертифіката"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Private Key"
+msgstr "Вибір закритого ключа"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Private keys (*.pem *.key);;All files (*)"
+msgstr "Закриті ключі (*.pem *.key);;Усі файли (*)"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Unknown certificate:"
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Authority:"
+msgstr "Центр сертифікації:"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Client certificate:"
+msgstr "Сертифікат клієнта:"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Client key:"
+msgstr "Ключ клієнта:"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose…"
+msgstr "Вибрати…"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info a file that the user did not choose"
+msgid "Not given"
+msgstr "Не вказано"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info client certificate"
+msgid "None"
+msgstr "Немає"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox unknown certificate"
+msgid "Ask"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox unknown certificate"
+msgid "Refuse"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Only accept the authority below"
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the file of the certificate authority."
+msgstr "Виберіть файл центру сертифікації."
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The file of the authority cannot be read, or has no certificate in PEM "
+"format."
+msgstr "Файл центру сертифікації не читається або не містить сертифіката у форматі PEM."
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the client certificate that goes with the key."
+msgstr "Виберіть сертифікат клієнта, що відповідає ключу."
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The file of the client certificate cannot be read, or has no certificate in "
+"PEM format."
+msgstr "Файл сертифіката клієнта не читається або не містить сертифіката у форматі PEM."
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The file of the client key cannot be read, or has no private key in PEM "
+"format."
+msgstr "Файл ключа клієнта не читається або не містить закритого ключа у форматі PEM."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The client key is protected by a passphrase, which Remora does not support. "
+"Use a copy without a passphrase, that only you can read."
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The client key does not belong to the client certificate."
+msgstr "Ключ клієнта не відповідає сертифікату клієнта."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Other users of this computer can read the client key. Change the permissions "
+"of its file so that only you can."
+msgstr ""
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server"
+msgid "Password of the gateway %1"
+msgstr "Пароль шлюзу %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the gateway %1, for %2"
+msgstr "Пароль шлюзу %1 для %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Password of the SSH tunnel"
+msgstr "Пароль тунелю SSH"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is an account"
+msgid "Password of the SSH tunnel, for %1"
+msgstr "Пароль тунелю SSH для %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Password"
+msgstr "Пароль"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is an account"
+msgid "Password of %1"
+msgstr "Пароль %1"
+
+#: src/ui/sessionbar.cpp
+#, kde-format
+msgctxt "@action:button keep a bar visible"
+msgid "Pin"
+msgstr "Пришпилити"
+
+#: src/ui/sessionbar.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Keep this bar visible in full screen"
+msgstr "Не ховати цю панель у повноекранному режимі"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Typing the text of the clipboard…"
+msgstr "Введення тексту з буфера обміну…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Show Servers"
+msgstr "Показати сервери"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Open the main window of Remora"
+msgstr "Відкрити головне вікно Remora"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button %1 is a number"
+msgid "Zoom: %1 %"
+msgstr "Масштаб: %1 %"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is a number"
+msgid "Enlarge or reduce the image of the remote desktop, now at %1 %"
+msgstr "Збільшити або зменшити зображення віддаленої стільниці, зараз %1 %"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Send Keys"
+msgstr "Надіслати клавіші"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Send special keys or the text of the clipboard to the remote desktop"
+msgstr "Надіслати до віддаленої стільниці спеціальні клавіші або текст із буфера обміну"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Save Screenshot…"
+msgstr "Зберегти знімок екрана…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Save an image of the remote desktop to a file"
+msgstr "Зберегти зображення віддаленої стільниці у файл"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Share Folder…"
+msgstr "Спільна тека…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Choose the folder of this computer that the remote desktop can use"
+msgstr "Вибрати теку цього комп’ютера, доступну віддаленій стільниці"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Open Files"
+msgstr "Відкрити файли"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Open the files of the server in your file manager, with SSH"
+msgstr "Відкрити файли сервера у програмі керування файлами через SSH"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Status Bar"
+msgstr "Смужка стану"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Show the status bar in all the sessions"
+msgstr "Показувати смужку стану в усіх сеансах"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Minimize"
+msgstr "Згорнути"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Minimize this window"
+msgstr "Згорнути це вікно"
+
+#: src/ui/sessionwindow.cpp thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Disconnect"
+msgstr "Від’єднатися"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "End the session and close this window"
+msgstr "Завершити сеанс і закрити це вікно"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Keyboard captured"
+msgstr "Клавіатуру захоплено"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"All the keys go to the remote desktop, even the shortcuts of this computer."
+msgstr "Усі клавіші передаються до віддаленої стільниці, навіть клавіатурні скорочення цього комп’ютера."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is the previous sentence, %2 a key"
+msgid "%1 To use them here, press %2 alone."
+msgstr "%1 Щоб скористатися ними тут, натисніть лише %2."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Resolution of the remote desktop"
+msgstr "Роздільність віддаленої стільниці"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu keys to send"
+msgid "Ctrl+Alt+Del"
+msgstr "Ctrl+Alt+Del"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu key to send"
+msgid "Meta (Windows Key)"
+msgstr "Meta (клавіша Windows)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu key to send"
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:menu the text consoles of Linux"
+msgid "Virtual Terminals"
+msgstr "Віртуальні термінали"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu keys to send, %1 is the number of the key"
+msgid "Ctrl+Alt+F%1"
+msgstr "Ctrl+Alt+F%1"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Type Clipboard Text"
+msgstr "Надрукувати текст із буфера обміну"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Stop Typing"
+msgstr "Припинити введення"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "%1 character of the clipboard could not be typed on the remote desktop."
+msgid_plural ""
+"%1 characters of the clipboard could not be typed on the remote desktop."
+msgstr[0] "Не вдалося ввести %1 символ із буфера обміну у віддаленій стільниці."
+msgstr[1] "Не вдалося ввести %1 символи з буфера обміну у віддаленій стільниці."
+msgstr[2] "Не вдалося ввести %1 символів із буфера обміну у віддаленій стільниці."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Type Clipboard Text"
+msgstr "Введення тексту з буфера обміну"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Save Screenshot"
+msgstr "Збереження знімка екрана"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "PNG images (*.png)"
+msgstr "Зображення PNG (*.png)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Screenshot saved."
+msgstr "Знімок екрана збережено."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "No folder is shared any more."
+msgstr "Спільних тек більше немає."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Shared folder changed."
+msgstr "Спільну теку змінено."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status width and height in pixels"
+msgid "%1 × %2"
+msgstr "%1 × %2"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Connecting…"
+msgstr "З’єднання…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Authenticating…"
+msgstr "Розпізнавання…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Preparing the session…"
+msgstr "Приготування сеансу…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Connected"
+msgstr "З’єднано"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Disconnecting…"
+msgstr "Від’єднання…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Disconnected"
+msgstr "Від’єднано"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Leave Full Screen"
+msgstr "Вийти з повноекранного режиму"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is a shortcut"
+msgid "Go back to a window (%1)"
+msgstr "Повернутися до віконного режиму (%1)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Full Screen"
+msgstr "Повноекранний режим"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is a shortcut"
+msgid "Show the remote desktop on the whole screen (%1)"
+msgstr "Показати віддалену стільницю на весь екран (%1)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "Disconnect from <resource>%1</resource>?"
+msgstr "Від’єднатися від <resource>%1</resource>?"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Disconnect"
+msgstr "Від’єднання"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This session is not secure. Others on the network could see the remote "
+"desktop and what you type, or change them."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This session is encrypted, but nothing proves that this is the right server. "
+"Someone could be intercepting the connection."
+msgstr ""
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info followed by the message"
+msgid "Message from the gateway:"
+msgstr "Повідомлення від шлюзу:"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu Do not show this warning again"
+msgid "For This Server"
+msgstr "Для цього сервера"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu Do not show this warning again. %1 is VNC or RDP"
+msgid "For All %1 Servers"
+msgstr "Для всіх серверів %1"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Do Not Show Again…"
+msgstr "Більше не показувати…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Details copied."
+msgstr "Подробиці скопійовано."
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Share Folder"
+msgstr "Спільна тека"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Remember for this server"
+msgstr "Запам’ятати для цього сервера"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Otherwise, this choice only lasts until the end of the session."
+msgstr "Інакше цей вибір діє лише до кінця сеансу."
+
+#: src/ui/sharedfolderdialog.cpp src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Shared folder:"
+msgstr "Спільна тека:"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The remote desktop cannot see the files of this computer."
+msgstr "Віддалена стільниця не бачить файлів цього комп’ютера."
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The remote desktop can read and change the files of these drives."
+msgstr "Віддалена стільниця може читати і змінювати файли на цих дисках."
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The remote desktop can read and change the files of this folder."
+msgstr "Віддалена стільниця може читати і змінювати файли в цій теці."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Share the clipboard"
+msgstr "Спільний буфер обміну"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"What you copy on one side can be pasted on the other. View only sessions "
+"never share it."
+msgstr "Скопійоване з одного боку можна вставити з іншого. У сеансах «лише перегляд» буфер обміну ніколи не передається."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also share the selected text (middle button)"
+msgstr "Передавати також виділений текст (середня кнопка)"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Selecting text on this computer replaces the clipboard of the remote "
+"desktop. What the remote desktop copies can be pasted here with the middle "
+"button."
+msgstr "Виділення тексту на цьому комп’ютері замінює буфер обміну віддаленої стільниці. Те, що копіює віддалена стільниця, можна вставити тут середньою кнопкою."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Except passwords from password managers"
+msgstr "Крім паролів із менеджерів паролів"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Only works with the password managers that mark what they copy, such as "
+"KeePassXC."
+msgstr "Працює лише з менеджерами паролів, які позначають скопійоване, наприклад KeePassXC."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@item:inlistbox sound"
+msgid "On this computer"
+msgstr "На цьому комп’ютері"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@item:inlistbox sound"
+msgid "On the remote computer"
+msgstr "На віддаленому комп’ютері"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@item:inlistbox sound"
+msgid "None"
+msgstr "Немає"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Where the sound of the remote desktop is played."
+msgstr "Де відтворюється звук віддаленої стільниці."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Let the remote desktop use the microphone"
+msgstr "Дозволити віддаленій стільниці користуватися мікрофоном"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The programs of the remote desktop can then listen to you, for example for a "
+"call."
+msgstr "Тоді програми віддаленої стільниці зможуть чути вас, наприклад під час дзвінка."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Let the remote desktop use the printers"
+msgstr "Дозволити віддаленій стільниці користуватися принтерами"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The remote desktop sees all the printers of this computer and can print on "
+"them, if the server allows it."
+msgstr "Віддалена стільниця бачить усі принтери цього комп’ютера і може друкувати на них, якщо сервер це дозволяє."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Asked the first time"
+msgstr "Запитується першого разу"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The “Open Files” button of a session opens the files of the server with SSH. "
+"With an SSH tunnel, it uses the account and the port of the tunnel."
+msgstr "Кнопка «Відкрити файли» в сеансі відкриває файли сервера через SSH. З тунелем SSH вона використовує обліковий запис і порт тунелю."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Clipboard:"
+msgstr "Буфер обміну:"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Sound:"
+msgstr "Звук:"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Printers:"
+msgstr "Принтери:"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "SSH account for files:"
+msgstr "Обліковий запис SSH для файлів:"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "SSH port for files:"
+msgstr "Порт SSH для файлів:"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@info zoom, %1 is a number"
+msgid "%1 %"
+msgstr "%1 %"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Zoom In"
+msgstr "Збільшити"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Zoom Out"
+msgstr "Зменшити"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Actual Size"
+msgstr "Справжній розмір"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Fit to Window"
+msgstr "За розміром вікна"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Fit to Width"
+msgstr "За шириною"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Fit to Height"
+msgstr "За висотою"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@label:slider accessible name"
+msgid "Zoom in percent"
+msgstr "Масштаб у відсотках"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Setting up the SSH tunnel"
+msgstr "Встановлення тунелю SSH"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Looking up the host name"
+msgstr "Пошук назви вузла"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Connecting to the server"
+msgstr "З’єднання з сервером"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Securing the connection"
+msgstr "Захист з’єднання"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Logging in"
+msgstr "Вхід до системи"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Starting the remote session"
+msgstr "Запуск віддаленого сеансу"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Connection interrupted"
+msgstr "З’єднання перервано"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Session ended remotely"
+msgstr "Сеанс завершено з віддаленого боку"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Unknown"
+msgstr "Невідомо"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH tunnel failed"
+msgstr "Помилка тунелю SSH"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the SSH tunnel user name and port in the host settings."
+msgstr "Перевірте ім’я користувача та порт тунелю SSH в параметрах вузла."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Log in with an SSH client in a terminal to confirm that the server is "
+"reachable and your credentials work."
+msgstr "Увійдіть за допомогою клієнта SSH у терміналі, щоб переконатися, що сервер доступний і ваші реєстраційні дані працюють."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you use key authentication, add the key to your SSH agent with ssh-add."
+msgstr "Якщо ви використовуєте розпізнавання за ключем, додайте ключ до агента SSH командою ssh-add."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Make sure the SSH server allows port forwarding."
+msgstr "Переконайтеся, що SSH-сервер дозволяє переспрямування портів."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server not found"
+msgstr "Сервер не знайдено"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the spelling of the address."
+msgstr "Перевірте правильність написання адреси."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN the computer is on."
+msgstr "З’єднайтеся з мережею або VPN, у якій перебуває комп’ютер."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Try the IP address of the computer instead of its name."
+msgstr "Спробуйте IP-адресу комп’ютера замість його назви."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server not reachable"
+msgstr "Сервер недоступний"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make sure the remote computer is turned on, awake and connected to the "
+"network."
+msgstr "Переконайтеся, що віддалений комп’ютер увімкнено, він не спить і під’єднаний до мережі."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that remote desktop sharing is enabled on the remote computer."
+msgstr "Перевірте, чи ввімкнено спільний доступ до стільниці на віддаленому комп’ютері."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the port in the address. The defaults are 3389 for RDP and 5900 for "
+"VNC and SPICE."
+msgstr "Перевірте порт в адресі. Типові порти: 3389 для RDP і 5900 для VNC і SPICE."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall blocks the connection."
+msgstr "Перевірте, чи не блокує з’єднання брандмауер."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Secure connection failed"
+msgstr "Помилка захищеного з’єднання"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Review the security settings for this host, or reset them to their defaults."
+msgstr "Перегляньте параметри безпеки цього вузла або відновіть типові значення."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the server certificate changed unexpectedly, confirm the change with the "
+"server administrator before accepting it."
+msgstr ""
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Authentication failed"
+msgstr "Помилка розпізнавання"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the user name, password and domain, and that Caps Lock is off."
+msgstr "Перевірте ім’я користувача, пароль і домен, а також чи вимкнено Caps Lock."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "If you use a saved password, enter it again. It may be out of date."
+msgstr "Якщо ви використовуєте збережений пароль, введіть його ще раз. Можливо, він застарів."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the account is locked or expired, contact the administrator of the remote "
+"computer."
+msgstr "Якщо обліковий запис заблоковано або термін його дії минув, зверніться до адміністратора віддаленого комп’ютера."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Session setup failed"
+msgstr "Не вдалося створити сеанс"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Reset advanced options in the host settings, such as graphics acceleration "
+"or color depth, to their defaults."
+msgstr "Відновіть типові значення додаткових параметрів вузла, як-от графічне прискорення чи глибину кольору."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the remote computer whether new sessions are "
+"allowed. The number of users may be limited."
+msgstr "Запитайте в адміністратора віддаленого комп’ютера, чи дозволено нові сеанси. Кількість користувачів може бути обмежена."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Network connection interrupted"
+msgstr "Мережеве з’єднання перервано"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check your network connection, then reconnect."
+msgstr "Перевірте з’єднання з мережею, а потім з’єднайтеся знову."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the remote computer restarted or went to sleep, wait until it is back, "
+"then reconnect."
+msgstr "Якщо віддалений комп’ютер перезавантажився або заснув, дочекайтеся, поки він повернеться, а потім з’єднайтеся знову."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Closed by the server"
+msgstr "Закрито сервером"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Unexpected error"
+msgstr "Неочікувана помилка"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server closed the connection before the session started."
+msgstr "Сервер закрив з’єднання до початку сеансу."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server closed the connection"
+msgstr "Сервер закрив з’єднання"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If another viewer is connected, close it. Some servers allow only one at a "
+"time."
+msgstr "Якщо під’єднано інший переглядач, закрийте його. Деякі сервери дозволяють лише один одночасно."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that this port belongs to the remote desktop service you expect."
+msgstr "Перевірте, чи цей порт належить очікуваній службі віддаленої стільниці."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the access and security settings of the server, or its log, for why it "
+"closed the connection."
+msgstr "Перевірте параметри доступу та безпеки сервера або його журнал, щоб дізнатися, чому він закрив з’єднання."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Connection refused"
+msgstr "У з’єднанні відмовлено"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall on the remote computer rejects the connection."
+msgstr "Перевірте, чи не відхиляє з’єднання брандмауер на віддаленому комп’ютері."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server not responding"
+msgstr "Сервер не відповідає"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that the address is right."
+msgstr "Перевірте, чи правильна адреса."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "No route to the server"
+msgstr "Немає маршруту до сервера"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN the remote computer is on."
+msgstr "З’єднайтеся з мережею або VPN, у якій перебуває віддалений комп’ютер."
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@title:window %1 is a host name"
+msgid "Connect to %1"
+msgstr "З’єднання з %1"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgid "Host Configuration"
+msgstr "Налаштування вузла"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Some changes will only take effect after you reconnect to this host."
+msgstr "Деякі зміни набудуть чинності лише після повторного з’єднання з цим вузлом."
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Co&nnect"
+msgstr "&З’єднатися"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@label:textbox Name of a remote connection"
+msgid "Na&me:"
+msgstr "&Назва:"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@label:textbox URL of a remote connection"
+msgid "&URL:"
+msgstr "&URL-адреса:"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "&Reconnect automatically when the connection is lost"
+msgstr "&Повторно з’єднуватися автоматично, коли з’єднання втрачено"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"When the connection to this host is lost or the remote computer restarts, "
+"keep trying to connect again until it is back. Without a change here, this "
+"follows the global setting."
+msgstr "Коли з’єднання з цим вузлом втрачено або віддалений комп’ютер перезавантажується, продовжувати спроби з’єднатися, поки він не повернеться. Якщо тут нічого не змінювати, діє загальний параметр."
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgid "Sho&w this dialog again for this host"
+msgstr "Показувати це вікно &знову для цього вузла"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "&All Settings…"
+msgstr "&Усі параметри…"
+
+#: thirdparty/krdc/core/remoteview.cpp
+msgid "Right Ctrl"
+msgstr "Правий Ctrl"
+
+#: thirdparty/krdc/core/remoteview.cpp
+msgid "Right Alt"
+msgstr "Правий Alt"
+
+#: thirdparty/krdc/core/remoteview.cpp
+msgid "Right Meta"
+msgstr "Правий Meta"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Verify SSH Host Key"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The SSH server %1 on port %2 presented an unknown host key.\n"
+"\n"
+"Fingerprint: %3"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Compare the fingerprint with one obtained from your server administrator "
+"through a trusted channel. If it matches, save the key and continue "
+"connecting."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Trust and Connect"
+msgstr ""
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Enter your password on the SSH server %1."
+msgstr "Введіть свій пароль на SSH-сервері %1."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of %1 on the SSH server %2."
+msgstr "Введіть пароль користувача %1 на SSH-сервері %2."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH tunnel on port %1 could not be set up."
+msgstr "Не вдалося встановити тунель SSH на порту %1."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH server not reachable"
+msgstr "SSH-сервер недоступний"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept a connection on port %1."
+msgstr "SSH-сервер не прийняв з’єднання на порту %1."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Make sure the SSH server is running and listens on port %1."
+msgstr "Переконайтеся, що SSH-сервер запущено і він очікує на з’єднання на порту %1."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the host name, and that the computer is reachable from this network."
+msgstr "Перевірте назву вузла і чи доступний комп’ютер із цієї мережі."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall blocks SSH connections."
+msgstr "Перевірте, чи не блокує з’єднання SSH брандмауер."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH login failed"
+msgstr "Не вдалося увійти через SSH"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login."
+msgstr "SSH-сервер не прийняв вхід."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login for “%1”."
+msgstr "SSH-сервер не прийняв вхід для «%1»."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the SSH user name in the host settings, and the password."
+msgstr "Перевірте ім’я користувача SSH в параметрах вузла і пароль."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you use key authentication, add the key to your SSH agent with ssh-add, "
+"and make sure it is authorized on the server."
+msgstr "Якщо ви використовуєте розпізнавання за ключем, додайте ключ до агента SSH командою ssh-add і переконайтеся, що його дозволено на сервері."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the SSH server does not allow password logins, set up key authentication."
+msgstr "Якщо SSH-сервер не дозволяє вхід за паролем, налаштуйте розпізнавання за ключем."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No free local port could be opened for the tunnel on this computer."
+msgstr "Не вдалося відкрити вільний локальний порт для тунелю на цьому комп’ютері."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Close other applications that open many network connections, then connect "
+"again."
+msgstr "Закрийте інші програми, які відкривають багато мережевих з’єднань, а потім з’єднайтеся знову."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH host key verification failed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Confirm the SSH host key fingerprint with the server administrator before "
+"connecting again."
+msgstr ""
+
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Error connecting to %1: %2"
+msgstr "Помилка з’єднання з %1: %2"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Could not read the SSH server's host key fingerprint."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid ""
+"The SSH server presented a different host key after confirmation. Verify the "
+"change with the server administrator."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Could not save the SSH host key to the known hosts file: %1"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid ""
+"The SSH server presented a different host key than the one on record. Verify "
+"the change with the server administrator."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Could not check the SSH host key: %1"
+msgstr ""
+
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Error authenticating with password: %1"
+msgstr "Помилка розпізнавання за паролем: %1"
+
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Error creating tunnel socket"
+msgstr "Помилка створення сокета тунелю"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Arabic (ar)"
+msgstr "Арабська (ar)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Czech (cs)"
+msgstr "Чеська (cs)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Danish (da)"
+msgstr "Данська (da)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "German (de)"
+msgstr "Німецька (de)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Swiss German (de-ch)"
+msgstr "Німецька, Швейцарія (de-ch)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "American Dvorak (en-dv)"
+msgstr "Дворака, США (en-dv)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "British English (en-gb)"
+msgstr "Англійська, Велика Британія (en-gb)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "US English (en-us)"
+msgstr "Англійська, США (en-us)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Spanish (es)"
+msgstr "Іспанська (es)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Estonian (et)"
+msgstr "Естонська (et)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Finnish (fi)"
+msgstr "Фінська (fi)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Faroese (fo)"
+msgstr "Фарерська (fo)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "French (fr)"
+msgstr "Французька (fr)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Belgian (fr-be)"
+msgstr "Бельгійська (fr-be)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "French Canadian (fr-ca)"
+msgstr "Французька, Канада (fr-ca)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Swiss French (fr-ch)"
+msgstr "Французька, Швейцарія (fr-ch)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Hebrew (he)"
+msgstr "Іврит (he)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Croatian (hr)"
+msgstr "Хорватська (hr)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Hungarian (hu)"
+msgstr "Угорська (hu)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Icelandic (is)"
+msgstr "Ісландська (is)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Italian (it)"
+msgstr "Італійська (it)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Japanese (ja)"
+msgstr "Японська (ja)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Korean (ko)"
+msgstr "Корейська (ko)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Lithuanian (lt)"
+msgstr "Литовська (lt)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Latvian (lv)"
+msgstr "Латиська (lv)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Macedonian (mk)"
+msgstr "Македонська (mk)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Dutch (nl)"
+msgstr "Нідерландська (nl)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Belgian Dutch (nl-be)"
+msgstr "Нідерландська, Бельгія (nl-be)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Norwegian (no)"
+msgstr "Норвезька (no)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Polish (pl)"
+msgstr "Польська (pl)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Portuguese (pt)"
+msgstr "Португальська (pt)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Brazilian (pt-br)"
+msgstr "Бразильська (pt-br)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Russian (ru)"
+msgstr "Російська (ru)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Slovenian (sl)"
+msgstr "Словенська (sl)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Swedish (sv)"
+msgstr "Шведська (sv)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Thai (th)"
+msgstr "Тайська (th)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Turkish (tr)"
+msgstr "Турецька (tr)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Latin American Spanish (es-419)"
+msgstr "Іспанська, Латинська Америка (es-419)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+#, kde-format
+msgid "Same as This Computer"
+msgstr "Як на цьому комп’ютері"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+#, kde-format
+msgctxt "@item:inlistbox a keyboard layout that is not listed"
+msgid "Other (Send as Text)"
+msgstr "Інша (надсилати як текст)"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is not the one accepted before."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/rdp/rdpview.cpp
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Previous certificate:\n"
+"%1\n"
+"New Certificate:\n"
+"%2"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is unknown, and this host only accepts known ones."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate authority chosen for this host cannot be read."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was not issued by the authority chosen for this host."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was issued for another name or address."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate has expired."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is not valid yet."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is not valid."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Host: %1:%2\n"
+"Common Name: %3\n"
+"Subject: %4\n"
+"Issuer: %5\n"
+"Fingerprint: %6\n"
+msgstr ""
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The gateway address “%1” is not valid."
+msgstr "Адреса шлюзу «%1» некоректна."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy address “%1” is not valid."
+msgstr "Адреса проксі-сервера «%1» некоректна."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Invalid address"
+msgstr "Некоректна адреса"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Correct the address in the host settings."
+msgstr "Виправте адресу в параметрах вузла."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to the gateway and this system requires a username and password."
+msgstr "Для доступу до шлюзу і цієї системи потрібні ім’я користувача і пароль."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to this system requires a username and password."
+msgstr "Для доступу до цієї системи потрібні ім’я користувача і пароль."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The password was not accepted."
+msgstr "Пароль не прийнято."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The saved password was not accepted."
+msgstr "Збережений пароль не прийнято."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Access to the gateway %1 requires a username and password."
+msgstr "Для доступу до шлюзу %1 потрібні ім’я користувача і пароль."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Verify Certificate"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Certificate has Changed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Remember this certificate"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Gateway certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the server which certificate it uses. Someone may "
+"be intercepting the connection."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that the address is the one the certificate was issued for."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Review how the server certificate is checked in the security settings for "
+"this host."
+msgstr ""
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Message From the Gateway"
+msgstr "Повідомлення від шлюзу"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "To connect, accept this message from the gateway %1:"
+msgstr "Щоб з’єднатися, прийміть це повідомлення від шлюзу %1:"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Accept"
+msgstr "Прийняти"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The credentials for “%1” were not accepted."
+msgstr "Реєстраційні дані для «%1» не прийнято."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the RD Gateway credentials in the host settings."
+msgstr "Перевірте реєстраційні дані шлюзу віддалених стільниць у параметрах вузла."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "This account may not log in remotely."
+msgstr "Цьому обліковому запису не дозволено віддалений вхід."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "“%1” may not log in remotely."
+msgstr "Користувачу «%1» не дозволено віддалений вхід."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Access denied"
+msgstr "Доступ заборонено"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway or the remote computer refused this login."
+msgstr "Шлюз або віддалений комп’ютер відхилив цей вхід."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check whether the account is locked, disabled or expired."
+msgstr "Перевірте, чи обліковий запис не заблоковано, не вимкнено і чи не минув термін його дії."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the remote computer to add the account to the "
+"Remote Desktop Users group, or log in with a different account."
+msgstr "Попросіть адміністратора віддаленого комп’ютера додати обліковий запис до групи «Користувачі віддаленої стільниці» або увійдіть під іншим обліковим записом."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The password must be changed before it can be used to log in remotely."
+msgstr "Перш ніж пароль можна буде використати для віддаленого входу, його слід змінити."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Password expired"
+msgstr "Термін дії пароля минув"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Change the password by logging in locally on the remote computer, or ask its "
+"administrator to reset it."
+msgstr "Змініть пароль, увійшовши локально на віддаленому комп’ютері, або попросіть його адміністратора скинути пароль."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The Kerberos domain controller could not be reached."
+msgstr "Не вдалося зв’язатися з контролером домену Kerberos."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the domain you entered when logging in."
+msgstr "Перевірте домен, вказаний під час входу."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN of the domain."
+msgstr "З’єднайтеся з мережею або VPN домену."
+
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No IP address was found for this name."
+msgstr "Для цієї назви не знайдено IP-адреси."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server and Remora could not agree on a security protocol."
+msgstr "Серверу і Remora не вдалося узгодити протокол безпеки."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Logging in to the gateway failed, or the server and Remora could not agree "
+"on a security protocol."
+msgstr "Не вдалося увійти на шлюз, або серверу і Remora не вдалося узгодити протокол безпеки."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"seem to offer."
+msgstr "Цей вузол вимагає шифрування з сертифікатами, якого сервер, схоже, не пропонує."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"NTLM is turned off for this host. Turn it on in the host settings unless the "
+"domain controller can be reached."
+msgstr "NTLM для цього вузла вимкнено. Увімкніть його в параметрах вузла, якщо контролер домену недоступний."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Set the TLS security level in the host settings to “Any”. The server may not "
+"support the level selected."
+msgstr "Установіть у параметрах вузла рівень безпеки TLS «Будь-який». Можливо, сервер не підтримує вибраний рівень."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server requires Network Level Authentication (NLA)."
+msgstr "Сервер вимагає розпізнавання на рівні мережі (NLA)."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Enable NLA in the security settings for this host."
+msgstr "Увімкніть NLA в параметрах безпеки цього вузла."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the RD Gateway settings for this host. The gateway “%1” may be "
+"unreachable or reject the connection."
+msgstr "Перевірте параметри шлюзу віддалених стільниць для цього вузла. Можливо, шлюз «%1» недоступний або відхиляє з’єднання."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer did not finish starting the session in time."
+msgstr "Віддалений комп’ютер не встиг вчасно запустити сеанс."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The remote computer may still be starting up or be under heavy load. Wait a "
+"minute, then connect again."
+msgstr "Можливо, віддалений комп’ютер ще запускається або сильно навантажений. Зачекайте хвилину і з’єднайтеся знову."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this account to connect to “%1”."
+msgstr "Шлюз не дозволяє цьому обліковому запису з’єднуватися з «%1»."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Try the full name of the computer. The gateway may only know it by that name."
+msgstr "Спробуйте повну назву комп’ютера. Можливо, шлюз знає його лише під цією назвою."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to allow this account and computer in "
+"its resource authorization policy."
+msgstr "Попросіть адміністратора шлюзу дозволити цей обліковий запис і комп’ютер у правилах авторизації ресурсів."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this device to connect."
+msgstr "Шлюз не дозволяє цьому пристрою з’єднуватися."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to check its connection authorization "
+"policy."
+msgstr "Попросіть адміністратора шлюзу перевірити правила авторизації з’єднань."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway could not reach “%1”."
+msgstr "Шлюзу не вдалося зв’язатися з «%1»."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make sure the remote computer is running, and that the gateway can reach it "
+"by this name."
+msgstr "Переконайтеся, що віддалений комп’ютер працює і що шлюз може звернутися до нього за цією назвою."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server refused to start a session."
+msgstr "Сервер відмовився запускати сеанс."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Session refused"
+msgstr "У сеансі відмовлено"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server did not accept the options selected for this host."
+msgstr "Сервер не прийняв параметри, вибрані для цього вузла."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator or another program disconnected this session."
+msgstr "Адміністратор або інша програма від’єднали цей сеанс."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator signed this session out."
+msgstr "Адміністратор завершив цей сеанс."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was disconnected from the remote computer."
+msgstr "Сеанс від’єднано віддаленим комп’ютером."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Disconnected because someone else connected to this session."
+msgstr "Від’єднано, оскільки з цим сеансом з’єднався хтось інший."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Reconnect to take the session back. This disconnects the other user."
+msgstr "З’єднайтеся знову, щоб повернути сеанс. Іншого користувача буде від’єднано."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was closed after being idle for too long."
+msgstr "Сеанс закрито через надто тривалу бездіяльність."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Reconnect to continue. The idle time limit is set by the administrator of "
+"the server."
+msgstr "З’єднайтеся знову, щоб продовжити. Граничний час бездіяльності встановлює адміністратор сервера."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer reported a problem while logging in."
+msgstr "Віддалений комп’ютер повідомив про проблему під час входу."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check that this user may log in to the remote computer, and that the session "
+"is not busy."
+msgstr "Перевірте, чи дозволено цьому користувачу вхід на віддалений комп’ютер і чи сеанс не зайнятий."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Remora – Screen %1"
+msgstr "Remora — екран %1"
+
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@info %1 is a server address"
+msgid "This file requires a gateway, but its address “%1” is not valid."
+msgstr "Для цього файла потрібен шлюз, але його адреса «%1» некоректна."
+
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Invalid Gateway"
+msgstr "Некоректний шлюз"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@info %1 is a server address"
+msgid ""
+"This file connects through the gateway “%1”, which could capture your login "
+"details. Continue only if you trust this file."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Use Gateway from File?"
+msgstr ""
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Not shared"
+msgstr "Не надавати"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Removable drives"
+msgstr "Змінні диски"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"USB drives and memory cards, including ones plugged in during the session. "
+"Network shares are not included."
+msgstr "USB-накопичувачі та картки пам’яті, зокрема вставлені під час сеансу. Мережеві ресурси не включаються."
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Downloads"
+msgstr "Завантаження"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Documents"
+msgstr "Документи"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Other Folder…"
+msgstr "Інша тека…"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder, %1 a stored value"
+msgid "%1 (not supported)"
+msgstr "%1 (не підтримується)"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder, %1 its name, %2 its path"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose Shared Folder"
+msgstr "Вибір спільної теки"
+
+#: thirdparty/krdc/rdp/smartcardreaderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox smartcard reader, %1 is its saved name"
+msgid "%1 (not detected)"
+msgstr "%1 (не виявлено)"
+
+#: thirdparty/krdc/rdp/smartcardreaderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox smartcard reader"
+msgid "Not shared"
+msgstr "Не надавати"
+
+#: thirdparty/krdc/rdp/smartcardreaderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox smartcard reader"
+msgid "All readers"
+msgstr "Усі пристрої читання"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncservercertificate.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Issued for: %1\n"
+"Subject: %2\n"
+"Issuer: %3\n"
+"Fingerprint: %4\n"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The certificate for this system is unknown, and was issued for another name "
+"or address. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>The server <resource>%1</resource> asks for your user name and "
+"password without protecting them.</para><para>Anyone who can watch the "
+"network could read them.</para>"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Unprotected Password"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Send Anyway"
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server refused this login. Please try again."
+msgstr "Сервер VNC відхилив цей вхід. Повторіть спробу."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The connection was lost during the login. Please try again."
+msgstr "З’єднання втрачено під час входу. Повторіть спробу."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires an account and a password."
+msgstr "Сервер VNC вимагає обліковий запис і пароль."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires a password."
+msgstr "Сервер VNC вимагає пароль."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the certificate comes from a private authority, choose the file of this "
+"authority in the security settings for this host."
+msgstr "Якщо сертифікат видано приватним центром сертифікації, виберіть файл цього центру в параметрах безпеки вузла."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Client certificate not usable"
+msgstr "Сертифікат клієнта непридатний"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgid "VNC authentication failed because of too many authentication tries."
+msgstr "Розпізнавання VNC не вдалося через надто велику кількість спроб."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Wait a few minutes. The server blocks logins for a while after several "
+"failed attempts."
+msgstr "Зачекайте кілька хвилин. Після кількох невдалих спроб сервер на деякий час блокує вхід."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Then connect again and enter the password carefully."
+msgstr "Потім з’єднайтеся знову й уважно введіть пароль."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server requires an authentication method that Remora does not support."
+msgstr "Сервер вимагає спосіб розпізнавання, який Remora не підтримує."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Configure the VNC server to use VNC password authentication."
+msgstr "Налаштуйте сервер VNC на розпізнавання за паролем VNC."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"offer."
+msgstr "Цей вузол вимагає шифрування з сертифікатами, якого сервер не пропонує."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Turn on encryption with certificates on the server. The security types to "
+"allow start with X509."
+msgstr "Увімкніть на сервері шифрування з сертифікатами. Назви дозволених типів захисту починаються з X509."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you trust the network, stop requiring encryption in the security settings "
+"for this host."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server chose an encryption without a certificate, so nothing proves who "
+"it is."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"On the server, put the security types that start with X509 before those that "
+"start with TLS, or only allow the former."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The encryption could not be set up with the server."
+msgstr "Не вдалося встановити шифрування з сервером."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the server requires a client certificate, check the one in the security "
+"settings for this host."
+msgstr "Якщо сервер вимагає сертифікат клієнта, перевірте той, що вказаний в параметрах безпеки вузла."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the log of the server for why it refused the connection."
+msgstr "Перегляньте в журналі сервера, чому він відхилив з’єднання."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the certificate authority cannot be used."
+msgstr "Файл центру сертифікації неможливо використати."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Choose another file in the security settings for this host. It must be in "
+"PEM format."
+msgstr "Виберіть інший файл у параметрах безпеки вузла. Він має бути у форматі PEM."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Install the certificate authorities of the system, from the package ca-"
+"certificates."
+msgstr "Установіть системні центри сертифікації з пакунка ca-certificates."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was not issued by a trusted authority."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The file of the client certificate cannot be read, or has no certificate."
+msgstr "Файл сертифіката клієнта не читається або не містить сертифіката."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the client key cannot be read, or has no private key."
+msgstr "Файл ключа клієнта не читається або не містить закритого ключа."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The client key is protected by a passphrase, which Remora does not support "
+"for VNC."
+msgstr "Ключ клієнта захищено пароль-фразою, чого Remora не підтримує для VNC."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Use a copy of the key without a passphrase, in a file that only you can read."
+msgstr "Скористайтеся копією ключа без пароль-фрази у файлі, читати який можете лише ви."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The client key does not belong to the client certificate."
+msgstr "Ключ клієнта не відповідає сертифікату клієнта."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the key that was made with this certificate."
+msgstr "Виберіть ключ, створений разом із цим сертифікатом."
+
+#: src/ui/remoraui.rc
+msgctxt "@title:menu"
+msgid "&Server"
+msgstr "&Сервер"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "SSH tunnel"
+msgstr "Тунель SSH"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "Connect via SSH tunnel"
+msgstr "З’єднуватися через тунель SSH"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "User name:"
+msgstr "Ім’я користувача:"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "Port:"
+msgstr "Порт:"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "Tunnel via loopback address"
+msgstr "Тунель через петльову адресу"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Display"
+msgstr "Екран"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Display:"
+msgstr "Екран:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Resize remote desktop to fit window"
+msgstr "Підлаштовувати віддалену стільницю під вікно"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Fixed resolution"
+msgstr "Фіксована роздільність"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "The fixed resolution requested from the remote desktop."
+msgstr "Фіксована роздільність, яку запитують у віддаленої стільниці."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Small (1280×720)"
+msgstr "Мала (1280×720)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Medium (1600×900)"
+msgstr "Середня (1600×900)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Large (1920×1080)"
+msgstr "Велика (1920×1080)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Current Window Size"
+msgstr "Поточний розмір вікна"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Current Screen"
+msgstr "Поточний екран"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Custom"
+msgstr "Інша"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Width"
+msgstr "Ширина"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Width in pixels"
+msgstr "Ширина в пікселях"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"This is the width of the remote desktop when Custom resolution is selected."
+msgstr "Ширина віддаленої стільниці, коли вибрано власну роздільність."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "×"
+msgstr "×"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Height"
+msgstr "Висота"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Height in pixels"
+msgstr "Висота в пікселях"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"This is the height of the remote desktop when Custom resolution is selected."
+msgstr "Висота віддаленої стільниці, коли вибрано власну роздільність."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Scale the remote desktop image locally to fit inside the Remora window "
+"instead of showing scrollbars."
+msgstr "Масштабувати зображення віддаленої стільниці локально за розміром вікна Remora замість показу смужок гортання."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Scale to fit window"
+msgstr "Масштабувати за розміром вікна"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Use all screens (multi-monitor)"
+msgstr "Використовувати всі екрани (кілька моніторів)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Desktop scale factor:"
+msgstr "Масштаб стільниці:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Auto"
+msgstr "Авто"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Do not scale"
+msgstr "Не масштабувати"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Device scale factor:"
+msgstr "Масштаб пристрою:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "100"
+msgstr "100"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "140"
+msgstr "140"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "180"
+msgstr "180"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Acceleration:"
+msgstr "Прискорення:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "Use best acceleration supported by both the server and krdc"
+msgid "Use Best Available"
+msgstr "Найкраще доступне"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Force H.264"
+msgstr "Примусово H.264"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Force RemoteFX"
+msgstr "Примусово RemoteFX"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Disable All Acceleration"
+msgstr "Вимкнути все прискорення"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Color &depth:"
+msgstr "&Глибина кольору:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "Use best color depth supported by both the server and krdc"
+msgid "Use Best Available"
+msgstr "Найкраща доступна"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "True Color with Alpha (32 Bit)"
+msgstr "True Color з альфа-каналом (32 біти)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "True Color (24 Bit)"
+msgstr "True Color (24 біти)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "High Color (16 Bit)"
+msgstr "High Color (16 бітів)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Low Color (8 Bit)"
+msgstr "Low Color (8 бітів)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Local Resources"
+msgstr "Локальні ресурси"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "label for soundsettings in preferences dialog"
+msgid "Sound:"
+msgstr "Звук:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "On This Computer"
+msgstr "На цьому комп’ютері"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "On Remote Computer"
+msgstr "На віддаленому комп’ютері"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Disable Sound"
+msgstr "Вимкнути звук"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "&Keyboard layout:"
+msgstr "&Розкладка клавіатури:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Use this to specify your keyboard layout. This layout setting is used to "
+"send the correct keyboard codes to the server. If your layout is not listed, "
+"choose Other (Send as Text) to send the characters you type instead."
+msgstr "Тут можна вказати розкладку клавіатури. Вона використовується для надсилання серверу правильних кодів клавіш. Якщо вашої розкладки немає у списку, виберіть «Інша (надсилати як текст)», щоб надсилати введені символи."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Shared folder:"
+msgstr "Спільна тека:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "A folder on this computer that the remote computer can read and write."
+msgstr "Тека на цьому комп’ютері, яку віддалений комп’ютер може читати і змінювати."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "@label:listbox"
+msgid "Shared smartcard:"
+msgstr "Спільна смарт-картка:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Connection"
+msgstr "З’єднання"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Session:"
+msgstr "Сеанс:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Connect to the console (admin) session"
+msgstr "З’єднуватися з консольним сеансом (адміністратора)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Connect to the session an administrator uses to manage the remote computer, "
+"instead of a new user session."
+msgstr "З’єднуватися із сеансом, за допомогою якого адміністратор керує віддаленим комп’ютером, замість нового сеансу користувача."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Keep the remote session from locking"
+msgstr "Не давати віддаленому сеансу блокуватися"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Move the remote mouse pointer every few minutes so that the remote computer "
+"does not lock the session while it is idle."
+msgstr "Пересувати вказівник миші на віддаленому комп’ютері кожні кілька хвилин, щоб він не блокував сеанс під час бездіяльності."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Connect through a Remote Desktop Gateway"
+msgstr "З’єднуватися через шлюз віддалених стільниць"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Server:"
+msgstr "Сервер:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "host:port"
+msgstr "вузол:порт"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Username:"
+msgstr "Ім’я користувача:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Domain:"
+msgstr "Домен:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Transport type:"
+msgstr "Тип транспорту:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "HTTP"
+msgstr "HTTP"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "RPC"
+msgstr "RPC"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Connect through a proxy server"
+msgstr "З’єднуватися через проксі-сервер"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Protocol:"
+msgstr "Протокол:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "SOCKS"
+msgstr "SOCKS"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Security"
+msgstr "Безпека"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Protocols:"
+msgstr "Протоколи:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "NLA"
+msgstr "NLA"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Network Level Authentication: sign in before the remote session starts."
+msgstr "Розпізнавання на рівні мережі: вхід виконується до запуску віддаленого сеансу."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "TLS"
+msgstr "TLS"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "TLS encryption, signing in on the login screen of the remote computer."
+msgstr "Шифрування TLS із входом на екрані входу віддаленого комп’ютера."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "RDP"
+msgstr "RDP"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Standard RDP security, the older encryption built into the protocol."
+msgstr "Стандартний захист RDP — старе шифрування, вбудоване в протокол."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Ext"
+msgstr "Ext"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Extended Network Level Authentication, which also checks that the account "
+"may sign in before the session starts."
+msgstr "Розширене розпізнавання на рівні мережі, яке також перевіряє до запуску сеансу, чи дозволено вхід цьому обліковому запису."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "TLS security level:"
+msgstr "Рівень безпеки TLS:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"The weakest TLS encryption to accept. A higher level may refuse to connect "
+"to older servers."
+msgstr "Найслабше прийнятне шифрування TLS. З вищим рівнем з’єднання зі старими серверами може не вдатися."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Any"
+msgstr "Будь-який"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "80 bit"
+msgstr "80 біт"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "112 bit"
+msgstr "112 біт"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "128 bit"
+msgstr "128 біт"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "192 bit"
+msgstr "192 біти"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "256 bit"
+msgstr "256 біт"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Authentication packages:"
+msgstr "Пакунки розпізнавання:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Checked packages may be used during CredSSP/NLA negotiation; unchecked "
+"packages are explicitly forbidden. For Kerberos-only authentication (e.g. "
+"Active Directory Protected Users accounts), uncheck NTLM."
+msgstr "Позначені пакунки можна використовувати під час узгодження CredSSP/NLA; непозначені пакунки прямо заборонено. Для розпізнавання лише через Kerberos (наприклад, для облікових записів із групи Protected Users в Active Directory) зніміть позначку з NTLM."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Kerberos"
+msgstr "Kerberos"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "NTLM"
+msgstr "NTLM"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "U2U"
+msgstr "U2U"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Use the default Kerberos realm for unmapped domains"
+msgstr "Використовувати типову область Kerberos для непризначених доменів"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Enable this for an alternate sign-in suffix that uses the default realm in "
+"your Kerberos configuration. The desktop and gateway login names may be sent "
+"to that realm. Leave this unchecked if the default realm is unrelated to "
+"this connection."
+msgstr "Увімкніть для альтернативного суфікса входу, що використовує типову область із налаштувань Kerberos. Імена для входу до стільниці та шлюзу можуть надсилатися до цієї області. Не вмикайте, якщо типова область не пов’язана з цим з’єднанням."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Scaling:"
+msgstr "Масштабування:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Original size (no scaling)"
+msgstr "&Початковий розмір (без масштабування)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Scale to fit window"
+msgstr "&Масштабувати за розміром вікна"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Color depth requested from the VNC server. Automatic uses 24-bit color for "
+"High, Medium, and Custom quality, and 8-bit color for Low quality."
+msgstr "Глибина кольору, яку запитують у сервера VNC. В автоматичному режимі використовується 24-бітовий колір для високої, середньої та власної якості і 8-бітовий — для низької."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Automatic (Match Quality)"
+msgstr "Автоматично (за якістю)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "True Color (24-bit)"
+msgstr "True Color (24 біти)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "High Color (16-bit)"
+msgstr "High Color (16 бітів)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Low Color (8-bit, 256 colors)"
+msgstr "Low Color (8 бітів, 256 кольорів)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Input"
+msgstr "Введення"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Scroll m&ultiplier:"
+msgstr "М&ножник гортання:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Number of scroll events sent to the remote desktop for each mouse wheel step."
+msgstr "Кількість подій гортання, що надсилаються до віддаленої стільниці на кожен крок коліщатка миші."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Number of scroll events sent to the remote desktop for each mouse wheel "
+"step. Increase this if scrolling is too slow, for example with macOS Screen "
+"Sharing."
+msgstr "Кількість подій гортання, що надсилаються до віддаленої стільниці на кожен крок коліщатка миші. Збільште, якщо гортання надто повільне, наприклад зі спільним доступом до екрана macOS."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Clipboard:"
+msgstr "Буфер обміну:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Block passwords from password managers"
+msgstr "&Не передавати паролі з менеджерів паролів"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Supported password managers (like KeePassXC) mark copied passwords with the "
+"MIME type \"x-kde-passwordManagerHint\", which Remora uses to avoid sending "
+"them to the remote clipboard."
+msgstr "Підтримувані менеджери паролів (як-от KeePassXC) позначають скопійовані паролі MIME-типом \"x-kde-passwordManagerHint\", і Remora не надсилає їх до віддаленого буфера обміну."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Quality:"
+msgstr "&Якість:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Select a preset for compression and JPEG settings, or adjust the individual "
+"controls below for a custom configuration."
+msgstr "Виберіть готовий набір параметрів стискання та JPEG або налаштуйте окремі параметри нижче."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "High (Lossless)"
+msgstr "Висока (без втрат)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Medium (Balanced)"
+msgstr "Середня (збалансована)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Low (Slow Connection)"
+msgstr "Низька (повільне з’єднання)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Com&pression:"
+msgstr "С&тискання:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Compression level for image updates (0 = fastest, 9 = smallest bandwidth)."
+msgstr "Рівень стискання оновлень зображення (0 = найшвидше, 9 = найменший трафік)."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "JPEG:"
+msgstr "JPEG:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Allow JPEG compression"
+msgstr "&Дозволити стискання JPEG"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Use lossy JPEG sub-encoding to reduce bandwidth on 16-bit and 24-bit "
+"connections."
+msgstr "Використовувати вкладене кодування JPEG із втратами, щоб зменшити трафік для 16- і 24-бітових з’єднань."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&JPEG quality:"
+msgstr "Якість &JPEG:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"JPEG image quality when JPEG compression is enabled (0 = lowest quality, 9 = "
+"highest quality)."
+msgstr "Якість зображення JPEG, коли увімкнено стискання JPEG (0 = найнижча, 9 = найвища)."
