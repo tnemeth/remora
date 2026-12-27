@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_MACHINEMODEL_H
+#define REMORA_MACHINEMODEL_H
 
 #include "remoteconnection.h"
 
@@ -49,3 +50,5 @@ private:
     MachineStore *const m_store;
     QHash<QString, RemoteConnection::RemoteStatus> m_statuses;
 };
+
+#endif // REMORA_MACHINEMODEL_H

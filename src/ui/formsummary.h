@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_FORMSUMMARY_H
+#define REMORA_FORMSUMMARY_H
 
 #include <QList>
 #include <QString>
@@ -38,3 +39,5 @@ Line line(const QGroupBox *group);
 /** The text of @p edit, or @p fallback if it is empty. */
 QString text(const QLineEdit *edit, const QString &fallback);
 }
+
+#endif // REMORA_FORMSUMMARY_H

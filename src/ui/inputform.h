@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_INPUTFORM_H
+#define REMORA_INPUTFORM_H
 
 #include "formsummary.h"
 
@@ -41,3 +42,5 @@ private:
     QComboBox *m_keyboardLayout = nullptr; // RDP only
     QSpinBox *m_wheelSpeed = nullptr; // VNC only
 };
+
+#endif // REMORA_INPUTFORM_H

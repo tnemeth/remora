@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_MACHINELIST_H
+#define REMORA_MACHINELIST_H
 
 #include <QStringList>
 #include <QWidget>
@@ -59,3 +60,5 @@ private:
     QString m_savedId;
     QStringList m_collapsedGroups;
 };
+
+#endif // REMORA_MACHINELIST_H

@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_CONNECTIONHISTORY_H
+#define REMORA_CONNECTIONHISTORY_H
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -78,3 +79,5 @@ private:
     KSharedConfig::Ptr m_config;
     QHash<QString, int> m_current; ///< The number of the session in progress, by machine
 };
+
+#endif // REMORA_CONNECTIONHISTORY_H

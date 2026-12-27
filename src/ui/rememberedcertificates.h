@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_REMEMBEREDCERTIFICATES_H
+#define REMORA_REMEMBEREDCERTIFICATES_H
 
 #include <QStringList>
 #include <QUrl>
@@ -18,3 +19,5 @@ QUrl server(const QString &file);
 /** Returns the files that could not be deleted. */
 QStringList forget(const QStringList &files);
 }
+
+#endif // REMORA_REMEMBEREDCERTIFICATES_H

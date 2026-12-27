@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_QUICKCONNECTDIALOG_H
+#define REMORA_QUICKCONNECTDIALOG_H
 
 #include <QDialog>
 #include <QStringList>
@@ -38,3 +39,5 @@ private:
     QLineEdit *m_address = nullptr;
     SecurityForm *m_security = nullptr;
 };
+
+#endif // REMORA_QUICKCONNECTDIALOG_H

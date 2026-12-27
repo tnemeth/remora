@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_MACHINE_H
+#define REMORA_MACHINE_H
 
 #include <QFlags>
 #include <QString>
@@ -46,3 +47,5 @@ struct Machine {
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(Machine::Problems)
+
+#endif // REMORA_MACHINE_H

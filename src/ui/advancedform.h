@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_ADVANCEDFORM_H
+#define REMORA_ADVANCEDFORM_H
 
 #include "formsummary.h"
 
@@ -75,3 +76,5 @@ private:
 
     ProblemList *m_problems = nullptr;
 };
+
+#endif // REMORA_ADVANCEDFORM_H

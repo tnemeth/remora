@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_RESTOREDIALOG_H
+#define REMORA_RESTOREDIALOG_H
 
 #include "model/machine.h"
 #include "questions.h"
@@ -42,3 +43,5 @@ private:
     QListWidget *m_list = nullptr;
     QPushButton *m_restore = nullptr;
 };
+
+#endif // REMORA_RESTOREDIALOG_H

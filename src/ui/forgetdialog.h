@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_FORGETDIALOG_H
+#define REMORA_FORGETDIALOG_H
 
 #include "model/machine.h"
 
@@ -45,3 +46,5 @@ private:
     QTreeWidget *m_tree = nullptr;
     QPushButton *m_forget = nullptr;
 };
+
+#endif // REMORA_FORGETDIALOG_H

@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_PROBLEMLIST_H
+#define REMORA_PROBLEMLIST_H
 
 #include <QWidget>
 
@@ -23,3 +24,5 @@ public:
 private:
     KMessageWidget *m_message = nullptr;
 };
+
+#endif // REMORA_PROBLEMLIST_H

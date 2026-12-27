@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_MACHINEFILE_H
+#define REMORA_MACHINEFILE_H
 
 #include "machine.h"
 
@@ -61,3 +62,5 @@ Content read(const QString &path);
 /** Replaces the file if it exists. Returns false if it could not be written. */
 bool write(const QString &path, const QList<Entry> &entries);
 }
+
+#endif // REMORA_MACHINEFILE_H

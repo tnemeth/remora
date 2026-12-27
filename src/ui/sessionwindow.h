@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_SESSIONWINDOW_H
+#define REMORA_SESSIONWINDOW_H
 
 #include <KConfigGroup>
 
@@ -191,3 +192,5 @@ private:
     unsigned int m_attempts = 0; ///< Automatic ones, since the last stable session
     bool m_detailsShown = false; ///< In the page that explains the error
 };
+
+#endif // REMORA_SESSIONWINDOW_H

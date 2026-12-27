@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_MANAGERWINDOW_H
+#define REMORA_MANAGERWINDOW_H
 
 #include "model/connectionhistory.h"
 #include "model/machinestore.h"
@@ -164,3 +165,5 @@ private:
     MachineDetails *m_details = nullptr;
     QLabel *m_summary = nullptr;
 };
+
+#endif // REMORA_MANAGERWINDOW_H

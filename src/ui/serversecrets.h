@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_SERVERSECRETS_H
+#define REMORA_SERVERSECRETS_H
 
 #include "model/machine.h"
 
@@ -34,3 +35,5 @@ struct Entries {
  */
 Entries usedOnlyBy(const Machine &machine, const QList<Machine> &others, const Entries &all);
 }
+
+#endif // REMORA_SERVERSECRETS_H

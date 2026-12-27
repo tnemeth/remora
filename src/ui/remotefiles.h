@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_REMOTEFILES_H
+#define REMORA_REMOTEFILES_H
 
 #include <QUrl>
 
@@ -29,3 +30,5 @@ QUrl address(const QUrl &desktop, const KConfigGroup &settings);
 /** Shows the files in the file manager. @p window gets the errors. */
 void open(const QUrl &address, QWidget *window);
 }
+
+#endif // REMORA_REMOTEFILES_H

@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_WRAPPEDTEXT_H
+#define REMORA_WRAPPEDTEXT_H
 
 class QDialog;
 class QLabel;
@@ -31,3 +32,5 @@ void changeText(QLabel *label, const QString &text);
  * The user can still make the dialog smaller. Call it once the layout of the dialog is complete.
  */
 void fitToExplanation(QDialog *dialog, QLabel *explanation);
+
+#endif // REMORA_WRAPPEDTEXT_H

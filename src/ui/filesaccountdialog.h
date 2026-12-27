@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_FILESACCOUNTDIALOG_H
+#define REMORA_FILESACCOUNTDIALOG_H
 
 #include <QDialog>
 
@@ -27,3 +28,5 @@ private:
     QLineEdit *m_account = nullptr;
     QSpinBox *m_port = nullptr;
 };
+
+#endif // REMORA_FILESACCOUNTDIALOG_H

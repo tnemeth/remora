@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_ZOOMMENU_H
+#define REMORA_ZOOMMENU_H
 
 #include <QMenu>
 #include <QPointer>
@@ -74,3 +75,5 @@ private:
     QAction *m_fitWidth = nullptr;
     QAction *m_fitHeight = nullptr;
 };
+
+#endif // REMORA_ZOOMMENU_H

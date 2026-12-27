@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_SESSIONBAR_H
+#define REMORA_SESSIONBAR_H
 
 #include <QList>
 #include <QTimer>
@@ -64,3 +65,5 @@ private:
     QTimer m_unfoldTimer;
     QTimer m_foldTimer; ///< In full screen, or after a menu
 };
+
+#endif // REMORA_SESSIONBAR_H

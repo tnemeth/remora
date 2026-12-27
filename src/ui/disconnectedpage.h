@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_DISCONNECTEDPAGE_H
+#define REMORA_DISCONNECTEDPAGE_H
 
 #include <QWidget>
 
@@ -70,3 +71,5 @@ private:
     QPlainTextEdit *m_details = nullptr;
     QVBoxLayout *m_layout = nullptr;
 };
+
+#endif // REMORA_DISCONNECTEDPAGE_H

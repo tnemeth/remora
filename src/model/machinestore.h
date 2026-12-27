@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_MACHINESTORE_H
+#define REMORA_MACHINESTORE_H
 
 #include "machine.h"
 #include "machinefile.h"
@@ -76,3 +77,5 @@ private:
     QList<Machine> m_machines;
     QStringList m_groups;
 };
+
+#endif // REMORA_MACHINESTORE_H

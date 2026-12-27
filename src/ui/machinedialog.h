@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_MACHINEDIALOG_H
+#define REMORA_MACHINEDIALOG_H
 
 #include "model/machine.h"
 
@@ -98,3 +99,5 @@ private:
     Values m_appliedValues;
     Values m_storedValues; ///< In the file
 };
+
+#endif // REMORA_MACHINEDIALOG_H

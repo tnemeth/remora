@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_QUESTIONS_H
+#define REMORA_QUESTIONS_H
 
 #include <QList>
 #include <QUrl>
@@ -54,3 +55,5 @@ bool anyStopped();
 void askAgain(Question question);
 void showAgain(const HiddenWarning &warning);
 }
+
+#endif // REMORA_QUESTIONS_H

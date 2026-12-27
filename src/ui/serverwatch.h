@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_SERVERWATCH_H
+#define REMORA_SERVERWATCH_H
 
 #include <QObject>
 #include <QTcpSocket>
@@ -40,3 +41,5 @@ private:
     QTimer m_pause; ///< Between two checks
     bool m_unreachable = false;
 };
+
+#endif // REMORA_SERVERWATCH_H

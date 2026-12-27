@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_SECURITYFORM_H
+#define REMORA_SECURITYFORM_H
 
 #include "formsummary.h"
 
@@ -68,3 +69,5 @@ private:
     ProblemList *m_problems = nullptr;
     QTimer *m_typingTimer = nullptr;
 };
+
+#endif // REMORA_SECURITYFORM_H

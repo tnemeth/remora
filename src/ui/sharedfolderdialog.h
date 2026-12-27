@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_SHAREDFOLDERDIALOG_H
+#define REMORA_SHAREDFOLDERDIALOG_H
 
 #include <QDialog>
 
@@ -35,3 +36,5 @@ private:
     SharedFolderField *m_folder = nullptr;
     QCheckBox *m_remember = nullptr;
 };
+
+#endif // REMORA_SHAREDFOLDERDIALOG_H

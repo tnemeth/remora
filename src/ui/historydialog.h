@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_HISTORYDIALOG_H
+#define REMORA_HISTORYDIALOG_H
 
 #include <QDialog>
 
@@ -36,3 +37,5 @@ private:
     QTreeWidget *m_list = nullptr;
     QPushButton *m_clear = nullptr;
 };
+
+#endif // REMORA_HISTORYDIALOG_H

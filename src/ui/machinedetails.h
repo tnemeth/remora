@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_MACHINEDETAILS_H
+#define REMORA_MACHINEDETAILS_H
 
 #include <QList>
 #include <QWidget>
@@ -47,3 +48,5 @@ private:
     QGroupBox *m_previewGroup = nullptr;
     QLabel *m_preview = nullptr;
 };
+
+#endif // REMORA_MACHINEDETAILS_H

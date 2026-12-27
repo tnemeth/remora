@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_DISPLAYFORM_H
+#define REMORA_DISPLAYFORM_H
 
 #include "formsummary.h"
 
@@ -75,3 +76,5 @@ private:
     QSlider *m_jpegQuality = nullptr;
     QComboBox *m_vncColors = nullptr;
 };
+
+#endif // REMORA_DISPLAYFORM_H

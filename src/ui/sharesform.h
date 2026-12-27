@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#pragma once
+#ifndef REMORA_SHARESFORM_H
+#define REMORA_SHARESFORM_H
 
 #include "formsummary.h"
 
@@ -55,3 +56,5 @@ private:
     QSpinBox *m_filesPort = nullptr; // VNC only
     bool m_tunnelUsed = false;
 };
+
+#endif // REMORA_SHARESFORM_H
