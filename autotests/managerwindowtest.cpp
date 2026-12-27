@@ -282,7 +282,8 @@ private Q_SLOTS:
                                                    QStringLiteral("Except passwords from password managers: No"),
                                                    QStringLiteral("Shared folder: a folder (/srv/a folder)"),
                                                    QStringLiteral("Sound: None"),
-                                                   QStringLiteral("Let the remote desktop use the microphone: No")};
+                                                   QStringLiteral("Let the remote desktop use the microphone: No"),
+                                                   QStringLiteral("Let the remote desktop use the printers: No")};
         QTest::newRow("VNC shares") << vnc << RawSettings{} << shares
                                     << QStringList{QStringLiteral("Share the clipboard: Yes"),
                                                    QStringLiteral("Also share the selected text (middle button): No"),
@@ -880,10 +881,11 @@ private Q_SLOTS:
         Machine vnc = example(QStringLiteral("B"));
         vnc.protocol = QStringLiteral("vnc");
         const MachineFile::Settings settings{{QStringLiteral("requireEncryption"), QStringLiteral("false")}};
-        MachineFile::Settings withMicrophone = settings;
-        withMicrophone.insert(QStringLiteral("microphone"), QStringLiteral("true"));
+        MachineFile::Settings withDevices = settings;
+        withDevices.insert(QStringLiteral("microphone"), QStringLiteral("true"));
+        withDevices.insert(QStringLiteral("sharePrinters"), QStringLiteral("true"));
         const QString path = m_dir->filePath(QStringLiteral("readable.remora"));
-        QVERIFY(MachineFile::write(path, {{.machine = example(QStringLiteral("A")), .settings = withMicrophone}, {.machine = vnc, .settings = settings}}));
+        QVERIFY(MachineFile::write(path, {{.machine = example(QStringLiteral("A")), .settings = withDevices}, {.machine = vnc, .settings = settings}}));
         ManagerWindow window(openConfig());
         window.loadFile(path);
         QPointer<KMessageDialog> dialog = window.findChild<KMessageDialog *>();
@@ -900,7 +902,9 @@ private Q_SLOTS:
         QVERIFY(dialog);
         list = dialog->findChild<QListWidget *>();
         QVERIFY(list);
+        QCOMPARE(list->count(), 2);
         QCOMPARE(list->item(0)->text(), QStringLiteral("A: microphone"));
+        QCOMPARE(list->item(1)->text(), QStringLiteral("A: printers"));
         dialog->done(KMessageDialog::PrimaryAction);
         QCOMPARE(loadedNames(window).size(), 2);
     }
@@ -1930,15 +1934,17 @@ private Q_SLOTS:
         auto *folder = form.findChild<QComboBox *>(QStringLiteral("sharedFolder"));
         auto *sound = form.findChild<QComboBox *>(QStringLiteral("sound"));
         auto *microphone = form.findChild<QCheckBox *>(QStringLiteral("microphone"));
+        auto *printers = form.findChild<QCheckBox *>(QStringLiteral("printers"));
         auto *filesAccount = form.findChild<QLineEdit *>(QStringLiteral("filesAccount"));
         auto *filesPort = form.findChild<QSpinBox *>(QStringLiteral("filesPort"));
-        QVERIFY(clipboard && selection && blockPasswords && folder && sound && microphone && filesAccount && filesPort);
+        QVERIFY(clipboard && selection && blockPasswords && folder && sound && microphone && printers && filesAccount && filesPort);
         QVERIFY(folder->findData(QStringLiteral("DynamicDrives")) >= 0); // The removable drives
         for (const bool rdp : {true, false}) {
             form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
             QCOMPARE(folder->isVisibleTo(&form), rdp);
             QCOMPARE(sound->isVisibleTo(&form), rdp);
             QCOMPARE(microphone->isVisibleTo(&form), rdp);
+            QCOMPARE(printers->isVisibleTo(&form), rdp);
             QCOMPARE(form.findChild<QLabel *>(QStringLiteral("folderHint"))->isVisibleTo(&form), rdp);
             QVERIFY(selection->isVisibleTo(&form));
             QVERIFY(blockPasswords->isVisibleTo(&form));
@@ -1951,6 +1957,7 @@ private Q_SLOTS:
         const auto *folderHint = form.findChild<QLabel *>(QStringLiteral("folderHint"));
         QVERIFY(folderHint->text().contains(QStringLiteral("cannot see")));
         QVERIFY(!microphone->isChecked());
+        QVERIFY(!printers->isChecked());
         QVERIFY(folder->setProperty("folder", QStringLiteral("DynamicDrives")));
         QVERIFY(folderHint->text().contains(QStringLiteral("these drives")));
         const QString path = QStringLiteral("/srv/a folder");
@@ -1958,6 +1965,7 @@ private Q_SLOTS:
         QVERIFY(folderHint->text().contains(QStringLiteral("this folder")));
         sound->setCurrentIndex(sound->findData(2)); // None
         microphone->setChecked(true);
+        printers->setChecked(true);
         selection->setChecked(true);
         blockPasswords->setChecked(true);
         clipboard->setChecked(false);
@@ -1979,6 +1987,7 @@ private Q_SLOTS:
             {QStringLiteral("shareMedia"), path},
             {QStringLiteral("sound"), QStringLiteral("2")},
             {QStringLiteral("microphone"), QStringLiteral("true")},
+            {QStringLiteral("sharePrinters"), QStringLiteral("true")},
         };
         for (const bool rdp : {false, true}) {
             const QString protocol = rdp ? QStringLiteral("rdp") : QStringLiteral("vnc");

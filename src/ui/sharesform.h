@@ -50,6 +50,7 @@ private:
     QLabel *m_folderHint = nullptr; // RDP only
     QComboBox *m_sound = nullptr; // RDP only
     QCheckBox *m_microphone = nullptr; // RDP only
+    QCheckBox *m_printers = nullptr; // RDP only
     QLineEdit *m_filesAccount = nullptr; // VNC only
     QSpinBox *m_filesPort = nullptr; // VNC only
     bool m_tunnelUsed = false;

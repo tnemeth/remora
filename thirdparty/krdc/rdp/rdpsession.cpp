@@ -686,6 +686,13 @@ bool RdpSession::addDeviceChannels(rdpSettings *settings)
     }
 #endif
 
+    if (m_hostSettings->sharePrinters()) {
+        const char *params[1] = {"printer"}; // All of them, as it has no name
+        if (!freerdp_client_add_device_channel(settings, 1, params)) {
+            return false;
+        }
+    }
+
     const QString smartcard = m_hostSettings->smartcardName();
     if (!smartcard.isEmpty()) {
         QByteArray name = "smartcard";

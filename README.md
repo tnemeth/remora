@@ -104,8 +104,8 @@ them to another computer:
 - **Server > Save to a File…** saves the selected server;
 - **File > Load Servers…** adds the servers of a file to the list.
 
-Remora warns before it loads servers that can use a folder or the microphone of this
-computer, and RDP servers that do not require encryption.
+Remora warns before it loads servers that can use a folder, the microphone or the printers
+of this computer, and RDP servers that do not require encryption.
 
 The file never contains passwords. Certificates and keys are not copied either: the file
 only gives their paths.
@@ -310,6 +310,11 @@ The page **Shares** of the settings of a server has these choices:
   only works with the password managers that mark them, such as KeePassXC. It is off by
   default.
 - **Let the remote desktop use the microphone** is for RDP only. It is off by default.
+- **Let the remote desktop use the printers** is for RDP only. It is off by default. It
+  shares all the printers that this computer has when the session starts.
+
+Printing needs a server that supports it, such as Windows. The automatic tests check that
+Remora announces the printers. Printing itself has not been tried on a real server yet.
 
 
 ## Copy and paste with the middle button

@@ -75,6 +75,8 @@ if(WITH_RDP)
                 target_include_directories(${test} PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR})
                 target_link_libraries(${test} Qt::Network freerdp freerdp-server winpr OpenSSL::Crypto)
             endforeach()
+            # Remora: the test replaces functions of CUPS
+            set_target_properties(rdpsharedfoldertest PROPERTIES ENABLE_EXPORTS ON)
         endif()
     endif()
 

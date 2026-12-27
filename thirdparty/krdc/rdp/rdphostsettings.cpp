@@ -262,6 +262,11 @@ bool RdpHostSettings::microphone() const
     return m_configGroup.readEntry("microphone", false);
 }
 
+bool RdpHostSettings::sharePrinters() const
+{
+    return m_configGroup.readEntry("sharePrinters", false);
+}
+
 bool RdpHostSettings::dontCopyPasswords() const
 {
     return m_configGroup.readEntry("dont_copy_passwords", Settings::dontCopyPasswords());

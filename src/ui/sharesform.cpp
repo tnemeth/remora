@@ -71,6 +71,9 @@ SharesForm::SharesForm(QWidget *parent)
     m_microphone = new QCheckBox(i18nc("@option:check", "Let the remote desktop use the microphone"), this);
     m_microphone->setObjectName(QStringLiteral("microphone"));
     m_microphone->setToolTip(i18nc("@info:tooltip", "The programs of the remote desktop can then listen to you, for example for a call."));
+    m_printers = new QCheckBox(i18nc("@option:check", "Let the remote desktop use the printers"), this);
+    m_printers->setObjectName(QStringLiteral("printers"));
+    m_printers->setToolTip(i18nc("@info:tooltip", "The remote desktop sees all the printers of this computer and can print on them, if the server allows it."));
 
     m_filesAccount = new QLineEdit(this);
     m_filesAccount->setObjectName(QStringLiteral("filesAccount"));
@@ -94,6 +97,7 @@ SharesForm::SharesForm(QWidget *parent)
     m_layout->addRow(QString(), m_folderHint);
     m_layout->addRow(i18nc("@label:listbox", "Sound:"), m_sound);
     m_layout->addRow(QString(), m_microphone);
+    m_layout->addRow(i18nc("@label", "Printers:"), m_printers);
     m_layout->addRow(i18nc("@label:textbox", "SSH account for files:"), m_filesAccount);
     m_layout->addRow(i18nc("@label:spinbox", "SSH port for files:"), m_filesPort);
 
@@ -110,7 +114,7 @@ SharesForm::SharesForm(QWidget *parent)
 void SharesForm::setProtocol(const QString &protocol)
 {
     m_protocol = protocol;
-    for (QWidget *field : std::initializer_list<QWidget *>{m_folder, m_folderHint, m_sound, m_microphone}) {
+    for (QWidget *field : std::initializer_list<QWidget *>{m_folder, m_folderHint, m_sound, m_microphone, m_printers}) {
         m_layout->setRowVisible(field, isRdp());
     }
     m_layout->setRowVisible(m_filesAccount, !isRdp());
@@ -137,6 +141,7 @@ void SharesForm::load(const KConfigGroup &group)
     m_folder->setFolder(group.readEntry("shareMedia", QString()));
     m_sound->setCurrentIndex(std::max(0, m_sound->findData(group.readEntry("sound", SoundHere))));
     m_microphone->setChecked(group.readEntry("microphone", false));
+    m_printers->setChecked(group.readEntry("sharePrinters", false));
     m_filesAccount->setText(group.readEntry("filesAccount", QString()));
     m_filesPort->setValue(group.readEntry("filesPort", RemoteFiles::DefaultPort));
     setTunnelUsed(group.readEntry("use_ssh_tunnel", false));
@@ -144,7 +149,15 @@ void SharesForm::load(const KConfigGroup &group)
 
 void SharesForm::save(KConfigGroup &group) const
 {
-    for (const char *key : {"clipboardSharing", "selectionSharing", "dont_copy_passwords", "shareMedia", "sound", "microphone", "filesAccount", "filesPort"}) {
+    for (const char *key : {"clipboardSharing",
+                            "selectionSharing",
+                            "dont_copy_passwords",
+                            "shareMedia",
+                            "sound",
+                            "microphone",
+                            "sharePrinters",
+                            "filesAccount",
+                            "filesPort"}) {
         group.deleteEntry(key);
     }
 
@@ -177,6 +190,9 @@ void SharesForm::save(KConfigGroup &group) const
     if (m_microphone->isChecked()) {
         group.writeEntry("microphone", true);
     }
+    if (m_printers->isChecked()) {
+        group.writeEntry("sharePrinters", true);
+    }
 }
 
 FormSummary::Lines SharesForm::summary() const
@@ -191,6 +207,7 @@ FormSummary::Lines SharesForm::summary() const
         lines.append(line(m_folder, m_folder->currentText()));
         lines.append(line(m_sound, m_sound->currentText()));
         lines.append(line(m_microphone));
+        lines.append(line(m_printers));
         return lines;
     }
     if (!m_tunnelUsed) {

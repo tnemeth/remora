@@ -28,11 +28,13 @@
 
 #ifdef HAVE_FREERDP_SERVER
 #include <QMetaObject>
+#include <QtEndian>
 #include <freerdp/channels/channels.h>
 #include <freerdp/channels/rdpdr.h>
 #include <freerdp/channels/wtsvc.h>
 #include <mutex>
 #include <vector>
+#include <winpr/error.h>
 #include <winpr/synch.h>
 #include <winpr/wtsapi.h>
 #endif
@@ -181,7 +183,7 @@ UINT FakeRdpServer::onDispMonitorLayout(DispServerContext *context, const DISPLA
     return CHANNEL_RC_OK;
 }
 
-// Both are called on the thread of FreeRDP's RDPDR channel; publish on the server's thread.
+// These are called on the thread of FreeRDP's RDPDR channel; publish on the server's thread.
 UINT FakeRdpServer::onDriveCreate(RdpdrServerContext *context, const RdpdrDevice *device)
 {
     auto *server = static_cast<FakeRdpServer *>(context->data);
@@ -206,6 +208,40 @@ UINT FakeRdpServer::onDriveDelete(RdpdrServerContext *context, UINT32 deviceId)
         [server, connectionId = server->m_connectionId, deviceId] {
             if (server->m_connectionId == connectionId) {
                 server->clientDrives.remove(deviceId);
+            }
+        },
+        Qt::QueuedConnection);
+    return CHANNEL_RC_OK;
+}
+
+UINT FakeRdpServer::onPrinterCreate(RdpdrServerContext *context, const RdpdrDevice *device)
+{
+    // Flags, code page, then the sizes in bytes of what follows: port, driver, name and settings
+    constexpr quint32 HeaderSize = 24;
+    if (device->DeviceDataLength < HeaderSize) {
+        return ERROR_INVALID_DATA;
+    }
+    const auto field = [device](int index) {
+        return qFromLittleEndian<quint32>(device->DeviceData + 4 * index);
+    };
+    const quint64 start = quint64(HeaderSize) + field(2) + field(3);
+    const quint32 size = field(4);
+    if (start + size > device->DeviceDataLength) {
+        return ERROR_INVALID_DATA;
+    }
+    QString name;
+    for (quint32 i = 0; i + 1 < size; i += 2) {
+        if (const auto unit = qFromLittleEndian<quint16>(device->DeviceData + start + i)) {
+            name.append(QChar(unit));
+        }
+    }
+
+    auto *server = static_cast<FakeRdpServer *>(context->data);
+    QMetaObject::invokeMethod(
+        server,
+        [server, connectionId = server->m_connectionId, name] {
+            if (server->m_connectionId == connectionId) {
+                server->clientPrinters.append(name);
             }
         },
         Qt::QueuedConnection);
@@ -362,6 +398,7 @@ void FakeRdpServer::incomingConnection(qintptr socket)
     dispCreationStatus.reset();
     monitorLayouts.clear();
     clientDrives.clear();
+    clientPrinters.clear();
 #endif
 
     m_peer = freerdp_peer_new(int(socket));
@@ -498,9 +535,10 @@ void FakeRdpServer::activateChannels()
         }
         m_rdpdr->rdpcontext = m_peer->context;
         m_rdpdr->data = this;
-        m_rdpdr->supported = RDPDR_DTYP_FILESYSTEM;
+        m_rdpdr->supported = RDPDR_DTYP_FILESYSTEM | RDPDR_DTYP_PRINT;
         m_rdpdr->OnDriveCreate = onDriveCreate;
         m_rdpdr->OnDriveDelete = onDriveDelete;
+        m_rdpdr->OnPrinterCreate = onPrinterCreate;
         if (m_rdpdr->Start(m_rdpdr) != CHANNEL_RC_OK) {
             qFatal("Cannot open RDPDR server channel");
         }

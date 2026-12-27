@@ -232,6 +232,14 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `autotests/`: `rdpclipboardtest.cpp`.
 
 
+### RDP printers
+
+- An option of the server lets the remote desktop use all the printers of this computer. It
+  is off by default. KRDC does not share printers.
+- Files changed: in `rdp/`: `rdphostsettings` and `rdpsession.cpp`. In `autotests/`:
+  `CMakeLists.txt`, `fakerdpserver` and `rdpsharedfoldertest.cpp`.
+
+
 ### VNC mouse on a slow connection
 
 - The mouse moves that wait to be sent are replaced by the last one. Clicks are always sent,

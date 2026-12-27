@@ -89,7 +89,7 @@ public:
 
     bool enableClipboard = false;
     bool enableDisplay = false;
-    bool enableDrives = false;
+    bool enableDrives = false; ///< And printers
 
     bool clipboardReady = false;
     QList<QList<ClipboardFormat>> clientFormatLists;
@@ -102,6 +102,8 @@ public:
 
     /** The names of the drives that the client shares now, by device ID. The protocol cuts them to 7 characters. */
     QMap<quint32, QString> clientDrives;
+    /** The names of the printers that the client shares. */
+    QStringList clientPrinters;
 
     bool requestClientClipboardData(quint32 formatId);
     bool sendServerFormatList(const QList<ClipboardFormat> &formats);
@@ -120,6 +122,7 @@ private:
     static UINT onDispMonitorLayout(DispServerContext *context, const DISPLAY_CONTROL_MONITOR_LAYOUT_PDU *pdu);
     static UINT onDriveCreate(RdpdrServerContext *context, const RdpdrDevice *device);
     static UINT onDriveDelete(RdpdrServerContext *context, UINT32 deviceId);
+    static UINT onPrinterCreate(RdpdrServerContext *context, const RdpdrDevice *device);
     void activateChannels();
     void checkVcm();
     void checkClipboard();

@@ -55,6 +55,7 @@ static const QStringList &knownKeys()
         QLatin1String(SharedFolderKey),
         QStringLiteral("sound"),
         QStringLiteral("microphone"),
+        QStringLiteral("sharePrinters"),
         QStringLiteral("filesAccount"),
         QStringLiteral("filesPort"),
         // Security
@@ -129,10 +130,21 @@ QString MachineFile::Entry::sharedFolder() const
     return settings.value(QLatin1String(SharedFolderKey));
 }
 
+/** Whether @p entry has turned on an option of RDP that is off by default. */
+static bool turnsOn(const MachineFile::Entry &entry, const QString &key)
+{
+    const QString value = entry.settings.value(key);
+    return entry.machine.protocol == QLatin1String("rdp") && !value.isEmpty() && !isFalse(value);
+}
+
 bool MachineFile::Entry::sharesMicrophone() const
 {
-    const QString value = settings.value(QStringLiteral("microphone"));
-    return machine.protocol == QLatin1String("rdp") && !value.isEmpty() && !isFalse(value);
+    return turnsOn(*this, QStringLiteral("microphone"));
+}
+
+bool MachineFile::Entry::sharesPrinters() const
+{
+    return turnsOn(*this, QStringLiteral("sharePrinters"));
 }
 
 bool MachineFile::Entry::lowersEncryption() const

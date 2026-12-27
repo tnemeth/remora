@@ -576,6 +576,9 @@ void ManagerWindow::loadFile(const QString &path, const QString &connectTo)
         if (entry.sharesMicrophone()) {
             shares.append(i18nc("@item:inlistbox %1 is a server", "%1: microphone", entry.machine.name));
         }
+        if (entry.sharesPrinters()) {
+            shares.append(i18nc("@item:inlistbox %1 is a server", "%1: printers", entry.machine.name));
+        }
         if (entry.lowersEncryption()) {
             notSecure.append(entry.machine.name);
         }

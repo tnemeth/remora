@@ -26,7 +26,31 @@
 // Only reached when something is broken, so long enough for a busy machine
 static constexpr std::chrono::seconds Timeout{30};
 
-/** Changes the folder that an RDP session shares while it is connected. */
+// Same layout as in cups/cups.h, which building Remora does not need
+struct cups_dest_t {
+    char *name;
+    char *instance;
+    int is_default;
+    int num_options;
+    void *options;
+};
+
+// FreeRDP calls these functions instead of those of CUPS, which have the same names: the test must
+// not depend on the printers of this computer.
+extern "C" Q_DECL_EXPORT int cupsGetDests(cups_dest_t **printers)
+{
+    static char office[] = "Office";
+    static char attic[] = "Attic";
+    static cups_dest_t all[] = {{office, nullptr, 1, 0, nullptr}, {attic, nullptr, 0, 0, nullptr}};
+    *printers = all;
+    return 2;
+}
+
+extern "C" Q_DECL_EXPORT void cupsFreeDests(int, cups_dest_t *)
+{
+}
+
+/** Changes the folder that an RDP session shares while it is connected. Also shares printers. */
 class RdpSharedFolderTest : public QObject
 {
     Q_OBJECT
@@ -35,6 +59,7 @@ private Q_SLOTS:
     void initTestCase();
     void sharesAFolderChosenLater();
     void changesTheFolderOfTheSettings();
+    void sharesThePrinters();
     void cleanup();
 
 private:
@@ -134,6 +159,21 @@ void RdpSharedFolderTest::changesTheFolderOfTheSettings()
     QVERIFY(waitForDrives({}));
     m_view->setSharedFolder(m_dir.filePath(QStringLiteral("second")));
     QVERIFY(waitForDrives({QStringLiteral("second")}));
+    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QVERIFY(m_server->clientPrinters.isEmpty()); // Only if the user has chosen it
+}
+
+void RdpSharedFolderTest::sharesThePrinters()
+{
+    m_config.group(QStringLiteral("host")).writeEntry("sharePrinters", true);
+    connectSharing(QString());
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+    QTRY_COMPARE_WITH_TIMEOUT(m_server->clientPrinters.size(), 2, Timeout);
+    m_server->clientPrinters.sort();
+    QCOMPARE(m_server->clientPrinters, QStringList({QStringLiteral("Attic"), QStringLiteral("Office")}));
+    QVERIFY(m_server->clientDrives.isEmpty());
     QCOMPARE(m_view->status(), RemoteView::Connected);
 }
 
