@@ -3,6 +3,18 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    main.cpp
+ *  \brief   Entry point of Remora: command line, single instance and D-Bus commands.
+ *
+ *           Only one Remora manages the servers at a time. A second one sends its command line
+ *           to the first one, then exits. The options that delete something do their work
+ *           without showing any window, and print the result.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "savedpasswords.h"
 #include "ui/managerwindow.h"
 #include "ui/rememberedcertificates.h"
@@ -26,13 +38,17 @@
 #include <algorithm>
 #include <cstdio>
 
-// The name that KDBusService gives to the program, from its domain
+/*! The name that KDBusService gives to the program, from its domain. */
 static constexpr char DBusService[] = "io.github.tnemeth.remora";
+/*! D-Bus path of the Commands object. */
 static constexpr char CommandsPath[] = "/Commands";
+/*! D-Bus interface of the Commands object. */
 static constexpr char CommandsInterface[] = "io.github.tnemeth.remora.Commands";
 
 
-/** What another Remora can ask on D-Bus, when its command line needs an answer to print. */
+/**
+ *  \brief What another Remora can ask on D-Bus, when its command line needs an answer to print.
+ */
 class Commands : public QObject
 {
     Q_OBJECT
@@ -40,6 +56,11 @@ class Commands : public QObject
 
 
 public:
+    /**
+     *  \brief Creates the object that answers the commands.
+     *
+     * @param window  main window, which does the work and must live longer than this object
+     */
     explicit Commands(ManagerWindow &window)
         : m_window(window)
     {
@@ -47,7 +68,12 @@ public:
 
 
 public Q_SLOTS:
-    /** Returns the error, or nothing. */
+    /**
+     *  \brief Deletes a server from the list.
+     *
+     * @param name  name of the server
+     * @return      the error to print, or an empty text if the server is deleted
+     */
     QString deleteServer(const QString &name)
     {
         return m_window.deleteServer(name);
@@ -55,13 +81,19 @@ public Q_SLOTS:
 
 
 private:
-    ManagerWindow &m_window;
+    ManagerWindow &m_window; /*!< Main window, which does the work. */
 };
 
 
 namespace
 {
-// Names, roles and copyrights come from KRDC's own About dialog and file headers
+/**
+ *  \brief Adds the authors of the connection engine to the About dialog.
+ *
+ *      Names, roles and copyrights come from KRDC's own About dialog and file headers.
+ *
+ * @param about  description of the application to complete
+ */
 void addKrdcCredits(KAboutData &about)
 {
     const QString krdcUrl = QStringLiteral("https://invent.kde.org/network/krdc");
@@ -110,7 +142,14 @@ void addKrdcCredits(KAboutData &about)
 }
 
 
-/** Prints the errors. Returns the exit code of the program. */
+/**
+ *  \brief Prints errors, one per line, on the standard error output.
+ *
+ * @param errors  errors to print, can be empty
+ * @return        the exit code of the program
+ * @retval 0      there is no error
+ * @retval 1      there is at least one error
+ */
 int reportErrors(const QStringList &errors)
 {
     for (const QString &error : errors) {
@@ -120,6 +159,11 @@ int reportErrors(const QStringList &errors)
 }
 
 
+/**
+ *  \brief Deletes the remembered certificates of all servers and prints how many.
+ *
+ * @return  the exit code of the program, see reportErrors()
+ */
 int forgetCertificates()
 {
     const QStringList files = RememberedCertificates::files();
@@ -133,6 +177,13 @@ int forgetCertificates()
 }
 
 
+/**
+ *  \brief Deletes all the passwords saved by Remora and prints how many.
+ *
+ *      Runs the event loop until the wallet has answered.
+ *
+ * @return  the exit code of the program, see reportErrors()
+ */
 int forgetPasswords()
 {
     SavedPasswords::forgetAll(qApp, [](const SavedPasswords::Result &result) {
@@ -143,7 +194,15 @@ int forgetPasswords()
 }
 
 
-/** Asks the Remora that already runs, if any: it has the list in memory, and knows the open sessions. */
+/**
+ *  \brief Deletes a server from the list and prints the result.
+ *
+ *      Asks the Remora that already runs, if any: it has the list in memory, and knows the open
+ *      sessions.
+ *
+ * @param name  name of the server
+ * @return      the exit code of the program, see reportErrors()
+ */
 int deleteServer(const QString &name)
 {
     QString error;
@@ -168,7 +227,16 @@ int deleteServer(const QString &name)
 }
 
 
-/** Does what a command line asks for, from this program or from a later one. */
+/**
+ *  \brief Does what a command line asks for, from this program or from a later one.
+ *
+ *      Shows the main window, unless the command line only asks for a connection.
+ *
+ * @param window         main window, which does the work
+ * @param parser         command line, already parsed
+ * @param connectOption  the option that gives a server to connect to
+ * @param folder         folder where the command was typed, for relative file names
+ */
 void handleRequest(ManagerWindow &window, const QCommandLineParser &parser, const QCommandLineOption &connectOption, const QString &folder)
 {
     const QStringList files = parser.positionalArguments();
@@ -185,6 +253,13 @@ void handleRequest(ManagerWindow &window, const QCommandLineParser &parser, cons
 }
 
 
+/**
+ *  \brief Starts Remora, or does what the command line asks for.
+ *
+ * @param argc  number of arguments
+ * @param argv  arguments
+ * @return      the exit code of the program
+ */
 int main(int argc, char *argv[])
 {
     KIconTheme::initTheme();

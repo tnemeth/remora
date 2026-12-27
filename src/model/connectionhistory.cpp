@@ -3,6 +3,18 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    connectionhistory.cpp
+ *  \brief   Reading and writing of the history file.
+ *
+ *           Each machine has a group in the file, named after its id. Each connection is an
+ *           entry of this group: its key is a number, its value is a list with the start, the
+ *           end, the result and the reason. Dates are in UTC.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-26
+ */
+
 #include "connectionhistory.h"
 
 #include <algorithm>
@@ -12,9 +24,13 @@
 
 namespace
 {
+/*! Short name for the results of a connection. */
 using Result = Connection::Result;
 
-/** How the file names the results. Unknown is what InProgress becomes when the program starts again. */
+/*! How the file names the results.
+ *
+ *      Unknown is what InProgress becomes when the program starts again.
+ */
 constexpr std::array ResultNames{
     std::pair{Result::InProgress, "started"},
     std::pair{Result::EndedByUser, "user"},
@@ -23,6 +39,12 @@ constexpr std::array ResultNames{
 };
 
 
+/**
+ *  \brief Gives the name of a result in the file.
+ *
+ * @param result  result to look for
+ * @return        the name, empty for a result that is never written
+ */
 QString nameOf(Result result)
 {
     const auto it = std::find_if(ResultNames.begin(), ResultNames.end(), [result](const auto &entry) {
@@ -32,6 +54,12 @@ QString nameOf(Result result)
 }
 
 
+/**
+ *  \brief Finds a result from its name in the file.
+ *
+ * @param name  name read from the file
+ * @return      the result, Unknown if no result has this name
+ */
 Result resultNamed(const QString &name)
 {
     const auto it = std::find_if(ResultNames.begin(), ResultNames.end(), [&name](const auto &entry) {
@@ -41,7 +69,14 @@ Result resultNamed(const QString &name)
 }
 
 
-/** Each connection has a number as its key: the higher, the more recent. */
+/**
+ *  \brief Lists the connections of a machine.
+ *
+ *      Each connection has a number as its key: the higher, the more recent.
+ *
+ * @param group  group of the machine
+ * @return       the numbers, in ascending order
+ */
 QList<int> numbersOf(const KConfigGroup &group)
 {
     QList<int> numbers;
@@ -54,6 +89,13 @@ QList<int> numbersOf(const KConfigGroup &group)
 }
 
 
+/**
+ *  \brief Reads a connection from the file.
+ *
+ * @param group   group of the machine
+ * @param number  number of the connection
+ * @return        the connection, with invalid dates if they cannot be read
+ */
 Connection read(const KConfigGroup &group, int number)
 {
     const QStringList fields = group.readEntry(QString::number(number), QStringList());
@@ -66,6 +108,13 @@ Connection read(const KConfigGroup &group, int number)
 }
 
 
+/**
+ *  \brief Writes a connection to the file.
+ *
+ * @param group       group of the machine
+ * @param number      number of the connection, replaced if it exists
+ * @param connection  connection to write
+ */
 void write(KConfigGroup &group, int number, const Connection &connection)
 {
     const auto text = [](const QDateTime &time) {
@@ -75,6 +124,12 @@ void write(KConfigGroup &group, int number, const Connection &connection)
 }
 
 
+/**
+ *  \brief Forgets the connections in excess, those older than one year and those without a
+ *         valid date.
+ *
+ * @param group  group of the machine
+ */
 void prune(KConfigGroup &group)
 {
     const QDateTime oldest = QDateTime::currentDateTimeUtc().addYears(-1);

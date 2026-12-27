@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    machinestore.cpp
+ *  \brief   Reading, changes and writing of the list of machines.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "machinestore.h"
 
 #include <QUuid>
@@ -10,16 +18,28 @@
 #include <algorithm>
 #include <utility>
 
+/*! Group of the file with one group for each machine, and their order. */
 static constexpr char MachinesGroup[] = "Machines";
+/*! Group with the settings of the engine, in the group of a machine. */
 static constexpr char SettingsGroup[] = "Settings";
 
 
+/**
+ *  \brief Makes the id of a new machine.
+ *
+ * @return  an id that no other machine has
+ */
 static QString newId()
 {
     return QUuid::createUuid().toString(QUuid::WithoutBraces);
 }
 
 
+/**
+ *  \brief Removes the spaces around the texts typed by the user.
+ *
+ * @param machine  machine to change
+ */
 static void cleanUp(Machine &machine)
 {
     machine.name = machine.name.trimmed();

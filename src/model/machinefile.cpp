@@ -3,6 +3,18 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    machinefile.cpp
+ *  \brief   Reading and writing of the files that hold servers.
+ *
+ *           The files use the format of KConfig. They can come from someone else, so the
+ *           reading refuses large files, options in the keys and invalid machines, and ignores
+ *           the settings that Remora does not know.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
 #include "machinefile.h"
 
 #include <KConfig>
@@ -17,17 +29,27 @@
 #include <algorithm>
 #include <utility>
 
+/*! Version of the format that this program writes, and highest one that it reads. */
 static constexpr int CurrentFormat = 1;
+/*! Size of the largest file accepted, in bytes. */
 static constexpr qint64 MaximumSize = 1024 * 1024;
+/*! Group with the version of the format. */
 static constexpr char HeaderGroup[] = "Remora";
+/*! Group that holds one group for each machine. */
 static constexpr char ServersGroup[] = "Servers";
+/*! Group with the settings, in the group of a machine. */
 static constexpr char SettingsGroup[] = "Settings";
+/*! Setting with the local folder shared with the machine. */
 static constexpr char SharedFolderKey[] = "shareMedia";
-/** The value of the engine for the removable drives, in place of a folder. */
+/*! The value of the engine for the removable drives, in place of a folder. */
 static constexpr char RemovableDrives[] = "DynamicDrives";
 
 
-/** The settings that the pages of a machine can change. */
+/**
+ *  \brief Lists the settings that the pages of a machine can change.
+ *
+ * @return  the keys of the settings, in the engine
+ */
 static const QStringList &knownKeys()
 {
     static const QStringList keys{
@@ -91,7 +113,14 @@ static const QStringList &knownKeys()
 }
 
 
-/** Reads @p value as KConfig does. */
+/**
+ *  \brief Tells whether a setting is turned off.
+ *
+ *      Reads the value as KConfig does.
+ *
+ * @param value  text of the setting
+ * @return       whether KConfig reads it as false
+ */
 static bool isFalse(const QString &value)
 {
     static const QStringList words{QStringLiteral("false"), QStringLiteral("no"), QStringLiteral("off"), QStringLiteral("0")};
@@ -99,6 +128,14 @@ static bool isFalse(const QString &value)
 }
 
 
+/**
+ *  \brief Tells whether a setting holds the path of a file or folder.
+ *
+ * @param key    key of the setting
+ * @param value  text of the setting
+ * @return       whether the value is a path, false if it is empty or stands for the removable
+ *               drives
+ */
 static bool isPath(const QString &key, const QString &value)
 {
     if (value.isEmpty()) {
@@ -112,8 +149,13 @@ static bool isPath(const QString &key, const QString &value)
 
 
 /**
- * Whether a key has an option, as in "Host[$e]". KConfig would then replace variables with
- * values from the user's environment, which must not go to the server of someone else.
+ *  \brief Tells whether a key has an option, as in "Host[$e]".
+ *
+ *      KConfig would then replace variables with values from the user's environment, which must
+ *      not go to the server of someone else.
+ *
+ * @param text  content of the file
+ * @return      whether at least one key has an option
  */
 static bool hasKeyOptions(const QByteArray &text)
 {
@@ -125,6 +167,13 @@ static bool hasKeyOptions(const QByteArray &text)
 }
 
 
+/**
+ *  \brief Makes the result of a reading that failed.
+ *
+ * @param error  what is wrong
+ * @param name   machine that has the error, if any
+ * @return       a result without machines
+ */
 static MachineFile::Content failure(MachineFile::Error error, const QString &name = QString())
 {
     return {.entries = {}, .error = error, .invalidName = name};
@@ -137,7 +186,13 @@ QString MachineFile::Entry::sharedFolder() const
 }
 
 
-/** Whether @p entry has turned on an option of RDP that is off by default. */
+/**
+ *  \brief Tells whether a machine turns on an option of RDP that is off by default.
+ *
+ * @param entry  machine and its settings
+ * @param key    key of the option
+ * @return       whether the option is on, always false with VNC
+ */
 static bool turnsOn(const MachineFile::Entry &entry, const QString &key)
 {
     const QString value = entry.settings.value(key);
