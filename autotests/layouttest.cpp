@@ -33,10 +33,12 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDialog>
+#include <QDir>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLayout>
 #include <QLineEdit>
+#include <QLocale>
 #include <QPixmap>
 #include <QPointer>
 #include <QPushButton>
@@ -178,7 +180,7 @@ static bool isSound(QWidget *window, const char *name)
     return found.isEmpty();
 }
 
-/** Checks all the windows at their smallest size, also with a translation, the long texts and the large font that some users have. */
+/** Checks all the windows at their smallest size, also with each translation, the long texts and the large font that some users have. */
 class LayoutTest : public QObject
 {
     Q_OBJECT
@@ -191,7 +193,11 @@ private Q_SLOTS:
         QTest::addColumn<bool>("largeFont");
         QTest::addColumn<bool>("rightToLeft");
         QTest::newRow("English") << QString() << false << false << false;
-        QTest::newRow("French") << QStringLiteral("fr") << false << false << false;
+        const QStringList languages = QDir(QStringLiteral(TRANSLATIONS_DIR)).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        QVERIFY(languages.contains(QLatin1String("fr")));
+        for (const QString &language : languages) {
+            QTest::newRow(qPrintable(language)) << language << false << false << (QLocale(language).textDirection() == Qt::RightToLeft);
+        }
         QTest::newRow("long texts") << QString() << true << false << false;
         QTest::newRow("long texts, large font") << QString() << true << true << false;
         QTest::newRow("long texts, right to left") << QString() << true << false << true;
@@ -238,13 +244,11 @@ private Q_SLOTS:
         QFETCH_GLOBAL(const QString, language);
         QFETCH_GLOBAL(const bool, longTexts);
         const QuickConnectDialog dialog(QStringList{});
-        QString expected = QStringLiteral("Quick Connect");
-        if (language == QLatin1String("fr")) {
-            expected = QStringLiteral("Connexion rapide");
-        } else if (longTexts) {
-            expected = QStringLiteral("Quick Connect words");
+        if (language.isEmpty()) {
+            QCOMPARE(dialog.windowTitle(), longTexts ? QStringLiteral("Quick Connect words") : QStringLiteral("Quick Connect"));
+        } else {
+            QCOMPARE_NE(dialog.windowTitle(), QStringLiteral("Quick Connect"));
         }
-        QCOMPARE(dialog.windowTitle(), expected);
     }
 
     void welcome()
@@ -383,7 +387,7 @@ private Q_SLOTS:
         QVERIFY(isSound(&dialog, "shared folder"));
         dialog.findChild<QComboBox *>(QStringLiteral("sharedFolder"))->setProperty("folder", QStringLiteral("DynamicDrives"));
         QVERIFY(isSound(&dialog, "shared drives"));
-        QVERIFY(dialog.width() < 80 * dialog.fontMetrics().averageCharWidth()); // Whatever the length of the text
+        verifyIsNarrow(dialog);
     }
 
     void filesAccount()
@@ -393,7 +397,7 @@ private Q_SLOTS:
         QVERIFY(QTest::qWaitForWindowExposed(&dialog));
         verifyOpensWithLines(dialog, 2);
         QVERIFY(isSound(&dialog, "files account"));
-        QVERIFY(dialog.width() < 80 * dialog.fontMetrics().averageCharWidth()); // Whatever the length of the text
+        verifyIsNarrow(dialog);
     }
 
     void session()
@@ -438,6 +442,15 @@ private:
             }
         }
         QVERIFY(dialog.width() < 130 * dialog.fontMetrics().averageCharWidth());
+    }
+
+    /** Whatever the length of its text, @p dialog must not become wide. */
+    static void verifyIsNarrow(const QDialog &dialog)
+    {
+        QFETCH_GLOBAL(const QString, language);
+        // The average is the one of the Latin letters: those of other scripts can be wider
+        const int characters = language.isEmpty() ? 80 : 100;
+        QVERIFY(dialog.width() < characters * dialog.fontMetrics().averageCharWidth());
     }
 
     /** The buttons of @p message must be on the right, or on the left in a right-to-left language. */

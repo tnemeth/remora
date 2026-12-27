@@ -52,7 +52,32 @@ JOBS=8 BUILD_MEMORY=8g scripts/build.sh
 ## Translations
 
 The texts are in English in the code. The file `po/<language>/remora.po` holds their
-translation. French is the only one for now.
+translation.
+
+| Languages                                                            | State        |
+|----------------------------------------------------------------------|--------------|
+| French                                                               | Reviewed     |
+| German, Spanish, Italian, Portuguese, Dutch, Catalan                 | Not reviewed |
+| Danish, Swedish, Norwegian, Icelandic, Finnish                       | Not reviewed |
+| Estonian, Latvian, Lithuanian                                        | Not reviewed |
+| Polish, Czech, Slovak, Slovenian, Hungarian, Romanian, Bulgarian     | Not reviewed |
+| Croatian, Bosnian, Serbian, Macedonian, Albanian, Greek, Turkish     | Not reviewed |
+| Ukrainian, Belarusian, Russian                                       | Not reviewed |
+| Irish, Maltese                                                       | Not reviewed |
+| Japanese, Korean, Simplified Chinese, Vietnamese, Thai, Khmer, Hindi | Not reviewed |
+| Arabic, Hebrew                                                       | Not reviewed |
+| Swahili, Afrikaans, Amharic                                          | Not reviewed |
+
+"Not reviewed" means that no native speaker wrote or read the translation: it can have
+mistakes. In these languages, the texts about security stay in English, such as the questions
+about certificates. A wrong word there could lead to a dangerous choice. A comment marks them
+in the files. KDE shows them in the second language of the user, if there is one and if it is
+reviewed: for example in French, for someone who chose Arabic then French.
+
+To review a language, correct its file, translate the texts about security, then change its
+state in this table.
+
+To update the translations:
 
 1. After a text changes in the code, run `scripts/translations.sh`. It updates the files, and
    tells how many texts are not translated.
@@ -61,7 +86,7 @@ translation. French is the only one for now.
 3. Run `scripts/build.sh`, then `scripts/test.sh`. The tests fail if a French text is
    missing.
 
-To start a new language, give its code: `scripts/translations.sh de`.
+To start a new language, give its code: `scripts/translations.sh eu`.
 
 The menu entry and the description of the application are translated in their own files,
 in `data/`. The manual page has one file for each language, such as `data/remora.fr.1`.
