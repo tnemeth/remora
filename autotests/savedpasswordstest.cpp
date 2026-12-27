@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    savedpasswordstest.cpp
+ *  \brief   Tests of the list of the saved passwords.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "savedpasswords.h"
 
 #include <QStandardPaths>
@@ -11,13 +19,18 @@
 #include <optional>
 
 
-/** Checks the list of entries. Never uses the keychain. */
+/**
+ *  \brief Tests SavedPasswords. Only checks the list of entries, and never uses the keychain.
+ */
 class SavedPasswordsTest : public QObject
 {
     Q_OBJECT
 
 
 private Q_SLOTS:
+    /**
+     *  \brief Uses the test folders instead of those of the user.
+     */
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
@@ -25,12 +38,18 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Empties the list after each test.
+     */
     void cleanup()
     {
         clear();
     }
 
 
+    /**
+     *  \brief Checks that an entry added twice is only listed once.
+     */
     void remembersEachEntryOnce()
     {
         const QString alice = QStringLiteral("rdp://alice@server:3389");
@@ -45,6 +64,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks an entry with a comma and a backslash.
+     */
     void keepsSpecialCharacters()
     {
         const QString key = QStringLiteral("rdp://DOMAIN\\al,ice@server");
@@ -53,6 +75,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that forgetting an empty list still gives a result, but not at once.
+     */
     void finishesWithNothingToForget()
     {
         std::optional<SavedPasswords::Result> result;
@@ -67,6 +92,9 @@ private Q_SLOTS:
 
 
 private:
+    /**
+     *  \brief Empties the list.
+     */
     static void clear()
     {
         const QStringList keys = SavedPasswords::keys();

@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    machinefiletest.cpp
+ *  \brief   Tests of the files that contain servers.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-24
+ */
+
 #include "model/machinefile.h"
 
 
@@ -17,15 +25,22 @@ using MachineFile::Error;
 
 Q_DECLARE_METATYPE(MachineFile::Error)
 
+/*! First lines of a valid file. */
 static constexpr char Header[] = "[Remora]\nFormat=1\n";
 
 
+/**
+ *  \brief Tests MachineFile with files in a temporary folder.
+ */
 class MachineFileTest : public QObject
 {
     Q_OBJECT
 
 
 private Q_SLOTS:
+    /**
+     *  \brief Creates the temporary folder.
+     */
     void init()
     {
         m_dir = std::make_unique<QTemporaryDir>();
@@ -33,6 +48,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that all the fields, the settings and the order are the same after writing
+     *         and reading.
+     */
     void readsWhatItWrites()
     {
         QList<MachineFile::Entry> entries;
@@ -61,12 +80,19 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the result when the file cannot be written.
+     */
     void reportsWriteErrors()
     {
         QVERIFY(!MachineFile::write(m_dir->filePath(QStringLiteral("missing/file.remora")), {}));
     }
 
 
+    /**
+     *  \brief Lists contents of files, with the expected error and the name of the wrong
+     *         server.
+     */
     void refusesInvalidFiles_data()
     {
         QTest::addColumn<QByteArray>("text");
@@ -92,6 +118,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that nothing is loaded from an invalid file.
+     */
     void refusesInvalidFiles()
     {
         QFETCH(const QByteArray, text);
@@ -105,6 +134,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the error for a missing file and for a folder.
+     */
     void refusesWhatIsNotAFile()
     {
         QCOMPARE(MachineFile::read(path()).error, Error::Unreadable);
@@ -112,6 +144,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that unknown settings and passwords are ignored.
+     */
     void onlyReadsKnownSettings()
     {
         writeText(QByteArray(Header)
@@ -124,6 +159,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that relative paths start from the folder of the file.
+     */
     void findsRelativePaths()
     {
         writeText(QByteArray(Header)
@@ -143,12 +181,22 @@ private Q_SLOTS:
 
 
 private:
+    /**
+     *  \brief Gives the file of the current test.
+     *
+     * @return  the path of the file
+     */
     QString path() const
     {
         return m_dir->filePath(QStringLiteral("test.remora"));
     }
 
 
+    /**
+     *  \brief Writes the file of the current test.
+     *
+     * @param text  content of the file
+     */
     void writeText(const QByteArray &text) const
     {
         QFile file(path());
@@ -157,6 +205,11 @@ private:
     }
 
 
+    /**
+     *  \brief Checks the content of the file of the current test.
+     *
+     * @param expected  machines and settings that it must have
+     */
     void compare(const QList<MachineFile::Entry> &expected) const
     {
         const MachineFile::Content content = MachineFile::read(path());
@@ -169,7 +222,7 @@ private:
     }
 
 
-    std::unique_ptr<QTemporaryDir> m_dir;
+    std::unique_ptr<QTemporaryDir> m_dir; /*!< Folder of the files, new for each test. */
 };
 
 

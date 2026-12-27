@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    connectionhistorytest.cpp
+ *  \brief   Tests of the history of the connections.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-26
+ */
+
 #include "model/connectionhistory.h"
 
 #include <QFile>
@@ -14,15 +22,22 @@
 #include <memory>
 
 using namespace std::chrono_literals;
+/*! Short name of the results of a connection. */
 using Result = Connection::Result;
 
 
+/**
+ *  \brief Tests ConnectionHistory with a file in a temporary folder.
+ */
 class ConnectionHistoryTest : public QObject
 {
     Q_OBJECT
 
 
 private Q_SLOTS:
+    /**
+     *  \brief Starts each test with an empty history.
+     */
     void init()
     {
         m_dir = std::make_unique<QTemporaryDir>();
@@ -31,6 +46,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the sessions and the failed attempts are recorded, and read again
+     *         from the file.
+     */
     void recordsSessions()
     {
         QVERIFY(m_history->isEmpty());
@@ -66,6 +85,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a session without end has an unknown result after a restart.
+     */
     void doesNotKnowTheEndAfterACrash()
     {
         m_history->start(m_machine);
@@ -77,6 +99,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the duration, which is zero without a valid end.
+     */
     void computesTheDuration()
     {
         const QDateTime start = QDateTime::fromString(QStringLiteral("2026-10-25T00:30:00Z"), Qt::ISODate);
@@ -89,6 +114,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that each machine only keeps its last connections.
+     */
     void keepsTheLastOnes()
     {
         const QDateTime start = QDateTime::currentDateTimeUtc();
@@ -107,6 +135,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the old and invalid connections of the file are ignored.
+     */
     void forgetsAfterOneYear()
     {
         const QDateTime now = QDateTime::currentDateTimeUtc();
@@ -124,6 +155,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that nothing is left in the file after clearing, for one machine or for
+     *         all.
+     */
     void clears()
     {
         const QString other = QStringLiteral("other");
@@ -150,6 +185,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the other users can neither read nor write the file.
+     */
     void isOnlyForTheUser()
     {
         m_history->start(m_machine);
@@ -160,19 +198,31 @@ private Q_SLOTS:
 
 
 private:
+    /**
+     *  \brief Gives the last connection of the machine.
+     *
+     * @return  the connection, or an empty one if there is none
+     */
     Connection last() const
     {
         return m_history->connections(m_machine).value(0);
     }
 
 
+    /**
+     *  \brief Gives the file of the history.
+     *
+     * @return  the path of the file
+     */
     QString configFile() const
     {
         return m_dir->filePath(QStringLiteral("history"));
     }
 
 
-    /** Reads the file again, as when the program starts. */
+    /**
+     *  \brief Reads the file again, as when the program starts.
+     */
     void reopen()
     {
         m_history.reset(); // Releases the shared file
@@ -180,9 +230,9 @@ private:
     }
 
 
-    const QString m_machine = QStringLiteral("machine");
-    std::unique_ptr<QTemporaryDir> m_dir;
-    std::unique_ptr<ConnectionHistory> m_history;
+    const QString m_machine = QStringLiteral("machine"); /*!< Id of the machine.                     */
+    std::unique_ptr<QTemporaryDir> m_dir;                /*!< Folder of the file, new for each test. */
+    std::unique_ptr<ConnectionHistory> m_history;        /*!< History to test.                       */
 };
 
 

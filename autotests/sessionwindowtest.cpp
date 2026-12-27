@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    sessionwindowtest.cpp
+ *  \brief   Tests of the window of a session, with a fake server.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "fakevencryptserver.h"
 #include "fakevncserver.h"
 #include "remoteviewfactory.h"
@@ -67,16 +75,22 @@
 
 #include <memory>
 
+/*! Longest time to wait for a session, in milliseconds. */
 static constexpr int Timeout = 20000;
 
 
-/** Opens VNC sessions to the fake server that comes with the KRDC tests. */
+/**
+ *  \brief Opens VNC sessions to the fake server that comes with the KRDC tests.
+ */
 class SessionWindowTest : public QObject
 {
     Q_OBJECT
 
 
 private Q_SLOTS:
+    /**
+     *  \brief Loads the VNC plugin.
+     */
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
@@ -88,6 +102,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Starts each test with the default settings and all the questions.
+     */
     void init()
     {
         restoreEverything();
@@ -96,6 +113,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that closing the window asks once, and that canceling changes nothing.
+     */
     void asksBeforeClosing()
     {
         FakeVncServer server;
@@ -126,6 +146,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the question can be turned off.
+     */
     void closesWithoutAskingAgain()
     {
         FakeVncServer server;
@@ -149,6 +172,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the question disappears when the session ends first.
+     */
     void closesTheQuestionWithTheSession()
     {
         FakeVncServer server;
@@ -164,6 +190,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks several connections in the same window.
+     */
     void reconnects()
     {
         FakeVncServer server;
@@ -185,6 +214,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the choice to reconnect automatically, the countdown and its buttons.
+     */
     void reconnectsAutomatically()
     {
         KConfigGroup settings = m_config.group(QStringLiteral("host"));
@@ -223,6 +255,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a server that answers again ends the countdown.
+     */
     void reconnectsAsSoonAsTheServerIsBack()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -245,6 +280,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the window does not reconnect once the user has stopped it.
+     */
     void stopsWatchingTheServer()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -268,6 +306,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the password is not asked again, unless the server refuses it.
+     */
     void reconnectsWithTheTypedPassword()
     {
         KConfigGroup settings = m_config.group(QStringLiteral("host"));
@@ -291,6 +332,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the password is asked again without the automatic reconnection.
+     */
     void onlyKeepsThePasswordToReconnectAutomatically()
     {
         KConfigGroup settings = m_config.group(QStringLiteral("host"));
@@ -316,6 +360,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a failed attempt is followed by another one, unless the user has
+     *         stopped them.
+     */
     void keepsTryingUntilItIsStopped()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -338,6 +386,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the errors that never start the countdown.
+     */
     void onlyReconnectsWhenItCanHelp()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -362,6 +413,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the first countdown is longer after what can be a logout.
+     */
     void waitsAfterTheServerClosedTheSession()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -375,6 +429,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that disconnecting never reconnects.
+     */
     void disconnectsForGood()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -386,6 +443,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the details of an error, without the account or the password.
+     */
     void copiesTheDetails()
     {
         FakeVncServer server;
@@ -418,6 +478,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the page tells about a new attempt that also failed.
+     */
     void showsThatItTriedAgain()
     {
         quint16 port = 0;
@@ -439,6 +502,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the next session uses the address that the user has changed.
+     */
     void reconnectsToTheNewAddress()
     {
         FakeVncServer first;
@@ -459,6 +525,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the restart during a session, and after an error.
+     */
     void restartsTheSession()
     {
         FakeVncServer server;
@@ -483,6 +552,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the button of the settings that connects, and the history that follows.
+     */
     void triesSettingsFromTheirDialog()
     {
         const QTemporaryDir dir;
@@ -549,6 +621,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the signals for the history, and their reasons.
+     */
     void tellsWhenTheSessionStartsAndEnds()
     {
         auto server = std::make_unique<FakeVncServer>();
@@ -603,6 +678,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the reason given to the history after a logout.
+     */
     void saysWhenTheServerClosesTheSession()
     {
         FakeVncServer server;
@@ -616,6 +694,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the question about all the sessions, which can be turned off and restored.
+     */
     void asksOnceBeforeQuitting()
     {
         // The manager looks for the plugins in a folder with this name
@@ -669,6 +750,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that there is an image only during the session.
+     */
     void takesScreenshotsWhileConnected()
     {
         FakeVncServer server;
@@ -685,6 +769,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the error after a network problem.
+     */
     void explainsALostConnection()
     {
         FakeVncServer server;
@@ -696,6 +783,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the window closes when the server ends the session without a reason.
+     */
     void closesAfterLoggingOut()
     {
         FakeVncServer server;
@@ -708,6 +798,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the reason given by the server is shown.
+     */
     void explainsWhyTheServerEndedTheSession()
     {
         FakeVncServer server;
@@ -719,6 +812,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the text of the server is not used as HTML.
+     */
     void showsTheTextOfTheServerAsIs()
     {
         FakeVncServer server;
@@ -731,6 +827,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a message is shown as it is, cut if it is long, also in full screen.
+     */
     void showsTheMessagesOfTheGateway()
     {
         FakeVncServer server; // Only its session matters, as the test speaks for the gateway
@@ -765,6 +864,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the error when no server answers.
+     */
     void explainsAFailedConnection()
     {
         quint16 port = 0;
@@ -776,6 +878,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that an RDP session follows its scaling setting.
+     */
     void keepsTheScalingOfRdp()
     {
         const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
@@ -793,6 +898,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the change of the shared folder, and when it is remembered.
+     */
     void choosesTheSharedFolder()
     {
         const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
@@ -854,6 +962,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the address of the files, with an account or a tunnel.
+     */
     void findsTheFilesOfTheServer()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -883,6 +994,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the account is only asked the first time, and only for VNC.
+     */
     void opensTheFilesOfTheServer()
     {
         KConfigGroup group = m_config.group(QStringLiteral("files"));
@@ -934,6 +1048,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a VNC session follows its scaling setting.
+     */
     void followsTheScalingOfVnc()
     {
         for (const bool scale : {false, true}) {
@@ -945,6 +1062,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the shape of the pointer, with and without the control of the remote
+     *         desktop.
+     */
     void showsThePointerWhenOnlyViewing()
     {
         for (const bool viewOnly : {false, true}) {
@@ -967,6 +1088,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the drawing, the size and the movements of the bar.
+     */
     void unfoldsTheBar()
     {
         SessionWindow window(m_factory, QUrl(QStringLiteral("vnc://127.0.0.1")), m_config.group(QStringLiteral("host"))); // Never connects
@@ -1026,6 +1150,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the buttons for the zoom, the screenshot and the end of the session.
+     */
     void actsFromTheBar()
     {
         KConfigGroup settings = m_config.group(QStringLiteral("host"));
@@ -1080,6 +1207,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the steps, the slider and the limits of the zoom, and when it is
+     *         remembered.
+     */
     void changesTheZoom()
     {
         const KConfigGroup settings = m_config.group(QStringLiteral("host"));
@@ -1128,6 +1259,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists the fits and sizes of windows.
+     */
     void fitsOneSide_data()
     {
         QTest::addColumn<QString>("action");
@@ -1142,6 +1276,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the image fills the width or the height, also in the next session.
+     */
     void fitsOneSide()
     {
         QFETCH(QString, action);
@@ -1188,6 +1325,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the settings that keep the zoom of an RDP session.
+     */
     void remembersTheZoomOfRdp()
     {
         const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
@@ -1215,6 +1355,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists the entries of the menu, with the keys that the server must receive.
+     */
     void sendsKeys_data()
     {
         QTest::addColumn<QString>("action");
@@ -1233,6 +1376,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the keys sent from the menu.
+     */
     void sendsKeys()
     {
         QFETCH(QString, action);
@@ -1251,6 +1397,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the typing of the clipboard, its report and how to stop it.
+     */
     void typesTheClipboard()
     {
         FakeVncServer server;
@@ -1300,6 +1449,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the menu of the keys is turned off without the control of the remote
+     *         desktop.
+     */
     void sendsNoKeysWhenOnlyViewing()
     {
         m_config.group(QStringLiteral("host")).writeEntry("viewOnly", true);
@@ -1312,6 +1465,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the bar stays unfolded while its menu is open, or the mouse over it.
+     */
     void keepsTheBarUnderItsMenu()
     {
         FakeVncServer server;
@@ -1350,6 +1506,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the full screen: bar, pin, shortcuts, status bar and warning.
+     */
     void entersFullScreen()
     {
         FakeVncServer server;
@@ -1419,6 +1578,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks who has the keyboard after the host key, and after a change of window.
+     */
     void capturesTheKeyboardAgain()
     {
         FakeVncServer server;
@@ -1445,6 +1607,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the texts of the status bar.
+     */
     void showsTheStateOfTheSession()
     {
         FakeVncServer server;
@@ -1474,6 +1639,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the buttons only show their icons in a narrow window.
+     */
     void hidesTheTextsOfANarrowBar()
     {
         SessionWindow window(m_factory, QUrl(QStringLiteral("vnc://127.0.0.1")), m_config.group(QStringLiteral("host"))); // Never connects
@@ -1511,6 +1679,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a session does not need the main window, and that both share the
+     *         choice of the status bar.
+     */
     void keepsTheManagerHidden()
     {
         // The manager looks for the plugins in a folder with this name
@@ -1566,6 +1738,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a server can only be deleted once its session is over.
+     */
     void doesNotDeleteAConnectedServer()
     {
         const QTemporaryDir dir;
@@ -1602,6 +1777,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the list of the questions and warnings turned off, and the restoration of
+     *         some of them.
+     */
     void choosesWhatToRestore()
     {
         using Questions::Scope;
@@ -1654,6 +1833,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists the choices to hide a warning.
+     */
     void hidesSecurityWarnings_data()
     {
         QTest::addColumn<QString>("choice");
@@ -1664,6 +1846,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks for which servers the warning is hidden.
+     */
     void hidesSecurityWarnings()
     {
         QFETCH(QString, choice);
@@ -1719,6 +1904,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists the kinds of encryption, with the expected warning.
+     */
     void warnsAboutSecurity_data()
     {
         QTest::addColumn<FakeVeNCryptServer::SecurityType>("type");
@@ -1730,6 +1918,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the warning for each kind of encryption.
+     */
     void warnsAboutSecurity()
     {
         QFETCH(FakeVeNCryptServer::SecurityType, type);
@@ -1759,6 +1950,9 @@ private Q_SLOTS:
 
 
 private:
+    /**
+     *  \brief Brings back all the questions and warnings.
+     */
     static void restoreEverything()
     {
         const auto questions = Questions::stoppedQuestions();
@@ -1772,6 +1966,11 @@ private:
     }
 
 
+    /**
+     *  \brief Lists the windows of the sessions.
+     *
+     * @return  the windows, in any order
+     */
     static QList<SessionWindow *> sessionWindows()
     {
         QList<SessionWindow *> windows;
@@ -1785,6 +1984,12 @@ private:
     }
 
 
+    /**
+     *  \brief Opens a VNC session on this computer.
+     *
+     * @param port  port of the server
+     * @return      the window, which deletes itself once closed
+     */
     SessionWindow *openWindow(quint16 port)
     {
         const QUrl url(QStringLiteral("vnc://127.0.0.1:%1").arg(port));
@@ -1794,7 +1999,12 @@ private:
     }
 
 
-    /** Waits for the question, then for the session. */
+    /**
+     *  \brief Waits for the question about the password, then for the session.
+     *
+     * @param window    window of the session
+     * @param password  password to type
+     */
     static void typePassword(const QPointer<SessionWindow> &window, const QString &password)
     {
         QTRY_VERIFY_WITH_TIMEOUT(window->view()->findChild<KPasswordDialog *>(), Timeout);
@@ -1805,7 +2015,11 @@ private:
     }
 
 
-    /** Ends the session as when the network is cut. */
+    /**
+     *  \brief Ends the session as when the network is cut.
+     *
+     * @param window  window of the session
+     */
     static void loseSession(const QPointer<SessionWindow> &window)
     {
         Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
@@ -1813,14 +2027,26 @@ private:
     }
 
 
-    /** Qt shows the page a little after the end of the session. */
+    /**
+     *  \brief Waits for the page that replaces the remote desktop. Qt shows it a little after
+     *         the end of the session.
+     *
+     * @param window  window of the session
+     */
     static void waitForPage(const QPointer<SessionWindow> &window)
     {
         QTRY_VERIFY_WITH_TIMEOUT(window && !window->view() && window->centralWidget()->isVisible(), Timeout);
     }
 
 
-    /** A widget of the page that replaces the remote desktop. */
+    /**
+     *  \brief Finds a widget of the page that replaces the remote desktop.
+     *
+     * @tparam T      class of the widget
+     * @param window  window of the session
+     * @param name    name of the widget
+     * @return        the widget, or a null pointer if there is none
+     */
     template<typename T>
     static T *pageWidget(const QPointer<SessionWindow> &window, const char *name)
     {
@@ -1828,6 +2054,12 @@ private:
     }
 
 
+    /**
+     *  \brief Checks the error shown after the session, then closes the window.
+     *
+     * @param window  window of the session
+     * @param reason  text of the error
+     */
     static void verifyShowsError(const QPointer<SessionWindow> &window, const QString &reason)
     {
         QTRY_VERIFY_WITH_TIMEOUT(!window->view(), Timeout);
@@ -1841,8 +2073,8 @@ private:
     }
 
 
-    RemoteViewFactory *m_factory = nullptr;
-    KConfig m_config{QString(), KConfig::SimpleConfig}; // In memory
+    RemoteViewFactory *m_factory = nullptr;             /*!< VNC plugin.                         */
+    KConfig m_config{QString(), KConfig::SimpleConfig}; /*!< Settings of the servers, in memory. */
 };
 
 

@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    managerwindowtest.cpp
+ *  \brief   Tests of the main window, of the server settings and of the dialogs that it opens.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "savedpasswords.h"
 #include "testcertificates.h"
 #include "ui/advancedform.h"
@@ -68,16 +76,22 @@
 #include <memory>
 #include <utility>
 
-/** Keys and values, as in the settings file. */
+/*! Keys and values, as in the settings file. */
 using RawSettings = QList<std::pair<const char *, const char *>>;
 
 
+/**
+ *  \brief Tests ManagerWindow and its dialogs, without connecting to a server.
+ */
 class ManagerWindowTest : public QObject
 {
     Q_OBJECT
 
 
 private Q_SLOTS:
+    /**
+     *  \brief Uses the test folders instead of those of the user.
+     */
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
@@ -85,6 +99,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Creates the temporary folder.
+     */
     void init()
     {
         m_dir = std::make_unique<QTemporaryDir>();
@@ -92,6 +109,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the menus, the welcome page and the actions without any server.
+     */
     void opensWithMenus()
     {
         // The standard menus appear even when remoraui.rc is missing: only a warning tells
@@ -123,6 +143,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a new server is selected and saved.
+     */
     void addsAMachine()
     {
         {
@@ -157,6 +180,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks which buttons are next to the list, and which ones are with the details.
+     */
     void showsButtonsNextToWhatTheyActOn()
     {
         addMachines({QStringLiteral("A")});
@@ -178,6 +204,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that both sides of the buttons have the same margin, whatever the width of
+     *         the window.
+     */
     void keepsDeleteAtTheRightEdge()
     {
         addMachines({QStringLiteral("A")});
@@ -201,6 +231,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that only the settings scroll in a small window.
+     */
     void keepsButtonsVisibleWhenSmall()
     {
         addMachines({QStringLiteral("A")});
@@ -225,6 +258,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists settings of the engine, with the lines to show for them.
+     */
     void showsAllSettings_data()
     {
         QTest::addColumn<QString>("protocol");
@@ -355,6 +391,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the lines of the details for a group of settings.
+     */
     void showsAllSettings()
     {
         QFETCH(const QString, protocol);
@@ -377,6 +416,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the lines about the server itself.
+     */
     void showsTheGeneralSettings()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -392,6 +434,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the last connection in the details, then the list of the history and its
+     *         clearing.
+     */
     void showsTheHistory()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -461,6 +507,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks what deleting, duplicating and clearing do to the history.
+     */
     void clearsTheHistoryOfAllServers()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -491,6 +540,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the history tells when the user has turned it off.
+     */
     void turnsTheHistoryOff()
     {
         addMachines({QStringLiteral("A")});
@@ -516,6 +568,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the values are in one column, even with a long path.
+     */
     void alignsTheSettings()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -549,6 +604,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the labels of the details do not wrap, even with a large font.
+     */
     void keepsTheLabelsOnOneLine()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -588,6 +646,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the details after creating, changing and duplicating a server.
+     */
     void updatesTheSettingsShown()
     {
         ManagerWindow window(openConfig());
@@ -624,6 +685,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the proportions and the colors of the preview, and its text without image.
+     */
     void showsAPreview()
     {
         MachineDetails details({});
@@ -651,6 +715,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the choice to hide the previews is remembered.
+     */
     void hidesPreviews()
     {
         addMachines({QStringLiteral("A")});
@@ -666,6 +733,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the order of the list and the actions that move a server.
+     */
     void duplicatesAndMoves()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -686,6 +756,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a server is only deleted after the confirmation.
+     */
     void removesAfterConfirmation()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -707,6 +780,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that deleting offers to forget what no other server uses, and only forgets
+     *         it if asked.
+     */
     void offersToForgetWhenRemoving()
     {
         const QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/freerdp/server");
@@ -803,6 +880,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the servers of a file are the same after saving and loading.
+     */
     void savesAndLoadsAFile()
     {
         const QString path = m_dir->filePath(QStringLiteral("saved.remora"));
@@ -842,6 +922,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists the answers, with the expected servers.
+     */
     void asksBeforeReplacing_data()
     {
         QTest::addColumn<int>("answer");
@@ -855,6 +938,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks what each answer does to a server that is already in the list.
+     */
     void asksBeforeReplacing()
     {
         QFETCH(const int, answer);
@@ -882,6 +968,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the question before loading a server that shares a folder.
+     */
     void asksBeforeSharingAFolder()
     {
         const QString path = m_dir->filePath(QStringLiteral("shared.remora"));
@@ -903,6 +992,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the questions before loading servers that are not secure or that share
+     *         devices.
+     */
     void asksBeforeLoadingWithoutEncryption()
     {
         Machine vnc = example(QStringLiteral("B"));
@@ -937,6 +1030,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the connection by name, also right after loading a file, and the error for
+     *         an unknown name.
+     */
     void connectsByName()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -965,6 +1062,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that only a name that exists once is deleted, without any window.
+     */
     void deletesByName()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C"), QStringLiteral("c")});
@@ -986,6 +1086,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the errors about the addresses that are not valid.
+     */
     void refusesInvalidAddresses()
     {
         ManagerWindow window(openConfig());
@@ -1000,6 +1103,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that closing the window ends the program when there is no session.
+     */
     void finishesWhenClosed()
     {
         ManagerWindow window(openConfig());
@@ -1011,6 +1117,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the servers found from the names of the certificate files.
+     */
     void findsTheServersOfCertificates()
     {
         using RememberedCertificates::server;
@@ -1021,6 +1130,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the texts and the order of the passwords and certificates to forget.
+     */
     void groupsWhatToForgetByServer()
     {
         const QStringList passwords{
@@ -1078,6 +1190,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the boxes of the entries, of the servers and of the whole list.
+     */
     void choosesWhatToForget()
     {
         const QStringList passwords{QStringLiteral("rdp://alice@a"), QStringLiteral("rdp://admin@a"), QStringLiteral("rdp://alice@b")};
@@ -1124,6 +1239,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the lists never cover the buttons of their dialog.
+     */
     void keepsTheButtonsBelowTheLists()
     {
         ForgetDialog forget({QStringLiteral("rdp://alice@srv1")}, {}, {});
@@ -1141,6 +1259,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that only the chosen certificates are deleted, and that an error is shown.
+     */
     void forgetsCertificates()
     {
         const QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QLatin1String("/freerdp/server");
@@ -1206,6 +1327,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that an invalid file shows an error and adds nothing.
+     */
     void refusesAnInvalidFile()
     {
         ManagerWindow window(openConfig());
@@ -1215,6 +1339,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the search by name and by group, which stops hiding a server that is
+     *         selected.
+     */
     void searches()
     {
         MachineStore store(openConfig());
@@ -1238,6 +1366,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the icon, the status and the texts of the servers in the list.
+     */
     void showsProtocolAndStatus()
     {
         MachineStore store(openConfig());
@@ -1276,6 +1407,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the height of a server in the list.
+     */
     void showsAMachineOnOneLine()
     {
         MachineStore store(openConfig());
@@ -1291,6 +1425,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a change of the list keeps the collapsed groups and the selection.
+     */
     void keepsCollapsedGroups()
     {
         MachineStore store(openConfig());
@@ -1309,6 +1446,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists where to drop a server, with the expected order.
+     */
     void drops_data()
     {
         QTest::addColumn<QString>("name");
@@ -1332,6 +1472,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the order of the list after dragging a server.
+     */
     void drops()
     {
         QFETCH(const QString, name);
@@ -1355,6 +1498,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a wrong field shows a message and blocks the dialog, but only once
+     *         the user has typed.
+     */
     void explainsInvalidFields()
     {
         MachineDialog dialog(Machine{}, QStringList{});
@@ -1374,6 +1521,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the message about the name of another server.
+     */
     void refusesANameAlreadyTaken()
     {
         MachineDialog dialog(example(QStringLiteral("Server")), QStringList{}, {QStringLiteral("Desktop")});
@@ -1392,6 +1542,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a server can keep its own name, but not take another one.
+     */
     void configuresWithoutChangingTheName()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -1406,6 +1559,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the names of two copies of the same server.
+     */
     void namesEachCopyDifferently()
     {
         addMachines({QStringLiteral("A")});
@@ -1422,6 +1578,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the buttons that save the settings and keep the dialog open.
+     */
     void appliesWithoutClosing()
     {
         addMachines({QStringLiteral("A")});
@@ -1472,6 +1631,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that applying the dialog keeps the settings that the session changed in
+     *         the meantime.
+     */
     void keepsWhatTheSessionChanges()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -1508,6 +1671,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the default port, a typed one and an invalid one.
+     */
     void editsThePort()
     {
         Machine machine = example(QStringLiteral("Server"));
@@ -1534,6 +1700,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists addresses to paste, with the expected fields.
+     */
     void fillsFromAUri_data()
     {
         QTest::addColumn<QString>("uri");
@@ -1550,6 +1719,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the fields filled from an address.
+     */
     void fillsFromAUri()
     {
         QFETCH(const QString, uri);
@@ -1569,6 +1741,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the fields are wide enough for their hints.
+     */
     void showsWholePlaceholders()
     {
         MachineDialog dialog(Machine{}, QStringList{});
@@ -1586,6 +1761,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the dialog keeps its size when all the messages appear.
+     */
     void hasRoomForAllMessages()
     {
         MachineDialog dialog(Machine{}, QStringList{});
@@ -1615,6 +1793,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that two fields have the same width.
+     */
     void groupIsAsWideAsTheName()
     {
         MachineDialog dialog(Machine{}, QStringList{});
@@ -1624,6 +1805,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a server that is not changed stays the same.
+     */
     void editsAllFields()
     {
         const Machine machine{
@@ -1640,6 +1824,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists servers to delete, with the passwords and certificates that become useless.
+     */
     void findsWhatOnlyOneMachineUses_data()
     {
         QTest::addColumn<QString>("address"); // Of the deleted machine
@@ -1673,6 +1860,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks what to forget with a server.
+     */
     void findsWhatOnlyOneMachineUses()
     {
         QFETCH(const QString, address);
@@ -1718,6 +1908,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists typed addresses, with the expected URL.
+     */
     void parsesAddresses_data()
     {
         QTest::addColumn<QString>("address");
@@ -1738,6 +1931,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the address of the quick connection.
+     */
     void parsesAddresses()
     {
         QFETCH(const QString, address);
@@ -1746,6 +1942,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks which fields of the display page each protocol has.
+     */
     void displayFollowsTheProtocol()
     {
         DisplayForm form;
@@ -1778,6 +1977,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the settings written and read by the display page, for RDP.
+     */
     void savesTheDisplayOfRdp()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -1822,6 +2024,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the settings written and read by the display page, for VNC.
+     */
     void savesTheDisplayOfVnc()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -1850,6 +2055,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the choices of size replace each other in the settings.
+     */
     void choosesOneSizeForVnc()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -1882,6 +2090,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the display page keeps the zoom chosen in the session, until the user
+     *         chooses another size.
+     */
     void keepsTheZoomOfTheSession()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -1924,6 +2136,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the fields and the settings of the page about the keyboard and mouse.
+     */
     void savesTheKeyboardAndMouse()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -1969,6 +2184,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the hint about the shared folder does not wrap, and leaves no empty
+     *         line.
+     */
     void keepsTheHintsOfTheSharesOnOneLine()
     {
         SharesForm form;
@@ -1991,6 +2210,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the fields and the settings of the page about the shares.
+     */
     void savesTheShares()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -2074,6 +2296,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the account for the files is turned off with a tunnel, but kept.
+     */
     void tunnelReplacesTheAccountOfTheFiles()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -2103,6 +2328,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the settings written and read by the advanced page.
+     */
     void savesTheAdvancedSettings()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -2162,6 +2390,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the messages about the gateway and the tunnel.
+     */
     void advancedProblems()
     {
         AdvancedForm form;
@@ -2188,6 +2419,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the fields that only have an effect with the custom quality.
+     */
     void customQualityEnablesTheCompression()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -2231,6 +2465,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the dialog reads and writes the settings of all its pages.
+     */
     void savesAllPages()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -2250,6 +2487,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the defaults of each protocol, and that the choices of the user stay.
+     */
     void securityDefaultsFollowTheProtocol()
     {
         SecurityForm form;
@@ -2285,6 +2525,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the settings written and read by the security page.
+     */
     void savesSecurity()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -2327,6 +2570,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the messages about the file of the authority.
+     */
     void checksTheAuthority()
     {
         SecurityForm form;
@@ -2347,6 +2593,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists files of certificates and keys, with the expected message.
+     */
     void checksTheClientCertificate_data()
     {
         QTest::addColumn<QString>("certificate");
@@ -2368,6 +2617,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the messages about the client certificate and its key.
+     */
     void checksTheClientCertificate()
     {
         QFETCH(const QString, certificate);
@@ -2407,6 +2659,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the choice about the encryption is saved, both ways.
+     */
     void keepsTheSecurityOfAMachine()
     {
         {
@@ -2440,6 +2695,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the security of the quick connection follows the typed address.
+     */
     void quickConnectionFollowsTheProtocol()
     {
         QuickConnectDialog dialog({QStringLiteral("rdp"), QStringLiteral("vnc")});
@@ -2457,7 +2715,12 @@ private Q_SLOTS:
 
 
 private:
-    /** Closes a message as the user does. Returns false unless it has exactly one visible button, with a text. */
+    /**
+     *  \brief Closes a message as the user does.
+     *
+     * @param dialog  message to close
+     * @return        whether it had exactly one visible button, with a text
+     */
     static bool clickOnlyButton(KMessageDialog *dialog)
     {
         const auto *box = dialog->findChild<QDialogButtonBox *>();
@@ -2473,6 +2736,13 @@ private:
     }
 
 
+    /**
+     *  \brief Creates an RDP machine.
+     *
+     * @param name   name of the machine
+     * @param group  group of the machine, empty for none
+     * @return       the machine, without id
+     */
     static Machine example(const QString &name, const QString &group = QString())
     {
         Machine machine;
@@ -2484,7 +2754,14 @@ private:
     }
 
 
-    /** Creates a file that only the user can read, unless @p others is set. Returns its path. */
+    /**
+     *  \brief Creates a file in the temporary folder.
+     *
+     * @param name     name of the file
+     * @param content  content of the file
+     * @param others   permissions of the other users, none by default
+     * @return         the path of the file
+     */
     QString writeFile(const char *name, const QByteArray &content, QFileDevice::Permissions others = {}) const
     {
         QFile file(m_dir->filePath(QLatin1String(name)));
@@ -2496,6 +2773,11 @@ private:
     }
 
 
+    /**
+     *  \brief Adds machines to the file, before the window opens it.
+     *
+     * @param names  names of the machines
+     */
     void addMachines(const QStringList &names) const
     {
         MachineStore store(openConfig());
@@ -2505,7 +2787,13 @@ private:
     }
 
 
-    /** The names of the machines, from top to bottom. */
+    /**
+     *  \brief Lists the names of the machines, from top to bottom.
+     *
+     * @param model   list or tree of machines
+     * @param parent  group to read, or everything by default
+     * @return        the names
+     */
     static QStringList names(const QAbstractItemModel *model, const QModelIndex &parent = QModelIndex())
     {
         QStringList result;
@@ -2521,7 +2809,13 @@ private:
     }
 
 
-    /** The names of the actions of the visible buttons. */
+    /**
+     *  \brief Lists the visible buttons.
+     *
+     * @param window  main window
+     * @param parent  widget that contains the buttons
+     * @return        the names of their actions
+     */
     static QStringList buttons(const ManagerWindow &window, const QWidget *parent)
     {
         QStringList result;
@@ -2537,7 +2831,13 @@ private:
     }
 
 
-    /** The lines of a group of settings, such as "Port: 3389". */
+    /**
+     *  \brief Lists the lines of a group of settings.
+     *
+     * @param details  details of a server
+     * @param group    name of the group
+     * @return         the lines, such as "Port: 3389"
+     */
     static QStringList shownLines(const MachineDetails &details, const QString &group)
     {
         QStringList result;
@@ -2551,13 +2851,25 @@ private:
     }
 
 
+    /**
+     *  \brief Lists the machines of the main window.
+     *
+     * @param window  main window
+     * @return        the names, from top to bottom
+     */
     static QStringList loadedNames(const ManagerWindow &window)
     {
         return names(window.findChild<MachineModel *>());
     }
 
 
-    /** Triggers an action that asks for a file, and chooses @p path. */
+    /**
+     *  \brief Triggers an action that asks for a file, and chooses one.
+     *
+     * @param window  main window
+     * @param action  name of the action
+     * @param path    file to choose
+     */
     static void chooseFile(const ManagerWindow &window, const char *action, const QString &path)
     {
         trigger(window, action);
@@ -2568,31 +2880,56 @@ private:
     }
 
 
+    /**
+     *  \brief Finds a text field of the settings.
+     *
+     * @param dialog  settings of a server
+     * @param name    name of the field
+     * @return        the field, or a null pointer if there is none
+     */
     static QLineEdit *field(const MachineDialog *dialog, const char *name)
     {
         return dialog->findChild<QLineEdit *>(QLatin1String(name));
     }
 
 
+    /**
+     *  \brief Tells whether an action can be used.
+     *
+     * @param window  main window
+     * @param action  name of the action
+     * @return        whether it is enabled
+     */
     static bool isEnabled(const ManagerWindow &window, const char *action)
     {
         return window.actionCollection()->action(QLatin1String(action))->isEnabled();
     }
 
 
+    /**
+     *  \brief Triggers an action.
+     *
+     * @param window  main window
+     * @param action  name of the action
+     */
     static void trigger(const ManagerWindow &window, const char *action)
     {
         window.actionCollection()->action(QLatin1String(action))->trigger();
     }
 
 
+    /**
+     *  \brief Opens the file of the machines, in the temporary folder.
+     *
+     * @return  the file
+     */
     KSharedConfig::Ptr openConfig() const
     {
         return KSharedConfig::openConfig(m_dir->filePath(QStringLiteral("machines")), KConfig::SimpleConfig);
     }
 
 
-    std::unique_ptr<QTemporaryDir> m_dir;
+    std::unique_ptr<QTemporaryDir> m_dir; /*!< Folder of the files, new for each test. */
 };
 
 

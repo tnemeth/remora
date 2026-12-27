@@ -3,6 +3,17 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    screenshots.cpp
+ *  \brief   Program that takes the screenshots of the documentation.
+ *
+ *           Connects to the test server, with invented servers, history and passwords. See
+ *           scripts/screenshots.sh.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-27
+ */
+
 // Not a test: makes the images of README.md. Started by scripts/screenshots.sh, in a container
 // with an empty home folder, as it writes invented servers in the settings of the user.
 
@@ -43,18 +54,27 @@
 
 using namespace std::chrono_literals;
 
+/*! Longest time to wait for the session. */
 static constexpr std::chrono::milliseconds ConnectionTimeout = 60s;
-/** The programs of the remote desktop start after the connection. */
+/*! Time for the programs of the remote desktop to start, after the connection. */
 static constexpr std::chrono::milliseconds DesktopDelay = 10s;
+/*! Time for a window to be drawn. */
 static constexpr std::chrono::milliseconds WindowDelay = 500ms;
 
-/** The servers that the images show. */
+/**
+ *  \brief Ids of the servers that the images show.
+ */
 struct Servers {
-    QString accounting; ///< The only one that exists: the test server
-    QString purchasing;
+    QString accounting; /*!< The only one that exists: the test server. */
+    QString purchasing; /*!< Has settings to show.                      */
 };
 
 
+/**
+ *  \brief Waits while the windows go on working.
+ *
+ * @param duration  time to wait
+ */
 static void waitFor(std::chrono::milliseconds duration)
 {
     QEventLoop loop;
@@ -63,6 +83,16 @@ static void waitFor(std::chrono::milliseconds duration)
 }
 
 
+/**
+ *  \brief Adds a server to the list.
+ *
+ * @param store     list of the servers
+ * @param group     group of the server
+ * @param name      name of the server
+ * @param url       protocol, address and account
+ * @param settings  settings that are not at their default
+ * @return          the id of the server
+ */
 static QString add(MachineStore &store, const QString &group, const QString &name, const QUrl &url, const MachineFile::Settings &settings = {})
 {
     Machine machine;
@@ -75,6 +105,11 @@ static QString add(MachineStore &store, const QString &group, const QString &nam
 }
 
 
+/**
+ *  \brief Fills the list of the servers.
+ *
+ * @return  the servers that the images show
+ */
 static Servers inventServers()
 {
     const QString office = QStringLiteral("Office");
@@ -101,7 +136,11 @@ static Servers inventServers()
 }
 
 
-/** Writes the file of ConnectionHistory, which can only add connections that happen now. */
+/**
+ *  \brief Writes the file of ConnectionHistory, which can only add connections that happen now.
+ *
+ * @param server  id of the server with a history
+ */
 static void inventHistory(const QString &server)
 {
     struct Entry {
@@ -134,7 +173,13 @@ static void inventHistory(const QString &server)
 }
 
 
-/** Only their names: nothing is in the keychain, and the certificates are empty files. */
+/**
+ *  \brief Adds passwords and certificates to the lists.
+ *
+ *      Only their names: nothing is in the keychain, and the certificates are empty files.
+ *
+ * @return  whether the files are written
+ */
 static bool inventSecrets()
 {
     SavedPasswords::add(QStringLiteral("rdp://alice@accounting.example.org"));
@@ -156,6 +201,11 @@ static bool inventSecrets()
 }
 
 
+/**
+ *  \brief Finds the window of the session.
+ *
+ * @return  the window, or a null pointer if there is none
+ */
 static SessionWindow *sessionWindow()
 {
     const QWidgetList windows = QApplication::topLevelWidgets();
@@ -168,7 +218,11 @@ static SessionWindow *sessionWindow()
 }
 
 
-/** Waits for the session, and answers as the user would. Returns null if it does not start. */
+/**
+ *  \brief Waits for the session, and answers as the user would.
+ *
+ * @return  the window, or a null pointer if the session does not start
+ */
 static SessionWindow *waitForSession()
 {
     QElapsedTimer timer;
@@ -196,7 +250,14 @@ static SessionWindow *waitForSession()
 }
 
 
-/** The pages of the settings have no names in the code: finds one by its title. */
+/**
+ *  \brief Opens a page of the settings. The pages have no names in the code: finds one by its
+ *         title.
+ *
+ * @param dialog  settings of a server
+ * @param title   title of the page
+ * @return        whether the page exists
+ */
 static bool showPage(const MachineDialog *dialog, const QString &title)
 {
     const auto views = dialog->findChildren<QAbstractItemView *>();
@@ -215,17 +276,30 @@ static bool showPage(const MachineDialog *dialog, const QString &title)
 }
 
 
-/** Writes the images to a folder. */
+/**
+ *  \brief Writes the images to a folder.
+ */
 class Photographer
 {
 public:
+    /**
+     *  \brief Prepares to write images.
+     *
+     * @param folder  folder that exists
+     */
     explicit Photographer(const QString &folder)
         : m_folder(folder)
     {
     }
 
 
-    /** Without the title bar, which the desktop adds. */
+    /**
+     *  \brief Writes the image of a window, without the title bar, which the desktop adds.
+     *
+     * @param window  window to show
+     * @param name    name of the image, without extension
+     * @return        whether the image is written
+     */
     bool save(QWidget *window, const QString &name) const
     {
         waitFor(WindowDelay);
@@ -239,7 +313,17 @@ public:
     }
 
 
-    /** Opens the dialog of an action of @p manager, lets @p prepare change it, then closes it. */
+    /**
+     *  \brief Opens the dialog of an action, writes its image, then closes it.
+     *
+     * @tparam Dialog   class of the dialog
+     * @tparam Prepare  type of the function
+     * @param manager   main window
+     * @param action    name of the action
+     * @param name      name of the image, without extension
+     * @param prepare   changes the dialog before the image, and returns whether it is ready
+     * @return          whether the image is written
+     */
     template<typename Dialog, typename Prepare>
     bool saveDialog(const ManagerWindow &manager, const char *action, const QString &name, Prepare prepare) const
     {
@@ -258,10 +342,17 @@ public:
 
 
 private:
-    QDir m_folder;
+    QDir m_folder; /*!< Folder of the images. */
 };
 
 
+/**
+ *  \brief Takes all the images.
+ *
+ * @param photographer  writes the images
+ * @param servers       servers to show
+ * @return              whether all the images are written
+ */
 static bool takeAll(const Photographer &photographer, const Servers &servers)
 {
     ManagerWindow manager;
@@ -323,6 +414,15 @@ static bool takeAll(const Photographer &photographer, const Servers &servers)
 }
 
 
+/**
+ *  \brief Prepares the style and the invented data, then takes the images.
+ *
+ * @param argc  number of arguments
+ * @param argv  arguments: the folder of the images
+ * @retval 0    all the images are written
+ * @retval 1    an image is missing, or the data cannot be prepared
+ * @retval 2    the folder is not given
+ */
 int main(int argc, char *argv[])
 {
     KIconTheme::initTheme();

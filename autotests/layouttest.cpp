@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    layouttest.cpp
+ *  \brief   Checks that the windows have room for their texts, in all the languages.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-26
+ */
+
 #include "fakevncserver.h"
 #include "remoteviewfactory.h"
 #include "settings.h"
@@ -52,12 +60,21 @@
 #include <memory>
 #include <utility>
 
+/*! Longest time to wait for a session, in milliseconds. */
 static constexpr int Timeout = 20000;
 
+/*! Whether translated() makes the texts longer. */
 static bool s_longTexts = false;
 
 
-/** Makes a text of Remora 40 % longer, as a translation can be. */
+/**
+ *  \brief Makes a text of Remora 40 % longer, as a translation can be.
+ *
+ * @param domain  translation domain of the text
+ * @param text    original text
+ * @return        the longer text, or the same one if it is short, not from Remora, or if
+ *                s_longTexts is off
+ */
 static const char *translated(const char *domain, const char *text)
 {
     const QByteArray original(text);
@@ -70,21 +87,43 @@ static const char *translated(const char *domain, const char *text)
 }
 
 
-// The program uses these functions instead of those of the KI18n library, which have the same names.
-// The texts are then already long when the windows are built, as with a real translation.
+/**
+ *  \brief Replaces the function of the KI18n library that has the same name.
+ *
+ *      The program uses this one instead. The texts are then already long when the windows are
+ *      built, as with a real translation.
+ *
+ * @param domain   translation domain of the text
+ * @param context  context for the translators
+ * @param text     original text
+ * @return         the text to translate
+ */
 KLocalizedString ki18ndc(const char *domain, const char *context, const char *text)
 {
     return ki18nc(context, translated(domain, text)).withDomain(domain);
 }
 
 
+/**
+ *  \brief Like ki18ndc(), for the texts with tags.
+ *
+ * @param domain   translation domain of the text
+ * @param context  context for the translators
+ * @param text     original text
+ * @return         the text to translate
+ */
 KLocalizedString kxi18ndc(const char *domain, const char *context, const char *text)
 {
     return kxi18nc(context, translated(domain, text)).withDomain(domain);
 }
 
 
-/** The visible widgets that @p layout arranges. */
+/**
+ *  \brief Lists the visible widgets of a layout, and of the layouts inside it.
+ *
+ * @param layout  layout to read
+ * @return        the widgets
+ */
 static QWidgetList arrangedWidgets(QLayout *layout)
 {
     QWidgetList widgets;
@@ -100,6 +139,12 @@ static QWidgetList arrangedWidgets(QLayout *layout)
 }
 
 
+/**
+ *  \brief Describes a widget in the messages of the test.
+ *
+ * @param widget  widget to describe
+ * @return        its class, name, size, position and text
+ */
 static QString describe(const QWidget *widget)
 {
     QString text;
@@ -120,7 +165,12 @@ static QString describe(const QWidget *widget)
 }
 
 
-/** What is wrong with the size of @p widget. Empty if its text is whole. */
+/**
+ *  \brief Checks that the text of a widget is whole.
+ *
+ * @param widget  widget to check
+ * @return        what is wrong with its size, or an empty text
+ */
 static QString cutText(const QWidget *widget)
 {
     if (const auto *label = qobject_cast<const QLabel *>(widget); label && !label->text().isEmpty()) {
@@ -142,7 +192,13 @@ static QString cutText(const QWidget *widget)
 }
 
 
-/** Makes @p window as small as it can be, then looks for widgets that overlap, leave their parent or cut their text. */
+/**
+ *  \brief Makes a window as small as it can be, then looks for widgets that overlap, leave
+ *         their parent or cut their text.
+ *
+ * @param window  window to check
+ * @return        the problems, empty if there are none
+ */
 static QStringList problems(QWidget *window)
 {
     window->resize(1, 1);
@@ -177,7 +233,13 @@ static QStringList problems(QWidget *window)
 }
 
 
-/** Shows all the problems of @p window. Returns whether there are none. */
+/**
+ *  \brief Shows all the problems of a window.
+ *
+ * @param window  window to check
+ * @param name    name of the window in the messages
+ * @return        whether there are no problems
+ */
 static bool isSound(QWidget *window, const char *name)
 {
     const QStringList found = problems(window);
@@ -189,13 +251,19 @@ static bool isSound(QWidget *window, const char *name)
 }
 
 
-/** Checks all the windows at their smallest size, also with each translation, the long texts and the large font that some users have. */
+/**
+ *  \brief Checks all the windows at their smallest size, also with each translation, the long
+ *         texts and the large font that some users have.
+ */
 class LayoutTest : public QObject
 {
     Q_OBJECT
 
 
 private Q_SLOTS:
+    /**
+     *  \brief Lists the languages, the lengths of texts, the fonts and the directions.
+     */
     void initTestCase_data()
     {
         QTest::addColumn<QString>("language");
@@ -214,6 +282,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Loads the VNC plugin and the translations.
+     */
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
@@ -227,6 +298,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Applies the current language, font and direction.
+     */
     void init()
     {
         QFETCH_GLOBAL(const QString, language);
@@ -252,6 +326,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the texts are translated or longer, otherwise the other tests would
+     *         check nothing.
+     */
     void usesTheRightTexts()
     {
         QFETCH_GLOBAL(const QString, language);
@@ -265,6 +343,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the main window without any server.
+     */
     void welcome()
     {
         ManagerWindow window(openConfig());
@@ -274,6 +355,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the main window with a server.
+     */
     void manager()
     {
         {
@@ -290,6 +374,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the details of a server with their preview.
+     */
     void preview()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -302,6 +389,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists the protocols.
+     */
     void machineDialog_data()
     {
         QTest::addColumn<QString>("protocol");
@@ -310,6 +400,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks each page of the server settings, with as many messages as possible.
+     */
     void machineDialog()
     {
         QFETCH(const QString, protocol);
@@ -359,6 +452,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the quick connection.
+     */
     void quickConnect()
     {
         QuickConnectDialog dialog({QStringLiteral("rdp"), QStringLiteral("vnc")});
@@ -369,6 +465,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the choice of the passwords and certificates to forget.
+     */
     void forget()
     {
         ForgetDialog dialog({QStringLiteral("rdp://alice@server")}, {}, {});
@@ -378,6 +477,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the history of a server.
+     */
     void history()
     {
         ConnectionHistory history(KSharedConfig::openConfig(m_dir->filePath(QStringLiteral("history")), KConfig::SimpleConfig));
@@ -392,6 +494,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the choice of the questions to restore.
+     */
     void restore()
     {
         RestoreDialog dialog({Questions::Question::Quit}, {}, {});
@@ -401,6 +506,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the choice of the shared folder.
+     */
     void sharedFolder()
     {
         SharedFolderDialog dialog(QString(), QString{});
@@ -414,6 +522,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the question about the SSH account, with a long server name.
+     */
     void filesAccount()
     {
         FilesAccountDialog dialog(QStringLiteral("a-long-server-name.department.example.org"), QStringLiteral("alice"));
@@ -425,6 +536,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks a session with a warning, with a message, then with an error and its
+     *         details.
+     */
     void session()
     {
         FakeVncServer server;
@@ -456,7 +571,13 @@ private Q_SLOTS:
 
 
 private:
-    /** The explanation of @p dialog must not wrap when it opens, unless it is long or translated. */
+    /**
+     *  \brief Checks that the explanation of a dialog does not wrap when it opens, unless it is
+     *         long or translated.
+     *
+     * @param dialog  dialog that is open
+     * @param lines   number of lines of the explanation
+     */
     static void verifyOpensWithLines(const QDialog &dialog, int lines)
     {
         QFETCH_GLOBAL(const QString, language);
@@ -471,7 +592,11 @@ private:
     }
 
 
-    /** Whatever the length of its text, @p dialog must not become wide. */
+    /**
+     *  \brief Checks that a dialog is not wide, whatever the length of its text.
+     *
+     * @param dialog  dialog that is open
+     */
     static void verifyIsNarrow(const QDialog &dialog)
     {
         QFETCH_GLOBAL(const QString, language);
@@ -481,7 +606,12 @@ private:
     }
 
 
-    /** The buttons of @p message must be on the right, or on the left in a right-to-left language. */
+    /**
+     *  \brief Checks that the buttons of a message are on the right, or on the left in a
+     *         right-to-left language.
+     *
+     * @param message  message with two buttons
+     */
     static void verifyButtonsAreAtTheEnd(const KMessageWidget *message)
     {
         QFETCH_GLOBAL(const bool, rightToLeft);
@@ -493,7 +623,14 @@ private:
     }
 
 
-    /** The tests can run without an icon theme. Qt always shows the text of a button without icon. */
+    /**
+     *  \brief Gives an icon to all the buttons.
+     *
+     *      The tests can run without an icon theme. Qt always shows the text of a button
+     *      without icon.
+     *
+     * @param parent  widget that contains the buttons
+     */
     static void addIcons(const QWidget *parent)
     {
         QPixmap icon(16, 16);
@@ -507,6 +644,12 @@ private:
     }
 
 
+    /**
+     *  \brief Creates a machine.
+     *
+     * @param protocol  URL scheme of the protocol
+     * @return          the machine, without id
+     */
     static Machine example(const QString &protocol)
     {
         Machine machine;
@@ -517,15 +660,20 @@ private:
     }
 
 
+    /**
+     *  \brief Opens the file of the machines, in the temporary folder.
+     *
+     * @return  the file
+     */
     KSharedConfig::Ptr openConfig() const
     {
         return KSharedConfig::openConfig(m_dir->filePath(QStringLiteral("machines")), KConfig::SimpleConfig);
     }
 
 
-    RemoteViewFactory *m_factory = nullptr;
-    QFont m_font;
-    std::unique_ptr<QTemporaryDir> m_dir;
+    RemoteViewFactory *m_factory = nullptr; /*!< VNC plugin.                             */
+    QFont m_font;                           /*!< Font before the tests.                  */
+    std::unique_ptr<QTemporaryDir> m_dir;   /*!< Folder of the files, new for each test. */
 };
 
 

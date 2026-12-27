@@ -3,6 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+/**
+ *  \file    machinestoretest.cpp
+ *  \brief   Tests of the machines and of the file that keeps them.
+ *
+ *  \author  Thomas Nemeth
+ *  \date    2026-12-23
+ */
+
 #include "model/machinestore.h"
 
 #include <QFile>
@@ -13,12 +21,18 @@
 #include <memory>
 
 
+/**
+ *  \brief Tests Machine, and MachineStore with a file in a temporary folder.
+ */
 class MachineStoreTest : public QObject
 {
     Q_OBJECT
 
 
 private Q_SLOTS:
+    /**
+     *  \brief Starts each test with an empty list.
+     */
     void init()
     {
         m_dir = std::make_unique<QTemporaryDir>();
@@ -27,6 +41,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists addresses and ports, with the expected URL and problems.
+     */
     void findsProblems_data()
     {
         QTest::addColumn<QString>("address");
@@ -51,6 +68,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the problems and the URL of a machine.
+     */
     void findsProblems()
     {
         QFETCH(const QString, address);
@@ -67,6 +87,10 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the problems of an empty machine, and that each protocol has a default
+     *         port.
+     */
     void findsMissingFields()
     {
         QCOMPARE(Machine().problems(), Machine::NameMissing | Machine::ProtocolUnknown | Machine::AddressInvalid);
@@ -77,6 +101,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the account of a URL keeps its domain.
+     */
     void keepsWindowsDomain()
     {
         Machine machine = example(QStringLiteral("Server"));
@@ -85,6 +112,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that the different addresses of a server give the same result.
+     */
     void findsTheServerOfAnAddress()
     {
         const auto server = [](const char *address) {
@@ -100,6 +130,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks a list without machines.
+     */
     void startsEmpty()
     {
         QVERIFY(m_store->machines().isEmpty());
@@ -108,6 +141,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a machine and its settings are the same after a restart.
+     */
     void savesMachines()
     {
         Machine machine{
@@ -130,6 +166,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a change of the machine keeps its settings.
+     */
     void updateKeepsSettings()
     {
         const QString id = m_store->add(example(QStringLiteral("Server")));
@@ -152,6 +191,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a copy follows its original, and has its own settings.
+     */
     void duplicates()
     {
         const QString first = m_store->add(example(QStringLiteral("First"), QStringLiteral("Office")));
@@ -172,6 +214,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the search by name, ignoring case.
+     */
     void findsByName()
     {
         const QString id = m_store->add(example(QStringLiteral("Office")));
@@ -185,6 +230,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that nothing is left in the file about a deleted machine.
+     */
     void removes()
     {
         const QString id = m_store->add(example(QStringLiteral("Secret name"), QStringLiteral("Office")));
@@ -201,6 +249,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Lists moves, with the expected machines of each group.
+     */
     void moves_data()
     {
         QTest::addColumn<QString>("name");
@@ -222,6 +273,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the order of the machines and groups after a move.
+     */
     void moves()
     {
         QFETCH(const QString, name);
@@ -245,6 +299,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks the new name of a group, which can be the one of another group.
+     */
     void renamesGroups()
     {
         m_store->add(example(QStringLiteral("A"), QStringLiteral("Office")));
@@ -262,6 +319,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a replaced machine keeps its place, but not its settings.
+     */
     void replacesAMachineAndItsSettings()
     {
         const QString id = m_store->add(example(QStringLiteral("A")), {{QStringLiteral("sound"), QStringLiteral("2")}});
@@ -282,6 +342,9 @@ private Q_SLOTS:
     }
 
 
+    /**
+     *  \brief Checks that a machine is still shown when the saved order does not have it.
+     */
     void keepsMachinesMissingFromTheOrder()
     {
         const QString first = m_store->add(example(QStringLiteral("A")));
@@ -295,6 +358,13 @@ private Q_SLOTS:
 
 
 private:
+    /**
+     *  \brief Creates a machine.
+     *
+     * @param name   name of the machine
+     * @param group  group of the machine, empty for none
+     * @return       the machine, without id
+     */
     static Machine example(const QString &name, const QString &group = QString())
     {
         Machine machine;
@@ -306,6 +376,12 @@ private:
     }
 
 
+    /**
+     *  \brief Lists the machines of a group.
+     *
+     * @param group  name of the group, empty for the machines without group
+     * @return       the names, in order
+     */
     QStringList names(const QString &group) const
     {
         QStringList names;
@@ -316,19 +392,31 @@ private:
     }
 
 
+    /**
+     *  \brief Gives the file of the machines.
+     *
+     * @return  the path of the file
+     */
     QString configFile() const
     {
         return m_dir->filePath(QStringLiteral("machines"));
     }
 
 
+    /**
+     *  \brief Opens the file of the machines.
+     *
+     * @return  the file
+     */
     KSharedConfig::Ptr openConfig() const
     {
         return KSharedConfig::openConfig(configFile(), KConfig::SimpleConfig);
     }
 
 
-    /** Reads the file again, as after a restart. */
+    /**
+     *  \brief Reads the file again, as after a restart.
+     */
     void reopen()
     {
         m_store.reset(); // Also releases the shared configuration
@@ -336,8 +424,8 @@ private:
     }
 
 
-    std::unique_ptr<QTemporaryDir> m_dir;
-    std::unique_ptr<MachineStore> m_store;
+    std::unique_ptr<QTemporaryDir> m_dir;  /*!< Folder of the file, new for each test. */
+    std::unique_ptr<MachineStore> m_store; /*!< Machines to test.                      */
 };
 
 
