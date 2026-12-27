@@ -29,6 +29,7 @@ Docker is the only tool you need.
 | `scripts/run.sh`          | Runs the application from the container |
 | `scripts/shell.sh`        | Opens a shell in the container          |
 | `scripts/test-servers.sh` | Starts or stops the test servers        |
+| `scripts/screenshots.sh`  | Makes the images of this page again     |
 | `scripts/clean.sh`        | Deletes the generated files             |
 
 `scripts/package.sh` does not run the tests, to be faster. Before giving the package to
@@ -37,6 +38,10 @@ tests, then installs and removes it in a fresh container. It stops at the first 
 
 `scripts/test.sh --changed` only runs the tests whose programs changed since they last
 passed. `scripts/manual-tests.sh` uses it. Without this option, all the tests run.
+
+`scripts/screenshots.sh` needs the package in `dist/`. It opens the windows without a
+display, with invented servers. Run it after a change of the interface, then look at the
+images in `doc/screenshots/` before committing them.
 
 Run `scripts/image.sh` again before creating a package for another machine. This keeps the
 image up to date with Debian testing.

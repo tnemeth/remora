@@ -69,6 +69,11 @@ set_tests_properties(layouttest PROPERTIES ENVIRONMENT
     "QT_QPA_PLATFORM=offscreen;LOCPATH=${CMAKE_CURRENT_BINARY_DIR}/locales;LC_ALL=en_US.UTF-8"
 )
 
+# Not a test: only compiled by scripts/screenshots.sh
+add_executable(screenshots EXCLUDE_FROM_ALL screenshots.cpp)
+target_link_libraries(screenshots PRIVATE remora_ui KF6::ColorScheme KF6::IconThemes)
+add_dependencies(screenshots krdc_rdpplugin krdc_vncplugin)
+
 add_test(NAME translationstest COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/translationstest.sh ${PROJECT_SOURCE_DIR})
 
 # They can write to the same settings file: never at the same time
