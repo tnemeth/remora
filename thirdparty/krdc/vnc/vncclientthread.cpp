@@ -22,10 +22,10 @@
 #include <fcntl.h>
 #include <gnutls/gnutls.h>
 #include <iterator>
-#include <limits>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
+#include <new>
 #include <poll.h>
 #include <string>
 #include <sys/socket.h>
@@ -39,6 +39,8 @@ static constexpr QLatin1StringView INTEL_AMT_KVM_STRING{"Intel(r) AMT KVM"};
 static constexpr int MAX_DIRTY_RECTS = 64;
 // libvncclient waits for 60 seconds, which delays the next attempt when the network comes back
 static constexpr int ConnectTimeoutSeconds = 20;
+// In bytes, enough for four 8K screens. The size comes from the server, which must not use up the memory.
+static constexpr std::uint64_t MAX_FRAMEBUFFER_SIZE = std::uint64_t{512} * 1024 * 1024;
 
 struct VncClientThread::DnsLookup {
     std::mutex mutex;
@@ -240,12 +242,17 @@ rfbBool VncClientThread::newclient()
 
     const int width = cl->width, height = cl->height, depth = cl->format.bitsPerPixel;
     const std::uint64_t size = static_cast<std::uint64_t>(width) * static_cast<std::uint64_t>(height) * static_cast<std::uint64_t>(depth / 8);
-    if (width <= 0 || height <= 0 || depth <= 0 || size == 0 || size > static_cast<std::uint64_t>(std::numeric_limits<int>::max())) {
+    if (width <= 0 || height <= 0 || depth <= 0 || size == 0 || size > MAX_FRAMEBUFFER_SIZE) {
+        qCWarning(KRDC) << "Refused desktop size:" << width << height << depth;
         return false;
     }
-    m_frameBuffer = std::make_unique<uint8_t[]>(size);
+    // An exception cannot go through libvncclient, and would end all the sessions
+    std::unique_ptr<uint8_t[]> frameBuffer(new (std::nothrow) uint8_t[size]());
+    if (!frameBuffer) {
+        return false;
+    }
+    m_frameBuffer = std::move(frameBuffer);
     cl->frameBuffer = m_frameBuffer.get();
-    memset(cl->frameBuffer, '\0', static_cast<std::size_t>(size));
     m_frameReallocated = true;
     m_frameDirtyRegion = QRegion();
 

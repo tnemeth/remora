@@ -295,6 +295,13 @@ The plugin does not look for this action anymore. Since KRDC's fix of the VNC po
 `autotests/vnctest.cpp` checks it.
 
 
+### VNC desktop too large
+
+A VNC server chooses the size of its desktop. KRDC accepts up to 2 GB, and all the sessions
+end if this memory is not available. Remora refuses more than 512 MB, and ends only this
+session. This changes `vnc/vncclientthread.cpp`. No test checks it.
+
+
 ### Pointer when only viewing
 
 When a session is view only, KRDC shows the normal pointer, but the server then replaces
