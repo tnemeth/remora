@@ -1511,7 +1511,17 @@ void VncClientThread::mouseEvent(int x, int y, int buttonMask)
     }
 
     std::scoped_lock lock(m_mutex);
-    queueEvent(std::make_unique<PointerClientEvent>(x, y, buttonMask));
+    const bool isMove = buttonMask == m_lastButtonMask;
+    m_lastButtonMask = buttonMask;
+    // On a slow connection, only the last of the waiting moves matters. Clicks stay where they were made.
+    if (isMove && !m_eventQueue.empty()) {
+        auto *waiting = dynamic_cast<PointerClientEvent *>(m_eventQueue.back().get());
+        if (waiting && waiting->isMove()) {
+            waiting->moveTo(x, y);
+            return;
+        }
+    }
+    queueEvent(std::make_unique<PointerClientEvent>(x, y, buttonMask, isMove));
 }
 
 void VncClientThread::keyEvent(int key, quint32 keycode, bool pressed)

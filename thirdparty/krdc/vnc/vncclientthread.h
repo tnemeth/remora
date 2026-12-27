@@ -97,19 +97,32 @@ private:
 class PointerClientEvent : public ClientEvent
 {
 public:
-    PointerClientEvent(int x, int y, int buttonMask)
+    /** @p isMove tells that no button changed since the previous event. */
+    PointerClientEvent(int x, int y, int buttonMask, bool isMove)
         : m_x(x)
         , m_y(y)
         , m_buttonMask(buttonMask)
+        , m_isMove(isMove)
     {
     }
 
     bool fire(rfbClient *) override;
 
+    bool isMove() const
+    {
+        return m_isMove;
+    }
+    void moveTo(int x, int y)
+    {
+        m_x = x;
+        m_y = y;
+    }
+
 private:
     int m_x;
     int m_y;
     int m_buttonMask;
+    bool m_isMove;
 };
 
 class ClientCutEvent : public ClientEvent
@@ -310,6 +323,7 @@ private:
     EncryptionSettings m_encryptionSettings;
     ColorDepth m_colorDepth = bpp32;
     std::deque<std::unique_ptr<ClientEvent>> m_eventQueue;
+    int m_lastButtonMask = 0; // of the last mouse event queued, also protected by m_mutex
     int m_wakePipe[2] = {-1, -1}; // interrupts the wait for server messages when there is something to send
     // color table for 8bit indexed colors
     QList<QRgb> m_colorTable;

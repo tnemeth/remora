@@ -111,6 +111,7 @@ private Q_SLOTS:
     void typeText();
     void qemuExtendedKeys();
     void scaledPointerMapping();
+    void keepsClicksWhenMovesAreMerged();
     void wheelScrolling();
     void clipboardPasswordHint_data();
     void clipboardPasswordHint();
@@ -453,8 +454,42 @@ void VncTest::scaledPointerMapping()
     m_view->scaleResize(110, 110);
 
     sendMouseMove(m_view.get(), QPointF(33, 2));
+    // Otherwise the next move could replace it
+    QTRY_VERIFY_WITH_TIMEOUT(!m_server->pointerEvents.isEmpty(), Timeout);
     QVERIFY(flushPointerEvents());
     QCOMPARE(m_server->pointerEvents, (QList<FakeVncServer::PointerEvent>{{0, 30, 1}}));
+}
+
+// Waiting moves are merged, but a button must be pressed and released where the user did it
+void VncTest::keepsClicksWhenMovesAreMerged()
+{
+    QVERIFY(connectView());
+    const auto send = [this](QEvent::Type type, const QPointF &pos, Qt::MouseButton button, Qt::MouseButtons buttons) {
+        QMouseEvent event(type, pos, pos, button, buttons, Qt::NoModifier);
+        QCoreApplication::sendEvent(m_view.get(), &event);
+    };
+    for (int x = 1; x <= 50; ++x) {
+        send(QEvent::MouseMove, QPointF(x, 20), Qt::NoButton, Qt::NoButton);
+    }
+    send(QEvent::MouseButtonPress, QPointF(50, 20), Qt::LeftButton, Qt::LeftButton);
+    for (int x = 51; x <= 80; ++x) {
+        send(QEvent::MouseMove, QPointF(x, 30), Qt::NoButton, Qt::LeftButton);
+    }
+    send(QEvent::MouseButtonRelease, QPointF(80, 30), Qt::LeftButton, Qt::NoButton);
+    QVERIFY(flushPointerEvents());
+
+    // The first event with each state of the buttons, and the last one before the next state
+    using Event = FakeVncServer::PointerEvent;
+    QList<Event> events;
+    const QList<Event> &received = m_server->pointerEvents;
+    for (qsizetype i = 0; i < received.size(); ++i) {
+        const bool first = i > 0 && received.at(i).buttonMask != received.at(i - 1).buttonMask;
+        const bool last = i + 1 < received.size() && received.at(i).buttonMask != received.at(i + 1).buttonMask;
+        if (first || last) {
+            events.append(received.at(i));
+        }
+    }
+    QCOMPARE(events, (QList<Event>{{0, 50, 20}, {1, 50, 20}, {1, 80, 30}, {0, 80, 30}}));
 }
 
 void VncTest::wheelScrolling()

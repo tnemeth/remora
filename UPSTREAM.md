@@ -232,6 +232,13 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `autotests/`: `rdpclipboardtest.cpp`.
 
 
+### VNC mouse on a slow connection
+
+- The mouse moves that wait to be sent are replaced by the last one. Clicks are always sent,
+  where they were made.
+- Files changed: `vnc/vncclientthread`. In `autotests/`: `vnctest.cpp`.
+
+
 ### Resolution and screenshots
 
 - The engine tells the application the resolution of the remote desktop, even when the image
