@@ -54,6 +54,7 @@ static const QStringList &knownKeys()
         QStringLiteral("dont_copy_passwords"),
         QLatin1String(SharedFolderKey),
         QStringLiteral("sound"),
+        QStringLiteral("microphone"),
         QStringLiteral("filesAccount"),
         QStringLiteral("filesPort"),
         // Security

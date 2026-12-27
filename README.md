@@ -299,6 +299,13 @@ The file manager makes its own connection. It asks for the password itself, even
 already given it for the tunnel. Remora never sees it.
 
 
+## Choose what the remote desktop can use
+
+The page **Shares** of the settings of a server has these choices:
+
+- **Let the remote desktop use the microphone** is for RDP only. It is off by default.
+
+
 ## Copy and paste with the middle button
 
 Remora shares the clipboard (Ctrl+C, Ctrl+V) with the remote desktop. To also share the text

@@ -223,6 +223,13 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `sshtunneltest.cpp`.
 
 
+### Microphone
+
+- The microphone has its own setting for RDP, off by default. KRDC shares it whenever the
+  sound is played on this computer.
+- Files changed: in `rdp/`: `rdphostsettings` and `rdpsession.cpp`.
+
+
 ### Resolution and screenshots
 
 - The engine tells the application the resolution of the remote desktop, even when the image

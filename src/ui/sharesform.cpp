@@ -28,20 +28,6 @@ static constexpr int SoundHere = 0; // Default
 static constexpr int SoundThere = 1;
 static constexpr int NoSound = 2;
 
-/** Creates the text that goes below a field, to tell what its value allows. */
-static QLabel *createHint(const char *name, QWidget *parent)
-{
-    auto *hint = new QLabel(parent);
-    hint->setObjectName(QLatin1String(name));
-    hint->setWordWrap(true);
-    // The whole width of the form: by default, a text with word wrap stays narrow and has more lines
-    QSizePolicy policy = hint->sizePolicy();
-    policy.setHorizontalPolicy(QSizePolicy::Expanding);
-    hint->setSizePolicy(policy);
-    keepOnlyItsLines(hint);
-    return hint;
-}
-
 SharesForm::SharesForm(QWidget *parent)
     : QWidget(parent)
 {
@@ -66,7 +52,14 @@ SharesForm::SharesForm(QWidget *parent)
     // A long path must not widen the window
     m_folder->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     m_folder->setMinimumContentsLength(25);
-    m_folderHint = createHint("folderHint", this);
+    m_folderHint = new QLabel(this);
+    m_folderHint->setObjectName(QStringLiteral("folderHint"));
+    m_folderHint->setWordWrap(true);
+    // The whole width of the form: by default, a text with word wrap stays narrow and has more lines
+    QSizePolicy policy = m_folderHint->sizePolicy();
+    policy.setHorizontalPolicy(QSizePolicy::Expanding);
+    m_folderHint->setSizePolicy(policy);
+    keepOnlyItsLines(m_folderHint);
 
     m_sound = new QComboBox(this);
     m_sound->setObjectName(QStringLiteral("sound"));
@@ -75,7 +68,9 @@ SharesForm::SharesForm(QWidget *parent)
     m_sound->addItem(i18nc("@item:inlistbox sound", "On the remote computer"), SoundThere);
     m_sound->addItem(i18nc("@item:inlistbox sound", "None"), NoSound);
     m_sound->setToolTip(i18nc("@info:tooltip", "Where the sound of the remote desktop is played."));
-    m_soundHint = createHint("soundHint", this);
+    m_microphone = new QCheckBox(i18nc("@option:check", "Let the remote desktop use the microphone"), this);
+    m_microphone->setObjectName(QStringLiteral("microphone"));
+    m_microphone->setToolTip(i18nc("@info:tooltip", "The programs of the remote desktop can then listen to you, for example for a call."));
 
     m_filesAccount = new QLineEdit(this);
     m_filesAccount->setObjectName(QStringLiteral("filesAccount"));
@@ -98,13 +93,12 @@ SharesForm::SharesForm(QWidget *parent)
     m_layout->addRow(i18nc("@label:listbox", "Shared folder:"), m_folder);
     m_layout->addRow(QString(), m_folderHint);
     m_layout->addRow(i18nc("@label:listbox", "Sound:"), m_sound);
-    m_layout->addRow(QString(), m_soundHint);
+    m_layout->addRow(QString(), m_microphone);
     m_layout->addRow(i18nc("@label:textbox", "SSH account for files:"), m_filesAccount);
     m_layout->addRow(i18nc("@label:spinbox", "SSH port for files:"), m_filesPort);
 
-    connect(m_folder, &SharedFolderField::folderChanged, this, &SharesForm::updateHints);
-    connect(m_sound, &QComboBox::currentIndexChanged, this, &SharesForm::updateHints);
-    updateHints();
+    connect(m_folder, &SharedFolderField::folderChanged, this, &SharesForm::updateFolderHint);
+    updateFolderHint();
 
     m_selection->setEnabled(m_clipboard->isChecked());
     connect(m_clipboard, &QCheckBox::toggled, m_selection, &QWidget::setEnabled);
@@ -117,19 +111,16 @@ void SharesForm::setProtocol(const QString &protocol)
 {
     m_protocol = protocol;
     m_layout->setRowVisible(m_blockPasswords, !isRdp());
-    for (QWidget *field : std::initializer_list<QWidget *>{m_folder, m_folderHint, m_sound, m_soundHint}) {
+    for (QWidget *field : std::initializer_list<QWidget *>{m_folder, m_folderHint, m_sound, m_microphone}) {
         m_layout->setRowVisible(field, isRdp());
     }
     m_layout->setRowVisible(m_filesAccount, !isRdp());
     m_layout->setRowVisible(m_filesPort, !isRdp());
 }
 
-void SharesForm::updateHints()
+void SharesForm::updateFolderHint()
 {
     changeText(m_folderHint, SharedFolderDialog::accessTo(m_folder->folder()));
-    changeText(m_soundHint,
-               m_sound->currentData().toInt() == SoundHere ? i18nc("@info", "The remote desktop can also use your microphone.")
-                                                           : i18nc("@info", "The remote desktop cannot use your microphone."));
 }
 
 void SharesForm::setTunnelUsed(bool used)
@@ -146,6 +137,7 @@ void SharesForm::load(const KConfigGroup &group)
     m_blockPasswords->setChecked(group.readEntry("dont_copy_passwords", false));
     m_folder->setFolder(group.readEntry("shareMedia", QString()));
     m_sound->setCurrentIndex(std::max(0, m_sound->findData(group.readEntry("sound", SoundHere))));
+    m_microphone->setChecked(group.readEntry("microphone", false));
     m_filesAccount->setText(group.readEntry("filesAccount", QString()));
     m_filesPort->setValue(group.readEntry("filesPort", RemoteFiles::DefaultPort));
     setTunnelUsed(group.readEntry("use_ssh_tunnel", false));
@@ -153,7 +145,7 @@ void SharesForm::load(const KConfigGroup &group)
 
 void SharesForm::save(KConfigGroup &group) const
 {
-    for (const char *key : {"clipboardSharing", "selectionSharing", "dont_copy_passwords", "shareMedia", "sound", "filesAccount", "filesPort"}) {
+    for (const char *key : {"clipboardSharing", "selectionSharing", "dont_copy_passwords", "shareMedia", "sound", "microphone", "filesAccount", "filesPort"}) {
         group.deleteEntry(key);
     }
 
@@ -183,6 +175,9 @@ void SharesForm::save(KConfigGroup &group) const
     if (const int sound = m_sound->currentData().toInt(); sound != SoundHere) {
         group.writeEntry("sound", sound);
     }
+    if (m_microphone->isChecked()) {
+        group.writeEntry("microphone", true);
+    }
 }
 
 FormSummary::Lines SharesForm::summary() const
@@ -195,6 +190,7 @@ FormSummary::Lines SharesForm::summary() const
     if (isRdp()) {
         lines.append(line(m_folder, m_folder->currentText()));
         lines.append(line(m_sound, m_sound->currentText()));
+        lines.append(line(m_microphone));
         return lines;
     }
     if (m_clipboard->isChecked()) {

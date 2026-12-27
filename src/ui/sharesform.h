@@ -39,7 +39,7 @@ public:
 
 private:
     bool isRdp() const;
-    void updateHints();
+    void updateFolderHint();
 
     QString m_protocol;
     QFormLayout *m_layout = nullptr;
@@ -49,7 +49,7 @@ private:
     SharedFolderField *m_folder = nullptr; // RDP only
     QLabel *m_folderHint = nullptr; // RDP only
     QComboBox *m_sound = nullptr; // RDP only
-    QLabel *m_soundHint = nullptr; // RDP only
+    QCheckBox *m_microphone = nullptr; // RDP only
     QLineEdit *m_filesAccount = nullptr; // VNC only
     QSpinBox *m_filesPort = nullptr; // VNC only
     bool m_tunnelUsed = false;

@@ -257,6 +257,11 @@ RdpHostSettings::Sound RdpHostSettings::sound() const
     return Sound(m_configGroup.readEntry("sound", Settings::sound()));
 }
 
+bool RdpHostSettings::microphone() const
+{
+    return m_configGroup.readEntry("microphone", false);
+}
+
 void RdpHostSettings::setShareMedia(const QString &value)
 {
     m_configGroup.writeEntry("shareMedia", value);

@@ -638,15 +638,18 @@ static bool setGraphicsSettings(rdpSettings *settings, const RdpHostSettings &pr
     return true;
 }
 
-static bool setSoundSettings(rdpSettings *settings, RdpHostSettings::Sound sound)
+static bool setSoundSettings(rdpSettings *settings, RdpHostSettings::Sound sound, bool microphone)
 {
+    if (!freerdp_settings_set_bool(settings, FreeRDP_AudioCapture, microphone)) {
+        return false;
+    }
     switch (sound) {
     case RdpHostSettings::Sound::Local:
-        return freerdp_settings_set_bool(settings, FreeRDP_AudioPlayback, true) && freerdp_settings_set_bool(settings, FreeRDP_AudioCapture, true);
+        return freerdp_settings_set_bool(settings, FreeRDP_AudioPlayback, true);
     case RdpHostSettings::Sound::Remote:
         return freerdp_settings_set_bool(settings, FreeRDP_RemoteConsoleAudio, true);
     case RdpHostSettings::Sound::Disabled:
-        return freerdp_settings_set_bool(settings, FreeRDP_AudioPlayback, false) && freerdp_settings_set_bool(settings, FreeRDP_AudioCapture, false);
+        return freerdp_settings_set_bool(settings, FreeRDP_AudioPlayback, false);
     }
     return true;
 }
@@ -927,7 +930,7 @@ int RdpSession::clientContextStart(rdpContext *context)
         return -1;
     }
 
-    if (!setSoundSettings(settings, preferences->sound())) {
+    if (!setSoundSettings(settings, preferences->sound(), preferences->microphone())) {
         return -1;
     }
     if (!session->addDeviceChannels(settings)) {

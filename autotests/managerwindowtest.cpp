@@ -280,7 +280,8 @@ private Q_SLOTS:
                                     << QStringList{QStringLiteral("Share the clipboard: Yes"),
                                                    QStringLiteral("Also share the selected text (middle button): No"),
                                                    QStringLiteral("Shared folder: a folder (/srv/a folder)"),
-                                                   QStringLiteral("Sound: None")};
+                                                   QStringLiteral("Sound: None"),
+                                                   QStringLiteral("Let the remote desktop use the microphone: No")};
         QTest::newRow("VNC shares") << vnc << RawSettings{} << shares
                                     << QStringList{QStringLiteral("Share the clipboard: Yes"),
                                                    QStringLiteral("Also share the selected text (middle button): No"),
@@ -1872,18 +1873,15 @@ private Q_SLOTS:
         form.resize(110 * form.fontMetrics().averageCharWidth(), form.sizeHint().height());
         form.show();
         QVERIFY(QTest::qWaitForWindowExposed(&form));
-        auto *sound = form.findChild<QComboBox *>(QStringLiteral("sound"));
+        const auto *sound = form.findChild<QComboBox *>(QStringLiteral("sound"));
         const auto *folderHint = form.findChild<QLabel *>(QStringLiteral("folderHint"));
-        const auto *soundHint = form.findChild<QLabel *>(QStringLiteral("soundHint"));
-        const auto *folder = form.findChild<QComboBox *>(QStringLiteral("sharedFolder"));
+        auto *folder = form.findChild<QComboBox *>(QStringLiteral("sharedFolder"));
         const auto *layout = qobject_cast<QFormLayout *>(form.layout());
-        QVERIFY(sound && folderHint && soundHint && folder && layout);
-        for (int index = 0; index < sound->count(); ++index) {
-            sound->setCurrentIndex(index);
+        QVERIFY(sound && folderHint && folder && layout);
+        for (const QString &shared : {QString(), QStringLiteral("DynamicDrives"), QStringLiteral("/srv/a folder")}) {
+            QVERIFY(folder->setProperty("folder", shared));
             QCoreApplication::processEvents(); // The layout follows the new text
-            for (const QLabel *hint : {folderHint, soundHint}) {
-                QVERIFY2(hint->height() < 2 * hint->fontMetrics().lineSpacing(), qPrintable(hint->text()));
-            }
+            QVERIFY2(folderHint->height() < 2 * folderHint->fontMetrics().lineSpacing(), qPrintable(folderHint->text()));
             // No empty line between the fields
             const int room = sound->geometry().top() - folder->geometry().bottom();
             QVERIFY2(room < 1.5 * folderHint->fontMetrics().lineSpacing() + 2 * layout->verticalSpacing(), qPrintable(QString::number(room)));
@@ -1900,19 +1898,17 @@ private Q_SLOTS:
         auto *blockPasswords = form.findChild<QCheckBox *>(QStringLiteral("blockPasswords"));
         auto *folder = form.findChild<QComboBox *>(QStringLiteral("sharedFolder"));
         auto *sound = form.findChild<QComboBox *>(QStringLiteral("sound"));
+        auto *microphone = form.findChild<QCheckBox *>(QStringLiteral("microphone"));
         auto *filesAccount = form.findChild<QLineEdit *>(QStringLiteral("filesAccount"));
         auto *filesPort = form.findChild<QSpinBox *>(QStringLiteral("filesPort"));
-        QVERIFY(clipboard && selection && blockPasswords && folder && sound && filesAccount && filesPort);
+        QVERIFY(clipboard && selection && blockPasswords && folder && sound && microphone && filesAccount && filesPort);
         QVERIFY(folder->findData(QStringLiteral("DynamicDrives")) >= 0); // The removable drives
         for (const bool rdp : {true, false}) {
             form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
             QCOMPARE(folder->isVisibleTo(&form), rdp);
             QCOMPARE(sound->isVisibleTo(&form), rdp);
-            for (const char *hint : {"folderHint", "soundHint"}) {
-                const auto *label = form.findChild<QLabel *>(QLatin1String(hint));
-                QVERIFY(label);
-                QCOMPARE(label->isVisibleTo(&form), rdp);
-            }
+            QCOMPARE(microphone->isVisibleTo(&form), rdp);
+            QCOMPARE(form.findChild<QLabel *>(QStringLiteral("folderHint"))->isVisibleTo(&form), rdp);
             QVERIFY(selection->isVisibleTo(&form));
             QCOMPARE(blockPasswords->isVisibleTo(&form), !rdp);
             QCOMPARE(filesAccount->isVisibleTo(&form), !rdp);
@@ -1922,16 +1918,15 @@ private Q_SLOTS:
         }
 
         const auto *folderHint = form.findChild<QLabel *>(QStringLiteral("folderHint"));
-        const auto *soundHint = form.findChild<QLabel *>(QStringLiteral("soundHint"));
         QVERIFY(folderHint->text().contains(QStringLiteral("cannot see")));
-        QVERIFY(!soundHint->text().contains(QStringLiteral("cannot")));
+        QVERIFY(!microphone->isChecked());
         QVERIFY(folder->setProperty("folder", QStringLiteral("DynamicDrives")));
         QVERIFY(folderHint->text().contains(QStringLiteral("these drives")));
         const QString path = QStringLiteral("/srv/a folder");
         QVERIFY(folder->setProperty("folder", path));
         QVERIFY(folderHint->text().contains(QStringLiteral("this folder")));
         sound->setCurrentIndex(sound->findData(2)); // None
-        QVERIFY(soundHint->text().contains(QStringLiteral("cannot")));
+        microphone->setChecked(true);
         selection->setChecked(true);
         blockPasswords->setChecked(true);
         clipboard->setChecked(false);
@@ -1951,6 +1946,7 @@ private Q_SLOTS:
             {QStringLiteral("selectionSharing"), QStringLiteral("true")},
             {QStringLiteral("shareMedia"), path},
             {QStringLiteral("sound"), QStringLiteral("2")},
+            {QStringLiteral("microphone"), QStringLiteral("true")},
         };
         for (const bool rdp : {false, true}) {
             const QString protocol = rdp ? QStringLiteral("rdp") : QStringLiteral("vnc");
