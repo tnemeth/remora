@@ -21,6 +21,7 @@
 #include "serversecrets.h"
 #include "sessionwindow.h"
 #include "settings.h"
+#include "wrappedtext.h"
 
 #include <KActionCollection>
 #include <KConfigGroup>
@@ -326,7 +327,8 @@ QWidget *ManagerWindow::createContent()
         error->setMessageType(KMessageWidget::Error);
         error->setCloseButtonVisible(false);
         error->setWordWrap(true);
-        layout->addWidget(error);
+        keepAllLines(error);
+        layout->addWidget(error, 0, Qt::AlignTop); // Otherwise centered, before it gets the height of its lines
     }
 
     auto *welcome = new QWidget(content);
