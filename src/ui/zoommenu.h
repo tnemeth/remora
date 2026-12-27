@@ -16,6 +16,7 @@ class QScrollArea;
 class QSlider;
 class RemoteView;
 
+
 /**
  * Chooses how large the image of the remote desktop is, and remembers it for the server. The
  * image has a fixed zoom, or follows the size of the window. The remote resolution never changes.
@@ -76,4 +77,6 @@ private:
     QAction *m_fitHeight = nullptr;
 };
 
+
 #endif // REMORA_ZOOMMENU_H
+

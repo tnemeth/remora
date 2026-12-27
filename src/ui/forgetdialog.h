@@ -16,6 +16,7 @@ class QPushButton;
 class QTreeWidget;
 class QTreeWidgetItem;
 
+
 /**
  * Lists the saved passwords and the remembered certificates by server, to choose which ones to forget.
  * Only gives the choice: it deletes nothing.
@@ -47,4 +48,6 @@ private:
     QPushButton *m_forget = nullptr;
 };
 
+
 #endif // REMORA_FORGETDIALOG_H
+

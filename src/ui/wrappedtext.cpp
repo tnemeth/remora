@@ -13,6 +13,7 @@
 
 #include <algorithm>
 
+
 namespace
 {
 /** Follows the width of a text, which gives its number of lines. */
@@ -30,6 +31,7 @@ public:
     {
         text->installEventFilter(this);
     }
+
 
     bool eventFilter(QObject *watched, QEvent *event) override
     {
@@ -58,6 +60,7 @@ public:
         return QObject::eventFilter(watched, event);
     }
 
+
 private:
     void reserveHeight(QWidget *text) const
     {
@@ -70,19 +73,23 @@ private:
         }
     }
 
+
     const Room m_room;
 };
 }
+
 
 void keepAllLines(QWidget *text)
 {
     new LineKeeper(text, LineKeeper::Room::AtLeastItsLines);
 }
 
+
 void keepOnlyItsLines(QLabel *label)
 {
     new LineKeeper(label, LineKeeper::Room::OnlyItsLines);
 }
+
 
 void changeText(QLabel *label, const QString &text)
 {
@@ -92,6 +99,7 @@ void changeText(QLabel *label, const QString &text)
         QCoreApplication::sendEvent(label, &event);
     }
 }
+
 
 void fitToExplanation(QDialog *dialog, QLabel *explanation)
 {
@@ -108,3 +116,4 @@ void fitToExplanation(QDialog *dialog, QLabel *explanation)
     const int height = dialog->heightForWidth(width);
     dialog->resize(width, height > 0 ? height : dialog->sizeHint().height());
 }
+

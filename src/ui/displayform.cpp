@@ -68,11 +68,13 @@ static constexpr int Vnc24Bits = 1;
 static constexpr int Vnc16Bits = 2;
 static constexpr int Vnc8Bits = 3;
 
+
 static void select(QComboBox *choice, int value, int defaultValue)
 {
     const int index = choice->findData(value);
     choice->setCurrentIndex(index >= 0 ? index : choice->findData(defaultValue));
 }
+
 
 static void saveUnlessDefault(KConfigGroup &group, const char *key, int value, int defaultValue)
 {
@@ -80,6 +82,7 @@ static void saveUnlessDefault(KConfigGroup &group, const char *key, int value, i
         group.writeEntry(key, value);
     }
 }
+
 
 DisplayForm::DisplayForm(QWidget *parent)
     : QWidget(parent)
@@ -200,6 +203,7 @@ DisplayForm::DisplayForm(QWidget *parent)
     setProtocol(QStringLiteral("rdp"));
 }
 
+
 QComboBox *DisplayForm::createChoice(const QString &name)
 {
     auto *choice = new QComboBox(this);
@@ -207,6 +211,7 @@ QComboBox *DisplayForm::createChoice(const QString &name)
     choice->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     return choice;
 }
+
 
 QSpinBox *DisplayForm::createNumber(const QString &name, int minimum, int maximum, const QString &label)
 {
@@ -217,6 +222,7 @@ QSpinBox *DisplayForm::createNumber(const QString &name, int minimum, int maximu
     return number;
 }
 
+
 QRadioButton *DisplayForm::createSizeChoice(const QString &name, const QString &text, const QString &toolTip)
 {
     auto *choice = new QRadioButton(text, this);
@@ -224,6 +230,7 @@ QRadioButton *DisplayForm::createSizeChoice(const QString &name, const QString &
     choice->setToolTip(toolTip);
     return choice;
 }
+
 
 QSlider *DisplayForm::createLevel(const QString &name, int value, const QString &label, const QString &toolTip)
 {
@@ -244,6 +251,7 @@ QSlider *DisplayForm::createLevel(const QString &name, int value, const QString 
     layout->addWidget(number);
     return slider;
 }
+
 
 void DisplayForm::setProtocol(const QString &protocol)
 {
@@ -266,6 +274,7 @@ void DisplayForm::setProtocol(const QString &protocol)
     updateFields();
 }
 
+
 void DisplayForm::loadZoom(const KConfigGroup &group)
 {
     m_zoom = group.readEntry("zoomFactor", DefaultZoom);
@@ -283,11 +292,13 @@ void DisplayForm::loadZoom(const KConfigGroup &group)
     }
 }
 
+
 void DisplayForm::saveZoom(KConfigGroup &group) const
 {
     saveUnlessDefault(group, "zoomFactor", m_zoom, DefaultZoom);
     saveUnlessDefault(group, "windowedFit", m_fit, NoFit);
 }
+
 
 void DisplayForm::load(const KConfigGroup &group)
 {
@@ -320,6 +331,7 @@ void DisplayForm::load(const KConfigGroup &group)
     }
     updateFields();
 }
+
 
 void DisplayForm::save(KConfigGroup &group) const
 {
@@ -383,6 +395,7 @@ void DisplayForm::save(KConfigGroup &group) const
     }
 }
 
+
 FormSummary::Lines DisplayForm::summary() const
 {
     using FormSummary::line;
@@ -418,15 +431,18 @@ FormSummary::Lines DisplayForm::summary() const
     return lines;
 }
 
+
 bool DisplayForm::isRdp() const
 {
     return m_protocol == QLatin1String("rdp");
 }
 
+
 bool DisplayForm::isCustomQuality() const
 {
     return m_quality->currentData().toInt() == CustomQuality;
 }
+
 
 void DisplayForm::updateFields()
 {
@@ -436,3 +452,4 @@ void DisplayForm::updateFields()
     m_jpeg->setEnabled(isCustomQuality());
     m_jpegQuality->parentWidget()->setEnabled(isCustomQuality() && m_jpeg->isChecked());
 }
+

@@ -24,6 +24,7 @@
 
 #include <algorithm>
 
+
 namespace
 {
 enum EntryType {
@@ -31,14 +32,17 @@ enum EntryType {
     CertificateEntry,
 };
 
+
 /** The key of a password or the file of a certificate. */
 constexpr int EntryRole = Qt::UserRole;
+
 
 QString serverText(const QUrl &server)
 {
     return i18nc("@item:inlistbox %1 is a server and its port, %2 a protocol such as RDP", "%1 (%2)", server.authority(), server.scheme().toUpper());
 }
 }
+
 
 ForgetDialog::ForgetDialog(const QStringList &passwords, const QStringList &certificates, const QList<Machine> &machines, QWidget *parent)
     : QDialog(parent)
@@ -126,15 +130,18 @@ ForgetDialog::ForgetDialog(const QStringList &passwords, const QStringList &cert
     m_tree->setFocus();
 }
 
+
 QStringList ForgetDialog::passwords() const
 {
     return checkedEntries(PasswordEntry);
 }
 
+
 QStringList ForgetDialog::certificates() const
 {
     return checkedEntries(CertificateEntry);
 }
+
 
 QList<QTreeWidgetItem *> ForgetDialog::entries() const
 {
@@ -148,6 +155,7 @@ QList<QTreeWidgetItem *> ForgetDialog::entries() const
     return result;
 }
 
+
 QStringList ForgetDialog::checkedEntries(int type) const
 {
     QStringList result;
@@ -159,6 +167,7 @@ QStringList ForgetDialog::checkedEntries(int type) const
     }
     return result;
 }
+
 
 void ForgetDialog::updateState()
 {
@@ -173,3 +182,4 @@ void ForgetDialog::updateState()
     m_all->setTristate(partial); // The user cannot choose the middle state
     m_all->setCheckState(partial ? Qt::PartiallyChecked : checked > 0 ? Qt::Checked : Qt::Unchecked);
 }
+

@@ -62,11 +62,13 @@ using namespace std::chrono_literals;
 static constexpr auto PreviewInterval = 10s;
 static constexpr auto FirstPreviewDelay = 1s;
 
+
 /** The main window opens with a width that follows the font, so that its texts are not folded. */
 static int inLines(int count)
 {
     return count * QFontMetrics(QApplication::font()).height();
 }
+
 
 /** Why a file cannot be loaded. The text can be formatted. */
 static QString explain(const MachineFile::Content &content, const QString &path)
@@ -98,10 +100,12 @@ static QString explain(const MachineFile::Content &content, const QString &path)
     return {};
 }
 
+
 static QString fileFilter()
 {
     return i18nc("@item:inlistbox file type", "Remora servers (*.remora)");
 }
+
 
 static void bringToFront(QWidget *window)
 {
@@ -111,15 +115,18 @@ static void bringToFront(QWidget *window)
     window->activateWindow();
 }
 
+
 static KConfigGroup stateGroup()
 {
     return KSharedConfig::openStateConfig()->group(QStringLiteral("ManagerWindow"));
 }
 
+
 static KConfigGroup optionsGroup()
 {
     return KSharedConfig::openConfig()->group(QStringLiteral("ManagerWindow"));
 }
+
 
 ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
     : KXmlGuiWindow(parent)
@@ -167,10 +174,12 @@ ManagerWindow::ManagerWindow(KSharedConfig::Ptr machines, QWidget *parent)
     updateSummary();
 }
 
+
 ManagerWindow::~ManagerWindow()
 {
     stateGroup().writeEntry("Splitter", m_splitter->saveState());
 }
+
 
 void ManagerWindow::present(const QString &id)
 {
@@ -181,6 +190,7 @@ void ManagerWindow::present(const QString &id)
     updatePreview();
 }
 
+
 void ManagerWindow::closeEvent(QCloseEvent *event)
 {
     KXmlGuiWindow::closeEvent(event);
@@ -190,12 +200,14 @@ void ManagerWindow::closeEvent(QCloseEvent *event)
     }
 }
 
+
 void ManagerWindow::checkFinished()
 {
     if (isHidden() && m_windows.isEmpty()) {
         Q_EMIT finished();
     }
 }
+
 
 void ManagerWindow::openDialog(QDialog *dialog)
 {
@@ -204,6 +216,7 @@ void ManagerWindow::openDialog(QDialog *dialog)
     }
     dialog->open();
 }
+
 
 void ManagerWindow::loadProtocols()
 {
@@ -219,6 +232,7 @@ void ManagerWindow::loadProtocols()
     }
 }
 
+
 QAction *ManagerWindow::createAction(const QString &name, const QString &icon, const QString &text, void (ManagerWindow::*slot)())
 {
     auto *action = new QAction(QIcon::fromTheme(icon), text, this);
@@ -226,6 +240,7 @@ QAction *ManagerWindow::createAction(const QString &name, const QString &icon, c
     actionCollection()->addAction(name, action);
     return action;
 }
+
 
 void ManagerWindow::createActions()
 {
@@ -317,6 +332,7 @@ void ManagerWindow::createActions()
     });
 }
 
+
 QWidget *ManagerWindow::createContent()
 {
     auto *content = new QWidget(this);
@@ -392,12 +408,14 @@ QWidget *ManagerWindow::createContent()
     return content;
 }
 
+
 void ManagerWindow::updateCurrent()
 {
     updateDetails();
     updateActions();
     updatePreview();
 }
+
 
 void ManagerWindow::updateDetails()
 {
@@ -409,6 +427,7 @@ void ManagerWindow::updateDetails()
     }
 }
 
+
 void ManagerWindow::updatePreview()
 {
     const bool shown = m_showPreviews->isChecked();
@@ -416,6 +435,7 @@ void ManagerWindow::updatePreview()
     m_details->setPreviewVisible(shown);
     m_details->setPreview(shown && window ? window->screenshot() : QPixmap());
 }
+
 
 void ManagerWindow::updateActions()
 {
@@ -449,6 +469,7 @@ void ManagerWindow::updateActions()
     }
 }
 
+
 void ManagerWindow::updateSummary()
 {
     const qsizetype machines = m_store->machines().size();
@@ -463,6 +484,7 @@ void ManagerWindow::updateSummary()
     actionCollection()->action(QStringLiteral("save_all_machines"))->setEnabled(machines > 0);
 }
 
+
 void ManagerWindow::showMenu(const QPoint &globalPosition)
 {
     if (!m_list->currentId().isEmpty()) {
@@ -476,6 +498,7 @@ void ManagerWindow::showMenu(const QPoint &globalPosition)
     menu->addAction(actionCollection()->action(QStringLiteral("rename_group")));
     menu->popup(globalPosition);
 }
+
 
 void ManagerWindow::newMachine()
 {
@@ -493,6 +516,7 @@ void ManagerWindow::newMachine()
     });
     dialog->open();
 }
+
 
 void ManagerWindow::configureMachine()
 {
@@ -514,6 +538,7 @@ void ManagerWindow::configureMachine()
     dialog->open();
 }
 
+
 void ManagerWindow::applyDialog()
 {
     const Machine edited = m_settingsDialog->machine();
@@ -530,6 +555,7 @@ void ManagerWindow::applyDialog()
     }
 }
 
+
 void ManagerWindow::duplicateMachine()
 {
     const auto machine = m_store->machine(m_list->currentId());
@@ -538,6 +564,7 @@ void ManagerWindow::duplicateMachine()
     }
     m_list->select(m_store->duplicate(machine->id, copyName(machine->name)));
 }
+
 
 void ManagerWindow::loadMachines()
 {
@@ -549,6 +576,7 @@ void ManagerWindow::loadMachines()
     });
     dialog->open();
 }
+
 
 void ManagerWindow::loadFile(const QString &path, const QString &connectTo)
 {
@@ -618,6 +646,7 @@ void ManagerWindow::loadFile(const QString &path, const QString &connectTo)
               });
 }
 
+
 void ManagerWindow::askToLoad(const QString &warning, const QStringList &items, const std::function<void()> &load)
 {
     if (items.isEmpty()) {
@@ -636,6 +665,7 @@ void ManagerWindow::askToLoad(const QString &warning, const QStringList &items, 
     });
     openDialog(dialog);
 }
+
 
 void ManagerWindow::addLoaded(const QList<MachineFile::Entry> &entries, bool replace, const QString &connectTo)
 {
@@ -676,6 +706,7 @@ void ManagerWindow::addLoaded(const QList<MachineFile::Entry> &entries, bool rep
     }
 }
 
+
 void ManagerWindow::connectToServer(const QString &server)
 {
     if (const auto machine = machineNamed(server)) {
@@ -705,6 +736,7 @@ void ManagerWindow::connectToServer(const QString &server)
     }
 }
 
+
 QString ManagerWindow::deleteServer(const QString &name)
 {
     const QList<Machine> machines = m_store->machinesNamed(name);
@@ -732,6 +764,7 @@ QString ManagerWindow::deleteServer(const QString &name)
     return saved ? QString() : i18n("Remora could not save the list of servers. Check the free space and the permissions of your settings folder.");
 }
 
+
 void ManagerWindow::saveMachine()
 {
     if (const auto machine = m_store->machine(m_list->currentId())) {
@@ -740,10 +773,12 @@ void ManagerWindow::saveMachine()
     }
 }
 
+
 void ManagerWindow::saveAllMachines()
 {
     saveToFile(m_store->machines(), i18nc("@item suggested file name", "servers"));
 }
+
 
 void ManagerWindow::saveToFile(const QList<Machine> &machines, const QString &name)
 {
@@ -763,6 +798,7 @@ void ManagerWindow::saveToFile(const QList<Machine> &machines, const QString &na
     });
     dialog->open();
 }
+
 
 void ManagerWindow::removeMachine()
 {
@@ -816,15 +852,18 @@ void ManagerWindow::removeMachine()
     dialog->open();
 }
 
+
 void ManagerWindow::moveUp()
 {
     moveBy(-1);
 }
 
+
 void ManagerWindow::moveDown()
 {
     moveBy(1);
 }
+
 
 void ManagerWindow::moveBy(int rows)
 {
@@ -832,6 +871,7 @@ void ManagerWindow::moveBy(int rows)
         m_store->move(machine->id, machine->group, m_store->machinesInGroup(machine->group).indexOf(*machine) + rows);
     }
 }
+
 
 void ManagerWindow::renameGroup()
 {
@@ -847,10 +887,12 @@ void ManagerWindow::renameGroup()
     m_store->renameGroup(group, name); // Ignores an empty name, as when the user cancels
 }
 
+
 void ManagerWindow::connectMachine()
 {
     connectTo(m_list->currentId());
 }
+
 
 void ManagerWindow::connectAgain(const QString &id)
 {
@@ -864,6 +906,7 @@ void ManagerWindow::connectAgain(const QString &id)
     window->restart();
     bringToFront(window);
 }
+
 
 void ManagerWindow::connectTo(const QString &id)
 {
@@ -921,12 +964,14 @@ void ManagerWindow::connectTo(const QString &id)
     window->open();
 }
 
+
 void ManagerWindow::disconnectMachine()
 {
     if (SessionWindow *window = m_sessions.value(m_list->currentId())) {
         window->endSession();
     }
 }
+
 
 void ManagerWindow::quickConnect()
 {
@@ -943,10 +988,12 @@ void ManagerWindow::quickConnect()
     dialog->open();
 }
 
+
 KConfigGroup ManagerWindow::quickSettings(const QUrl &url)
 {
     return Settings::self()->config()->group(QStringLiteral("hostpreferences")).group(url.toDisplayString(QUrl::StripTrailingSlash));
 }
+
 
 QStringList ManagerWindow::protocols() const
 {
@@ -956,6 +1003,7 @@ QStringList ManagerWindow::protocols() const
     }
     return schemes;
 }
+
 
 QStringList ManagerWindow::otherNames(const QString &id) const
 {
@@ -969,11 +1017,13 @@ QStringList ManagerWindow::otherNames(const QString &id) const
     return names;
 }
 
+
 std::optional<Machine> ManagerWindow::machineNamed(const QString &name) const
 {
     const QList<Machine> machines = m_store->machinesNamed(name);
     return machines.isEmpty() ? std::nullopt : std::optional(machines.first());
 }
+
 
 QString ManagerWindow::copyName(const QString &name) const
 {
@@ -984,6 +1034,7 @@ QString ManagerWindow::copyName(const QString &name) const
     }
     return copied;
 }
+
 
 bool ManagerWindow::isUnchanged(const MachineFile::Entry &entry) const
 {
@@ -996,6 +1047,7 @@ bool ManagerWindow::isUnchanged(const MachineFile::Entry &entry) const
     return *machine == entry.machine && settings == entry.settings;
 }
 
+
 void ManagerWindow::showError(const QString &message, const QStringList &names)
 {
     auto *dialog = new KMessageDialog(KMessageDialog::Error, message, this);
@@ -1007,6 +1059,7 @@ void ManagerWindow::showError(const QString &message, const QStringList &names)
     openDialog(dialog);
 }
 
+
 RemoteViewFactory *ManagerWindow::factoryFor(const QUrl &url) const
 {
     const auto it = std::find_if(m_factories.begin(), m_factories.end(), [&url](const RemoteViewFactory *factory) {
@@ -1014,6 +1067,7 @@ RemoteViewFactory *ManagerWindow::factoryFor(const QUrl &url) const
     });
     return it == m_factories.end() ? nullptr : *it;
 }
+
 
 SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup &settings, const QString &id)
 {
@@ -1042,16 +1096,19 @@ SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup 
     return window;
 }
 
+
 bool ManagerWindow::isActive(const QString &id) const
 {
     const SessionWindow *window = m_sessions.value(id);
     return window && window->view();
 }
 
+
 bool ManagerWindow::isRecorded(const QString &id) const
 {
     return m_store->settings(id).readEntry("recordHistory", true);
 }
+
 
 void ManagerWindow::quit()
 {
@@ -1087,6 +1144,7 @@ void ManagerWindow::quit()
     openDialog(dialog);
 }
 
+
 void ManagerWindow::closeEverything()
 {
     const QList<SessionWindow *> windows = m_windows.keys();
@@ -1095,6 +1153,7 @@ void ManagerWindow::closeEverything()
     }
     close(); // The program exits once the last session window is deleted
 }
+
 
 void ManagerWindow::restoreQuestions()
 {
@@ -1115,10 +1174,12 @@ void ManagerWindow::restoreQuestions()
     dialog->open();
 }
 
+
 void ManagerWindow::updateQuestionsAction()
 {
     actionCollection()->action(QStringLiteral("restore_questions"))->setEnabled(Questions::anyStopped());
 }
+
 
 void ManagerWindow::forget()
 {
@@ -1141,6 +1202,7 @@ void ManagerWindow::forget()
     dialog->open();
 }
 
+
 void ManagerWindow::showHistory()
 {
     const auto machine = m_store->machine(m_list->currentId());
@@ -1157,12 +1219,14 @@ void ManagerWindow::showHistory()
     dialog->open();
 }
 
+
 void ManagerWindow::clearAllHistory()
 {
     confirmClearing(this, i18nc("@info", "Clear the connection history of all the servers?"), [this] {
         return m_history->clearAll();
     });
 }
+
 
 void ManagerWindow::confirmClearing(QWidget *parent, const QString &question, const std::function<bool()> &clear)
 {
@@ -1178,6 +1242,7 @@ void ManagerWindow::confirmClearing(QWidget *parent, const QString &question, co
     dialog->open();
 }
 
+
 void ManagerWindow::forgetEntries(const QStringList &passwords, const QStringList &certificates)
 {
     const QStringList failed = RememberedCertificates::forget(certificates);
@@ -1188,3 +1253,4 @@ void ManagerWindow::forgetEntries(const QStringList &passwords, const QStringLis
         }
     });
 }
+

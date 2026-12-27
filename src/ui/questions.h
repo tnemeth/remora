@@ -9,6 +9,7 @@
 #include <QList>
 #include <QUrl>
 
+
 /**
  * The questions that the user can turn off with "Do not ask again", and the warnings about the
  * security of a session, with "Do not show again".
@@ -22,6 +23,7 @@ enum class Question {
     Quit, ///< Before quitting with connected sessions
 };
 
+
 bool isAsked(Question question);
 void stopAsking(Question question);
 
@@ -30,10 +32,12 @@ enum class Warning {
     ServerNotVerified, ///< It is, but nothing proves the identity of the server
 };
 
+
 enum class Scope {
     Server, ///< Same protocol, host and port. See Machine::serverOf()
     Protocol, ///< All the servers with the same protocol
 };
+
 
 bool isShown(Warning warning, const QUrl &url);
 /** Hides only this warning: the other one is still shown for the same servers. */
@@ -47,6 +51,7 @@ struct HiddenWarning {
     bool operator==(const HiddenWarning &other) const = default;
 };
 
+
 /** What the user turned off. */
 QList<Question> stoppedQuestions();
 QList<HiddenWarning> hiddenWarnings();
@@ -56,4 +61,6 @@ void askAgain(Question question);
 void showAgain(const HiddenWarning &warning);
 }
 
+
 #endif // REMORA_QUESTIONS_H
+

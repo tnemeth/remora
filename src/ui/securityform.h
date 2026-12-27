@@ -20,6 +20,7 @@ class QFormLayout;
 class QLineEdit;
 class QTimer;
 
+
 /** Encryption and certificates of a connection. The defaults and the fields depend on the protocol. */
 class SecurityForm : public QWidget
 {
@@ -70,4 +71,6 @@ private:
     QTimer *m_typingTimer = nullptr;
 };
 
+
 #endif // REMORA_SECURITYFORM_H
+

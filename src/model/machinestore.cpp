@@ -13,10 +13,12 @@
 static constexpr char MachinesGroup[] = "Machines";
 static constexpr char SettingsGroup[] = "Settings";
 
+
 static QString newId()
 {
     return QUuid::createUuid().toString(QUuid::WithoutBraces);
 }
+
 
 static void cleanUp(Machine &machine)
 {
@@ -26,6 +28,7 @@ static void cleanUp(Machine &machine)
     machine.account = machine.account.trimmed();
 }
 
+
 MachineStore::MachineStore(KSharedConfig::Ptr config, QObject *parent)
     : QObject(parent)
     , m_config(std::move(config))
@@ -33,15 +36,18 @@ MachineStore::MachineStore(KSharedConfig::Ptr config, QObject *parent)
     load();
 }
 
+
 KSharedConfig::Ptr MachineStore::defaultConfig()
 {
     return KSharedConfig::openConfig(QStringLiteral("remoramachinesrc"), KConfig::SimpleConfig);
 }
 
+
 QList<Machine> MachineStore::machines() const
 {
     return m_machines;
 }
+
 
 QList<Machine> MachineStore::machinesInGroup(const QString &group) const
 {
@@ -52,16 +58,19 @@ QList<Machine> MachineStore::machinesInGroup(const QString &group) const
     return machines;
 }
 
+
 QStringList MachineStore::groups() const
 {
     return m_groups;
 }
+
 
 std::optional<Machine> MachineStore::machine(const QString &id) const
 {
     const qsizetype index = indexOf(id);
     return index < 0 ? std::nullopt : std::optional(m_machines.at(index));
 }
+
 
 QList<Machine> MachineStore::machinesNamed(const QString &name) const
 {
@@ -71,6 +80,7 @@ QList<Machine> MachineStore::machinesNamed(const QString &name) const
     });
     return machines;
 }
+
 
 QString MachineStore::add(Machine machine, const MachineFile::Settings &settings)
 {
@@ -82,6 +92,7 @@ QString MachineStore::add(Machine machine, const MachineFile::Settings &settings
     save();
     return machine.id;
 }
+
 
 bool MachineStore::update(const Machine &machine)
 {
@@ -103,6 +114,7 @@ bool MachineStore::update(const Machine &machine)
     return true;
 }
 
+
 bool MachineStore::replace(const Machine &machine, const MachineFile::Settings &settings)
 {
     if (indexOf(machine.id) < 0) {
@@ -112,6 +124,7 @@ bool MachineStore::replace(const Machine &machine, const MachineFile::Settings &
     writeSettings(machine.id, settings);
     return update(machine); // Also writes the settings to the disk
 }
+
 
 QString MachineStore::duplicate(const QString &id, const QString &name)
 {
@@ -132,6 +145,7 @@ QString MachineStore::duplicate(const QString &id, const QString &name)
     return copy.id;
 }
 
+
 bool MachineStore::remove(const QString &id)
 {
     const qsizetype index = indexOf(id);
@@ -143,6 +157,7 @@ bool MachineStore::remove(const QString &id)
     save();
     return true;
 }
+
 
 bool MachineStore::move(const QString &id, const QString &group, qsizetype position)
 {
@@ -168,6 +183,7 @@ bool MachineStore::move(const QString &id, const QString &group, qsizetype posit
     return true;
 }
 
+
 void MachineStore::renameGroup(const QString &group, const QString &name)
 {
     const QString newName = name.trimmed();
@@ -186,10 +202,12 @@ void MachineStore::renameGroup(const QString &group, const QString &name)
     save();
 }
 
+
 KConfigGroup MachineStore::settings(const QString &id) const
 {
     return machineConfig(id).group(QLatin1String(SettingsGroup));
 }
+
 
 void MachineStore::load()
 {
@@ -218,6 +236,7 @@ void MachineStore::load()
     updateGroups();
 }
 
+
 void MachineStore::save()
 {
     updateGroups();
@@ -237,6 +256,7 @@ void MachineStore::save()
     }
 }
 
+
 void MachineStore::writeMachine(const Machine &machine)
 {
     KConfigGroup group = machineConfig(machine.id);
@@ -248,6 +268,7 @@ void MachineStore::writeMachine(const Machine &machine)
     group.writeEntry("Account", machine.account);
 }
 
+
 void MachineStore::writeSettings(const QString &id, const MachineFile::Settings &settings)
 {
     KConfigGroup group = this->settings(id);
@@ -255,6 +276,7 @@ void MachineStore::writeSettings(const QString &id, const MachineFile::Settings 
         group.writeEntry(it.key(), it.value());
     }
 }
+
 
 void MachineStore::updateGroups()
 {
@@ -271,10 +293,12 @@ void MachineStore::updateGroups()
     m_groups.removeDuplicates();
 }
 
+
 KConfigGroup MachineStore::machineConfig(const QString &id) const
 {
     return m_config->group(QLatin1String(MachinesGroup)).group(id);
 }
+
 
 qsizetype MachineStore::indexOf(const QString &id) const
 {
@@ -283,3 +307,4 @@ qsizetype MachineStore::indexOf(const QString &id) const
     });
     return it == m_machines.end() ? -1 : std::distance(m_machines.begin(), it);
 }
+

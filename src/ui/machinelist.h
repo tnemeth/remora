@@ -17,6 +17,7 @@ class QModelIndex;
 class QSortFilterProxyModel;
 class QTreeView;
 
+
 /** The tree of machines, with its search field above and its buttons below. */
 class MachineList : public QWidget
 {
@@ -61,4 +62,6 @@ private:
     QStringList m_collapsedGroups;
 };
 
+
 #endif // REMORA_MACHINELIST_H
+

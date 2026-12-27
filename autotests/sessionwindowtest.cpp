@@ -69,10 +69,12 @@
 
 static constexpr int Timeout = 20000;
 
+
 /** Opens VNC sessions to the fake server that comes with the KRDC tests. */
 class SessionWindowTest : public QObject
 {
     Q_OBJECT
+
 
 private Q_SLOTS:
     void initTestCase()
@@ -85,12 +87,14 @@ private Q_SLOTS:
         Settings::setWalletSupport(false); // Never use the keychain
     }
 
+
     void init()
     {
         restoreEverything();
         m_config.deleteGroup(QStringLiteral("host"));
         QCursor::setPos(QGuiApplication::primaryScreen()->geometry().bottomLeft()); // Away from the bars
     }
+
 
     void asksBeforeClosing()
     {
@@ -121,6 +125,7 @@ private Q_SLOTS:
         QCOMPARE(stopped.size(), 0);
     }
 
+
     void closesWithoutAskingAgain()
     {
         FakeVncServer server;
@@ -143,6 +148,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void closesTheQuestionWithTheSession()
     {
         FakeVncServer server;
@@ -156,6 +162,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!dialog);
         verifyShowsError(window, QStringLiteral("Network connection interrupted"));
     }
+
 
     void reconnects()
     {
@@ -176,6 +183,7 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
     }
+
 
     void reconnectsAutomatically()
     {
@@ -214,6 +222,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void reconnectsAsSoonAsTheServerIsBack()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -234,6 +243,7 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
     }
+
 
     void stopsWatchingTheServer()
     {
@@ -257,6 +267,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void reconnectsWithTheTypedPassword()
     {
         KConfigGroup settings = m_config.group(QStringLiteral("host"));
@@ -278,6 +289,7 @@ private Q_SLOTS:
         window->view()->findChild<KPasswordDialog *>()->reject();
         QTRY_VERIFY(!window);
     }
+
 
     void onlyKeepsThePasswordToReconnectAutomatically()
     {
@@ -303,6 +315,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void keepsTryingUntilItIsStopped()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -323,6 +336,7 @@ private Q_SLOTS:
         window->close();
         QTRY_VERIFY(!window);
     }
+
 
     void onlyReconnectsWhenItCanHelp()
     {
@@ -347,6 +361,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void waitsAfterTheServerClosedTheSession()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -359,6 +374,7 @@ private Q_SLOTS:
         verifyShowsError(window, QStringLiteral("Closed by the server"));
     }
 
+
     void disconnectsForGood()
     {
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
@@ -368,6 +384,7 @@ private Q_SLOTS:
         window->findChild<QAction *>(QStringLiteral("disconnect"))->trigger();
         QTRY_VERIFY(!window);
     }
+
 
     void copiesTheDetails()
     {
@@ -400,6 +417,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void showsThatItTriedAgain()
     {
         quint16 port = 0;
@@ -420,6 +438,7 @@ private Q_SLOTS:
         verifyShowsError(window, QStringLiteral("Connection refused")); // Even if it was hidden for a moment
     }
 
+
     void reconnectsToTheNewAddress()
     {
         FakeVncServer first;
@@ -438,6 +457,7 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
     }
+
 
     void restartsTheSession()
     {
@@ -461,6 +481,7 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
     }
+
 
     void triesSettingsFromTheirDialog()
     {
@@ -527,6 +548,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!dialog);
     }
 
+
     void tellsWhenTheSessionStartsAndEnds()
     {
         auto server = std::make_unique<FakeVncServer>();
@@ -580,6 +602,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void saysWhenTheServerClosesTheSession()
     {
         FakeVncServer server;
@@ -591,6 +614,7 @@ private Q_SLOTS:
         QCOMPARE(ended.count(), 1);
         QCOMPARE(ended.first().first().toString(), QStringLiteral("Closed by the server"));
     }
+
 
     void asksOnceBeforeQuitting()
     {
@@ -644,6 +668,7 @@ private Q_SLOTS:
         QVERIFY(Questions::isAsked(Questions::Question::Quit));
     }
 
+
     void takesScreenshotsWhileConnected()
     {
         FakeVncServer server;
@@ -659,6 +684,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void explainsALostConnection()
     {
         FakeVncServer server;
@@ -668,6 +694,7 @@ private Q_SLOTS:
         Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         verifyShowsError(window, QStringLiteral("Network connection interrupted"));
     }
+
 
     void closesAfterLoggingOut()
     {
@@ -680,6 +707,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void explainsWhyTheServerEndedTheSession()
     {
         FakeVncServer server;
@@ -689,6 +717,7 @@ private Q_SLOTS:
         Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, QStringLiteral("Idle for too long.")));
         verifyShowsError(window, QStringLiteral("Idle for too long."));
     }
+
 
     void showsTheTextOfTheServerAsIs()
     {
@@ -700,6 +729,7 @@ private Q_SLOTS:
         Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, text));
         verifyShowsError(window, text);
     }
+
 
     void showsTheMessagesOfTheGateway()
     {
@@ -734,6 +764,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void explainsAFailedConnection()
     {
         quint16 port = 0;
@@ -743,6 +774,7 @@ private Q_SLOTS:
         }
         verifyShowsError(openWindow(port), QStringLiteral("Connection refused"));
     }
+
 
     void keepsTheScalingOfRdp()
     {
@@ -759,6 +791,7 @@ private Q_SLOTS:
         const SessionWindow window(result.plugin, QUrl(QStringLiteral("rdp://127.0.0.1")), group);
         QVERIFY(!window.view()->scaling());
     }
+
 
     void choosesTheSharedFolder()
     {
@@ -820,6 +853,7 @@ private Q_SLOTS:
         QVERIFY(!vnc.findChild<QAction *>(QStringLiteral("sharedFolder"))->isVisible());
     }
 
+
     void findsTheFilesOfTheServer()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -847,6 +881,7 @@ private Q_SLOTS:
         settings.writeEntry("ssh_tunnel_port", 2200);
         QCOMPARE(RemoteFiles::address(desktop, settings), QUrl(QStringLiteral("sftp://alice@server.example:2200")));
     }
+
 
     void opensTheFilesOfTheServer()
     {
@@ -898,6 +933,7 @@ private Q_SLOTS:
         QVERIFY(!rdp.findChild<QAction *>(QStringLiteral("files"))->isVisible());
     }
 
+
     void followsTheScalingOfVnc()
     {
         for (const bool scale : {false, true}) {
@@ -907,6 +943,7 @@ private Q_SLOTS:
             QCOMPARE(window.view()->scaling(), scale);
         }
     }
+
 
     void showsThePointerWhenOnlyViewing()
     {
@@ -928,6 +965,7 @@ private Q_SLOTS:
             QTRY_VERIFY(!window);
         }
     }
+
 
     void unfoldsTheBar()
     {
@@ -987,6 +1025,7 @@ private Q_SLOTS:
         QVERIFY(!button->isVisible());
     }
 
+
     void actsFromTheBar()
     {
         KConfigGroup settings = m_config.group(QStringLiteral("host"));
@@ -1040,6 +1079,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void changesTheZoom()
     {
         const KConfigGroup settings = m_config.group(QStringLiteral("host"));
@@ -1087,6 +1127,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void fitsOneSide_data()
     {
         QTest::addColumn<QString>("action");
@@ -1099,6 +1140,7 @@ private Q_SLOTS:
         QTest::newRow("height, with room beside") << QStringLiteral("fitToHeight") << QSize(1000, 600) << 2;
         QTest::newRow("height, with a scroll bar") << QStringLiteral("fitToHeight") << QSize(850, 1200) << 2;
     }
+
 
     void fitsOneSide()
     {
@@ -1145,6 +1187,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void remembersTheZoomOfRdp()
     {
         const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
@@ -1171,6 +1214,7 @@ private Q_SLOTS:
         QVERIFY(!group.hasKey("windowedScale")); // Only for VNC
     }
 
+
     void sendsKeys_data()
     {
         QTest::addColumn<QString>("action");
@@ -1188,6 +1232,7 @@ private Q_SLOTS:
         QTest::newRow("last terminal") << QStringLiteral("terminal12") << ctrlAlt + key(QStringLiteral("0xffc9")) + ctrlAltUp;
     }
 
+
     void sendsKeys()
     {
         QFETCH(QString, action);
@@ -1204,6 +1249,7 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
     }
+
 
     void typesTheClipboard()
     {
@@ -1253,6 +1299,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void sendsNoKeysWhenOnlyViewing()
     {
         m_config.group(QStringLiteral("host")).writeEntry("viewOnly", true);
@@ -1263,6 +1310,7 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
     }
+
 
     void keepsTheBarUnderItsMenu()
     {
@@ -1300,6 +1348,7 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
     }
+
 
     void entersFullScreen()
     {
@@ -1369,6 +1418,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
     void capturesTheKeyboardAgain()
     {
         FakeVncServer server;
@@ -1393,6 +1443,7 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
     }
+
 
     void showsTheStateOfTheSession()
     {
@@ -1421,6 +1472,7 @@ private Q_SLOTS:
         window->close();
         QTRY_VERIFY(!window);
     }
+
 
     void hidesTheTextsOfANarrowBar()
     {
@@ -1457,6 +1509,7 @@ private Q_SLOTS:
         QVERIFY(bar->x() >= 0);
         QVERIFY(bar->width() <= bar->parentWidget()->width());
     }
+
 
     void keepsTheManagerHidden()
     {
@@ -1512,6 +1565,7 @@ private Q_SLOTS:
         QTRY_COMPARE(finished.size(), 1);
     }
 
+
     void doesNotDeleteAConnectedServer()
     {
         const QTemporaryDir dir;
@@ -1546,6 +1600,7 @@ private Q_SLOTS:
         QCOMPARE(manager.deleteServer(name), QString());
         QVERIFY(store->machines().isEmpty());
     }
+
 
     void choosesWhatToRestore()
     {
@@ -1598,6 +1653,7 @@ private Q_SLOTS:
         QCOMPARE(Questions::hiddenWarnings().size(), 2);
     }
 
+
     void hidesSecurityWarnings_data()
     {
         QTest::addColumn<QString>("choice");
@@ -1606,6 +1662,7 @@ private Q_SLOTS:
         QTest::newRow("this server") << QStringLiteral("hideForServer") << true;
         QTest::newRow("all VNC servers") << QStringLiteral("hideForProtocol") << false;
     }
+
 
     void hidesSecurityWarnings()
     {
@@ -1661,6 +1718,7 @@ private Q_SLOTS:
         QVERIFY(isWarned(server));
     }
 
+
     void warnsAboutSecurity_data()
     {
         QTest::addColumn<FakeVeNCryptServer::SecurityType>("type");
@@ -1670,6 +1728,7 @@ private Q_SLOTS:
         QTest::newRow("no certificate") << FakeVeNCryptServer::TlsNone << QStringLiteral("right server");
         QTest::newRow("certificate") << FakeVeNCryptServer::X509None << QString();
     }
+
 
     void warnsAboutSecurity()
     {
@@ -1698,6 +1757,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!window);
     }
 
+
 private:
     static void restoreEverything()
     {
@@ -1711,6 +1771,7 @@ private:
         }
     }
 
+
     static QList<SessionWindow *> sessionWindows()
     {
         QList<SessionWindow *> windows;
@@ -1723,6 +1784,7 @@ private:
         return windows;
     }
 
+
     SessionWindow *openWindow(quint16 port)
     {
         const QUrl url(QStringLiteral("vnc://127.0.0.1:%1").arg(port));
@@ -1730,6 +1792,7 @@ private:
         window->open();
         return window;
     }
+
 
     /** Waits for the question, then for the session. */
     static void typePassword(const QPointer<SessionWindow> &window, const QString &password)
@@ -1741,6 +1804,7 @@ private:
         QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
     }
 
+
     /** Ends the session as when the network is cut. */
     static void loseSession(const QPointer<SessionWindow> &window)
     {
@@ -1748,11 +1812,13 @@ private:
         waitForPage(window);
     }
 
+
     /** Qt shows the page a little after the end of the session. */
     static void waitForPage(const QPointer<SessionWindow> &window)
     {
         QTRY_VERIFY_WITH_TIMEOUT(window && !window->view() && window->centralWidget()->isVisible(), Timeout);
     }
+
 
     /** A widget of the page that replaces the remote desktop. */
     template<typename T>
@@ -1760,6 +1826,7 @@ private:
     {
         return window->centralWidget()->findChild<T *>(QLatin1String(name));
     }
+
 
     static void verifyShowsError(const QPointer<SessionWindow> &window, const QString &reason)
     {
@@ -1773,10 +1840,13 @@ private:
         QTRY_VERIFY(!window);
     }
 
+
     RemoteViewFactory *m_factory = nullptr;
     KConfig m_config{QString(), KConfig::SimpleConfig}; // In memory
 };
 
+
 QTEST_MAIN(SessionWindowTest)
 
 #include "sessionwindowtest.moc"
+

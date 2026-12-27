@@ -31,6 +31,7 @@
 #include <algorithm>
 #include <utility>
 
+
 MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, const QStringList &takenNames, QWidget *parent)
     : KPageDialog(parent)
     , m_id(machine.id)
@@ -84,6 +85,7 @@ MachineDialog::MachineDialog(const Machine &machine, const QStringList &groups, 
     m_name->setFocus();
 }
 
+
 void MachineDialog::createButtons()
 {
     if (m_id.isEmpty()) {
@@ -98,6 +100,7 @@ void MachineDialog::createButtons()
     addActionButton(m_connect);
     connect(m_connect, &QPushButton::clicked, this, &MachineDialog::connectRequested);
 }
+
 
 void MachineDialog::watchFields()
 {
@@ -121,16 +124,19 @@ void MachineDialog::watchFields()
     watch.operator()<QSlider>(&QSlider::valueChanged);
 }
 
+
 void MachineDialog::updateTitle(const QString &name)
 {
     setWindowTitle(name.isEmpty() ? i18nc("@title:window", "New Server") : i18nc("@title:window %1 is a server", "Configure %1", name));
 }
+
 
 void MachineDialog::setConnected(bool connected)
 {
     m_connected = connected;
     updateButtons();
 }
+
 
 void MachineDialog::updateButtons()
 {
@@ -152,6 +158,7 @@ void MachineDialog::updateButtons()
     }
 }
 
+
 Machine MachineDialog::machine() const
 {
     return Machine{
@@ -166,6 +173,7 @@ Machine MachineDialog::machine() const
     };
 }
 
+
 void MachineDialog::loadSettings(const KConfigGroup &settings)
 {
     m_display->load(settings);
@@ -178,6 +186,7 @@ void MachineDialog::loadSettings(const KConfigGroup &settings)
     updateButtons();
 }
 
+
 void MachineDialog::saveSettings(KConfigGroup &settings) const
 {
     m_display->save(settings);
@@ -187,6 +196,7 @@ void MachineDialog::saveSettings(KConfigGroup &settings) const
     m_security->save(settings);
 }
 
+
 MachineDialog::Values MachineDialog::values() const
 {
     KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -194,6 +204,7 @@ MachineDialog::Values MachineDialog::values() const
     saveSettings(settings);
     return settings.entryMap();
 }
+
 
 void MachineDialog::applySettings(KConfigGroup &settings)
 {
@@ -232,6 +243,7 @@ void MachineDialog::applySettings(KConfigGroup &settings)
     updateTitle(m_appliedMachine.name);
     updateButtons();
 }
+
 
 QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
 {
@@ -297,6 +309,7 @@ QWidget *MachineDialog::createGeneralPage(const QStringList &groups)
     return page;
 }
 
+
 void MachineDialog::fillFromUri()
 {
     const QUrl url = QuickConnectDialog::parseAddress(m_uri->text());
@@ -309,6 +322,7 @@ void MachineDialog::fillFromUri()
     }
     updateProblems();
 }
+
 
 void MachineDialog::updateProblems()
 {
@@ -344,6 +358,7 @@ void MachineDialog::updateProblems()
     updateButtons();
 }
 
+
 void MachineDialog::updateProtocol()
 {
     const QString protocol = m_protocol->currentData().toString();
@@ -355,3 +370,4 @@ void MachineDialog::updateProtocol()
     const int port = Machine::defaultPort(protocol);
     m_port->setPlaceholderText(i18nc("@info:placeholder %1 is a port number", "Default (%1)", QString::number(port)));
 }
+

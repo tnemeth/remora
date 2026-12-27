@@ -12,3 +12,4 @@
 QIcon protocolIcon(const QString &protocol);
 
 #endif // REMORA_PROTOCOLICON_H
+

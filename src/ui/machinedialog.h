@@ -24,6 +24,7 @@ class QPushButton;
 class SecurityForm;
 class SharesForm;
 
+
 /**
  * Edits a machine. The caller saves it once the dialog is accepted. A machine that already exists
  * can also be saved, and connected, while the dialog stays open.
@@ -100,4 +101,6 @@ private:
     Values m_storedValues; ///< In the file
 };
 
+
 #endif // REMORA_MACHINEDIALOG_H
+

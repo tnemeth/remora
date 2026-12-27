@@ -29,10 +29,12 @@ static constexpr std::array Steps{25, 50, 75, 100, 125, 150, 175, 200, 250, 300,
 /** Servers round the size they are asked for. Filling such a small gap would only blur the image. */
 static constexpr qreal RoundedSize = 4;
 
+
 static QString percentText(int percent)
 {
     return i18nc("@info zoom, %1 is a number", "%1 %", percent);
 }
+
 
 ZoomMenu::ZoomMenu(RemoteView *view, QScrollArea *area)
     : QMenu(area)
@@ -83,10 +85,12 @@ ZoomMenu::ZoomMenu(RemoteView *view, QScrollArea *area)
     area->installEventFilter(this);
 }
 
+
 int ZoomMenu::percent() const
 {
     return m_shownPercent;
 }
+
 
 void ZoomMenu::addSlider()
 {
@@ -124,6 +128,7 @@ void ZoomMenu::addSlider()
     });
 }
 
+
 QAction *ZoomMenu::addFit(Fit fit, const QString &name, const QString &icon, const QString &text)
 {
     QAction *action = addAction(QIcon::fromTheme(icon), text, this, [this, fit] {
@@ -134,6 +139,7 @@ QAction *ZoomMenu::addFit(Fit fit, const QString &name, const QString &icon, con
     action->setCheckable(true);
     return action;
 }
+
 
 void ZoomMenu::load()
 {
@@ -148,6 +154,7 @@ void ZoomMenu::load()
         m_fit = Fit::Height;
     }
 }
+
 
 void ZoomMenu::save()
 {
@@ -173,6 +180,7 @@ void ZoomMenu::save()
     group.sync();
 }
 
+
 void ZoomMenu::setZoom(int percent)
 {
     m_fit = Fit::None;
@@ -180,11 +188,13 @@ void ZoomMenu::setZoom(int percent)
     apply();
 }
 
+
 void ZoomMenu::setFit(Fit fit)
 {
     m_fit = fit;
     apply();
 }
+
 
 void ZoomMenu::apply()
 {
@@ -204,6 +214,7 @@ void ZoomMenu::apply()
     refresh();
 }
 
+
 void ZoomMenu::updateFit()
 {
     if (!m_view || (m_fit != Fit::Width && m_fit != Fit::Height)) {
@@ -214,6 +225,7 @@ void ZoomMenu::updateFit()
         m_view->setZoomFactor(zoom);
     }
 }
+
 
 qreal ZoomMenu::fittingZoom() const
 {
@@ -242,6 +254,7 @@ qreal ZoomMenu::fittingZoom() const
     return std::max(1.0, room.width() - barSize) / desktop.width();
 }
 
+
 void ZoomMenu::refresh()
 {
     if (!m_view) {
@@ -264,6 +277,7 @@ void ZoomMenu::refresh()
     }
 }
 
+
 bool ZoomMenu::eventFilter(QObject *watched, QEvent *event)
 {
     if (event->type() == QEvent::Resize && watched == m_area) {
@@ -274,3 +288,4 @@ bool ZoomMenu::eventFilter(QObject *watched, QEvent *event)
     }
     return QMenu::eventFilter(watched, event);
 }
+

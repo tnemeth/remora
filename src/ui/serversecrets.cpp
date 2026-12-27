@@ -11,11 +11,13 @@
 
 #include <QUrlQuery>
 
+
 static QString accountOf(const QUrl &url)
 {
     const QString domain = QUrlQuery(url).queryItemValue(QStringLiteral("domain"), QUrl::FullyDecoded);
     return domain.isEmpty() ? url.userName() : domain + QLatin1Char('\\') + url.userName();
 }
+
 
 ServerSecrets::Password ServerSecrets::readPassword(const QString &key)
 {
@@ -48,6 +50,7 @@ ServerSecrets::Password ServerSecrets::readPassword(const QString &key)
             .account = account,
             .text = account.isEmpty() ? i18nc("@item:inlistbox", "Password") : i18nc("@item:inlistbox %1 is an account", "Password of %1", account)};
 }
+
 
 ServerSecrets::Entries ServerSecrets::usedOnlyBy(const Machine &machine, const QList<Machine> &others, const Entries &all)
 {
@@ -85,3 +88,4 @@ ServerSecrets::Entries ServerSecrets::usedOnlyBy(const Machine &machine, const Q
     }
     return result;
 }
+

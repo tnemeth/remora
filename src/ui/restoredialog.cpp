@@ -19,6 +19,7 @@
 using Questions::HiddenWarning;
 using Questions::Question;
 
+
 namespace
 {
 QString questionText(Question question)
@@ -31,6 +32,7 @@ QString questionText(Question question)
     }
     Q_UNREACHABLE_RETURN({});
 }
+
 
 QString placeText(const HiddenWarning &warning, const QList<Machine> &machines)
 {
@@ -50,6 +52,7 @@ QString placeText(const HiddenWarning &warning, const QList<Machine> &machines)
     return names.join(i18nc("@item:intext separator of a list of names", ", "));
 }
 
+
 QString warningText(const HiddenWarning &warning, const QList<Machine> &machines)
 {
     const QString place = placeText(warning, machines);
@@ -62,6 +65,7 @@ QString warningText(const HiddenWarning &warning, const QList<Machine> &machines
     Q_UNREACHABLE_RETURN({});
 }
 }
+
 
 RestoreDialog::RestoreDialog(const QList<Question> &questions, const QList<HiddenWarning> &warnings, const QList<Machine> &machines, QWidget *parent)
     : QDialog(parent)
@@ -107,6 +111,7 @@ RestoreDialog::RestoreDialog(const QList<Question> &questions, const QList<Hidde
     m_list->setFocus();
 }
 
+
 QList<Question> RestoreDialog::questions() const
 {
     QList<Question> checked;
@@ -117,6 +122,7 @@ QList<Question> RestoreDialog::questions() const
     }
     return checked;
 }
+
 
 QList<HiddenWarning> RestoreDialog::warnings() const
 {
@@ -129,12 +135,15 @@ QList<HiddenWarning> RestoreDialog::warnings() const
     return checked;
 }
 
+
 bool RestoreDialog::isChecked(qsizetype row) const
 {
     return m_list->item(int(row))->checkState() == Qt::Checked;
 }
 
+
 void RestoreDialog::updateState()
 {
     m_restore->setEnabled(!questions().isEmpty() || !warnings().isEmpty());
 }
+

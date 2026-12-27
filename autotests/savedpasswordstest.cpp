@@ -10,10 +10,12 @@
 
 #include <optional>
 
+
 /** Checks the list of entries. Never uses the keychain. */
 class SavedPasswordsTest : public QObject
 {
     Q_OBJECT
+
 
 private Q_SLOTS:
     void initTestCase()
@@ -22,10 +24,12 @@ private Q_SLOTS:
         clear();
     }
 
+
     void cleanup()
     {
         clear();
     }
+
 
     void remembersEachEntryOnce()
     {
@@ -40,12 +44,14 @@ private Q_SLOTS:
         QCOMPARE(SavedPasswords::keys(), QStringList{admin});
     }
 
+
     void keepsSpecialCharacters()
     {
         const QString key = QStringLiteral("rdp://DOMAIN\\al,ice@server");
         SavedPasswords::add(key);
         QCOMPARE(SavedPasswords::keys(), QStringList{key});
     }
+
 
     void finishesWithNothingToForget()
     {
@@ -59,6 +65,7 @@ private Q_SLOTS:
         QVERIFY(result->errors.isEmpty());
     }
 
+
 private:
     static void clear()
     {
@@ -69,6 +76,8 @@ private:
     }
 };
 
+
 QTEST_GUILESS_MAIN(SavedPasswordsTest)
 
 #include "savedpasswordstest.moc"
+

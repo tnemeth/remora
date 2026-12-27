@@ -18,6 +18,7 @@ class QGroupBox;
 class QLineEdit;
 class QSpinBox;
 
+
 /** The route to the remote desktop, and settings that few machines need. The fields depend on the protocol. */
 class AdvancedForm : public QWidget
 {
@@ -77,4 +78,6 @@ private:
     ProblemList *m_problems = nullptr;
 };
 
+
 #endif // REMORA_ADVANCEDFORM_H
+

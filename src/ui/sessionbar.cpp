@@ -33,6 +33,7 @@ static constexpr int MaximumTitleWidth = 300;
 static constexpr auto UnfoldDelay = 150ms;
 static constexpr auto FoldDelay = 800ms;
 
+
 SessionBar::SessionBar(QWidget *area, const QList<QAction *> &actions)
     : QWidget(area)
     , m_buttons(new QWidget(this))
@@ -70,6 +71,7 @@ SessionBar::SessionBar(QWidget *area, const QList<QAction *> &actions)
     setUnfolded(false);
 }
 
+
 void SessionBar::addButton(QAction *action)
 {
     auto *button = new QToolButton(m_buttons);
@@ -101,6 +103,7 @@ void SessionBar::addButton(QAction *action)
     m_buttons->layout()->addWidget(button);
 }
 
+
 void SessionBar::setFullScreen(bool fullScreen)
 {
     m_fullScreen = fullScreen;
@@ -110,6 +113,7 @@ void SessionBar::setFullScreen(bool fullScreen)
     setUnfolded(fullScreen && m_pin->isChecked());
 }
 
+
 bool SessionBar::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == parentWidget() && event->type() == QEvent::Resize) {
@@ -117,6 +121,7 @@ bool SessionBar::eventFilter(QObject *watched, QEvent *event)
     }
     return QWidget::eventFilter(watched, event);
 }
+
 
 void SessionBar::enterEvent(QEnterEvent *event)
 {
@@ -126,6 +131,7 @@ void SessionBar::enterEvent(QEnterEvent *event)
         m_unfoldTimer.start();
     }
 }
+
 
 void SessionBar::leaveEvent(QEvent *event)
 {
@@ -141,12 +147,14 @@ void SessionBar::leaveEvent(QEvent *event)
     }
 }
 
+
 void SessionBar::showEvent(QShowEvent *event)
 {
     QWidget::showEvent(event);
     limitArea(); // The sizes of the buttons are only final now
     arrange();
 }
+
 
 void SessionBar::paintEvent(QPaintEvent *)
 {
@@ -166,10 +174,12 @@ void SessionBar::paintEvent(QPaintEvent *)
     painter.drawRoundedRect(QRectF(rect()).adjusted(margin, -2 * CornerRadius, -margin, -margin), CornerRadius, CornerRadius);
 }
 
+
 bool SessionBar::isUnfolded() const
 {
     return !m_buttons->isHidden();
 }
+
 
 bool SessionBar::isMenuOpen() const
 {
@@ -181,10 +191,12 @@ bool SessionBar::isMenuOpen() const
     });
 }
 
+
 bool SessionBar::isUnderMouse() const
 {
     return rect().contains(mapFromGlobal(QCursor::pos()));
 }
+
 
 void SessionBar::fold()
 {
@@ -192,6 +204,7 @@ void SessionBar::fold()
         setUnfolded(false);
     }
 }
+
 
 void SessionBar::foldWithoutMouse()
 {
@@ -205,6 +218,7 @@ void SessionBar::foldWithoutMouse()
     }
 }
 
+
 void SessionBar::setUnfolded(bool unfolded)
 {
     m_unfoldTimer.stop();
@@ -213,6 +227,7 @@ void SessionBar::setUnfolded(bool unfolded)
     arrange();
     update();
 }
+
 
 void SessionBar::arrange()
 {
@@ -229,6 +244,7 @@ void SessionBar::arrange()
     move((parentWidget()->width() - width()) / 2, 0);
 }
 
+
 void SessionBar::limitArea()
 {
     if (m_fullScreen) {
@@ -240,6 +256,7 @@ void SessionBar::limitArea()
     }
     parentWidget()->setMinimumWidth(m_buttons->layout()->sizeHint().width() + 2 * Padding);
 }
+
 
 void SessionBar::sizeButtons()
 {
@@ -255,3 +272,4 @@ void SessionBar::sizeButtons()
         }
     }
 }
+

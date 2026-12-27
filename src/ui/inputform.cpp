@@ -19,6 +19,7 @@
 static constexpr int DefaultWheelSpeed = 1;
 static constexpr int MaximumWheelSpeed = 128;
 
+
 InputForm::InputForm(QWidget *parent)
     : QWidget(parent)
 {
@@ -48,6 +49,7 @@ InputForm::InputForm(QWidget *parent)
     setProtocol(QStringLiteral("rdp"));
 }
 
+
 void InputForm::setProtocol(const QString &protocol)
 {
     m_protocol = protocol;
@@ -55,12 +57,14 @@ void InputForm::setProtocol(const QString &protocol)
     m_layout->setRowVisible(m_wheelSpeed, !isRdp());
 }
 
+
 void InputForm::load(const KConfigGroup &group)
 {
     RdpKeyboard::setCurrentLayout(m_keyboardLayout, group.readEntry("keyboardLayout", RdpKeyboard::AutoLayout));
     m_wheelSpeed->setValue(group.readEntry("scroll_multiplier", DefaultWheelSpeed));
     m_viewOnly->setChecked(group.readEntry("viewOnly", false));
 }
+
 
 void InputForm::save(KConfigGroup &group) const
 {
@@ -80,6 +84,7 @@ void InputForm::save(KConfigGroup &group) const
     }
 }
 
+
 FormSummary::Lines InputForm::summary() const
 {
     using FormSummary::line;
@@ -89,7 +94,9 @@ FormSummary::Lines InputForm::summary() const
     };
 }
 
+
 bool InputForm::isRdp() const
 {
     return m_protocol == QLatin1String("rdp");
 }
+

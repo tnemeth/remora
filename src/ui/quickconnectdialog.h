@@ -14,6 +14,7 @@ class KConfigGroup;
 class QLineEdit;
 class SecurityForm;
 
+
 /** Asks for the address of a server to connect to without adding a machine. */
 class QuickConnectDialog : public QDialog
 {
@@ -40,4 +41,6 @@ private:
     SecurityForm *m_security = nullptr;
 };
 
+
 #endif // REMORA_QUICKCONNECTDIALOG_H
+

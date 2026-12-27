@@ -14,6 +14,7 @@
 
 class KConfigGroup;
 
+
 /**
  * Files that hold machines and their settings, to copy them to another computer. They are
  * text files that can be written by hand, and never contain passwords.
@@ -37,6 +38,7 @@ struct Entry {
     bool lowersEncryption() const;
 };
 
+
 enum class Error {
     None,
     Unreadable,
@@ -47,11 +49,13 @@ enum class Error {
     DuplicateName, ///< Also if only the case differs
 };
 
+
 struct Content {
     QList<Entry> entries; ///< Empty if there is an error
     Error error = Error::None;
     QString invalidName; ///< The machine that has the error, or the title of its section if it has no name
 };
+
 
 /** The settings of @p group that a file can hold. Leaves out what Remora does not know. */
 Settings knownSettings(const KConfigGroup &group);
@@ -63,4 +67,6 @@ Content read(const QString &path);
 bool write(const QString &path, const QList<Entry> &entries);
 }
 
+
 #endif // REMORA_MACHINEFILE_H
+

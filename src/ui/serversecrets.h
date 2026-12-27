@@ -11,6 +11,7 @@
 #include <QStringList>
 #include <QUrl>
 
+
 /** What Remora keeps to connect to the servers: saved passwords and remembered certificates. */
 namespace ServerSecrets
 {
@@ -36,4 +37,6 @@ struct Entries {
 Entries usedOnlyBy(const Machine &machine, const QList<Machine> &others, const Entries &all);
 }
 
+
 #endif // REMORA_SERVERSECRETS_H
+

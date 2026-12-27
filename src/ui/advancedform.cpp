@@ -38,6 +38,7 @@ static constexpr int SocksProxy = 1;
 
 static constexpr int DefaultSshPort = 22;
 
+
 static QLineEdit *createText(const QString &name, const QString &placeholder, QWidget *parent)
 {
     auto *edit = new QLineEdit(parent);
@@ -48,6 +49,7 @@ static QLineEdit *createText(const QString &name, const QString &placeholder, QW
     return edit;
 }
 
+
 static QSpinBox *createNumber(const QString &name, int minimum, int maximum, int value, QWidget *parent)
 {
     auto *number = new QSpinBox(parent);
@@ -57,12 +59,14 @@ static QSpinBox *createNumber(const QString &name, int minimum, int maximum, int
     return number;
 }
 
+
 static QFormLayout *createLayout(QWidget *parent)
 {
     auto *layout = new QFormLayout(parent);
     layout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
     return layout;
 }
+
 
 static QGroupBox *createRoute(const QString &name, const QString &title, QWidget *parent)
 {
@@ -73,10 +77,12 @@ static QGroupBox *createRoute(const QString &name, const QString &title, QWidget
     return group;
 }
 
+
 static void select(QComboBox *choice, int value)
 {
     choice->setCurrentIndex(std::max(0, choice->findData(value)));
 }
+
 
 static void saveUnlessDefault(KConfigGroup &group, const char *key, int value, int defaultValue)
 {
@@ -85,6 +91,7 @@ static void saveUnlessDefault(KConfigGroup &group, const char *key, int value, i
     }
 }
 
+
 static void saveUnlessEmpty(KConfigGroup &group, const char *key, const QLineEdit *edit)
 {
     if (const QString text = edit->text().trimmed(); !text.isEmpty()) {
@@ -92,12 +99,14 @@ static void saveUnlessEmpty(KConfigGroup &group, const char *key, const QLineEdi
     }
 }
 
+
 /** Reads the address as the engine does, which refuses to connect if it cannot use it. */
 static bool isServer(const QString &text)
 {
     const QUrl url = QUrl::fromUserInput(text.trimmed());
     return !url.host().isEmpty() && url.port() != 0;
 }
+
 
 AdvancedForm::AdvancedForm(QWidget *parent)
     : QWidget(parent)
@@ -148,6 +157,7 @@ AdvancedForm::AdvancedForm(QWidget *parent)
     setProtocol(QStringLiteral("rdp"));
 }
 
+
 QWidget *AdvancedForm::createSession()
 {
     auto *session = new QWidget(this);
@@ -164,6 +174,7 @@ QWidget *AdvancedForm::createSession()
     layout->addWidget(m_preventLock);
     return session;
 }
+
 
 QGroupBox *AdvancedForm::createGateway()
 {
@@ -186,6 +197,7 @@ QGroupBox *AdvancedForm::createGateway()
     return group;
 }
 
+
 QGroupBox *AdvancedForm::createProxy()
 {
     QGroupBox *group = createRoute(QStringLiteral("proxy"), i18nc("@title:group", "Connect through a proxy server"), this);
@@ -205,6 +217,7 @@ QGroupBox *AdvancedForm::createProxy()
     return group;
 }
 
+
 QGroupBox *AdvancedForm::createTunnel()
 {
     QGroupBox *group = createRoute(QStringLiteral("tunnel"), i18nc("@title:group", "Connect through an SSH tunnel"), this);
@@ -223,6 +236,7 @@ QGroupBox *AdvancedForm::createTunnel()
     return group;
 }
 
+
 void AdvancedForm::setProtocol(const QString &protocol)
 {
     m_protocol = protocol;
@@ -232,6 +246,7 @@ void AdvancedForm::setProtocol(const QString &protocol)
     m_autoReconnect->setToolTip(DisconnectedPage::autoReconnectToolTip(protocol));
     updateProblems();
 }
+
 
 void AdvancedForm::load(const KConfigGroup &group)
 {
@@ -256,6 +271,7 @@ void AdvancedForm::load(const KConfigGroup &group)
     m_tunnelPort->setValue(group.readEntry("ssh_tunnel_port", DefaultSshPort));
     m_tunnelLoopback->setChecked(group.readEntry("use_ssh_tunnel_loopback", false));
 }
+
 
 void AdvancedForm::save(KConfigGroup &group) const
 {
@@ -320,6 +336,7 @@ void AdvancedForm::save(KConfigGroup &group) const
     }
 }
 
+
 FormSummary::Lines AdvancedForm::summary() const
 {
     using FormSummary::line;
@@ -357,6 +374,7 @@ FormSummary::Lines AdvancedForm::summary() const
     return lines;
 }
 
+
 bool AdvancedForm::eventFilter(QObject *watched, QEvent *event)
 {
     if (event->type() == QEvent::Wheel && watched->isWidgetType() && !static_cast<QWidget *>(watched)->hasFocus()) {
@@ -366,10 +384,12 @@ bool AdvancedForm::eventFilter(QObject *watched, QEvent *event)
     return QWidget::eventFilter(watched, event);
 }
 
+
 bool AdvancedForm::isRdp() const
 {
     return m_protocol == QLatin1String("rdp");
 }
+
 
 void AdvancedForm::updateProblems()
 {
@@ -388,3 +408,4 @@ void AdvancedForm::updateProblems()
     }
     m_problems->setProblems(errors);
 }
+

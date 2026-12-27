@@ -5,10 +5,12 @@
 
 #include "machine.h"
 
+
 QStringList Machine::protocols()
 {
     return {QStringLiteral("rdp"), QStringLiteral("vnc")};
 }
+
 
 int Machine::defaultPort(const QString &protocol)
 {
@@ -20,6 +22,7 @@ int Machine::defaultPort(const QString &protocol)
     }
     return 0;
 }
+
 
 QUrl Machine::serverOf(const QUrl &url)
 {
@@ -40,6 +43,7 @@ QUrl Machine::serverOf(const QUrl &url)
     return server;
 }
 
+
 Machine::Problems Machine::problems() const
 {
     Problems problems;
@@ -49,6 +53,7 @@ Machine::Problems Machine::problems() const
     problems.setFlag(PortInvalid, port < 0 || port > 65535);
     return problems;
 }
+
 
 QUrl Machine::url() const
 {
@@ -67,3 +72,4 @@ QUrl Machine::url() const
     }
     return url;
 }
+

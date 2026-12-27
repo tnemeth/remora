@@ -17,6 +17,7 @@
 #include <QPushButton>
 #include <QSpinBox>
 
+
 FilesAccountDialog::FilesAccountDialog(const QString &host, const QString &account, QWidget *parent)
     : QDialog(parent)
 {
@@ -54,12 +55,15 @@ FilesAccountDialog::FilesAccountDialog(const QString &host, const QString &accou
     fitToExplanation(this, explanation);
 }
 
+
 QString FilesAccountDialog::account() const
 {
     return m_account->text().trimmed();
 }
 
+
 int FilesAccountDialog::port() const
 {
     return m_port->value();
 }
+

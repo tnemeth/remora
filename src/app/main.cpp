@@ -31,17 +31,20 @@ static constexpr char DBusService[] = "io.github.tnemeth.remora";
 static constexpr char CommandsPath[] = "/Commands";
 static constexpr char CommandsInterface[] = "io.github.tnemeth.remora.Commands";
 
+
 /** What another Remora can ask on D-Bus, when its command line needs an answer to print. */
 class Commands : public QObject
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "io.github.tnemeth.remora.Commands")
 
+
 public:
     explicit Commands(ManagerWindow &window)
         : m_window(window)
     {
     }
+
 
 public Q_SLOTS:
     /** Returns the error, or nothing. */
@@ -50,9 +53,11 @@ public Q_SLOTS:
         return m_window.deleteServer(name);
     }
 
+
 private:
     ManagerWindow &m_window;
 };
+
 
 namespace
 {
@@ -104,6 +109,7 @@ void addKrdcCredits(KAboutData &about)
                     QStringLiteral("http://libvncserver.sourceforge.net/"));
 }
 
+
 /** Prints the errors. Returns the exit code of the program. */
 int reportErrors(const QStringList &errors)
 {
@@ -112,6 +118,7 @@ int reportErrors(const QStringList &errors)
     }
     return errors.isEmpty() ? 0 : 1;
 }
+
 
 int forgetCertificates()
 {
@@ -125,6 +132,7 @@ int forgetCertificates()
     return reportErrors(errors);
 }
 
+
 int forgetPasswords()
 {
     SavedPasswords::forgetAll(qApp, [](const SavedPasswords::Result &result) {
@@ -133,6 +141,7 @@ int forgetPasswords()
     });
     return QApplication::exec();
 }
+
 
 /** Asks the Remora that already runs, if any: it has the list in memory, and knows the open sessions. */
 int deleteServer(const QString &name)
@@ -158,6 +167,7 @@ int deleteServer(const QString &name)
     return 0;
 }
 
+
 /** Does what a command line asks for, from this program or from a later one. */
 void handleRequest(ManagerWindow &window, const QCommandLineParser &parser, const QCommandLineOption &connectOption, const QString &folder)
 {
@@ -173,6 +183,7 @@ void handleRequest(ManagerWindow &window, const QCommandLineParser &parser, cons
     }
 }
 }
+
 
 int main(int argc, char *argv[])
 {
@@ -256,4 +267,6 @@ int main(int argc, char *argv[])
     return QApplication::exec();
 }
 
+
 #include "main.moc"
+

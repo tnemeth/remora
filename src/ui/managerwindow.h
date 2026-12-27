@@ -29,6 +29,7 @@ class QStackedWidget;
 class RemoteViewFactory;
 class SessionWindow;
 
+
 /**
  * Main window: the list of machines, and the details of the selected one.
  * Also keeps track of the sessions, even while it is hidden: closing it only hides it.
@@ -166,4 +167,6 @@ private:
     QLabel *m_summary = nullptr;
 };
 
+
 #endif // REMORA_MANAGERWINDOW_H
+

@@ -33,6 +33,7 @@ static constexpr int AskIfUnknown = 0;
 static constexpr int RefuseIfUnknown = 1;
 static constexpr int ChosenAuthorityOnly = 2;
 
+
 static void saveChoice(KConfigGroup &group, const char *key, const QVariant &choice)
 {
     if (choice.isValid()) {
@@ -42,10 +43,12 @@ static void saveChoice(KConfigGroup &group, const char *key, const QVariant &cho
     }
 }
 
+
 static QVariant pathToSave(bool used, const QString &path)
 {
     return used && !path.isEmpty() ? QVariant(path) : QVariant();
 }
+
 
 /** Only opens regular files: reading a pipe could block. */
 static VncClientCertificate::Problem checkClientCertificate(const QString &certificate, const QString &key)
@@ -59,10 +62,12 @@ static VncClientCertificate::Problem checkClientCertificate(const QString &certi
     return VncClientCertificate::check(certificate, key);
 }
 
+
 QString SecurityForm::FileField::path() const
 {
     return edit->text().trimmed();
 }
+
 
 SecurityForm::SecurityForm(QWidget *parent)
     : QWidget(parent)
@@ -125,6 +130,7 @@ SecurityForm::SecurityForm(QWidget *parent)
     setProtocol(QStringLiteral("rdp"));
 }
 
+
 SecurityForm::FileField SecurityForm::createFileField(const QString &name, const QString &placeholder, const QString &title, const QString &filter)
 {
     auto *row = new QWidget(m_certificates);
@@ -156,11 +162,13 @@ SecurityForm::FileField SecurityForm::createFileField(const QString &name, const
     return {.row = row, .edit = edit};
 }
 
+
 void SecurityForm::setProtocol(const QString &protocol)
 {
     m_protocol = protocol;
     updateChoices();
 }
+
 
 void SecurityForm::load(const KConfigGroup &group)
 {
@@ -171,6 +179,7 @@ void SecurityForm::load(const KConfigGroup &group)
     m_clientKey.edit->setText(group.readEntry("clientKey", QString()));
     updateChoices();
 }
+
 
 void SecurityForm::save(KConfigGroup &group) const
 {
@@ -183,6 +192,7 @@ void SecurityForm::save(KConfigGroup &group) const
     saveChoice(group, "clientCertificate", pathToSave(client, m_clientCertificate.path()));
     saveChoice(group, "clientKey", pathToSave(client, m_clientKey.path()));
 }
+
 
 FormSummary::Lines SecurityForm::summary() const
 {
@@ -206,15 +216,18 @@ FormSummary::Lines SecurityForm::summary() const
     return lines;
 }
 
+
 bool SecurityForm::hasClientCertificate() const
 {
     return m_protocol == QLatin1String("vnc");
 }
 
+
 bool SecurityForm::usesChosenAuthority() const
 {
     return m_verification->currentData().toInt() == ChosenAuthorityOnly;
 }
+
 
 void SecurityForm::updateChoices()
 {
@@ -237,12 +250,14 @@ void SecurityForm::updateChoices()
     updateFields();
 }
 
+
 void SecurityForm::updateFields()
 {
     m_certificates->setEnabled(m_required->isChecked());
     m_authority.row->setEnabled(usesChosenAuthority());
     updateProblems();
 }
+
 
 void SecurityForm::updateProblems()
 {
@@ -289,3 +304,4 @@ void SecurityForm::updateProblems()
     }
     m_problems->setProblems(errors, warnings);
 }
+

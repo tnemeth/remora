@@ -10,6 +10,7 @@
 #include <QTcpSocket>
 #include <QTimer>
 
+
 /**
  * Checks whether a server can be reached, until it is. This only opens a connection, then closes
  * it, so a lost session can start again as soon as the network or the server is back.
@@ -42,4 +43,6 @@ private:
     bool m_unreachable = false;
 };
 
+
 #endif // REMORA_SERVERWATCH_H
+

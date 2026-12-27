@@ -46,6 +46,7 @@
 
 using namespace std::chrono_literals;
 
+
 namespace
 {
 /** The user could miss that an attempt failed, if it took less than this. */
@@ -56,11 +57,13 @@ constexpr std::chrono::milliseconds StableSession = 1min;
 constexpr qsizetype MaximumMessageLines = 10;
 constexpr qsizetype MaximumMessageLength = 1000;
 
+
 /** VNC does not say that the user logged out: the server only closes the connection. */
 bool isClosedWithoutReason(const ConnectionError &error)
 {
     return error.stage == ConnectionError::Stage::SessionEnded && error.message.isEmpty();
 }
+
 
 /** For the history, which must not keep the account: the message can contain it, except when the server ends the session. */
 QString shortReason(const ConnectionError &error)
@@ -68,11 +71,13 @@ QString shortReason(const ConnectionError &error)
     return error.stage == ConnectionError::Stage::SessionEnded && !error.message.isEmpty() ? error.message : error.title;
 }
 
+
 /** Tells the view how much room it has, so it can scale or change the remote resolution. */
 class SessionArea : public QScrollArea
 {
 public:
     using QScrollArea::QScrollArea;
+
 
 protected:
     void resizeEvent(QResizeEvent *event) override
@@ -84,6 +89,7 @@ protected:
     }
 };
 }
+
 
 SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const KConfigGroup &settings, QWidget *parent)
     : QMainWindow(parent)
@@ -98,6 +104,7 @@ SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const 
     createStatusBar();
     createView();
 }
+
 
 void SessionWindow::createView()
 {
@@ -159,6 +166,7 @@ void SessionWindow::createView()
         setFocus(Qt::OtherFocusReason);
     });
 }
+
 
 void SessionWindow::createBar()
 {
@@ -250,6 +258,7 @@ void SessionWindow::createBar()
     updateFullScreen();
 }
 
+
 void SessionWindow::createStatusBar()
 {
     const auto createLabel = [this](const char *name) {
@@ -285,6 +294,7 @@ void SessionWindow::createStatusBar()
     statusBar()->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 }
 
+
 SessionWindow::~SessionWindow()
 {
     if (RemoteView *view = std::exchange(m_view, nullptr)) {
@@ -295,11 +305,13 @@ SessionWindow::~SessionWindow()
     }
 }
 
+
 void SessionWindow::open()
 {
     show();
     start();
 }
+
 
 void SessionWindow::start()
 {
@@ -309,11 +321,13 @@ void SessionWindow::start()
     m_view->connection()->start();
 }
 
+
 void SessionWindow::endSession()
 {
     releaseView(); // Nothing is left to confirm
     close();
 }
+
 
 void SessionWindow::reconnect()
 {
@@ -332,6 +346,7 @@ void SessionWindow::reconnect()
     start();
 }
 
+
 void SessionWindow::setAutoReconnect(bool reconnect)
 {
     KConfigGroup group = m_settings;
@@ -344,6 +359,7 @@ void SessionWindow::setAutoReconnect(bool reconnect)
     group.sync();
 }
 
+
 int SessionWindow::reconnectDelay(const ConnectionError &error) const
 {
     constexpr std::array Delays{5, 10, 30, 60};
@@ -351,6 +367,7 @@ int SessionWindow::reconnectDelay(const ConnectionError &error) const
     // A server that restarts needs some time, and the user may want to stop after logging out
     return isClosedWithoutReason(error) ? std::max(delay, 10) : delay;
 }
+
 
 QUrl SessionWindow::firstServer() const
 {
@@ -364,6 +381,7 @@ QUrl SessionWindow::firstServer() const
     const bool direct = !m_settings.readEntry("useGateway", false) && !m_settings.readEntry("useProxy", false);
     return direct || m_url.scheme() != QLatin1String("rdp") ? server : QUrl();
 }
+
 
 void SessionWindow::waitToReconnect(DisconnectedPage *page, int delay)
 {
@@ -384,6 +402,7 @@ void SessionWindow::waitToReconnect(DisconnectedPage *page, int delay)
     m_serverWatch->start();
 }
 
+
 void SessionWindow::stopWatching()
 {
     if (m_serverWatch) {
@@ -393,11 +412,13 @@ void SessionWindow::stopWatching()
     }
 }
 
+
 void SessionWindow::stopWaiting(DisconnectedPage *page)
 {
     stopWatching();
     page->stopCountdown();
 }
+
 
 void SessionWindow::restart()
 {
@@ -415,6 +436,7 @@ void SessionWindow::restart()
     reconnect();
 }
 
+
 void SessionWindow::setNextUrl(const QUrl &url, RemoteViewFactory *factory)
 {
     if (factory) {
@@ -424,15 +446,18 @@ void SessionWindow::setNextUrl(const QUrl &url, RemoteViewFactory *factory)
     m_urlReplaced = true;
 }
 
+
 RemoteView *SessionWindow::view() const
 {
     return m_view;
 }
 
+
 QPixmap SessionWindow::screenshot() const
 {
     return m_view && m_view->connection()->status() == RemoteConnection::Connected ? m_view->takeScreenshot() : QPixmap();
 }
+
 
 QMenu *SessionWindow::createKeysMenu()
 {
@@ -476,6 +501,7 @@ QMenu *SessionWindow::createKeysMenu()
     return menu;
 }
 
+
 void SessionWindow::sendKeys(QKeyCombination keys)
 {
     if (!m_view) {
@@ -484,6 +510,7 @@ void SessionWindow::sendKeys(QKeyCombination keys)
     m_view->setFocus(Qt::OtherFocusReason); // The next keys are often a password
     m_view->connection()->sendKeyCombination(keys);
 }
+
 
 void SessionWindow::typeClipboard()
 {
@@ -495,6 +522,7 @@ void SessionWindow::typeClipboard()
     m_view->setFocus(Qt::OtherFocusReason);
     m_view->connection()->typeText(text);
 }
+
 
 void SessionWindow::showTypingResult(int skipped)
 {
@@ -514,6 +542,7 @@ void SessionWindow::showTypingResult(int skipped)
     dialog->setButtons(KStandardGuiItem::ok());
     dialog->open();
 }
+
 
 void SessionWindow::saveScreenshot()
 {
@@ -546,6 +575,7 @@ void SessionWindow::saveScreenshot()
     dialog->open();
 }
 
+
 void SessionWindow::chooseSharedFolder()
 {
     if (m_folderDialog) {
@@ -560,6 +590,7 @@ void SessionWindow::chooseSharedFolder()
     });
     dialog->open();
 }
+
 
 void SessionWindow::shareFolder(const QString &folder, bool remember)
 {
@@ -584,6 +615,7 @@ void SessionWindow::shareFolder(const QString &folder, bool remember)
     }
 }
 
+
 void SessionWindow::openFiles()
 {
     if (m_filesDialog) {
@@ -606,6 +638,7 @@ void SessionWindow::openFiles()
     dialog->open();
 }
 
+
 void SessionWindow::showResolution()
 {
     const QSize resolution = m_view->connection()->framebufferSize();
@@ -618,6 +651,7 @@ void SessionWindow::showResolution()
     m_resolutionLabel->setText(i18nc("@info:status width and height in pixels", "%1 × %2", width, height));
     m_resolutionLabel->show();
 }
+
 
 QString SessionWindow::statusText(RemoteConnection::RemoteStatus status)
 {
@@ -638,6 +672,7 @@ QString SessionWindow::statusText(RemoteConnection::RemoteStatus status)
     return {};
 }
 
+
 void SessionWindow::setStatusBarShown(bool shown)
 {
     m_statusBarShown = shown;
@@ -647,10 +682,12 @@ void SessionWindow::setStatusBarShown(bool shown)
     }
 }
 
+
 void SessionWindow::toggleFullScreen()
 {
     setWindowState(windowState() ^ Qt::WindowFullScreen);
 }
+
 
 void SessionWindow::updateFullScreen()
 {
@@ -684,6 +721,7 @@ void SessionWindow::updateFullScreen()
     m_view->switchFullscreen(m_isFullScreen);
 }
 
+
 void SessionWindow::changeEvent(QEvent *event)
 {
     QMainWindow::changeEvent(event);
@@ -697,6 +735,7 @@ void SessionWindow::changeEvent(QEvent *event)
     }
 }
 
+
 void SessionWindow::closeEvent(QCloseEvent *event)
 {
     // Never holds back the end of the desktop session
@@ -708,6 +747,7 @@ void SessionWindow::closeEvent(QCloseEvent *event)
     releaseView();
     QMainWindow::closeEvent(event);
 }
+
 
 void SessionWindow::confirmClosing()
 {
@@ -735,6 +775,7 @@ void SessionWindow::confirmClosing()
     dialog->open();
 }
 
+
 void SessionWindow::updateStatus(RemoteConnection::RemoteStatus status)
 {
     if (!m_view) {
@@ -758,6 +799,7 @@ void SessionWindow::updateStatus(RemoteConnection::RemoteStatus status)
     Q_EMIT statusChanged(status);
 }
 
+
 std::optional<Questions::Warning> SessionWindow::securityWarning() const
 {
     // The tunnel encrypts the connection, and has checked the key of the server
@@ -775,6 +817,7 @@ std::optional<Questions::Warning> SessionWindow::securityWarning() const
     }
     return std::nullopt;
 }
+
 
 void SessionWindow::showSecurity()
 {
@@ -804,6 +847,7 @@ void SessionWindow::showSecurity()
     m_securityWarning->show();
 }
 
+
 void SessionWindow::showGatewayMessage(const QString &text)
 {
     QStringList lines = text.left(MaximumMessageLength).split(QLatin1Char('\n'));
@@ -819,11 +863,13 @@ void SessionWindow::showGatewayMessage(const QString &text)
     m_gatewayMessage->show(); // Also in full screen, as it can announce a restart
 }
 
+
 QList<QToolButton *> SessionWindow::warningButtons() const
 {
     // Not kept: the message widget creates them itself, and can replace them
     return m_securityWarning->findChildren<QToolButton *>();
 }
+
 
 void SessionWindow::addHidingChoices()
 {
@@ -861,6 +907,7 @@ void SessionWindow::addHidingChoices()
     }
 }
 
+
 void SessionWindow::hideSecurityWarning(Questions::Scope scope)
 {
     const auto warning = securityWarning();
@@ -871,6 +918,7 @@ void SessionWindow::hideSecurityWarning(Questions::Scope scope)
     m_securityWarning->animatedHide();
     Q_EMIT questionStopped();
 }
+
 
 void SessionWindow::handleError(const ConnectionError &error)
 {
@@ -903,6 +951,7 @@ void SessionWindow::handleError(const ConnectionError &error)
     }
 }
 
+
 void SessionWindow::handleDisconnected()
 {
     // The reason may arrive just after this signal
@@ -924,6 +973,7 @@ void SessionWindow::handleDisconnected()
         },
         Qt::QueuedConnection);
 }
+
 
 void SessionWindow::endWithError(const ConnectionError &error)
 {
@@ -1001,6 +1051,7 @@ void SessionWindow::endWithError(const ConnectionError &error)
     Q_EMIT statusChanged(RemoteConnection::Disconnected);
 }
 
+
 void SessionWindow::releaseView(const std::optional<ConnectionError> &error)
 {
     RemoteView *view = std::exchange(m_view, nullptr);
@@ -1035,3 +1086,4 @@ void SessionWindow::releaseView(const std::optional<ConnectionError> &error)
         Q_EMIT connectionFailed(m_startedAt, shortReason(*error));
     }
 }
+

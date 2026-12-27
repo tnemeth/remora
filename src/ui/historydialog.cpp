@@ -22,6 +22,7 @@
 
 #include <algorithm>
 
+
 namespace
 {
 enum Column {
@@ -31,15 +32,18 @@ enum Column {
     ReasonColumn,
 };
 
+
 QString timeText(const QDateTime &time)
 {
     return time.toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm")); // The same in all the languages, easy to compare
 }
 
+
 QString durationText(const Connection &connection)
 {
     return KFormat().formatSpelloutDuration(static_cast<quint64>(connection.duration().count()));
 }
+
 
 QStringList columns(const Connection &connection)
 {
@@ -62,6 +66,7 @@ QStringList columns(const Connection &connection)
     return {start, QString(), QString(), i18nc("@item:intable %1 is why, such as: Server not found", "Could not connect: %1", connection.reason)};
 }
 }
+
 
 HistoryDialog::HistoryDialog(const ConnectionHistory *history, const Machine &machine, bool recording, QWidget *parent)
     : QDialog(parent)
@@ -111,6 +116,7 @@ HistoryDialog::HistoryDialog(const ConnectionHistory *history, const Machine &ma
     m_list->setFocus();
 }
 
+
 QString HistoryDialog::lastConnection(const ConnectionHistory &history, const QString &machine)
 {
     const QList<Connection> connections = history.connections(machine);
@@ -134,6 +140,7 @@ QString HistoryDialog::lastConnection(const ConnectionHistory &history, const QS
     return i18nc("@info last connection of a server, %1 is a date and time, %2 a duration", "%1, for %2", start, durationText(*last));
 }
 
+
 void HistoryDialog::refresh()
 {
     m_list->clear();
@@ -148,3 +155,4 @@ void HistoryDialog::refresh()
     }
     m_clear->setEnabled(!connections.isEmpty());
 }
+

@@ -12,6 +12,7 @@
 #include <QIcon>
 #include <QVBoxLayout>
 
+
 ProblemList::ProblemList(const QString &name, int lines, QWidget *parent)
     : QWidget(parent)
 {
@@ -32,6 +33,7 @@ ProblemList::ProblemList(const QString &name, int lines, QWidget *parent)
     layout->addStretch();
 }
 
+
 void ProblemList::setProblems(const QStringList &errors, const QStringList &warnings)
 {
     QStringList messages = errors + warnings;
@@ -45,3 +47,4 @@ void ProblemList::setProblems(const QStringList &errors, const QStringList &warn
     m_message->setText(messages.join(QLatin1Char('\n')));
     m_message->setVisible(!messages.isEmpty());
 }
+

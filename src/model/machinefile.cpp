@@ -26,6 +26,7 @@ static constexpr char SharedFolderKey[] = "shareMedia";
 /** The value of the engine for the removable drives, in place of a folder. */
 static constexpr char RemovableDrives[] = "DynamicDrives";
 
+
 /** The settings that the pages of a machine can change. */
 static const QStringList &knownKeys()
 {
@@ -89,12 +90,14 @@ static const QStringList &knownKeys()
     return keys;
 }
 
+
 /** Reads @p value as KConfig does. */
 static bool isFalse(const QString &value)
 {
     static const QStringList words{QStringLiteral("false"), QStringLiteral("no"), QStringLiteral("off"), QStringLiteral("0")};
     return words.contains(value.trimmed(), Qt::CaseInsensitive);
 }
+
 
 static bool isPath(const QString &key, const QString &value)
 {
@@ -106,6 +109,7 @@ static bool isPath(const QString &key, const QString &value)
     }
     return key == QLatin1String("certificateAuthority") || key == QLatin1String("clientCertificate") || key == QLatin1String("clientKey");
 }
+
 
 /**
  * Whether a key has an option, as in "Host[$e]". KConfig would then replace variables with
@@ -120,15 +124,18 @@ static bool hasKeyOptions(const QByteArray &text)
     });
 }
 
+
 static MachineFile::Content failure(MachineFile::Error error, const QString &name = QString())
 {
     return {.entries = {}, .error = error, .invalidName = name};
 }
 
+
 QString MachineFile::Entry::sharedFolder() const
 {
     return settings.value(QLatin1String(SharedFolderKey));
 }
+
 
 /** Whether @p entry has turned on an option of RDP that is off by default. */
 static bool turnsOn(const MachineFile::Entry &entry, const QString &key)
@@ -137,21 +144,25 @@ static bool turnsOn(const MachineFile::Entry &entry, const QString &key)
     return entry.machine.protocol == QLatin1String("rdp") && !value.isEmpty() && !isFalse(value);
 }
 
+
 bool MachineFile::Entry::sharesMicrophone() const
 {
     return turnsOn(*this, QStringLiteral("microphone"));
 }
+
 
 bool MachineFile::Entry::sharesPrinters() const
 {
     return turnsOn(*this, QStringLiteral("sharePrinters"));
 }
 
+
 bool MachineFile::Entry::lowersEncryption() const
 {
     // VNC does not require it by default
     return machine.protocol == QLatin1String("rdp") && isFalse(settings.value(QStringLiteral("requireEncryption")));
 }
+
 
 MachineFile::Settings MachineFile::knownSettings(const KConfigGroup &group)
 {
@@ -163,6 +174,7 @@ MachineFile::Settings MachineFile::knownSettings(const KConfigGroup &group)
     }
     return settings;
 }
+
 
 MachineFile::Content MachineFile::read(const QString &path)
 {
@@ -232,6 +244,7 @@ MachineFile::Content MachineFile::read(const QString &path)
     return content;
 }
 
+
 bool MachineFile::write(const QString &path, const QList<Entry> &entries)
 {
     // KConfig would keep the machines of a file that exists: only give it a new one
@@ -278,3 +291,4 @@ bool MachineFile::write(const QString &path, const QList<Entry> &entries)
     QSaveFile file(path);
     return file.open(QIODevice::WriteOnly) && file.write(text) == text.size() && file.commit();
 }
+

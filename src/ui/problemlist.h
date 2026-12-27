@@ -10,6 +10,7 @@
 
 class KMessageWidget;
 
+
 /** Shows what is wrong in a form. It keeps its room when empty, because a dialog does not grow with a text that wraps. */
 class ProblemList : public QWidget
 {
@@ -25,4 +26,6 @@ private:
     KMessageWidget *m_message = nullptr;
 };
 
+
 #endif // REMORA_PROBLEMLIST_H
+

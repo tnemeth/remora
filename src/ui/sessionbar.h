@@ -13,6 +13,7 @@
 class QAction;
 class QLabel;
 
+
 /**
  * A bar over the top of a remote desktop. Only a thin translucent line is visible: it unfolds
  * when the mouse stays over it, and folds again when the mouse leaves. In full screen, it also
@@ -66,4 +67,6 @@ private:
     QTimer m_foldTimer; ///< In full screen, or after a menu
 };
 
+
 #endif // REMORA_SESSIONBAR_H
+

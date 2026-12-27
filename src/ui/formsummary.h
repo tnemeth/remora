@@ -14,6 +14,7 @@ class QGroupBox;
 class QLineEdit;
 class QWidget;
 
+
 /** Describes the settings of a form in words, with the labels of its fields. */
 namespace FormSummary
 {
@@ -21,6 +22,7 @@ enum class Level {
     Setting,
     Detail, ///< Completes the setting above it
 };
+
 
 struct Line {
     QString label;
@@ -40,4 +42,6 @@ Line line(const QGroupBox *group);
 QString text(const QLineEdit *edit, const QString &fallback);
 }
 
+
 #endif // REMORA_FORMSUMMARY_H
+

@@ -11,6 +11,7 @@
 class QLineEdit;
 class QSpinBox;
 
+
 /** Asks which SSH account gives access to the files of a server. */
 class FilesAccountDialog : public QDialog
 {
@@ -29,4 +30,6 @@ private:
     QSpinBox *m_port = nullptr;
 };
 
+
 #endif // REMORA_FILESACCOUNTDIALOG_H
+

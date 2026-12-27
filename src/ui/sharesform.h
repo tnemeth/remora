@@ -19,6 +19,7 @@ class QLineEdit;
 class QSpinBox;
 class SharedFolderField;
 
+
 /** What this computer shares with the remote desktop. The fields depend on the protocol. */
 class SharesForm : public QWidget
 {
@@ -57,4 +58,6 @@ private:
     bool m_tunnelUsed = false;
 };
 
+
 #endif // REMORA_SHARESFORM_H
+

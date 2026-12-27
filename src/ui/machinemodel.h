@@ -14,6 +14,7 @@
 class MachineStore;
 struct Machine;
 
+
 /** The machines as a tree: those without group first, then each group with its machines. */
 class MachineModel : public QStandardItemModel
 {
@@ -51,4 +52,6 @@ private:
     QHash<QString, RemoteConnection::RemoteStatus> m_statuses;
 };
 
+
 #endif // REMORA_MACHINEMODEL_H
+

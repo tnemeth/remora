@@ -56,6 +56,7 @@ static constexpr int Timeout = 20000;
 
 static bool s_longTexts = false;
 
+
 /** Makes a text of Remora 40 % longer, as a translation can be. */
 static const char *translated(const char *domain, const char *text)
 {
@@ -68,6 +69,7 @@ static const char *translated(const char *domain, const char *text)
     return texts.insert(original + ' ' + QByteArray("words ").repeated(extra / 6 + 1).left(extra).trimmed())->constData();
 }
 
+
 // The program uses these functions instead of those of the KI18n library, which have the same names.
 // The texts are then already long when the windows are built, as with a real translation.
 KLocalizedString ki18ndc(const char *domain, const char *context, const char *text)
@@ -75,10 +77,12 @@ KLocalizedString ki18ndc(const char *domain, const char *context, const char *te
     return ki18nc(context, translated(domain, text)).withDomain(domain);
 }
 
+
 KLocalizedString kxi18ndc(const char *domain, const char *context, const char *text)
 {
     return kxi18nc(context, translated(domain, text)).withDomain(domain);
 }
+
 
 /** The visible widgets that @p layout arranges. */
 static QWidgetList arrangedWidgets(QLayout *layout)
@@ -94,6 +98,7 @@ static QWidgetList arrangedWidgets(QLayout *layout)
     }
     return widgets;
 }
+
 
 static QString describe(const QWidget *widget)
 {
@@ -113,6 +118,7 @@ static QString describe(const QWidget *widget)
         .arg(widget->y())
         .arg(text.left(60));
 }
+
 
 /** What is wrong with the size of @p widget. Empty if its text is whole. */
 static QString cutText(const QWidget *widget)
@@ -134,6 +140,7 @@ static QString cutText(const QWidget *widget)
     }
     return {};
 }
+
 
 /** Makes @p window as small as it can be, then looks for widgets that overlap, leave their parent or cut their text. */
 static QStringList problems(QWidget *window)
@@ -169,6 +176,7 @@ static QStringList problems(QWidget *window)
     return result;
 }
 
+
 /** Shows all the problems of @p window. Returns whether there are none. */
 static bool isSound(QWidget *window, const char *name)
 {
@@ -180,10 +188,12 @@ static bool isSound(QWidget *window, const char *name)
     return found.isEmpty();
 }
 
+
 /** Checks all the windows at their smallest size, also with each translation, the long texts and the large font that some users have. */
 class LayoutTest : public QObject
 {
     Q_OBJECT
+
 
 private Q_SLOTS:
     void initTestCase_data()
@@ -203,6 +213,7 @@ private Q_SLOTS:
         QTest::newRow("long texts, right to left") << QString() << true << false << true;
     }
 
+
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
@@ -214,6 +225,7 @@ private Q_SLOTS:
         Settings::setWalletSupport(false); // Never use the keychain
         m_font = QApplication::font();
     }
+
 
     void init()
     {
@@ -239,6 +251,7 @@ private Q_SLOTS:
         }
     }
 
+
     void usesTheRightTexts()
     {
         QFETCH_GLOBAL(const QString, language);
@@ -251,6 +264,7 @@ private Q_SLOTS:
         }
     }
 
+
     void welcome()
     {
         ManagerWindow window(openConfig());
@@ -258,6 +272,7 @@ private Q_SLOTS:
         QVERIFY(QTest::qWaitForWindowExposed(&window));
         QVERIFY(isSound(&window, "welcome"));
     }
+
 
     void manager()
     {
@@ -274,6 +289,7 @@ private Q_SLOTS:
         QVERIFY(isSound(&window, "manager"));
     }
 
+
     void preview()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -285,12 +301,14 @@ private Q_SLOTS:
         QVERIFY(isSound(&details, "preview"));
     }
 
+
     void machineDialog_data()
     {
         QTest::addColumn<QString>("protocol");
         QTest::newRow("RDP") << QStringLiteral("rdp");
         QTest::newRow("VNC") << QStringLiteral("vnc");
     }
+
 
     void machineDialog()
     {
@@ -340,6 +358,7 @@ private Q_SLOTS:
         QVERIFY(sound);
     }
 
+
     void quickConnect()
     {
         QuickConnectDialog dialog({QStringLiteral("rdp"), QStringLiteral("vnc")});
@@ -349,6 +368,7 @@ private Q_SLOTS:
         QVERIFY(isSound(&dialog, "quick connection"));
     }
 
+
     void forget()
     {
         ForgetDialog dialog({QStringLiteral("rdp://alice@server")}, {}, {});
@@ -356,6 +376,7 @@ private Q_SLOTS:
         QVERIFY(QTest::qWaitForWindowExposed(&dialog));
         QVERIFY(isSound(&dialog, "forget"));
     }
+
 
     void history()
     {
@@ -370,6 +391,7 @@ private Q_SLOTS:
         QVERIFY(isSound(&dialog, "history"));
     }
 
+
     void restore()
     {
         RestoreDialog dialog({Questions::Question::Quit}, {}, {});
@@ -377,6 +399,7 @@ private Q_SLOTS:
         QVERIFY(QTest::qWaitForWindowExposed(&dialog));
         QVERIFY(isSound(&dialog, "restore"));
     }
+
 
     void sharedFolder()
     {
@@ -390,6 +413,7 @@ private Q_SLOTS:
         verifyIsNarrow(dialog);
     }
 
+
     void filesAccount()
     {
         FilesAccountDialog dialog(QStringLiteral("a-long-server-name.department.example.org"), QStringLiteral("alice"));
@@ -399,6 +423,7 @@ private Q_SLOTS:
         QVERIFY(isSound(&dialog, "files account"));
         verifyIsNarrow(dialog);
     }
+
 
     void session()
     {
@@ -429,6 +454,7 @@ private Q_SLOTS:
         QVERIFY(warningSound && messageSound && errorSound && detailsSound);
     }
 
+
 private:
     /** The explanation of @p dialog must not wrap when it opens, unless it is long or translated. */
     static void verifyOpensWithLines(const QDialog &dialog, int lines)
@@ -444,6 +470,7 @@ private:
         QVERIFY(dialog.width() < 130 * dialog.fontMetrics().averageCharWidth());
     }
 
+
     /** Whatever the length of its text, @p dialog must not become wide. */
     static void verifyIsNarrow(const QDialog &dialog)
     {
@@ -452,6 +479,7 @@ private:
         const int characters = language.isEmpty() ? 80 : 100;
         QVERIFY(dialog.width() < characters * dialog.fontMetrics().averageCharWidth());
     }
+
 
     /** The buttons of @p message must be on the right, or on the left in a right-to-left language. */
     static void verifyButtonsAreAtTheEnd(const KMessageWidget *message)
@@ -463,6 +491,7 @@ private:
             QTRY_COMPARE(button->geometry().center().x() < message->width() / 2, rightToLeft);
         }
     }
+
 
     /** The tests can run without an icon theme. Qt always shows the text of a button without icon. */
     static void addIcons(const QWidget *parent)
@@ -477,6 +506,7 @@ private:
         }
     }
 
+
     static Machine example(const QString &protocol)
     {
         Machine machine;
@@ -486,16 +516,20 @@ private:
         return machine;
     }
 
+
     KSharedConfig::Ptr openConfig() const
     {
         return KSharedConfig::openConfig(m_dir->filePath(QStringLiteral("machines")), KConfig::SimpleConfig);
     }
+
 
     RemoteViewFactory *m_factory = nullptr;
     QFont m_font;
     std::unique_ptr<QTemporaryDir> m_dir;
 };
 
+
 QTEST_MAIN(LayoutTest)
 
 #include "layouttest.moc"
+

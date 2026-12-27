@@ -19,6 +19,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+
 QuickConnectDialog::QuickConnectDialog(const QStringList &protocols, QWidget *parent)
     : QDialog(parent)
     , m_protocols(protocols)
@@ -61,6 +62,7 @@ QuickConnectDialog::QuickConnectDialog(const QStringList &protocols, QWidget *pa
     m_address->setFocus();
 }
 
+
 QUrl QuickConnectDialog::parseAddress(const QString &address)
 {
     const QUrl url(address.trimmed());
@@ -70,6 +72,7 @@ QUrl QuickConnectDialog::parseAddress(const QString &address)
     }
     return url;
 }
+
 
 QString QuickConnectDialog::problem(const QString &address, const QStringList &protocols)
 {
@@ -86,15 +89,18 @@ QString QuickConnectDialog::problem(const QString &address, const QStringList &p
     return {};
 }
 
+
 QUrl QuickConnectDialog::url() const
 {
     return parseAddress(m_address->text());
 }
 
+
 void QuickConnectDialog::saveSecurity(KConfigGroup &group) const
 {
     m_security->save(group);
 }
+
 
 void QuickConnectDialog::accept()
 {
@@ -105,3 +111,4 @@ void QuickConnectDialog::accept()
     }
     QDialog::accept();
 }
+

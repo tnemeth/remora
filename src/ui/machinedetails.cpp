@@ -31,6 +31,7 @@
 
 static constexpr QSize PreviewSize(240, 135);
 
+
 static QLabel *createLabel(const FormSummary::Line &line, QWidget *parent)
 {
     auto *label = new QLabel(line.label, parent);
@@ -46,6 +47,7 @@ static QLabel *createLabel(const FormSummary::Line &line, QWidget *parent)
     label->setSizePolicy(policy);
     return label;
 }
+
 
 /** A grey field, whose text can be copied but not changed. */
 static QLineEdit *createValue(const FormSummary::Line &line, QWidget *parent)
@@ -69,6 +71,7 @@ static QLineEdit *createValue(const FormSummary::Line &line, QWidget *parent)
     return value;
 }
 
+
 /** Replaces the content of @p group. The two numbers share its width between the labels and the values. */
 static void fill(QGroupBox *group, const FormSummary::Lines &lines, int labelStretch, int valueStretch)
 {
@@ -91,6 +94,7 @@ static void fill(QGroupBox *group, const FormSummary::Lines &lines, int labelStr
     }
     layout->setRowStretch(row, 1);
 }
+
 
 MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent)
     : QWidget(parent)
@@ -175,12 +179,14 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
     layout->addWidget(m_scrollArea, 1);
 }
 
+
 QSize MachineDetails::minimumSizeHint() const
 {
     const QSize size = QWidget::minimumSizeHint();
     const int width = m_scrollArea->widget()->minimumSizeHint().width() + m_scrollArea->verticalScrollBar()->sizeHint().width();
     return {qMax(size.width(), width), size.height()};
 }
+
 
 void MachineDetails::showMachine(const Machine &machine, const KConfigGroup &settings, const QString &lastConnection)
 {
@@ -218,6 +224,7 @@ void MachineDetails::showMachine(const Machine &machine, const KConfigGroup &set
     updateGeometry();
 }
 
+
 void MachineDetails::setPreview(const QPixmap &screenshot)
 {
     if (screenshot.isNull()) {
@@ -236,7 +243,9 @@ void MachineDetails::setPreview(const QPixmap &screenshot)
     m_preview->setPixmap(QPixmap::fromImage(image));
 }
 
+
 void MachineDetails::setPreviewVisible(bool visible)
 {
     m_previewGroup->setVisible(visible);
 }
+

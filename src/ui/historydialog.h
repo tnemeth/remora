@@ -13,6 +13,7 @@ class QPushButton;
 class QTreeWidget;
 struct Machine;
 
+
 /** Lists the connections of a machine, the most recent first. Follows the changes while it is open. */
 class HistoryDialog : public QDialog
 {
@@ -38,4 +39,6 @@ private:
     QPushButton *m_clear = nullptr;
 };
 
+
 #endif // REMORA_HISTORYDIALOG_H
+

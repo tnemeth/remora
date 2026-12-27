@@ -16,9 +16,11 @@
 using namespace std::chrono_literals;
 using Result = Connection::Result;
 
+
 class ConnectionHistoryTest : public QObject
 {
     Q_OBJECT
+
 
 private Q_SLOTS:
     void init()
@@ -27,6 +29,7 @@ private Q_SLOTS:
         QVERIFY(m_dir->isValid());
         reopen();
     }
+
 
     void recordsSessions()
     {
@@ -62,6 +65,7 @@ private Q_SLOTS:
         QVERIFY(m_history->connections(QStringLiteral("other")).isEmpty());
     }
 
+
     void doesNotKnowTheEndAfterACrash()
     {
         m_history->start(m_machine);
@@ -71,6 +75,7 @@ private Q_SLOTS:
         QCOMPARE(last().result, Result::InProgress);
         QCOMPARE(m_history->connections(m_machine).at(1).result, Result::Unknown);
     }
+
 
     void computesTheDuration()
     {
@@ -82,6 +87,7 @@ private Q_SLOTS:
         connection.end = {};
         QCOMPARE(connection.duration(), 0ms);
     }
+
 
     void keepsTheLastOnes()
     {
@@ -100,6 +106,7 @@ private Q_SLOTS:
         }
     }
 
+
     void forgetsAfterOneYear()
     {
         const QDateTime now = QDateTime::currentDateTimeUtc();
@@ -115,6 +122,7 @@ private Q_SLOTS:
         QCOMPARE(m_history->connections(m_machine).size(), 1);
         QCOMPARE(last().reason, QStringLiteral("recent"));
     }
+
 
     void clears()
     {
@@ -141,6 +149,7 @@ private Q_SLOTS:
         }
     }
 
+
     void isOnlyForTheUser()
     {
         m_history->start(m_machine);
@@ -149,16 +158,19 @@ private Q_SLOTS:
         QVERIFY(!(QFileInfo(configFile()).permissions() & others));
     }
 
+
 private:
     Connection last() const
     {
         return m_history->connections(m_machine).value(0);
     }
 
+
     QString configFile() const
     {
         return m_dir->filePath(QStringLiteral("history"));
     }
+
 
     /** Reads the file again, as when the program starts. */
     void reopen()
@@ -167,11 +179,14 @@ private:
         m_history = std::make_unique<ConnectionHistory>(KSharedConfig::openConfig(configFile(), KConfig::SimpleConfig));
     }
 
+
     const QString m_machine = QStringLiteral("machine");
     std::unique_ptr<QTemporaryDir> m_dir;
     std::unique_ptr<ConnectionHistory> m_history;
 };
 
+
 QTEST_GUILESS_MAIN(ConnectionHistoryTest)
 
 #include "connectionhistorytest.moc"
+

@@ -11,6 +11,7 @@
 class KConfigGroup;
 class QWidget;
 
+
 /**
  * The files of a remote computer, for the protocols that cannot exchange any. The file manager
  * of the user reaches them with SFTP. It asks for the password or the key itself.
@@ -31,4 +32,6 @@ QUrl address(const QUrl &desktop, const KConfigGroup &settings);
 void open(const QUrl &address, QWidget *window);
 }
 
+
 #endif // REMORA_REMOTEFILES_H
+

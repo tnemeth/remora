@@ -18,6 +18,7 @@ class QRadioButton;
 class QSlider;
 class QSpinBox;
 
+
 /** Size, scaling and colors of the remote desktop. The fields depend on the protocol. */
 class DisplayForm : public QWidget
 {
@@ -77,4 +78,6 @@ private:
     QComboBox *m_vncColors = nullptr;
 };
 
+
 #endif // REMORA_DISPLAYFORM_H
+

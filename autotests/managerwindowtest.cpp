@@ -71,9 +71,11 @@
 /** Keys and values, as in the settings file. */
 using RawSettings = QList<std::pair<const char *, const char *>>;
 
+
 class ManagerWindowTest : public QObject
 {
     Q_OBJECT
+
 
 private Q_SLOTS:
     void initTestCase()
@@ -82,11 +84,13 @@ private Q_SLOTS:
         KAboutData::setApplicationData(KAboutData(QStringLiteral("remora"), QStringLiteral("Remora"), QStringLiteral("0")));
     }
 
+
     void init()
     {
         m_dir = std::make_unique<QTemporaryDir>();
         QVERIFY(m_dir->isValid());
     }
+
 
     void opensWithMenus()
     {
@@ -117,6 +121,7 @@ private Q_SLOTS:
             QVERIFY2(!isEnabled(window, name), name);
         }
     }
+
 
     void addsAMachine()
     {
@@ -151,6 +156,7 @@ private Q_SLOTS:
         QCOMPARE(machine.port, 0);
     }
 
+
     void showsButtonsNextToWhatTheyActOn()
     {
         addMachines({QStringLiteral("A")});
@@ -170,6 +176,7 @@ private Q_SLOTS:
                               QStringLiteral("disconnect_machine"),
                               QStringLiteral("remove_machine")}));
     }
+
 
     void keepsDeleteAtTheRightEdge()
     {
@@ -193,6 +200,7 @@ private Q_SLOTS:
         }
     }
 
+
     void keepsButtonsVisibleWhenSmall()
     {
         addMachines({QStringLiteral("A")});
@@ -215,6 +223,7 @@ private Q_SLOTS:
             QVERIFY(!scrollArea->isAncestorOf(button));
         }
     }
+
 
     void showsAllSettings_data()
     {
@@ -345,6 +354,7 @@ private Q_SLOTS:
                                                          QStringLiteral("Client key: In the file of the certificate")};
     }
 
+
     void showsAllSettings()
     {
         QFETCH(const QString, protocol);
@@ -366,6 +376,7 @@ private Q_SLOTS:
         QCOMPARE(shownLines(details, group), expected);
     }
 
+
     void showsTheGeneralSettings()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -379,6 +390,7 @@ private Q_SLOTS:
                               QStringLiteral("Port: 3389"),
                               QStringLiteral("Account: Asked when connecting")}));
     }
+
 
     void showsTheHistory()
     {
@@ -448,6 +460,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!dialog);
     }
 
+
     void clearsTheHistoryOfAllServers()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -477,6 +490,7 @@ private Q_SLOTS:
         QVERIFY(!isEnabled(window, "clear_history"));
     }
 
+
     void turnsTheHistoryOff()
     {
         addMachines({QStringLiteral("A")});
@@ -500,6 +514,7 @@ private Q_SLOTS:
         const MachineStore store(openConfig());
         QCOMPARE(store.settings(store.machines().first().id).readEntry("recordHistory", true), false);
     }
+
 
     void alignsTheSettings()
     {
@@ -532,6 +547,7 @@ private Q_SLOTS:
         }
         QCOMPARE(positions.size(), 1);
     }
+
 
     void keepsTheLabelsOnOneLine()
     {
@@ -571,6 +587,7 @@ private Q_SLOTS:
         }
     }
 
+
     void updatesTheSettingsShown()
     {
         ManagerWindow window(openConfig());
@@ -606,6 +623,7 @@ private Q_SLOTS:
         QVERIFY(isViewOnly());
     }
 
+
     void showsAPreview()
     {
         MachineDetails details({});
@@ -632,6 +650,7 @@ private Q_SLOTS:
         QVERIFY(!preview->text().isEmpty());
     }
 
+
     void hidesPreviews()
     {
         addMachines({QStringLiteral("A")});
@@ -645,6 +664,7 @@ private Q_SLOTS:
             QCOMPARE(preview->isVisible(), !shown);
         }
     }
+
 
     void duplicatesAndMoves()
     {
@@ -665,6 +685,7 @@ private Q_SLOTS:
         QVERIFY(!isEnabled(window, "move_down")); // The copy is selected
     }
 
+
     void removesAfterConfirmation()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -684,6 +705,7 @@ private Q_SLOTS:
         dialog->done(KMessageDialog::PrimaryAction);
         QCOMPARE(names(model), QStringList{QStringLiteral("B")});
     }
+
 
     void offersToForgetWhenRemoving()
     {
@@ -780,6 +802,7 @@ private Q_SLOTS:
         QVERIFY(!QFile::exists(certificate));
     }
 
+
     void savesAndLoadsAFile()
     {
         const QString path = m_dir->filePath(QStringLiteral("saved.remora"));
@@ -818,6 +841,7 @@ private Q_SLOTS:
         QCOMPARE(loadedNames(window), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
     }
 
+
     void asksBeforeReplacing_data()
     {
         QTest::addColumn<int>("answer");
@@ -829,6 +853,7 @@ private Q_SLOTS:
         QTest::newRow("keep both") << int(KMessageDialog::SecondaryAction) << QStringList({a, QStringLiteral("a (copy)"), c}) << 0;
         QTest::newRow("cancel") << int(QDialog::Rejected) << QStringList{a} << 0;
     }
+
 
     void asksBeforeReplacing()
     {
@@ -856,6 +881,7 @@ private Q_SLOTS:
         QCOMPARE(store->machine(id)->port, port);
     }
 
+
     void asksBeforeSharingAFolder()
     {
         const QString path = m_dir->filePath(QStringLiteral("shared.remora"));
@@ -875,6 +901,7 @@ private Q_SLOTS:
         dialog->done(KMessageDialog::PrimaryAction);
         QCOMPARE(loadedNames(window), QStringList{QStringLiteral("A")});
     }
+
 
     void asksBeforeLoadingWithoutEncryption()
     {
@@ -909,6 +936,7 @@ private Q_SLOTS:
         QCOMPARE(loadedNames(window).size(), 2);
     }
 
+
     void connectsByName()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -936,6 +964,7 @@ private Q_SLOTS:
         trigger(window, "disconnect_machine");
     }
 
+
     void deletesByName()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C"), QStringLiteral("c")});
@@ -956,6 +985,7 @@ private Q_SLOTS:
         QVERIFY(!window.isVisible());
     }
 
+
     void refusesInvalidAddresses()
     {
         ManagerWindow window(openConfig());
@@ -969,6 +999,7 @@ private Q_SLOTS:
         QVERIFY(QuickConnectDialog::problem(QStringLiteral("ssh://server"), protocols).contains(QStringLiteral("ssh")));
     }
 
+
     void finishesWhenClosed()
     {
         ManagerWindow window(openConfig());
@@ -979,6 +1010,7 @@ private Q_SLOTS:
         QTRY_COMPARE(finished.size(), 1);
     }
 
+
     void findsTheServersOfCertificates()
     {
         using RememberedCertificates::server;
@@ -987,6 +1019,7 @@ private Q_SLOTS:
         QVERIFY(!server(QStringLiteral("/path/vnc/server/other.pem")).isValid());
         QVERIFY(!server(QStringLiteral("/path/vnc/server/other_file.pem")).isValid());
     }
+
 
     void groupsWhatToForgetByServer()
     {
@@ -1044,6 +1077,7 @@ private Q_SLOTS:
                  }));
     }
 
+
     void choosesWhatToForget()
     {
         const QStringList passwords{QStringLiteral("rdp://alice@a"), QStringLiteral("rdp://admin@a"), QStringLiteral("rdp://alice@b")};
@@ -1089,6 +1123,7 @@ private Q_SLOTS:
         QVERIFY(!forget->isEnabled());
     }
 
+
     void keepsTheButtonsBelowTheLists()
     {
         ForgetDialog forget({QStringLiteral("rdp://alice@srv1")}, {}, {});
@@ -1104,6 +1139,7 @@ private Q_SLOTS:
             QVERIFY(list->geometry().bottom() < buttons->geometry().top());
         }
     }
+
 
     void forgetsCertificates()
     {
@@ -1169,6 +1205,7 @@ private Q_SLOTS:
         QVERIFY(!window.findChild<KMessageDialog *>());
     }
 
+
     void refusesAnInvalidFile()
     {
         ManagerWindow window(openConfig());
@@ -1176,6 +1213,7 @@ private Q_SLOTS:
         QVERIFY(window.findChild<KMessageDialog *>());
         QVERIFY(loadedNames(window).isEmpty());
     }
+
 
     void searches()
     {
@@ -1198,6 +1236,7 @@ private Q_SLOTS:
         QCOMPARE(list.currentId(), id);
         QVERIFY(search->text().isEmpty());
     }
+
 
     void showsProtocolAndStatus()
     {
@@ -1236,6 +1275,7 @@ private Q_SLOTS:
         QVERIFY(model.indexOf(otherId).data(Qt::ToolTipRole).toString().contains(QStringLiteral("vnc://192.0.2.1:5901")));
     }
 
+
     void showsAMachineOnOneLine()
     {
         MachineStore store(openConfig());
@@ -1249,6 +1289,7 @@ private Q_SLOTS:
         QVERIFY(height > 0);
         QVERIFY2(height < 2 * view->fontMetrics().height(), qPrintable(QString::number(height)));
     }
+
 
     void keepsCollapsedGroups()
     {
@@ -1266,6 +1307,7 @@ private Q_SLOTS:
         QVERIFY(!view->isExpanded(view->model()->index(1, 0)));
         QCOMPARE(list.currentId(), id);
     }
+
 
     void drops_data()
     {
@@ -1289,6 +1331,7 @@ private Q_SLOTS:
         QTest::newRow("after the groups") << QStringLiteral("B") << QString() << 2 << list("X B A C");
     }
 
+
     void drops()
     {
         QFETCH(const QString, name);
@@ -1311,6 +1354,7 @@ private Q_SLOTS:
         QCOMPARE(names(&model), expected);
     }
 
+
     void explainsInvalidFields()
     {
         MachineDialog dialog(Machine{}, QStringList{});
@@ -1329,6 +1373,7 @@ private Q_SLOTS:
         QVERIFY(ok->isEnabled());
     }
 
+
     void refusesANameAlreadyTaken()
     {
         MachineDialog dialog(example(QStringLiteral("Server")), QStringList{}, {QStringLiteral("Desktop")});
@@ -1346,6 +1391,7 @@ private Q_SLOTS:
         QVERIFY(problems->text().isEmpty());
     }
 
+
     void configuresWithoutChangingTheName()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});
@@ -1358,6 +1404,7 @@ private Q_SLOTS:
         field(dialog, "name")->setText(QStringLiteral("B"));
         QVERIFY(!ok->isEnabled());
     }
+
 
     void namesEachCopyDifferently()
     {
@@ -1373,6 +1420,7 @@ private Q_SLOTS:
         result.sort();
         QCOMPARE(result, QStringList({QStringLiteral("A"), QStringLiteral("A (copy 2)"), QStringLiteral("A (copy)")}));
     }
+
 
     void appliesWithoutClosing()
     {
@@ -1423,6 +1471,7 @@ private Q_SLOTS:
         QVERIFY(!creation->findChild<QPushButton *>(QStringLiteral("applyAndConnect")));
     }
 
+
     void keepsWhatTheSessionChanges()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -1458,6 +1507,7 @@ private Q_SLOTS:
         QCOMPARE(group.readEntry("filesAccount"), QStringLiteral("carol"));
     }
 
+
     void editsThePort()
     {
         Machine machine = example(QStringLiteral("Server"));
@@ -1483,6 +1533,7 @@ private Q_SLOTS:
         QVERIFY(!dialog.findChild<KMessageWidget *>(QStringLiteral("problems"))->text().isEmpty());
     }
 
+
     void fillsFromAUri_data()
     {
         QTest::addColumn<QString>("uri");
@@ -1497,6 +1548,7 @@ private Q_SLOTS:
         QTest::newRow("unknown protocol") << QStringLiteral("ssh://server") << before << false;
         QTest::newRow("no protocol") << QStringLiteral("server") << before << false;
     }
+
 
     void fillsFromAUri()
     {
@@ -1516,6 +1568,7 @@ private Q_SLOTS:
         QVERIFY(dialog.button(QDialogButtonBox::Ok)->isEnabled());
     }
 
+
     void showsWholePlaceholders()
     {
         MachineDialog dialog(Machine{}, QStringList{});
@@ -1531,6 +1584,7 @@ private Q_SLOTS:
             QVERIFY2(edit->width() > edit->fontMetrics().horizontalAdvance(edit->placeholderText()), qPrintable(edit->placeholderText()));
         }
     }
+
 
     void hasRoomForAllMessages()
     {
@@ -1560,6 +1614,7 @@ private Q_SLOTS:
         QCOMPARE(dialog.size(), size);
     }
 
+
     void groupIsAsWideAsTheName()
     {
         MachineDialog dialog(Machine{}, QStringList{});
@@ -1567,6 +1622,7 @@ private Q_SLOTS:
         QVERIFY(QTest::qWaitForWindowExposed(&dialog));
         QCOMPARE(dialog.findChild<QComboBox *>(QStringLiteral("group"))->width(), field(&dialog, "name")->width());
     }
+
 
     void editsAllFields()
     {
@@ -1582,6 +1638,7 @@ private Q_SLOTS:
         const MachineDialog dialog(machine, {QStringLiteral("Home"), QStringLiteral("Office")});
         QCOMPARE(dialog.machine(), machine);
     }
+
 
     void findsWhatOnlyOneMachineUses_data()
     {
@@ -1614,6 +1671,7 @@ private Q_SLOTS:
                                              << QStringList{QStringLiteral("vnc://server:5901")} << QStringList();
         QTest::newRow("nothing saved") << QStringLiteral("rdp://alice@unknown") << QStringList() << QStringList() << QStringList();
     }
+
 
     void findsWhatOnlyOneMachineUses()
     {
@@ -1659,6 +1717,7 @@ private Q_SLOTS:
         QCOMPARE(found.certificates, certificates);
     }
 
+
     void parsesAddresses_data()
     {
         QTest::addColumn<QString>("address");
@@ -1678,12 +1737,14 @@ private Q_SLOTS:
         QTest::newRow("path") << QStringLiteral("rdp://server/path") << QString();
     }
 
+
     void parsesAddresses()
     {
         QFETCH(const QString, address);
         QFETCH(const QString, expected);
         QCOMPARE(QuickConnectDialog::parseAddress(address), QUrl(expected));
     }
+
 
     void displayFollowsTheProtocol()
     {
@@ -1715,6 +1776,7 @@ private Q_SLOTS:
         resolution->setCurrentIndex(resolution->findData(5)); // Custom
         QVERIFY(width->isEnabled());
     }
+
 
     void savesTheDisplayOfRdp()
     {
@@ -1759,6 +1821,7 @@ private Q_SLOTS:
         QVERIFY(copy.keyList().isEmpty());
     }
 
+
     void savesTheDisplayOfVnc()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -1785,6 +1848,7 @@ private Q_SLOTS:
         loaded.save(copy);
         QCOMPARE(copy.entryMap(), expected);
     }
+
 
     void choosesOneSizeForVnc()
     {
@@ -1816,6 +1880,7 @@ private Q_SLOTS:
         form.load(group);
         QVERIFY(actualSize->isChecked());
     }
+
 
     void keepsTheZoomOfTheSession()
     {
@@ -1857,6 +1922,7 @@ private Q_SLOTS:
         form.save(group);
         QVERIFY(group.keyList().isEmpty());
     }
+
 
     void savesTheKeyboardAndMouse()
     {
@@ -1902,6 +1968,7 @@ private Q_SLOTS:
         }
     }
 
+
     void keepsTheHintsOfTheSharesOnOneLine()
     {
         SharesForm form;
@@ -1922,6 +1989,7 @@ private Q_SLOTS:
             QVERIFY2(room < 1.5 * folderHint->fontMetrics().lineSpacing() + 2 * layout->verticalSpacing(), qPrintable(QString::number(room)));
         }
     }
+
 
     void savesTheShares()
     {
@@ -2005,6 +2073,7 @@ private Q_SLOTS:
         }
     }
 
+
     void tunnelReplacesTheAccountOfTheFiles()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -2032,6 +2101,7 @@ private Q_SLOTS:
         QVERIFY(account->isEnabled());
         QVERIFY(port->isEnabled());
     }
+
 
     void savesTheAdvancedSettings()
     {
@@ -2091,6 +2161,7 @@ private Q_SLOTS:
         QCOMPARE(group.keyList().size(), 2); // The two boxes of the session
     }
 
+
     void advancedProblems()
     {
         AdvancedForm form;
@@ -2115,6 +2186,7 @@ private Q_SLOTS:
         form.setProtocol(QStringLiteral("vnc")); // Has no gateway
         QVERIFY(!problems->isVisibleTo(&form));
     }
+
 
     void customQualityEnablesTheCompression()
     {
@@ -2158,6 +2230,7 @@ private Q_SLOTS:
         QCOMPARE(group.keyList(), QStringList{QStringLiteral("quality")});
     }
 
+
     void savesAllPages()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
@@ -2175,6 +2248,7 @@ private Q_SLOTS:
         dialog.saveSettings(copy);
         QCOMPARE(copy.entryMap(), expected);
     }
+
 
     void securityDefaultsFollowTheProtocol()
     {
@@ -2209,6 +2283,7 @@ private Q_SLOTS:
         form.setProtocol(QStringLiteral("rdp"));
         QCOMPARE(verification->currentData().toInt(), 1);
     }
+
 
     void savesSecurity()
     {
@@ -2251,6 +2326,7 @@ private Q_SLOTS:
         QCOMPARE(group.readEntry("requireEncryption", true), false);
     }
 
+
     void checksTheAuthority()
     {
         SecurityForm form;
@@ -2269,6 +2345,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!problems->text().isEmpty());
         QCOMPARE(problems->messageType(), KMessageWidget::Error);
     }
+
 
     void checksTheClientCertificate_data()
     {
@@ -2289,6 +2366,7 @@ private Q_SLOTS:
         QTest::newRow("encrypted key") << client << QStringLiteral("encrypted.key") << QStringLiteral("passphrase") << true;
         QTest::newRow("other key") << client << QStringLiteral("other.key") << QStringLiteral("does not belong") << true;
     }
+
 
     void checksTheClientCertificate()
     {
@@ -2328,6 +2406,7 @@ private Q_SLOTS:
         QVERIFY(problems->text().isEmpty());
     }
 
+
     void keepsTheSecurityOfAMachine()
     {
         {
@@ -2360,6 +2439,7 @@ private Q_SLOTS:
         QCOMPARE(store.settings(store.machines().first().id).readEntry("requireEncryption", true), false);
     }
 
+
     void quickConnectionFollowsTheProtocol()
     {
         QuickConnectDialog dialog({QStringLiteral("rdp"), QStringLiteral("vnc")});
@@ -2374,6 +2454,7 @@ private Q_SLOTS:
         address->setText(QStringLiteral("rdp://server"));
         QVERIFY(required->isChecked());
     }
+
 
 private:
     /** Closes a message as the user does. Returns false unless it has exactly one visible button, with a text. */
@@ -2391,6 +2472,7 @@ private:
         return true;
     }
 
+
     static Machine example(const QString &name, const QString &group = QString())
     {
         Machine machine;
@@ -2400,6 +2482,7 @@ private:
         machine.address = QStringLiteral("192.0.2.1");
         return machine;
     }
+
 
     /** Creates a file that only the user can read, unless @p others is set. Returns its path. */
     QString writeFile(const char *name, const QByteArray &content, QFileDevice::Permissions others = {}) const
@@ -2412,6 +2495,7 @@ private:
         return file.fileName();
     }
 
+
     void addMachines(const QStringList &names) const
     {
         MachineStore store(openConfig());
@@ -2419,6 +2503,7 @@ private:
             store.add(example(name));
         }
     }
+
 
     /** The names of the machines, from top to bottom. */
     static QStringList names(const QAbstractItemModel *model, const QModelIndex &parent = QModelIndex())
@@ -2435,6 +2520,7 @@ private:
         return result;
     }
 
+
     /** The names of the actions of the visible buttons. */
     static QStringList buttons(const ManagerWindow &window, const QWidget *parent)
     {
@@ -2450,6 +2536,7 @@ private:
         return result;
     }
 
+
     /** The lines of a group of settings, such as "Port: 3389". */
     static QStringList shownLines(const MachineDetails &details, const QString &group)
     {
@@ -2463,10 +2550,12 @@ private:
         return result;
     }
 
+
     static QStringList loadedNames(const ManagerWindow &window)
     {
         return names(window.findChild<MachineModel *>());
     }
+
 
     /** Triggers an action that asks for a file, and chooses @p path. */
     static void chooseFile(const ManagerWindow &window, const char *action, const QString &path)
@@ -2478,29 +2567,36 @@ private:
         delete dialog;
     }
 
+
     static QLineEdit *field(const MachineDialog *dialog, const char *name)
     {
         return dialog->findChild<QLineEdit *>(QLatin1String(name));
     }
+
 
     static bool isEnabled(const ManagerWindow &window, const char *action)
     {
         return window.actionCollection()->action(QLatin1String(action))->isEnabled();
     }
 
+
     static void trigger(const ManagerWindow &window, const char *action)
     {
         window.actionCollection()->action(QLatin1String(action))->trigger();
     }
+
 
     KSharedConfig::Ptr openConfig() const
     {
         return KSharedConfig::openConfig(m_dir->filePath(QStringLiteral("machines")), KConfig::SimpleConfig);
     }
 
+
     std::unique_ptr<QTemporaryDir> m_dir;
 };
+
 
 QTEST_MAIN(ManagerWindowTest)
 
 #include "managerwindowtest.moc"
+

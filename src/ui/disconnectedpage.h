@@ -18,6 +18,7 @@ class QTime;
 class QTimer;
 class QVBoxLayout;
 
+
 /** Replaces the remote desktop when a session is over: says why, and how to connect again. */
 class DisconnectedPage : public QWidget
 {
@@ -72,4 +73,6 @@ private:
     QVBoxLayout *m_layout = nullptr;
 };
 
+
 #endif // REMORA_DISCONNECTEDPAGE_H
+

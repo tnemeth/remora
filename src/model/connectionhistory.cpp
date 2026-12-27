@@ -9,6 +9,7 @@
 #include <array>
 #include <utility>
 
+
 namespace
 {
 using Result = Connection::Result;
@@ -21,6 +22,7 @@ constexpr std::array ResultNames{
     std::pair{Result::Failed, "failed"},
 };
 
+
 QString nameOf(Result result)
 {
     const auto it = std::find_if(ResultNames.begin(), ResultNames.end(), [result](const auto &entry) {
@@ -29,6 +31,7 @@ QString nameOf(Result result)
     return it == ResultNames.end() ? QString() : QLatin1String(it->second);
 }
 
+
 Result resultNamed(const QString &name)
 {
     const auto it = std::find_if(ResultNames.begin(), ResultNames.end(), [&name](const auto &entry) {
@@ -36,6 +39,7 @@ Result resultNamed(const QString &name)
     });
     return it == ResultNames.end() ? Result::Unknown : it->first;
 }
+
 
 /** Each connection has a number as its key: the higher, the more recent. */
 QList<int> numbersOf(const KConfigGroup &group)
@@ -49,6 +53,7 @@ QList<int> numbersOf(const KConfigGroup &group)
     return numbers;
 }
 
+
 Connection read(const KConfigGroup &group, int number)
 {
     const QStringList fields = group.readEntry(QString::number(number), QStringList());
@@ -60,6 +65,7 @@ Connection read(const KConfigGroup &group, int number)
     };
 }
 
+
 void write(KConfigGroup &group, int number, const Connection &connection)
 {
     const auto text = [](const QDateTime &time) {
@@ -67,6 +73,7 @@ void write(KConfigGroup &group, int number, const Connection &connection)
     };
     group.writeEntry(QString::number(number), QStringList{text(connection.start), text(connection.end), nameOf(connection.result), connection.reason});
 }
+
 
 void prune(KConfigGroup &group)
 {
@@ -82,6 +89,7 @@ void prune(KConfigGroup &group)
 }
 }
 
+
 std::chrono::milliseconds Connection::duration() const
 {
     if (result == Result::Failed || !start.isValid() || !end.isValid()) {
@@ -90,6 +98,7 @@ std::chrono::milliseconds Connection::duration() const
     // The clock can have been set back
     return std::max(std::chrono::milliseconds(start.msecsTo(end)), std::chrono::milliseconds(0));
 }
+
 
 ConnectionHistory::ConnectionHistory(KSharedConfig::Ptr config, QObject *parent)
     : QObject(parent)
@@ -104,10 +113,12 @@ ConnectionHistory::ConnectionHistory(KSharedConfig::Ptr config, QObject *parent)
     m_config->sync();
 }
 
+
 KSharedConfig::Ptr ConnectionHistory::defaultConfig()
 {
     return KSharedConfig::openStateConfig(QStringLiteral("remorahistoryrc"));
 }
+
 
 QList<Connection> ConnectionHistory::connections(const QString &machine) const
 {
@@ -125,6 +136,7 @@ QList<Connection> ConnectionHistory::connections(const QString &machine) const
     return result;
 }
 
+
 bool ConnectionHistory::isEmpty() const
 {
     const QStringList machines = m_config->groupList();
@@ -133,11 +145,13 @@ bool ConnectionHistory::isEmpty() const
     });
 }
 
+
 void ConnectionHistory::start(const QString &machine)
 {
     m_current[machine] = add(machine, {.start = QDateTime::currentDateTimeUtc(), .end = {}, .result = Result::InProgress, .reason = {}});
     save();
 }
+
 
 void ConnectionHistory::end(const QString &machine, const QString &reason)
 {
@@ -154,11 +168,13 @@ void ConnectionHistory::end(const QString &machine, const QString &reason)
     save();
 }
 
+
 void ConnectionHistory::fail(const QString &machine, const QDateTime &start, const QString &reason)
 {
     add(machine, {.start = start, .end = QDateTime::currentDateTimeUtc(), .result = Result::Failed, .reason = reason});
     save();
 }
+
 
 bool ConnectionHistory::clear(const QString &machine)
 {
@@ -166,6 +182,7 @@ bool ConnectionHistory::clear(const QString &machine)
     m_config->group(machine).deleteGroup();
     return save();
 }
+
 
 bool ConnectionHistory::clearAll()
 {
@@ -177,6 +194,7 @@ bool ConnectionHistory::clearAll()
     return save();
 }
 
+
 int ConnectionHistory::add(const QString &machine, const Connection &connection)
 {
     KConfigGroup group = m_config->group(machine);
@@ -187,9 +205,11 @@ int ConnectionHistory::add(const QString &machine, const Connection &connection)
     return number;
 }
 
+
 bool ConnectionHistory::save()
 {
     const bool saved = m_config->sync();
     Q_EMIT changed();
     return saved;
 }
+

@@ -37,6 +37,7 @@ static constexpr int UnreachableDelay = 60;
 
 static constexpr int ButtonSpacing = 8;
 
+
 /** Everything that helps to understand @p error, without the account nor the password. */
 static QString detailsText(const ConnectionError &error, const QString &server)
 {
@@ -61,6 +62,7 @@ static QString detailsText(const ConnectionError &error, const QString &server)
     }
     return lines.join(QLatin1Char('\n'));
 }
+
 
 DisconnectedPage::DisconnectedPage(const ConnectionError &error, const QString &server, QWidget *parent)
     : QWidget(parent)
@@ -133,6 +135,7 @@ DisconnectedPage::DisconnectedPage(const ConnectionError &error, const QString &
     updateCountdown();
 }
 
+
 void DisconnectedPage::createDetails(const QString &text)
 {
     m_showDetails = new QPushButton(this);
@@ -165,6 +168,7 @@ void DisconnectedPage::createDetails(const QString &text)
     setDetailsShown(false);
 }
 
+
 void DisconnectedPage::showAttempt(const QTime &time, bool recent)
 {
     m_retried->setText(i18nc("@info %1 is a time", "Last attempt at %1", QLocale().toString(time, QStringLiteral("HH:mm:ss"))));
@@ -178,6 +182,7 @@ void DisconnectedPage::showAttempt(const QTime &time, bool recent)
     }
 }
 
+
 void DisconnectedPage::offerAutoReconnect(const QString &protocol, bool checked)
 {
     m_autoReconnect->setToolTip(autoReconnectToolTip(protocol));
@@ -186,11 +191,13 @@ void DisconnectedPage::offerAutoReconnect(const QString &protocol, bool checked)
     m_autoReconnect->show();
 }
 
+
 void DisconnectedPage::setDetailsShown(bool shown)
 {
     m_details->setVisible(shown);
     m_showDetails->setText(shown ? i18nc("@action:button", "Hide Details") : i18nc("@action:button", "Show Details"));
 }
+
 
 void DisconnectedPage::startCountdown(int seconds)
 {
@@ -200,6 +207,7 @@ void DisconnectedPage::startCountdown(int seconds)
     updateCountdown();
 }
 
+
 void DisconnectedPage::waitForServer()
 {
     startCountdown(UnreachableDelay);
@@ -207,11 +215,13 @@ void DisconnectedPage::waitForServer()
     updateCountdown();
 }
 
+
 void DisconnectedPage::stopCountdown()
 {
     m_timer->stop();
     updateCountdown();
 }
+
 
 void DisconnectedPage::countDown()
 {
@@ -224,6 +234,7 @@ void DisconnectedPage::countDown()
     Q_EMIT waited();
 }
 
+
 void DisconnectedPage::updateCountdown()
 {
     const bool waiting = m_timer->isActive();
@@ -234,6 +245,7 @@ void DisconnectedPage::updateCountdown()
     m_reconnect->setText(waiting ? i18nc("@action:button", "Reconnect Now") : i18nc("@action:button", "Reconnect"));
 }
 
+
 QString DisconnectedPage::autoReconnectToolTip(const QString &protocol)
 {
     if (protocol == QLatin1String("vnc")) {
@@ -243,3 +255,4 @@ QString DisconnectedPage::autoReconnectToolTip(const QString &protocol)
     }
     return i18nc("@info:tooltip", "Connects again when the session is lost, but not after you log out.");
 }
+

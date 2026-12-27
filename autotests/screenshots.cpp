@@ -54,12 +54,14 @@ struct Servers {
     QString purchasing;
 };
 
+
 static void waitFor(std::chrono::milliseconds duration)
 {
     QEventLoop loop;
     QTimer::singleShot(duration, &loop, &QEventLoop::quit);
     loop.exec();
 }
+
 
 static QString add(MachineStore &store, const QString &group, const QString &name, const QUrl &url, const MachineFile::Settings &settings = {})
 {
@@ -71,6 +73,7 @@ static QString add(MachineStore &store, const QString &group, const QString &nam
     machine.account = url.userName();
     return store.add(machine, settings);
 }
+
 
 static Servers inventServers()
 {
@@ -96,6 +99,7 @@ static Servers inventServers()
     add(store, technical, QStringLiteral("Workshop screen"), QUrl(QStringLiteral("vnc://workshop.example.org")));
     return servers;
 }
+
 
 /** Writes the file of ConnectionHistory, which can only add connections that happen now. */
 static void inventHistory(const QString &server)
@@ -129,6 +133,7 @@ static void inventHistory(const QString &server)
     config->sync();
 }
 
+
 /** Only their names: nothing is in the keychain, and the certificates are empty files. */
 static bool inventSecrets()
 {
@@ -150,6 +155,7 @@ static bool inventSecrets()
     return true;
 }
 
+
 static SessionWindow *sessionWindow()
 {
     const QWidgetList windows = QApplication::topLevelWidgets();
@@ -160,6 +166,7 @@ static SessionWindow *sessionWindow()
     }
     return nullptr;
 }
+
 
 /** Waits for the session, and answers as the user would. Returns null if it does not start. */
 static SessionWindow *waitForSession()
@@ -188,6 +195,7 @@ static SessionWindow *waitForSession()
     return nullptr;
 }
 
+
 /** The pages of the settings have no names in the code: finds one by its title. */
 static bool showPage(const MachineDialog *dialog, const QString &title)
 {
@@ -206,6 +214,7 @@ static bool showPage(const MachineDialog *dialog, const QString &title)
     return false;
 }
 
+
 /** Writes the images to a folder. */
 class Photographer
 {
@@ -214,6 +223,7 @@ public:
         : m_folder(folder)
     {
     }
+
 
     /** Without the title bar, which the desktop adds. */
     bool save(QWidget *window, const QString &name) const
@@ -227,6 +237,7 @@ public:
         qInfo("%s: %dx%d", qPrintable(path), window->width(), window->height());
         return true;
     }
+
 
     /** Opens the dialog of an action of @p manager, lets @p prepare change it, then closes it. */
     template<typename Dialog, typename Prepare>
@@ -245,9 +256,11 @@ public:
         return saved;
     }
 
+
 private:
     QDir m_folder;
 };
+
 
 static bool takeAll(const Photographer &photographer, const Servers &servers)
 {
@@ -309,6 +322,7 @@ static bool takeAll(const Photographer &photographer, const Servers &servers)
     return saved;
 }
 
+
 int main(int argc, char *argv[])
 {
     KIconTheme::initTheme();
@@ -340,3 +354,4 @@ int main(int argc, char *argv[])
     }
     return takeAll(Photographer(arguments.last()), servers) ? 0 : 1;
 }
+

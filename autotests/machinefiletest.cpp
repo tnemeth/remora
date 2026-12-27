@@ -19,9 +19,11 @@ Q_DECLARE_METATYPE(MachineFile::Error)
 
 static constexpr char Header[] = "[Remora]\nFormat=1\n";
 
+
 class MachineFileTest : public QObject
 {
     Q_OBJECT
+
 
 private Q_SLOTS:
     void init()
@@ -29,6 +31,7 @@ private Q_SLOTS:
         m_dir = std::make_unique<QTemporaryDir>();
         QVERIFY(m_dir->isValid());
     }
+
 
     void readsWhatItWrites()
     {
@@ -57,10 +60,12 @@ private Q_SLOTS:
         compare(entries);
     }
 
+
     void reportsWriteErrors()
     {
         QVERIFY(!MachineFile::write(m_dir->filePath(QStringLiteral("missing/file.remora")), {}));
     }
+
 
     void refusesInvalidFiles_data()
     {
@@ -86,6 +91,7 @@ private Q_SLOTS:
         QTest::newRow("too large") << valid + QByteArray(1024 * 1024, '#') << Error::UnknownFormat << none;
     }
 
+
     void refusesInvalidFiles()
     {
         QFETCH(const QByteArray, text);
@@ -98,11 +104,13 @@ private Q_SLOTS:
         QCOMPARE(content.entries.isEmpty(), error != Error::None);
     }
 
+
     void refusesWhatIsNotAFile()
     {
         QCOMPARE(MachineFile::read(path()).error, Error::Unreadable);
         QCOMPARE(MachineFile::read(m_dir->path()).error, Error::Unreadable);
     }
+
 
     void onlyReadsKnownSettings()
     {
@@ -114,6 +122,7 @@ private Q_SLOTS:
         QCOMPARE(content.entries.first().machine.protocol, QStringLiteral("rdp"));
         QCOMPARE(content.entries.first().settings, MachineFile::Settings({{QStringLiteral("sound"), QStringLiteral("2")}}));
     }
+
 
     void findsRelativePaths()
     {
@@ -132,11 +141,13 @@ private Q_SLOTS:
         QCOMPARE(content.entries.last().sharedFolder(), QStringLiteral("DynamicDrives"));
     }
 
+
 private:
     QString path() const
     {
         return m_dir->filePath(QStringLiteral("test.remora"));
     }
+
 
     void writeText(const QByteArray &text) const
     {
@@ -144,6 +155,7 @@ private:
         QVERIFY(file.open(QIODevice::WriteOnly));
         QCOMPARE(file.write(text), text.size());
     }
+
 
     void compare(const QList<MachineFile::Entry> &expected) const
     {
@@ -156,9 +168,12 @@ private:
         }
     }
 
+
     std::unique_ptr<QTemporaryDir> m_dir;
 };
+
 
 QTEST_GUILESS_MAIN(MachineFileTest)
 
 #include "machinefiletest.moc"
+

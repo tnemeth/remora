@@ -15,6 +15,7 @@
 #include <QFormLayout>
 #include <QLabel>
 
+
 SharedFolderDialog::SharedFolderDialog(const QString &folder, const QString &rememberedFolder, QWidget *parent)
     : QDialog(parent)
 {
@@ -66,6 +67,7 @@ SharedFolderDialog::SharedFolderDialog(const QString &folder, const QString &rem
     explanation->setText(accessTo(folder));
 }
 
+
 QString SharedFolderDialog::accessTo(const QString &folder)
 {
     if (folder.isEmpty()) {
@@ -77,12 +79,15 @@ QString SharedFolderDialog::accessTo(const QString &folder)
     return i18nc("@info", "The remote desktop can read and change the files of this folder.");
 }
 
+
 QString SharedFolderDialog::folder() const
 {
     return m_folder->folder();
 }
 
+
 bool SharedFolderDialog::isRemembered() const
 {
     return m_remember->isChecked();
 }
+

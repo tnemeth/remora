@@ -11,6 +11,7 @@
 
 #include <algorithm>
 
+
 /** Draws the icon at the size asked for, so it is sharp on any screen. */
 class ProtocolIconEngine : public QIconEngine
 {
@@ -22,6 +23,7 @@ public:
                                                          : QColor(0x70, 0x7d, 0x8a))
     {
     }
+
 
     void paint(QPainter *painter, const QRect &rect, QIcon::Mode, QIcon::State) override
     {
@@ -48,6 +50,7 @@ public:
         painter->restore();
     }
 
+
     QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override
     {
         QPixmap result(size);
@@ -57,17 +60,21 @@ public:
         return result;
     }
 
+
     QIconEngine *clone() const override
     {
         return new ProtocolIconEngine(*this);
     }
+
 
 private:
     const QString m_letter;
     const QColor m_color;
 };
 
+
 QIcon protocolIcon(const QString &protocol)
 {
     return QIcon(new ProtocolIconEngine(protocol));
 }
+

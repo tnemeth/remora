@@ -16,6 +16,7 @@ class QComboBox;
 class QFormLayout;
 class QSpinBox;
 
+
 /** Keyboard and mouse of the remote desktop. The fields depend on the protocol. */
 class InputForm : public QWidget
 {
@@ -43,4 +44,6 @@ private:
     QSpinBox *m_wheelSpeed = nullptr; // VNC only
 };
 
+
 #endif // REMORA_INPUTFORM_H
+

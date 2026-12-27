@@ -11,6 +11,7 @@
 class QCheckBox;
 class SharedFolderField;
 
+
 /** Chooses the folder that a connected session shares, or none. */
 class SharedFolderDialog : public QDialog
 {
@@ -37,4 +38,6 @@ private:
     QCheckBox *m_remember = nullptr;
 };
 
+
 #endif // REMORA_SHAREDFOLDERDIALOG_H
+

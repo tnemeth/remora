@@ -17,6 +17,7 @@
 
 #include <optional>
 
+
 /**
  * The machines and their groups, in the order chosen by the user. Every change is
  * saved at once. Passwords are never stored here.
@@ -78,4 +79,6 @@ private:
     QStringList m_groups;
 };
 
+
 #endif // REMORA_MACHINESTORE_H
+

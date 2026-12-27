@@ -35,6 +35,7 @@ struct Connection {
     std::chrono::milliseconds duration() const;
 };
 
+
 /**
  * The last connections of each machine, by the id of the machine. Every change is saved at once,
  * in a file apart from the machines, which the user can give to others.
@@ -80,4 +81,6 @@ private:
     QHash<QString, int> m_current; ///< The number of the session in progress, by machine
 };
 
+
 #endif // REMORA_CONNECTIONHISTORY_H
+

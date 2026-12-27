@@ -18,15 +18,18 @@ using Questions::Question;
 using Questions::Scope;
 using Questions::Warning;
 
+
 static KConfigGroup group()
 {
     return KSharedConfig::openConfig()->group(QStringLiteral("Questions"));
 }
 
+
 static KConfigGroup warningsGroup()
 {
     return KSharedConfig::openConfig()->group(QStringLiteral("HiddenWarnings"));
 }
+
 
 static const char *key(Question question)
 {
@@ -39,20 +42,24 @@ static const char *key(Question question)
     Q_UNREACHABLE_RETURN("");
 }
 
+
 static QString name(Warning warning)
 {
     return warning == Warning::NotSecure ? QStringLiteral("NotSecure") : QStringLiteral("ServerNotVerified");
 }
+
 
 static QString key(Warning warning, const QUrl &url, Scope scope)
 {
     return name(warning) + QLatin1Char(' ') + (scope == Scope::Server ? Machine::serverOf(url).toString() : url.scheme());
 }
 
+
 bool Questions::isAsked(Question question)
 {
     return group().readEntry(key(question), true);
 }
+
 
 void Questions::stopAsking(Question question)
 {
@@ -61,11 +68,13 @@ void Questions::stopAsking(Question question)
     questions.sync();
 }
 
+
 bool Questions::isShown(Warning warning, const QUrl &url)
 {
     const KConfigGroup hidden = warningsGroup();
     return !hidden.readEntry(key(warning, url, Scope::Server), false) && !hidden.readEntry(key(warning, url, Scope::Protocol), false);
 }
+
 
 void Questions::stopShowing(Warning warning, const QUrl &url, Scope scope)
 {
@@ -73,6 +82,7 @@ void Questions::stopShowing(Warning warning, const QUrl &url, Scope scope)
     hidden.writeEntry(key(warning, url, scope), true);
     hidden.sync();
 }
+
 
 QList<Question> Questions::stoppedQuestions()
 {
@@ -84,6 +94,7 @@ QList<Question> Questions::stoppedQuestions()
     }
     return stopped;
 }
+
 
 QList<Questions::HiddenWarning> Questions::hiddenWarnings()
 {
@@ -109,10 +120,12 @@ QList<Questions::HiddenWarning> Questions::hiddenWarnings()
     return hidden;
 }
 
+
 bool Questions::anyStopped()
 {
     return !stoppedQuestions().isEmpty() || !hiddenWarnings().isEmpty();
 }
+
 
 void Questions::askAgain(Question question)
 {
@@ -121,9 +134,11 @@ void Questions::askAgain(Question question)
     questions.sync();
 }
 
+
 void Questions::showAgain(const HiddenWarning &warning)
 {
     KConfigGroup hidden = warningsGroup();
     hidden.deleteEntry(key(warning.warning, warning.url, warning.scope));
     hidden.sync();
 }
+

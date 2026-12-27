@@ -10,6 +10,7 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
+
 QStringList RememberedCertificates::files()
 {
     const QString data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -24,6 +25,7 @@ QStringList RememberedCertificates::files()
     }
     return result;
 }
+
 
 QUrl RememberedCertificates::server(const QString &file)
 {
@@ -42,6 +44,7 @@ QUrl RememberedCertificates::server(const QString &file)
     return url.host().isEmpty() ? QUrl() : url;
 }
 
+
 QStringList RememberedCertificates::forget(const QStringList &files)
 {
     QStringList failed;
@@ -53,3 +56,4 @@ QStringList RememberedCertificates::forget(const QStringList &files)
     }
     return failed;
 }
+

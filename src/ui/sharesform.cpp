@@ -28,6 +28,7 @@ static constexpr int SoundHere = 0; // Default
 static constexpr int SoundThere = 1;
 static constexpr int NoSound = 2;
 
+
 SharesForm::SharesForm(QWidget *parent)
     : QWidget(parent)
 {
@@ -111,6 +112,7 @@ SharesForm::SharesForm(QWidget *parent)
     setProtocol(QStringLiteral("rdp"));
 }
 
+
 void SharesForm::setProtocol(const QString &protocol)
 {
     m_protocol = protocol;
@@ -121,10 +123,12 @@ void SharesForm::setProtocol(const QString &protocol)
     m_layout->setRowVisible(m_filesPort, !isRdp());
 }
 
+
 void SharesForm::updateFolderHint()
 {
     changeText(m_folderHint, SharedFolderDialog::accessTo(m_folder->folder()));
 }
+
 
 void SharesForm::setTunnelUsed(bool used)
 {
@@ -132,6 +136,7 @@ void SharesForm::setTunnelUsed(bool used)
     m_filesAccount->setEnabled(!used);
     m_filesPort->setEnabled(!used);
 }
+
 
 void SharesForm::load(const KConfigGroup &group)
 {
@@ -146,6 +151,7 @@ void SharesForm::load(const KConfigGroup &group)
     m_filesPort->setValue(group.readEntry("filesPort", RemoteFiles::DefaultPort));
     setTunnelUsed(group.readEntry("use_ssh_tunnel", false));
 }
+
 
 void SharesForm::save(KConfigGroup &group) const
 {
@@ -195,6 +201,7 @@ void SharesForm::save(KConfigGroup &group) const
     }
 }
 
+
 FormSummary::Lines SharesForm::summary() const
 {
     using FormSummary::line;
@@ -217,7 +224,9 @@ FormSummary::Lines SharesForm::summary() const
     return lines;
 }
 
+
 bool SharesForm::isRdp() const
 {
     return m_protocol == QLatin1String("rdp");
 }
+

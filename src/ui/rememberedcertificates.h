@@ -9,6 +9,7 @@
 #include <QStringList>
 #include <QUrl>
 
+
 /** The certificates of servers that the user has accepted for good. */
 namespace RememberedCertificates
 {
@@ -20,4 +21,6 @@ QUrl server(const QString &file);
 QStringList forget(const QStringList &files);
 }
 
+
 #endif // REMORA_REMEMBEREDCERTIFICATES_H
+

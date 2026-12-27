@@ -46,6 +46,8 @@ struct Machine {
     QString account; ///< Empty to ask for it when connecting
 };
 
+
 Q_DECLARE_OPERATORS_FOR_FLAGS(Machine::Problems)
 
 #endif // REMORA_MACHINE_H
+

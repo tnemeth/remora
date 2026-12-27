@@ -23,6 +23,7 @@
 #include <QTreeView>
 #include <QVBoxLayout>
 
+
 static QIcon statusIcon(int status)
 {
     switch (status) {
@@ -35,11 +36,13 @@ static QIcon statusIcon(int status)
     }
 }
 
+
 /** Shows the status of a machine as an icon at the end of its line. */
 class MachineDelegate : public QStyledItemDelegate
 {
 public:
     using QStyledItemDelegate::QStyledItemDelegate;
+
 
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
     {
@@ -63,6 +66,7 @@ public:
         statusIcon(status.toInt()).paint(painter, icon, Qt::AlignCenter, item.state.testFlag(QStyle::State_Selected) ? QIcon::Selected : QIcon::Normal);
     }
 
+
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override
     {
         QSize size = QStyledItemDelegate::sizeHint(option, index);
@@ -72,8 +76,10 @@ public:
         return size;
     }
 
+
 private:
     static constexpr int Margin = 4;
+
 
     static int iconSize(const QStyleOptionViewItem &option)
     {
@@ -81,6 +87,7 @@ private:
         return style->pixelMetric(QStyle::PM_SmallIconSize, &option, option.widget);
     }
 };
+
 
 MachineList::MachineList(MachineModel *model, QWidget *parent)
     : QWidget(parent)
@@ -139,6 +146,7 @@ MachineList::MachineList(MachineModel *model, QWidget *parent)
     });
 }
 
+
 void MachineList::addButton(QAction *action, Qt::ToolButtonStyle style)
 {
     auto *button = new QToolButton(this);
@@ -148,15 +156,18 @@ void MachineList::addButton(QAction *action, Qt::ToolButtonStyle style)
     m_buttons->insertWidget(m_buttons->count() - 1, button); // Before the stretch
 }
 
+
 QString MachineList::currentId() const
 {
     return currentIndex().data(MachineModel::IdRole).toString();
 }
 
+
 QString MachineList::currentGroup() const
 {
     return currentIndex().data(MachineModel::GroupRole).toString();
 }
+
 
 void MachineList::select(const QString &id)
 {
@@ -168,6 +179,7 @@ void MachineList::select(const QString &id)
     m_view->setCurrentIndex(index);
 }
 
+
 void MachineList::selectFirst()
 {
     QModelIndex index = m_proxy->index(0, 0);
@@ -176,6 +188,7 @@ void MachineList::selectFirst()
     }
     m_view->setCurrentIndex(index);
 }
+
 
 bool MachineList::eventFilter(QObject *watched, QEvent *event)
 {
@@ -188,6 +201,7 @@ bool MachineList::eventFilter(QObject *watched, QEvent *event)
     }
     return QWidget::eventFilter(watched, event);
 }
+
 
 void MachineList::saveState()
 {
@@ -205,6 +219,7 @@ void MachineList::saveState()
     }
 }
 
+
 void MachineList::restoreState()
 {
     m_view->expandAll();
@@ -221,6 +236,7 @@ void MachineList::restoreState()
     Q_EMIT currentChanged();
 }
 
+
 void MachineList::search(const QString &text)
 {
     m_proxy->setFilterFixedString(text);
@@ -229,7 +245,9 @@ void MachineList::search(const QString &text)
     m_view->setDragDropMode(text.isEmpty() ? QAbstractItemView::InternalMove : QAbstractItemView::NoDragDrop);
 }
 
+
 QModelIndex MachineList::currentIndex() const
 {
     return m_view->currentIndex();
 }
+

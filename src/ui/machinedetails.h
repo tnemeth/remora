@@ -17,6 +17,7 @@ class QLabel;
 class QPixmap;
 class QScrollArea;
 
+
 /** Shows all the settings of a machine, below its name and buttons to act on it, which never scroll. */
 class MachineDetails : public QWidget
 {
@@ -49,4 +50,6 @@ private:
     QLabel *m_preview = nullptr;
 };
 
+
 #endif // REMORA_MACHINEDETAILS_H
+

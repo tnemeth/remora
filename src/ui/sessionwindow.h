@@ -36,6 +36,7 @@ class ServerWatch;
 class SessionBar;
 class SharedFolderDialog;
 
+
 /**
  * Shows one remote session. Closing it asks for confirmation while connected, then ends the
  * session and deletes the window. After an error, it stays open to explain it and to reconnect,
@@ -193,4 +194,6 @@ private:
     bool m_detailsShown = false; ///< In the page that explains the error
 };
 
+
 #endif // REMORA_SESSIONWINDOW_H
+

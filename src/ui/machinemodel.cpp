@@ -16,10 +16,12 @@
 
 #include <algorithm>
 
+
 static QString machineMimeType()
 {
     return QStringLiteral("application/x-remora-machine");
 }
+
 
 MachineModel::MachineModel(MachineStore *store, QObject *parent)
     : QStandardItemModel(parent)
@@ -28,6 +30,7 @@ MachineModel::MachineModel(MachineStore *store, QObject *parent)
     connect(store, &MachineStore::changed, this, &MachineModel::rebuild);
     rebuild();
 }
+
 
 QModelIndex MachineModel::indexOf(const QString &id) const
 {
@@ -38,6 +41,7 @@ QModelIndex MachineModel::indexOf(const QString &id) const
     return found.isEmpty() ? QModelIndex() : found.first();
 }
 
+
 void MachineModel::setStatus(const QString &id, RemoteConnection::RemoteStatus status)
 {
     m_statuses[id] = status;
@@ -47,15 +51,18 @@ void MachineModel::setStatus(const QString &id, RemoteConnection::RemoteStatus s
     }
 }
 
+
 Qt::DropActions MachineModel::supportedDropActions() const
 {
     return Qt::MoveAction;
 }
 
+
 QStringList MachineModel::mimeTypes() const
 {
     return {machineMimeType()};
 }
+
 
 QMimeData *MachineModel::mimeData(const QModelIndexList &indexes) const
 {
@@ -66,6 +73,7 @@ QMimeData *MachineModel::mimeData(const QModelIndexList &indexes) const
     data->setData(machineMimeType(), indexes.first().data(IdRole).toString().toUtf8());
     return data;
 }
+
 
 bool MachineModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int /*column*/, const QModelIndex &parent)
 {
@@ -95,6 +103,7 @@ bool MachineModel::dropMimeData(const QMimeData *data, Qt::DropAction action, in
     return false;
 }
 
+
 void MachineModel::rebuild()
 {
     Q_EMIT aboutToRebuild();
@@ -118,6 +127,7 @@ void MachineModel::rebuild()
     Q_EMIT rebuilt();
 }
 
+
 QStandardItem *MachineModel::createItem(const Machine &machine) const
 {
     auto *item = new QStandardItem(protocolIcon(machine.protocol), machine.name);
@@ -129,6 +139,7 @@ QStandardItem *MachineModel::createItem(const Machine &machine) const
     return item;
 }
 
+
 void MachineModel::updateStatus(QStandardItem *item, const Machine &machine) const
 {
     const RemoteConnection::RemoteStatus status = m_statuses.value(machine.id, RemoteConnection::Disconnected);
@@ -139,3 +150,4 @@ void MachineModel::updateStatus(QStandardItem *item, const Machine &machine) con
                          .arg(machine.name.toHtmlEscaped(), machine.url().toDisplayString().toHtmlEscaped(), statusText.toHtmlEscaped()));
     item->setAccessibleText(i18nc("@info accessible text: name, protocol and status of a server", "%1, %2, %3", machine.name, machine.protocol.toUpper(), statusText));
 }
+

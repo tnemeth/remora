@@ -15,6 +15,7 @@ using namespace std::chrono_literals;
 static constexpr std::chrono::milliseconds CheckTimeout = 3s;
 static constexpr std::chrono::milliseconds Pause = 1s;
 
+
 ServerWatch::ServerWatch(const QString &host, quint16 port, QObject *parent)
     : QObject(parent)
     , m_host(host)
@@ -31,17 +32,20 @@ ServerWatch::ServerWatch(const QString &host, quint16 port, QObject *parent)
     connect(&m_pause, &QTimer::timeout, this, &ServerWatch::check);
 }
 
+
 void ServerWatch::start()
 {
     // Not from here, as a failure can be immediate
     QTimer::singleShot(0, this, &ServerWatch::check);
 }
 
+
 void ServerWatch::check()
 {
     m_timeout.start();
     m_socket.connectToHost(m_host, m_port);
 }
+
 
 void ServerWatch::handleFailure()
 {
@@ -57,6 +61,7 @@ void ServerWatch::handleFailure()
     }
 }
 
+
 void ServerWatch::handleAnswer()
 {
     m_timeout.stop();
@@ -67,3 +72,4 @@ void ServerWatch::handleAnswer()
         Q_EMIT back();
     }
 }
+

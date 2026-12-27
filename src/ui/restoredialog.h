@@ -14,6 +14,7 @@
 class QListWidget;
 class QPushButton;
 
+
 /**
  * Lists the questions and warnings that the user turned off, to choose which ones to restore.
  * Only gives the choice: it restores nothing.
@@ -44,4 +45,6 @@ private:
     QPushButton *m_restore = nullptr;
 };
 
+
 #endif // REMORA_RESTOREDIALOG_H
+

@@ -12,9 +12,11 @@
 
 #include <memory>
 
+
 class MachineStoreTest : public QObject
 {
     Q_OBJECT
+
 
 private Q_SLOTS:
     void init()
@@ -23,6 +25,7 @@ private Q_SLOTS:
         QVERIFY(m_dir->isValid());
         reopen();
     }
+
 
     void findsProblems_data()
     {
@@ -47,6 +50,7 @@ private Q_SLOTS:
         QTest::newRow("negative port") << QStringLiteral("server") << -1 << QStringLiteral("rdp://alice@server") << Problems(Machine::PortInvalid);
     }
 
+
     void findsProblems()
     {
         QFETCH(const QString, address);
@@ -62,6 +66,7 @@ private Q_SLOTS:
         QCOMPARE(machine.url(), QUrl(url));
     }
 
+
     void findsMissingFields()
     {
         QCOMPARE(Machine().problems(), Machine::NameMissing | Machine::ProtocolUnknown | Machine::AddressInvalid);
@@ -71,12 +76,14 @@ private Q_SLOTS:
         }
     }
 
+
     void keepsWindowsDomain()
     {
         Machine machine = example(QStringLiteral("Server"));
         machine.account = QStringLiteral("DOMAIN\\alice");
         QCOMPARE(machine.url().userName(), machine.account);
     }
+
 
     void findsTheServerOfAnAddress()
     {
@@ -92,12 +99,14 @@ private Q_SLOTS:
         QVERIFY(server("").isEmpty());
     }
 
+
     void startsEmpty()
     {
         QVERIFY(m_store->machines().isEmpty());
         QVERIFY(m_store->groups().isEmpty());
         QVERIFY(!m_store->machine(QStringLiteral("unknown")));
     }
+
 
     void savesMachines()
     {
@@ -120,6 +129,7 @@ private Q_SLOTS:
         QCOMPARE(m_store->settings(machine.id).readEntry("resolution", 0), 3);
     }
 
+
     void updateKeepsSettings()
     {
         const QString id = m_store->add(example(QStringLiteral("Server")));
@@ -141,6 +151,7 @@ private Q_SLOTS:
         QVERIFY(!m_store->update(machine));
     }
 
+
     void duplicates()
     {
         const QString first = m_store->add(example(QStringLiteral("First"), QStringLiteral("Office")));
@@ -160,6 +171,7 @@ private Q_SLOTS:
         QVERIFY(m_store->duplicate(QStringLiteral("unknown"), QStringLiteral("Copy")).isEmpty());
     }
 
+
     void findsByName()
     {
         const QString id = m_store->add(example(QStringLiteral("Office")));
@@ -171,6 +183,7 @@ private Q_SLOTS:
         m_store->add(example(QStringLiteral("OFFICE")));
         QCOMPARE(m_store->machinesNamed(QStringLiteral("office")).size(), 2);
     }
+
 
     void removes()
     {
@@ -186,6 +199,7 @@ private Q_SLOTS:
         QVERIFY(file.open(QFile::ReadOnly));
         QVERIFY(!file.readAll().toLower().contains("secret"));
     }
+
 
     void moves_data()
     {
@@ -206,6 +220,7 @@ private Q_SLOTS:
         QTest::newRow("other group, last") << QStringLiteral("A") << home << 1 << QStringLiteral("BC") << QStringLiteral("DA");
         QTest::newRow("no group") << QStringLiteral("A") << QString() << 0 << QStringLiteral("BC") << QStringLiteral("D");
     }
+
 
     void moves()
     {
@@ -229,6 +244,7 @@ private Q_SLOTS:
         QCOMPARE(m_store->groups(), QStringList({QStringLiteral("Office"), QStringLiteral("Home")}));
     }
 
+
     void renamesGroups()
     {
         m_store->add(example(QStringLiteral("A"), QStringLiteral("Office")));
@@ -244,6 +260,7 @@ private Q_SLOTS:
         QCOMPARE(m_store->groups(), QStringList{QStringLiteral("Work")});
         QCOMPARE(names(QStringLiteral("Work")), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
     }
+
 
     void replacesAMachineAndItsSettings()
     {
@@ -264,6 +281,7 @@ private Q_SLOTS:
         QCOMPARE(m_store->settings(id).keyList(), QStringList{QStringLiteral("viewOnly")});
     }
 
+
     void keepsMachinesMissingFromTheOrder()
     {
         const QString first = m_store->add(example(QStringLiteral("A")));
@@ -274,6 +292,7 @@ private Q_SLOTS:
         reopen();
         QCOMPARE(names(QString()), QStringList({QStringLiteral("A"), QStringLiteral("B")}));
     }
+
 
 private:
     static Machine example(const QString &name, const QString &group = QString())
@@ -286,6 +305,7 @@ private:
         return machine;
     }
 
+
     QStringList names(const QString &group) const
     {
         QStringList names;
@@ -295,15 +315,18 @@ private:
         return names;
     }
 
+
     QString configFile() const
     {
         return m_dir->filePath(QStringLiteral("machines"));
     }
 
+
     KSharedConfig::Ptr openConfig() const
     {
         return KSharedConfig::openConfig(configFile(), KConfig::SimpleConfig);
     }
+
 
     /** Reads the file again, as after a restart. */
     void reopen()
@@ -312,10 +335,13 @@ private:
         m_store = std::make_unique<MachineStore>(openConfig());
     }
 
+
     std::unique_ptr<QTemporaryDir> m_dir;
     std::unique_ptr<MachineStore> m_store;
 };
 
+
 QTEST_GUILESS_MAIN(MachineStoreTest)
 
 #include "machinestoretest.moc"
+

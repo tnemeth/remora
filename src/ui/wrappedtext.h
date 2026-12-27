@@ -34,3 +34,4 @@ void changeText(QLabel *label, const QString &text);
 void fitToExplanation(QDialog *dialog, QLabel *explanation);
 
 #endif // REMORA_WRAPPEDTEXT_H
+

@@ -13,10 +13,12 @@
 #include <KProtocolInfo>
 #include <KStandardGuiItem>
 
+
 static bool usesTunnel(const KConfigGroup &settings)
 {
     return settings.readEntry("use_ssh_tunnel", false);
 }
+
 
 static void showError(const QString &text, QWidget *window)
 {
@@ -26,10 +28,12 @@ static void showError(const QString &text, QWidget *window)
     error->open();
 }
 
+
 bool RemoteFiles::needsAccount(const KConfigGroup &settings)
 {
     return !usesTunnel(settings) && settings.readEntry("filesAccount", QString()).isEmpty();
 }
+
 
 void RemoteFiles::saveAccount(KConfigGroup &settings, const QString &account, int port)
 {
@@ -42,6 +46,7 @@ void RemoteFiles::saveAccount(KConfigGroup &settings, const QString &account, in
     settings.sync();
 }
 
+
 QUrl RemoteFiles::address(const QUrl &desktop, const KConfigGroup &settings)
 {
     const bool tunnel = usesTunnel(settings);
@@ -53,6 +58,7 @@ QUrl RemoteFiles::address(const QUrl &desktop, const KConfigGroup &settings)
     url.setPort(settings.readEntry(tunnel ? "ssh_tunnel_port" : "filesPort", DefaultPort));
     return url;
 }
+
 
 void RemoteFiles::open(const QUrl &address, QWidget *window)
 {
@@ -75,3 +81,4 @@ void RemoteFiles::open(const QUrl &address, QWidget *window)
     });
     job->start();
 }
+
