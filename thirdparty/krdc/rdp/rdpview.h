@@ -80,6 +80,7 @@ public Q_SLOTS:
     void onVerifyCertificate(const QString &certificate, bool gateway);
     void onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, bool gateway);
     void onCertificateRefused(const QString &reason, const QString &details, bool gateway);
+    void onGatewayConsentRequested(const QString &text);
     void onLogonError(const QString &error);
     void setRemoteCursor(const QCursor cursor);
     void setRemoteCursorPosition(QPoint position);

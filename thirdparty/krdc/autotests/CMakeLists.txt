@@ -60,6 +60,9 @@ if(WITH_RDP)
             target_include_directories(${test} PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR})
             target_link_libraries(${test} Qt::Network freerdp winpr OpenSSL::Crypto)
         endforeach()
+        # Remora: the test replaces a function that the plugin calls
+        set_target_properties(rdpconnectiontest PROPERTIES ENABLE_EXPORTS ON)
+        target_link_libraries(rdpconnectiontest ${CMAKE_DL_LIBS})
 
         find_package(FreeRDP-Server 3.27)
         set_package_properties(FreeRDP-Server PROPERTIES

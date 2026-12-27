@@ -397,6 +397,8 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
         QTRY_VERIFY(window->findChild<KMessageWidget *>()->isVisible()); // Not encrypted
         const bool warningSound = isSound(window, "session with a warning");
+        Q_EMIT window->view()->gatewayMessage(QStringLiteral("The gateway restarts at noon.\nSave your work before, then wait for ten minutes."));
+        const bool messageSound = isSound(window, "session with a message from the gateway");
 
         Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         QTRY_VERIFY(!window->view());
@@ -407,7 +409,7 @@ private Q_SLOTS:
         QVERIFY(!window->view()); // Not reconnected in the meantime
         window->close();
         QTRY_VERIFY(!window);
-        QVERIFY(warningSound && errorSound && detailsSound);
+        QVERIFY(warningSound && messageSound && errorSound && detailsSound);
     }
 
 private:

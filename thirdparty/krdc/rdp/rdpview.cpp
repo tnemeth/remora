@@ -22,13 +22,17 @@
 
 #include <QApplication>
 #include <QChar>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QEvent>
 #include <QInputDialog>
 #include <QKeyEvent>
+#include <QLabel>
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPlainTextEdit>
+#include <QPushButton>
 #include <QScreen>
 #include <QSet>
 #include <QTimer>
@@ -301,6 +305,8 @@ bool RdpView::startConnection()
     connect(m_session.get(), &RdpSession::onVerifyCertificate, this, &RdpView::onVerifyCertificate);
     connect(m_session.get(), &RdpSession::onVerifyChangedCertificate, this, &RdpView::onVerifyChangedCertificate);
     connect(m_session.get(), &RdpSession::certificateRefused, this, &RdpView::onCertificateRefused);
+    connect(m_session.get(), &RdpSession::gatewayConsentRequested, this, &RdpView::onGatewayConsentRequested);
+    connect(m_session.get(), &RdpSession::gatewayMessageReceived, this, &RemoteView::gatewayMessage);
 
     connect(m_session.get(), &RdpSession::cursorChanged, this, &RdpView::setRemoteCursor);
     connect(m_session.get(), &RdpSession::cursorPositionChanged, this, &RdpView::setRemoteCursorPosition);
@@ -587,6 +593,60 @@ void RdpView::onCertificateRefused(const QString &reason, const QString &details
         i18nc("@info", "Review how the server certificate is checked in the security settings for this host."),
     };
     reportError(report);
+}
+
+void RdpView::onGatewayConsentRequested(const QString &text)
+{
+    if (m_quitting) {
+        return;
+    }
+
+    // Only to reconnect without the user. Another text needs another answer.
+    const QString key = QLatin1String("GATEWAY MESSAGE ") + m_hostSettings->gatewayServer() + QLatin1Char('\n') + text;
+    if (isPasswordKept(key)) {
+        m_session->acceptGatewayMessage();
+        return;
+    }
+
+    auto *dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    m_prompt = dialog;
+    dialog->setWindowTitle(i18nc("@title:window", "Message From the Gateway"));
+
+    auto *explanation = new QLabel(
+        i18nc("@label %1 is a server address", "To connect, accept this message from the gateway %1:", m_hostSettings->gatewayServer()));
+    explanation->setTextFormat(Qt::PlainText);
+    explanation->setWordWrap(true);
+    auto *message = new QPlainTextEdit(text);
+    message->setReadOnly(true);
+    auto *buttons = new QDialogButtonBox;
+    QPushButton *accept = buttons->addButton(i18nc("@action:button", "Accept"), QDialogButtonBox::AcceptRole);
+    accept->setAutoDefault(false);
+    QPushButton *refuse = buttons->addButton(i18nc("@action:button", "Disconnect"), QDialogButtonBox::RejectRole);
+    refuse->setDefault(true);
+
+    auto *layout = new QVBoxLayout(dialog);
+    layout->addWidget(explanation);
+    layout->addWidget(message, 1);
+    layout->addWidget(buttons);
+    refuse->setFocus(); // The user may be typing when the dialog opens
+    const QFontMetrics metrics = dialog->fontMetrics();
+    dialog->resize(80 * metrics.averageCharWidth(), 20 * metrics.lineSpacing());
+
+    connect(buttons, &QDialogButtonBox::accepted, dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+    connect(dialog, &QDialog::finished, this, [this, key](int result) {
+        if (m_quitting) {
+            return;
+        }
+        if (result != QDialog::Accepted) {
+            cancelConnection();
+            return;
+        }
+        keepPassword(key, QStringLiteral("accepted"));
+        m_session->acceptGatewayMessage();
+    });
+    dialog->open();
 }
 
 // Errors of RD Gateway servers, which FreeRDP passes on but has no public names for.

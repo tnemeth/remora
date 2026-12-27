@@ -370,6 +370,21 @@ seconds, which can open a new desktop. To leave without closing the desktop, use
 **Disconnect**.
 
 
+## Messages from an RDP gateway
+
+An RDP gateway can show a message before the connection, such as rules of use. Remora
+connects only if you accept it. **Disconnect** refuses it and closes the window.
+
+A gateway can also send a message during a session, for example before a restart. A bar
+above the remote desktop shows the beginning of it.
+
+With **Reconnect automatically**, Remora remembers that you accepted a message until the
+window closes. It asks again if the text changes.
+
+The automatic tests check these messages without a gateway. They have not been tried with a
+real one yet.
+
+
 ## Forget passwords and certificates
 
 **Settings > Forget Passwords and Certificates…** lists what Remora has saved for each

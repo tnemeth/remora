@@ -697,6 +697,39 @@ private Q_SLOTS:
         verifyShowsError(window, text);
     }
 
+    void showsTheMessagesOfTheGateway()
+    {
+        FakeVncServer server; // Only its session matters, as the test speaks for the gateway
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        auto *message = window->findChild<KMessageWidget *>(QStringLiteral("gatewayMessage"));
+        QVERIFY(message);
+        QVERIFY(!message->isVisible());
+
+        Q_EMIT window->view()->gatewayMessage(QStringLiteral("<b>Restart</b> at noon\nSave your work"));
+        QVERIFY(message->isVisible());
+        QCOMPARE(message->text(), QStringLiteral("<qt>Message from the gateway:<br>&lt;b&gt;Restart&lt;/b&gt; at noon<br>Save your work</qt>"));
+
+        // A long one must leave some room for the remote desktop
+        const QString end = QStringLiteral("\u2026</qt>");
+        Q_EMIT window->view()->gatewayMessage(QStringLiteral("line\n").repeated(50));
+        QCOMPARE(message->text().count(QStringLiteral("line")), 10);
+        QVERIFY(message->text().endsWith(end));
+        Q_EMIT window->view()->gatewayMessage(QStringLiteral("word ").repeated(1000));
+        QVERIFY(message->text().size() < 1100);
+        QVERIFY(message->text().endsWith(end));
+
+        window->setWindowState(Qt::WindowFullScreen);
+        QTRY_VERIFY(window->isFullScreen());
+        QVERIFY(message->isVisible());
+
+        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        waitForPage(window);
+        QTRY_VERIFY(!window->findChild<KMessageWidget *>(QStringLiteral("gatewayMessage")));
+        window->close();
+        QTRY_VERIFY(!window);
+    }
+
     void explainsAFailedConnection()
     {
         quint16 port = 0;

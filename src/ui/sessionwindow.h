@@ -128,6 +128,8 @@ private:
     void confirmClosing();
     void updateStatus(RemoteView::RemoteStatus status);
     void showSecurity();
+    /** Shows @p text, or only its beginning if it is long. The gateway chooses it. */
+    void showGatewayMessage(const QString &text);
     /** What to warn about in this session, if anything. */
     std::optional<Questions::Warning> securityWarning() const;
     /** Adds the button that hides the warning for good. */
@@ -162,6 +164,7 @@ private:
     QPointer<FilesAccountDialog> m_filesDialog;
     QPointer<ServerWatch> m_serverWatch; ///< While waiting to reconnect
     KMessageWidget *m_securityWarning = nullptr;
+    KMessageWidget *m_gatewayMessage = nullptr;
     QScrollArea *m_area = nullptr;
     RemoteView *m_view = nullptr;
     SessionBar *m_bar = nullptr;

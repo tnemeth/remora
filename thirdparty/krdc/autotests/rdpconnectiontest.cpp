@@ -16,16 +16,21 @@
 #include <KPluginMetaData>
 
 #include <QApplication>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QPlainTextEdit>
+#include <QPushButton>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThreadPool>
 
+#include <dlfcn.h>
 #include <freerdp/error.h>
+#include <freerdp/freerdp.h>
 #include <winpr/crypto.h>
 
 #include <chrono>
@@ -40,6 +45,31 @@ static constexpr QLatin1String UntrustedHost("127.0.0.1");
 // Values of RdpHostSettings::ServerVerification
 static constexpr int RefuseIfUnknown = 1;
 static constexpr int ChosenAuthorityOnly = 2;
+
+// What the gateway says before the connection. Only changed while there is no session.
+struct GatewayMessage {
+    QString text; // No message if it is empty
+    bool needsConsent = false;
+};
+static GatewayMessage s_gatewayMessage;
+
+// The plugin calls this function instead of the one of FreeRDP, which has the same name. It stands in
+// for a gateway, which would need a server of its own.
+extern "C" Q_DECL_EXPORT BOOL freerdp_connect(freerdp *instance)
+{
+    if (!s_gatewayMessage.text.isEmpty()) {
+        // The final null character counts in the length, which is in bytes
+        const size_t length = size_t(s_gatewayMessage.text.size() + 1) * sizeof(WCHAR);
+        const auto *text = reinterpret_cast<const WCHAR *>(s_gatewayMessage.text.utf16());
+        const UINT32 type = s_gatewayMessage.needsConsent ? GATEWAY_MESSAGE_CONSENT : GATEWAY_MESSAGE_SERVICE;
+        if (!instance->PresentGatewayMessage(instance, type, TRUE, s_gatewayMessage.needsConsent, length, text)) {
+            return FALSE;
+        }
+    }
+    using Connect = BOOL (*)(freerdp *);
+    static const auto realConnect = reinterpret_cast<Connect>(dlsym(RTLD_NEXT, "freerdp_connect"));
+    return realConnect && realConnect(instance);
+}
 
 class RdpConnectionTest : public QObject
 {
@@ -73,6 +103,10 @@ private Q_SLOTS:
     void closedDuringSetup();
     void disconnectedByServer_data();
     void disconnectedByServer();
+    void acceptGatewayMessage();
+    void refuseGatewayMessage();
+    void quitDuringGatewayMessage();
+    void showGatewayMessage();
 
 private:
     void createView(QLatin1String host = QLatin1String("localhost"));
@@ -100,6 +134,7 @@ void RdpConnectionTest::init()
 {
     m_server = std::make_unique<FakeRdpServer>();
     m_loggedIn = false;
+    s_gatewayMessage = {};
 
     KConfigGroup group = m_config.group(QStringLiteral("host"));
     group.writeEntry("resolution", 0); // Fixed size, whatever the screen
@@ -582,6 +617,96 @@ void RdpConnectionTest::disconnectedByServer()
         QCOMPARE(error.stage, stage);
         QCOMPARE(error.transient, reconnects);
     }
+}
+
+void RdpConnectionTest::acceptGatewayMessage()
+{
+    const auto answers = std::make_shared<RemoteView::KeptPasswords>();
+    const auto connectAgain = [this, &answers] {
+        if (m_view) {
+            m_view->startQuitting();
+            if (!waitForStopped()) {
+                return false;
+            }
+        }
+        createView();
+        m_view->setKeptPasswords(answers);
+        return m_view->start();
+    };
+    const auto answered = [this] {
+        return m_view->findChild<QDialog *>() || m_view->status() == RemoteView::Connected;
+    };
+
+    s_gatewayMessage = {.text = QStringLiteral("<b>Rules</b>\r\nWork only"), .needsConsent = true};
+    QVERIFY(connectAgain());
+    QVERIFY(QTest::qWaitFor(answered, Timeout));
+    auto *dialog = m_view->findChild<QDialog *>();
+    QVERIFY(dialog);
+    QCOMPARE(dialog->findChild<QPlainTextEdit *>()->toPlainText(), QStringLiteral("<b>Rules</b>\nWork only"));
+    const auto buttons = dialog->findChild<QDialogButtonBox *>()->buttons();
+    for (QAbstractButton *button : buttons) {
+        const bool accepts = dialog->findChild<QDialogButtonBox *>()->buttonRole(button) == QDialogButtonBox::AcceptRole;
+        QCOMPARE(qobject_cast<QPushButton *>(button)->isDefault(), !accepts); // Pressing Enter is no consent
+    }
+    dialog->accept();
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+
+    // To reconnect without the user
+    QVERIFY(connectAgain());
+    QVERIFY(QTest::qWaitFor(answered, Timeout));
+    QVERIFY(!m_view->findChild<QDialog *>());
+
+    m_view->startQuitting();
+    QVERIFY(waitForStopped());
+    s_gatewayMessage.text = QStringLiteral("Other rules");
+    QVERIFY(connectAgain());
+    QVERIFY(QTest::qWaitFor(answered, Timeout));
+    QVERIFY(m_view->findChild<QDialog *>());
+}
+
+void RdpConnectionTest::refuseGatewayMessage()
+{
+    m_server->onLogin = [this] {
+        m_loggedIn = true;
+    };
+    s_gatewayMessage = {.text = QStringLiteral("Rules"), .needsConsent = true};
+    createView();
+    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    QVERIFY(m_view->start());
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->findChild<QDialog *>(), Timeout);
+
+    m_view->findChild<QDialog *>()->reject();
+
+    QVERIFY(waitForStopped());
+    QVERIFY(m_view->canceledByUser());
+    QVERIFY(errors.isEmpty());
+    QVERIFY(!m_loggedIn);
+}
+
+// The session waits for the answer
+void RdpConnectionTest::quitDuringGatewayMessage()
+{
+    s_gatewayMessage = {.text = QStringLiteral("Rules"), .needsConsent = true};
+    createView();
+    QVERIFY(m_view->start());
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->findChild<QDialog *>(), Timeout);
+
+    m_view->startQuitting();
+
+    QVERIFY(waitForStopped());
+    QTRY_VERIFY(!m_view->findChild<QDialog *>());
+}
+
+void RdpConnectionTest::showGatewayMessage()
+{
+    s_gatewayMessage = {.text = QStringLiteral("Restart at noon"), .needsConsent = false};
+    createView();
+    const QSignalSpy messages(m_view.get(), &RemoteView::gatewayMessage);
+    QVERIFY(m_view->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout); // Without waiting for the user
+    QCOMPARE(messages.size(), 1);
+    QCOMPARE(messages.first().first().toString(), QStringLiteral("Restart at noon"));
+    QVERIFY(!m_view->findChild<QDialog *>());
 }
 
 int main(int argc, char *argv[])

@@ -52,6 +52,9 @@ namespace
 constexpr std::chrono::milliseconds RecentAttempt = 500ms;
 /** A session that lasted this long was not cut by the problem of the previous one. */
 constexpr std::chrono::milliseconds StableSession = 1min;
+/** A message above the remote desktop must leave it most of the window. */
+constexpr qsizetype MaximumMessageLines = 10;
+constexpr qsizetype MaximumMessageLength = 1000;
 
 /** VNC does not say that the user logged out: the server only closes the connection. */
 bool isClosedWithoutReason(const ConnectionError &error)
@@ -112,20 +115,27 @@ void SessionWindow::createView()
     m_area->setFrameStyle(QFrame::NoFrame);
     m_area->setAlignment(Qt::AlignCenter);
 
-    m_securityWarning = new KMessageWidget(this);
-    m_securityWarning->setMessageType(KMessageWidget::Warning);
-    m_securityWarning->setPosition(KMessageWidget::Header);
-    m_securityWarning->setWordWrap(true);
-    keepAllLines(m_securityWarning);
-    m_securityWarning->hide();
+    const auto createMessage = [this](const char *name, KMessageWidget::MessageType type) {
+        auto *message = new KMessageWidget(this);
+        message->setObjectName(QLatin1String(name));
+        message->setMessageType(type);
+        message->setPosition(KMessageWidget::Header);
+        message->setWordWrap(true);
+        keepAllLines(message);
+        message->hide();
+        return message;
+    };
+    m_securityWarning = createMessage("securityWarning", KMessageWidget::Warning);
     addHidingChoices();
+    m_gatewayMessage = createMessage("gatewayMessage", KMessageWidget::Information);
 
     auto *content = new QWidget(this);
     auto *layout = new QVBoxLayout(content);
     layout->setContentsMargins({});
     layout->setSpacing(0);
-    // Otherwise the layout centers it, as if its text had fewer lines, and it covers the area
+    // Otherwise the layout centers them, as if their text had fewer lines, and they cover the area
     layout->addWidget(m_securityWarning, 0, Qt::AlignTop);
+    layout->addWidget(m_gatewayMessage, 0, Qt::AlignTop);
     layout->addWidget(m_area, 1);
     setCentralWidget(content);
 
@@ -139,6 +149,7 @@ void SessionWindow::createView()
     connect(m_view, &RemoteView::connectionError, this, &SessionWindow::handleError);
     connect(m_view, &RemoteView::disconnected, this, &SessionWindow::handleDisconnected);
     connect(m_view, &RemoteView::remoteResolutionChanged, this, &SessionWindow::showResolution);
+    connect(m_view, &RemoteView::gatewayMessage, this, &SessionWindow::showGatewayMessage);
     connect(m_view, &RemoteView::keyboardCapturedChanged, m_keyboardLabel, &QWidget::setVisible);
     connect(m_view, &RemoteView::typingStarted, this, [this] {
         statusBar()->showMessage(i18nc("@info:status", "Typing the text of the clipboard…"));
@@ -788,6 +799,21 @@ void SessionWindow::showSecurity()
     m_securityWarning->show();
 }
 
+void SessionWindow::showGatewayMessage(const QString &text)
+{
+    QStringList lines = text.left(MaximumMessageLength).split(QLatin1Char('\n'));
+    const bool cut = text.size() > MaximumMessageLength || lines.size() > MaximumMessageLines;
+    lines = lines.first(std::min(lines.size(), MaximumMessageLines));
+    if (cut) {
+        lines.last().append(QChar(0x2026)); // …
+    }
+    // Says who is speaking: the text could look like a message from Remora
+    lines.prepend(i18nc("@info followed by the message", "Message from the gateway:"));
+    const QString html = lines.join(QLatin1Char('\n')).toHtmlEscaped().replace(QLatin1Char('\n'), QLatin1String("<br>"));
+    m_gatewayMessage->setText(QStringLiteral("<qt>%1</qt>").arg(html));
+    m_gatewayMessage->show(); // Also in full screen, as it can announce a restart
+}
+
 QList<QToolButton *> SessionWindow::warningButtons() const
 {
     // Not kept: the message widget creates them itself, and can replace them
@@ -945,6 +971,7 @@ void SessionWindow::endWithError(const ConnectionError &error)
     setCentralWidget(page); // Deletes the previous one
     page->setFocus(Qt::OtherFocusReason);
     m_securityWarning = nullptr;
+    m_gatewayMessage = nullptr;
     m_area = nullptr;
     m_bar = nullptr;
     m_fullScreenAction = nullptr;

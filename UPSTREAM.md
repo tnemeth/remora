@@ -240,6 +240,16 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `CMakeLists.txt`, `fakerdpserver` and `rdpsharedfoldertest.cpp`.
 
 
+### Messages from an RDP gateway
+
+- The user can accept or refuse the message that a gateway shows before the connection. KRDC
+  always refuses it, so the connection fails.
+- The other messages of the gateway go to the application. KRDC refuses them too, which can
+  end the session. This adds the signal `gatewayMessage()` to `core/remoteview.h`.
+- Files changed: `core/remoteview.h`, and in `rdp/`: `rdpsession` and `rdpview`. In
+  `autotests/`: `CMakeLists.txt` and `rdpconnectiontest.cpp`.
+
+
 ### VNC mouse on a slow connection
 
 - The mouse moves that wait to be sent are replaced by the last one. Clicks are always sent,

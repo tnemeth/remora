@@ -135,6 +135,8 @@ public:
     void provideLogin(const Login &login);
     /** Answers onVerifyCertificate() or onVerifyChangedCertificate(). */
     void provideCertificateResult(CertificateResult result);
+    /** Answers gatewayConsentRequested(). To refuse, stop the session. */
+    void acceptGatewayMessage();
 
     void setHostSettings(RdpHostSettings *hostSettings);
 
@@ -209,6 +211,9 @@ public:
     Q_SIGNAL void onGatewayAuthRequested(const QString &user, const QString &domain);
     Q_SIGNAL void onVerifyCertificate(const QString &certificate, bool gateway);
     Q_SIGNAL void onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, bool gateway);
+    Q_SIGNAL void gatewayConsentRequested(const QString &text);
+    /** A message from the gateway that needs no answer. It can also come during the session. */
+    Q_SIGNAL void gatewayMessageReceived(const QString &text);
     /** The host settings refuse this certificate, so the user is not asked. Sent instead of errorMessage(). */
     Q_SIGNAL void certificateRefused(const QString &reason, const QString &details, bool gateway);
     Q_SIGNAL void onLogonError(const QString &error);
@@ -282,6 +287,7 @@ private:
     template<typename Answer>
     std::optional<Answer> waitForAnswer(std::optional<Answer> &answer);
     DWORD waitForCertificateResult();
+    bool waitForGatewayConsent();
     void refuseCertificate(const QString &reason, const QString &details, DWORD flags);
     void cancelPrompt();
 
@@ -320,6 +326,7 @@ private:
     std::condition_variable m_promptCondition;
     std::optional<Login> m_loginAnswer;
     std::optional<CertificateResult> m_certificateAnswer;
+    std::optional<bool> m_gatewayConsent;
     bool m_stopping = false;
 
     // Only the FreeRDP thread uses the login once the session has started.

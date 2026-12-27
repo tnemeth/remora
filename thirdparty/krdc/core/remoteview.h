@@ -460,6 +460,13 @@ Q_SIGNALS:
     void remoteResolutionChanged(const QSize &resolution);
 
     /**
+     * Emitted when the gateway has a message for the user that needs no answer, such as a
+     * planned restart. It can come before the session starts.
+     * @param text plain text, chosen by the gateway
+     */
+    void gatewayMessage(const QString &text);
+
+    /**
      * Emitted when the view connected successfully.
      */
     void connected();
@@ -621,6 +628,7 @@ protected:
     // The key of the functions without one
     QString urlPasswordKey() const;
     // Only once the server has accepted it. Does nothing without setKeptPasswords().
+    // Also remembers other answers of the user, under a key of their own.
     void keepPassword(const QString &key, const QString &password);
     bool isPasswordKept(const QString &key) const;
     // Returns whether there was one
