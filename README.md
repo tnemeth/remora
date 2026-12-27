@@ -9,6 +9,8 @@ protocols.
 - It saves the passwords in the system wallet, never in its own files.
 - It warns when a session is not encrypted, or when its server is not verified.
 
+![Main window: the list of servers in two groups, and the details of the selected one with a preview of its session](doc/screenshots/main-window.png)
+
 The first version, 0.1.0, is still in development.
 
 
@@ -214,6 +216,17 @@ Remora does not ask for confirmation, and keeps the passwords and the certificat
 server. It refuses to delete a server that has an open session.
 
 
+## Connect without adding a server
+
+Click **Quick Connect** below the list of servers, then type an address such as
+`rdp://alice@archive.example.org:3390`. The server is not added to the list.
+
+![Quick Connect: the address of the server, and the security settings of the connection](doc/screenshots/quick-connect.png)
+
+The account and the port are optional. The security settings depend on the protocol of the
+address.
+
+
 ## Try the settings of a server
 
 Select the server, then click **Configure…**. To compare several settings, keep this
@@ -243,6 +256,8 @@ of several accounts can be open at the same time.
 The details of a server show when the last connection was, and how long it lasted.
 **Show History** lists the last 100 connections: start, end, duration, and why they ended.
 
+![Connection history of a server: a session in progress, some that ended, and an attempt that failed](doc/screenshots/history.png)
+
 - The attempts that failed are in the list too. The automatic ones are not, as a server
   that is off for a night would fill the list.
 - The quick connections are not in the history.
@@ -263,6 +278,8 @@ It is never in the files saved from Remora.
 ## Session windows
 
 Move the mouse over the thin line at the top of the remote desktop to open a bar:
+
+![Session window: a remote desktop with the bar open at the top, and the status bar at the bottom](doc/screenshots/session.png)
 
 - **Show Servers** opens the main window;
 - **Full Screen** shows the remote desktop on the screen where the window is;
@@ -355,7 +372,12 @@ already given it for the tunnel. Remora never sees it.
 
 ## Choose what the remote desktop can use
 
-The page **Shares** of the settings of a server has these choices:
+The page **Shares** of the settings of a server lists what the remote desktop can use: the
+clipboard, a folder, the sound, the microphone and the printers.
+
+![Settings of a server, page Shares: clipboard, shared folder, sound, microphone and printers](doc/screenshots/shares.png)
+
+Some of these choices need an explanation:
 
 - **Except passwords from password managers** does not send the passwords that you copy. It
   only works with the password managers that mark them, such as KeePassXC. It is off by
@@ -439,7 +461,11 @@ real one yet.
 ## Forget passwords and certificates
 
 **Settings > Forget Passwords and Certificates…** lists what Remora has saved for each
-server, to choose what to forget. The command line can forget everything at once:
+server, to choose what to forget.
+
+![Forget Passwords and Certificates: what Remora remembers for each server, with boxes to check](doc/screenshots/forget.png)
+
+The command line can forget everything at once:
 
 ```sh
 remora --forget-passwords      # deletes all the saved passwords
