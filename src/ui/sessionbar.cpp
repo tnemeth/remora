@@ -8,6 +8,7 @@
 #include <KLocalizedString>
 
 #include <QAction>
+#include <QCursor>
 #include <QEnterEvent>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -63,7 +64,7 @@ SessionBar::SessionBar(QWidget *area, const QList<QAction *> &actions)
     });
     m_foldTimer.setSingleShot(true);
     m_foldTimer.setInterval(FoldDelay);
-    connect(&m_foldTimer, &QTimer::timeout, this, &SessionBar::fold);
+    connect(&m_foldTimer, &QTimer::timeout, this, &SessionBar::foldWithoutMouse);
 
     area->installEventFilter(this);
     setUnfolded(false);
@@ -87,7 +88,13 @@ void SessionBar::addButton(QAction *action)
     });
     if (QMenu *menu = action->menu()) {
         button->setPopupMode(QToolButton::InstantPopup);
-        connect(menu, &QMenu::aboutToHide, this, &SessionBar::fold);
+        connect(menu, &QMenu::aboutToHide, this, [this] {
+            if (isUnderMouse()) {
+                m_foldTimer.start(); // No event may tell when the mouse leaves
+            } else {
+                fold();
+            }
+        });
     } else if (!action->isCheckable()) { // Otherwise, the new state must stay visible
         connect(button, &QToolButton::clicked, this, &SessionBar::fold);
     }
@@ -174,10 +181,27 @@ bool SessionBar::isMenuOpen() const
     });
 }
 
+bool SessionBar::isUnderMouse() const
+{
+    return rect().contains(mapFromGlobal(QCursor::pos()));
+}
+
 void SessionBar::fold()
 {
     if (!m_fullScreen || !m_pin->isChecked()) {
         setUnfolded(false);
+    }
+}
+
+void SessionBar::foldWithoutMouse()
+{
+    if (isMenuOpen()) {
+        return; // Until the menu closes
+    }
+    if (isUnderMouse()) {
+        m_foldTimer.start();
+    } else {
+        fold();
     }
 }
 

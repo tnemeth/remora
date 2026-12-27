@@ -37,6 +37,7 @@
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
+#include <QCursor>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QEnterEvent>
@@ -51,6 +52,7 @@
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
+#include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalSpy>
@@ -86,6 +88,7 @@ private Q_SLOTS:
     {
         restoreEverything();
         m_config.deleteGroup(QStringLiteral("host"));
+        QCursor::setPos(QGuiApplication::primaryScreen()->geometry().bottomLeft()); // Away from the bars
     }
 
     void asksBeforeClosing()
@@ -1275,6 +1278,18 @@ private Q_SLOTS:
         QVERIFY(button->isVisible());
         menu->close();
         QVERIFY(!button->isVisible());
+
+        // Closed by a click on its button: the mouse is still over the bar
+        QApplication::sendEvent(bar, &enter);
+        QTRY_VERIFY(button->isVisible());
+        menu->popup(button->mapToGlobal(QPoint(0, button->height())));
+        QTRY_VERIFY(menu->isVisible());
+        QCursor::setPos(button->mapToGlobal(button->rect().center()));
+        menu->close();
+        QTest::qWait(1200);
+        QVERIFY(button->isVisible());
+        QCursor::setPos(window->mapToGlobal(window->rect().bottomLeft()));
+        QTRY_VERIFY(!button->isVisible());
         window->endSession();
         QTRY_VERIFY(!window);
     }

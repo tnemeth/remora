@@ -46,6 +46,10 @@ private:
     void setUnfolded(bool unfolded);
     /** Unless it is pinned. */
     void fold();
+    /** Waits while the mouse is over the bar, or while a menu is open. */
+    void foldWithoutMouse();
+    /** From the position of the pointer: a menu can hide the enter and leave events. */
+    bool isUnderMouse() const;
     /** Follows the content of the bar and the size of the area. */
     void arrange();
     /** Leaves room for all the buttons, without their texts. */
@@ -58,5 +62,5 @@ private:
     QLabel *m_title = nullptr;
     bool m_fullScreen = false;
     QTimer m_unfoldTimer;
-    QTimer m_foldTimer; ///< Only in full screen
+    QTimer m_foldTimer; ///< In full screen, or after a menu
 };
