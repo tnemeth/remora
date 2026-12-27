@@ -382,6 +382,9 @@ void VncClientThread::updatefbFinished()
 
 void VncClientThread::cuttext(const char *text, int textlen, bool utf8)
 {
+    if (!text || textlen <= 0) {
+        return;
+    }
     QString cutText;
     if (utf8) {
         // The last byte is a null terminator
@@ -389,7 +392,6 @@ void VncClientThread::cuttext(const char *text, int textlen, bool utf8)
     } else {
         cutText = QString::fromLatin1(text, textlen);
     }
-    qCDebug(KRDC) << cutText;
 
     if (!cutText.isEmpty()) {
         Q_EMIT gotCut(cutText);

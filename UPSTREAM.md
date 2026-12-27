@@ -223,11 +223,13 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `sshtunneltest.cpp`.
 
 
-### Microphone
+### Microphone and copied passwords
 
 - The microphone has its own setting for RDP, off by default. KRDC shares it whenever the
   sound is played on this computer.
-- Files changed: in `rdp/`: `rdphostsettings` and `rdpsession.cpp`.
+- RDP can also keep the passwords that a password manager marks, as VNC does in KRDC.
+- Files changed: in `rdp/`: `rdphostsettings`, `rdpsession.cpp` and `rdpview.cpp`. In
+  `autotests/`: `rdpclipboardtest.cpp`.
 
 
 ### Resolution and screenshots
@@ -307,6 +309,12 @@ The plugin does not look for this action anymore. Since KRDC's fix of the VNC po
 A VNC server chooses the size of its desktop. KRDC accepts up to 2 GB, and all the sessions
 end if this memory is not available. Remora refuses more than 512 MB, and ends only this
 session. This changes `vnc/vncclientthread.cpp`. No test checks it.
+
+
+### Copied text in the VNC log
+
+With the debug messages on, KRDC writes each text copied on the server to its log. This
+message is removed from `vnc/vncclientthread.cpp`.
 
 
 ### Pointer when only viewing

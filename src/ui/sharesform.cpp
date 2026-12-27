@@ -110,7 +110,6 @@ SharesForm::SharesForm(QWidget *parent)
 void SharesForm::setProtocol(const QString &protocol)
 {
     m_protocol = protocol;
-    m_layout->setRowVisible(m_blockPasswords, !isRdp());
     for (QWidget *field : std::initializer_list<QWidget *>{m_folder, m_folderHint, m_sound, m_microphone}) {
         m_layout->setRowVisible(field, isRdp());
     }
@@ -155,11 +154,11 @@ void SharesForm::save(KConfigGroup &group) const
     if (m_selection->isChecked()) {
         group.writeEntry("selectionSharing", true);
     }
+    // Kept without the clipboard, so that sharing it again does not send passwords
+    if (m_blockPasswords->isChecked()) {
+        group.writeEntry("dont_copy_passwords", true);
+    }
     if (!isRdp()) {
-        // Kept without the clipboard, so that sharing it again does not send passwords
-        if (m_blockPasswords->isChecked()) {
-            group.writeEntry("dont_copy_passwords", true);
-        }
         // Kept with a tunnel, to find them again without it
         if (const QString account = m_filesAccount->text().trimmed(); !account.isEmpty()) {
             group.writeEntry("filesAccount", account);
@@ -186,15 +185,13 @@ FormSummary::Lines SharesForm::summary() const
     FormSummary::Lines lines{line(m_clipboard)};
     if (m_clipboard->isChecked()) {
         lines.append(line(m_selection, FormSummary::Level::Detail));
+        lines.append(line(m_blockPasswords, FormSummary::Level::Detail));
     }
     if (isRdp()) {
         lines.append(line(m_folder, m_folder->currentText()));
         lines.append(line(m_sound, m_sound->currentText()));
         lines.append(line(m_microphone));
         return lines;
-    }
-    if (m_clipboard->isChecked()) {
-        lines.append(line(m_blockPasswords, FormSummary::Level::Detail));
     }
     if (!m_tunnelUsed) {
         lines.append(line(m_filesAccount, FormSummary::text(m_filesAccount, m_filesAccount->placeholderText())));

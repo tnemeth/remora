@@ -279,6 +279,7 @@ private Q_SLOTS:
         QTest::newRow("RDP shares") << rdp << RawSettings{{"shareMedia", "/srv/a folder"}, {"sound", "2"}} << shares
                                     << QStringList{QStringLiteral("Share the clipboard: Yes"),
                                                    QStringLiteral("Also share the selected text (middle button): No"),
+                                                   QStringLiteral("Except passwords from password managers: No"),
                                                    QStringLiteral("Shared folder: a folder (/srv/a folder)"),
                                                    QStringLiteral("Sound: None"),
                                                    QStringLiteral("Let the remote desktop use the microphone: No")};
@@ -1910,7 +1911,7 @@ private Q_SLOTS:
             QCOMPARE(microphone->isVisibleTo(&form), rdp);
             QCOMPARE(form.findChild<QLabel *>(QStringLiteral("folderHint"))->isVisibleTo(&form), rdp);
             QVERIFY(selection->isVisibleTo(&form));
-            QCOMPARE(blockPasswords->isVisibleTo(&form), !rdp);
+            QVERIFY(blockPasswords->isVisibleTo(&form));
             QCOMPARE(filesAccount->isVisibleTo(&form), !rdp);
             QCOMPARE(filesPort->isVisibleTo(&form), !rdp);
             form.save(group);
@@ -1944,6 +1945,7 @@ private Q_SLOTS:
         const QMap<QString, QString> expectedRdp{
             {QStringLiteral("clipboardSharing"), QStringLiteral("false")},
             {QStringLiteral("selectionSharing"), QStringLiteral("true")},
+            {QStringLiteral("dont_copy_passwords"), QStringLiteral("true")},
             {QStringLiteral("shareMedia"), path},
             {QStringLiteral("sound"), QStringLiteral("2")},
             {QStringLiteral("microphone"), QStringLiteral("true")},

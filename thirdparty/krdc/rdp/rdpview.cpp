@@ -26,6 +26,7 @@
 #include <QEvent>
 #include <QInputDialog>
 #include <QKeyEvent>
+#include <QMimeData>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScreen>
@@ -1299,6 +1300,9 @@ void RdpView::onRectangleUpdated(const QRect &remoteRect, const QSize &remoteSiz
 
 void RdpView::handleLocalClipboardChanged(const QMimeData *data)
 {
+    if (m_hostSettings->dontCopyPasswords() && data->hasFormat(QStringLiteral("x-kde-passwordManagerHint"))) {
+        return;
+    }
     if (m_session) {
         m_session->sendClipboard(data);
     }

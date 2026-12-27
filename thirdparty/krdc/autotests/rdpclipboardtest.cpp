@@ -141,6 +141,8 @@ private Q_SLOTS:
     void serverTransientFormatDataFailureRetries();
     void blockedExchange_data();
     void blockedExchange();
+    void passwordHint_data();
+    void passwordHint();
     void cleanup();
 
 private:
@@ -558,6 +560,38 @@ void RdpClipboardTest::blockedExchange()
     setBlocked(false);
     const auto answered = requestFromClient(CF_UNICODETEXT);
     QVERIFY(answered && answered->ok);
+}
+
+void RdpClipboardTest::passwordHint_data()
+{
+    QTest::addColumn<bool>("blocked");
+    QTest::newRow("kept here") << true;
+    QTest::newRow("sent") << false;
+}
+
+void RdpClipboardTest::passwordHint()
+{
+    QFETCH(bool, blocked);
+
+    m_config.group(QStringLiteral("host")).writeEntry("dont_copy_passwords", blocked);
+    QVERIFY(connectView());
+    const auto response = [this] {
+        const auto answer = requestFromClient(CF_UNICODETEXT);
+        return answer && answer->ok ? answer->data : QByteArray();
+    };
+    QApplication::clipboard()->setText(QStringLiteral("first"));
+    QTRY_COMPARE_WITH_TIMEOUT(response(), utf16LeBytes(std::u16string_view(u"first\0", 6)), Timeout);
+
+    const qsizetype before = m_server->clientFormatLists.size();
+    auto *secret = new QMimeData;
+    secret->setText(QStringLiteral("secret"));
+    secret->setData(QStringLiteral("x-kde-passwordManagerHint"), QByteArrayLiteral("secret"));
+    QApplication::clipboard()->setMimeData(secret);
+    // The formats are announced in order: when the second text is there, the first one was handled
+    QApplication::clipboard()->setText(QStringLiteral("plain"));
+    QTRY_COMPARE_WITH_TIMEOUT(response(), utf16LeBytes(std::u16string_view(u"plain\0", 6)), Timeout);
+    QCOMPARE(m_server->clientFormatLists.size() - before, blocked ? 1 : 2);
+    m_config.group(QStringLiteral("host")).deleteEntry("dont_copy_passwords");
 }
 
 int main(int argc, char *argv[])

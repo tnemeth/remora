@@ -45,7 +45,7 @@ private:
     QFormLayout *m_layout = nullptr;
     QCheckBox *m_clipboard = nullptr;
     QCheckBox *m_selection = nullptr;
-    QCheckBox *m_blockPasswords = nullptr; // VNC only
+    QCheckBox *m_blockPasswords = nullptr;
     SharedFolderField *m_folder = nullptr; // RDP only
     QLabel *m_folderHint = nullptr; // RDP only
     QComboBox *m_sound = nullptr; // RDP only

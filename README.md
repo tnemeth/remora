@@ -303,6 +303,9 @@ already given it for the tunnel. Remora never sees it.
 
 The page **Shares** of the settings of a server has these choices:
 
+- **Except passwords from password managers** does not send the passwords that you copy. It
+  only works with the password managers that mark them, such as KeePassXC. It is off by
+  default.
 - **Let the remote desktop use the microphone** is for RDP only. It is off by default.
 
 

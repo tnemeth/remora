@@ -118,6 +118,7 @@ public:
 
     /** Whether the remote desktop can listen to the microphone. */
     bool microphone() const;
+    bool dontCopyPasswords() const;
 
     Acceleration acceleration() const;
     void setAcceleration(Acceleration value);
