@@ -410,14 +410,14 @@ private Q_SLOTS:
         const QPointer<SessionWindow> window = new SessionWindow(m_factory, url, settings);
         addIcons(window->findChild<SessionBar *>());
         window->open();
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         QTRY_VERIFY(window->findChild<KMessageWidget *>()->isVisible()); // Not encrypted
         verifyButtonsAreAtTheEnd(window->findChild<KMessageWidget *>(QStringLiteral("securityWarning")));
         const bool warningSound = isSound(window, "session with a warning");
-        Q_EMIT window->view()->gatewayMessage(QStringLiteral("The gateway restarts at noon.\nSave your work before, then wait for ten minutes."));
+        Q_EMIT window->view()->connection()->gatewayMessage(QStringLiteral("The gateway restarts at noon.\nSave your work before, then wait for ten minutes."));
         const bool messageSound = isSound(window, "session with a message from the gateway");
 
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         QTRY_VERIFY(!window->view());
         QTRY_VERIFY(window->centralWidget()->findChild<KMessageWidget *>()->isVisible());
         const bool errorSound = isSound(window, "session with an error");

@@ -52,19 +52,17 @@
 #include <winpr/string.h>
 #include <winpr/synch.h>
 
-#include "rdpview.h"
-
 #include "krdc_debug.h"
 #include "lostconnection.h"
 
 namespace
 {
 struct LocalScreenGeometry {
-    qsizetype id;
-    QScreen *screen;
+    qsizetype id = 0;
+    QScreen *screen = nullptr;
     QRect logicalRect;
     QRect rdpRect;
-    qreal scale;
+    qreal scale = 1;
     bool placed = false;
 };
 
@@ -250,7 +248,6 @@ BOOL RdpSession::postConnect(freerdp *rdp)
         return false;
     }
 
-    session->m_size = QSize(gdi->width, gdi->height);
     Q_EMIT session->sizeChanged();
 
     ctx->update->EndPaint = endPaint;
@@ -271,7 +268,7 @@ void RdpSession::postDisconnect(freerdp *rdp)
     auto session = reinterpret_cast<RdpContext *>(ctx)->session;
     WINPR_ASSERT(session);
 
-    // Before Closed, so the error reaches the view while its tab exists.
+    // Before Closed, so the error is reported while the tab exists.
     session->emitErrorMessage();
     session->setState(State::Closed);
     gdi_free(rdp);
@@ -509,35 +506,29 @@ int RdpSession::logonErrorInfo(freerdp *rdp, UINT32 data, UINT32 type)
     }
 }
 
-// Returning false ends the connection, even for a message that needs no answer.
 BOOL RdpSession::presentGatewayMessage(freerdp *instance,
                                        UINT32 /*type*/,
-                                       BOOL /*isDisplayMandatory*/,
+                                       BOOL isDisplayMandatory,
                                        BOOL isConsentMandatory,
                                        size_t length,
                                        const WCHAR *message)
 {
     auto session = reinterpret_cast<RdpContext *>(instance->context)->session;
 
-    // The length is in bytes, and can include a null character at the end
-    QString text = QString::fromUtf16(reinterpret_cast<const char16_t *>(message), qsizetype(length / sizeof(WCHAR)));
-    if (const qsizetype end = text.indexOf(QChar::Null); end >= 0) {
-        text.truncate(end);
-    }
-    text = text.replace(QLatin1String("\r\n"), QLatin1String("\n")).trimmed();
+    // The length is in bytes. For an RPC gateway, FreeRDP before 3.32 can pass more than the text has.
+    const auto *begin = reinterpret_cast<const char16_t *>(message);
+    const auto *end = begin + (message ? length / sizeof(WCHAR) : 0);
+    const QString text = QString::fromUtf16(begin, std::find(begin, end, u'\0') - begin).replace(QLatin1String("\r\n"), QLatin1String("\n")).trimmed();
     if (text.isEmpty()) {
         return true;
     }
 
-    // The type does not tell: with the RPC transport, it is always the one of a consent
-    if (!isConsentMandatory) {
-        Q_EMIT session->gatewayMessageReceived(text);
-        return true;
+    // The type is unreliable: FreeRDP 3.27 calls every message of an RPC gateway a consent message.
+    if (isConsentMandatory) {
+        return session->requestGatewayConsent(text);
     }
-    Q_EMIT session->gatewayConsentRequested(text);
-    if (!session->waitForGatewayConsent()) {
-        freerdp_set_last_error(instance->context, FREERDP_ERROR_CONNECT_CANCELLED);
-        return false;
+    if (isDisplayMandatory) {
+        Q_EMIT session->gatewayMessageReceived(text);
     }
     return true;
 }
@@ -706,13 +697,6 @@ bool RdpSession::addDeviceChannels(rdpSettings *settings)
     }
 #endif
 
-    if (m_hostSettings->sharePrinters()) {
-        const char *params[1] = {"printer"}; // All of them, as it has no name
-        if (!freerdp_client_add_device_channel(settings, 1, params)) {
-            return false;
-        }
-    }
-
     const QString smartcard = m_hostSettings->smartcardName();
     if (!smartcard.isEmpty()) {
         QByteArray name = "smartcard";
@@ -720,6 +704,19 @@ bool RdpSession::addDeviceChannels(rdpSettings *settings)
         const char *params[2] = {name.data(), value.data()};
         if (!freerdp_client_add_device_channel(settings, smartcard == SmartcardReaderField::AllReaders ? 1 : 2, params)) {
             return false;
+        }
+    }
+
+    if (m_hostSettings->sharePrinters()) {
+        // FreeRDP ends the session if it was built without the printer channel or a backend such as CUPS.
+        if (freerdp_load_channel_addin_entry("printer", "", nullptr, 0)) {
+            // Without a name, FreeRDP shares all printers.
+            const char *params[] = {"printer"};
+            if (!freerdp_client_add_device_channel(settings, 1, params)) {
+                return false;
+            }
+        } else {
+            qCWarning(KRDC) << "Not sharing printers as FreeRDP was built without printer support";
         }
     }
 
@@ -1101,9 +1098,10 @@ bool RdpSession::initializeSingleMonitor(rdpSettings *settings, RdpSession *sess
     monitor.attributes.physicalWidth = monitor.width;
     monitor.attributes.physicalHeight = monitor.height;
 
-    qCWarning(KRDC) << "Add single screen size:" << session->m_size << "output scale:" << outputScale << "dpr:" << session->m_view->devicePixelRatio()
-                    << "phy:" << monitor.attributes.physicalWidth << "x" << monitor.attributes.physicalHeight
-                    << "desktopScale:" << monitor.attributes.desktopScaleFactor << "deviceScale" << monitor.attributes.deviceScaleFactor;
+    qCWarning(KRDC) << "Add single screen size:" << session->m_size << "output scale:" << outputScale
+                    << "dpr:" << session->m_connection->localDisplay().devicePixelRatio << "phy:" << monitor.attributes.physicalWidth << "x"
+                    << monitor.attributes.physicalHeight << "desktopScale:" << monitor.attributes.desktopScaleFactor << "deviceScale"
+                    << monitor.attributes.deviceScaleFactor;
 
     if (!setMonitors(settings, {monitor})) {
         return false;
@@ -1266,7 +1264,7 @@ BOOL RdpSession::endPaint(rdpContext *context)
     for (INT32 x = 0; x < ninvalid; x++) {
         auto &rgn = cinvalid[x];
         auto rect = QRect{rgn.x, rgn.y, rgn.w, rgn.h};
-        Q_EMIT session->rectangleUpdated(rect, session->m_size);
+        Q_EMIT session->rectangleUpdated(rect);
     }
 
     hwnd->invalid->null = TRUE;
@@ -1289,7 +1287,6 @@ BOOL RdpSession::resizeDisplay(rdpContext *context)
     QImage buffer(freerdp_settings_get_uint32(settings, FreeRDP_DesktopWidth),
                   freerdp_settings_get_uint32(settings, FreeRDP_DesktopHeight),
                   QImage::Format_RGB32);
-    const QSize size = buffer.size();
 
     // Before sharing the image, as bits() would then copy it
     const bool resized = gdi_resize_ex(gdi, buffer.width(), buffer.height(), buffer.bytesPerLine(), PIXEL_FORMAT_BGRX32, buffer.bits(), nullptr);
@@ -1299,7 +1296,6 @@ BOOL RdpSession::resizeDisplay(rdpContext *context)
         return false;
     }
 
-    session->m_size = size;
     Q_EMIT session->sizeChanged();
 
     return true;
@@ -1337,7 +1333,7 @@ void RdpSession::channelInitialized(void *context, const ChannelInitializedEvent
 void RdpSession::channelConnected(void *context, const ChannelConnectedEventArgs *e)
 {
     if (strcmp(e->name, CLIPRDR_SVC_CHANNEL_NAME) == 0) {
-        CliprdrClientContext *cliprdr = (CliprdrClientContext *)e->pInterface;
+        auto cliprdr = static_cast<CliprdrClientContext *>(e->pInterface);
 
         auto krdp = reinterpret_cast<RdpContext *>(context);
         WINPR_ASSERT(krdp);
@@ -1394,9 +1390,9 @@ QString Certificate::toString() const
                  fingerprint);
 }
 
-RdpSession::RdpSession(RdpView *view)
+RdpSession::RdpSession(RemoteConnection *connection)
     : QObject(nullptr)
-    , m_view(view)
+    , m_connection(connection)
     , m_firstPasswordTry(true)
 {
     auto entry = RdpClientEntry();
@@ -1485,10 +1481,10 @@ void RdpSession::provideCertificateResult(CertificateResult result)
     m_promptCondition.notify_all();
 }
 
-void RdpSession::acceptGatewayMessage()
+void RdpSession::acceptGatewayConsent()
 {
     std::scoped_lock lock(m_promptMutex);
-    m_gatewayConsent = true;
+    m_consentAnswer = true;
     m_promptCondition.notify_all();
 }
 
@@ -1526,9 +1522,18 @@ DWORD RdpSession::waitForCertificateResult()
     return 0;
 }
 
-bool RdpSession::waitForGatewayConsent()
+bool RdpSession::requestGatewayConsent(const QString &message)
 {
-    return waitForAnswer(m_gatewayConsent).value_or(false);
+    if (message == m_acceptedGatewayMessage) {
+        return true;
+    }
+
+    Q_EMIT onGatewayConsentRequested(message);
+    if (!waitForAnswer(m_consentAnswer)) {
+        return false;
+    }
+    m_acceptedGatewayMessage = message;
+    return true;
 }
 
 void RdpSession::setHostSettings(RdpHostSettings *hostSettings)
@@ -1548,6 +1553,7 @@ void RdpSession::setSharedFolder(const QString &folder)
 
 QSize RdpSession::size() const
 {
+    const std::scoped_lock lock(m_videoBufferMutex);
     return m_size;
 }
 
@@ -1558,11 +1564,11 @@ void RdpSession::setSize(QSize size)
 
 qreal RdpSession::outputScale() const
 {
-    QScreen *screen = m_view->screen();
-    if (!screen) {
-        return m_view->devicePixelRatio();
+    const auto display = m_connection->localDisplay();
+    if (!display.screen) {
+        return display.devicePixelRatio;
     }
-    return m_outputScaleFactors.value(screen->name(), screen->devicePixelRatio());
+    return m_outputScaleFactors.value(display.screen->name(), display.screen->devicePixelRatio());
 }
 
 bool RdpSession::start()
@@ -1571,18 +1577,19 @@ bool RdpSession::start()
     m_useDefaultKerberosRealm = m_hostSettings->useDefaultKerberosRealm();
 
     const qreal scale = outputScale();
+    const auto display = m_connection->localDisplay();
     switch (m_hostSettings->resolution()) {
     case RdpHostSettings::Resolution::MatchScreen: {
-        if (QScreen *screen = m_view->screen()) {
-            const QSize logicalSize = screen->geometry().size();
+        if (display.screen) {
+            const QSize logicalSize = display.screen->size();
             m_size = QSize{qRound(logicalSize.width() * scale), qRound(logicalSize.height() * scale)};
         }
         break;
     }
     case RdpHostSettings::Resolution::MatchWindow:
     case RdpHostSettings::Resolution::FixedWindow: {
-        if (QWidget *parent = m_view->parentWidget()) {
-            const QSize logicalSize = parent->size();
+        if (!display.availableSize.isEmpty()) {
+            const QSize logicalSize = display.availableSize;
             m_size = QSize{qRound(logicalSize.width() * scale), qRound(logicalSize.height() * scale)};
         }
         break;
@@ -1618,13 +1625,14 @@ void RdpSession::stopInBackground(std::shared_ptr<RdpSession> session)
 
 QImage RdpSession::videoBuffer() const
 {
-    std::scoped_lock lock(m_videoBufferMutex);
+    const std::scoped_lock lock(m_videoBufferMutex);
     return m_videoBuffer;
 }
 
-void RdpSession::setVideoBuffer(QImage buffer)
+void RdpSession::setVideoBuffer(QImage &&buffer)
 {
-    std::scoped_lock lock(m_videoBufferMutex);
+    const std::scoped_lock lock(m_videoBufferMutex);
+    m_size = buffer.size();
     m_videoBuffer = std::move(buffer);
 }
 
@@ -1651,13 +1659,6 @@ bool RdpSession::sendUnicodeCharacter(char32_t character)
     return true;
 }
 
-// The remote pixel under the pointer; the epsilon stops exact pixel positions rounding down.
-static QPointF remotePosition(QPointF position, const QWidget *source, const QRect &remoteRect)
-{
-    return {remoteRect.x() + std::floor(position.x() * remoteRect.width() / source->width() + 1e-6),
-            remoteRect.y() + std::floor(position.y() * remoteRect.height() / source->height() + 1e-6)};
-}
-
 // A negative rotation is stored as its 8-bit two's complement.
 static UINT16 wheelFlags(UINT16 wheel, int delta)
 {
@@ -1668,12 +1669,7 @@ static UINT16 wheelFlags(UINT16 wheel, int delta)
     return wheel | value;
 }
 
-bool RdpSession::sendEvent(QEvent *event, const QWidget *source)
-{
-    return sendEvent(event, source, QRect{0, 0, m_size.width(), m_size.height()});
-}
-
-bool RdpSession::sendEvent(QEvent *event, const QWidget *source, const QRect &remoteRect)
+bool RdpSession::sendEvent(QEvent *event)
 {
     auto input = m_context.rdp->input;
 
@@ -1696,7 +1692,7 @@ bool RdpSession::sendEvent(QEvent *event, const QWidget *source, const QRect &re
     case QEvent::MouseButtonDblClick:
     case QEvent::MouseMove: {
         auto mouseEvent = static_cast<QMouseEvent *>(event);
-        const QPointF position = remotePosition(mouseEvent->position(), source, remoteRect);
+        const QPointF position = mouseEvent->position();
 
         bool extendedEvent = false;
         UINT16 flags = 0;
@@ -1754,7 +1750,7 @@ bool RdpSession::sendEvent(QEvent *event, const QWidget *source, const QRect &re
             break;
         }
 
-        const QPointF position = remotePosition(wheelEvent->position(), source, remoteRect);
+        const QPointF position = wheelEvent->position();
         freerdp_input_send_mouse_event(input, flags, uint16_t(position.x()), uint16_t(position.y()));
         return true;
     }
@@ -1774,13 +1770,13 @@ bool RdpSession::syncKeyState()
 
     UINT16 flags = 0;
 
-    if (m_view->isCapsLockEnabled()) {
+    if (m_connection->isCapsLockEnabled()) {
         flags |= KBD_SYNC_CAPS_LOCK;
     }
-    if (m_view->isNumLockEnabled()) {
+    if (m_connection->isNumLockEnabled()) {
         flags |= KBD_SYNC_NUM_LOCK;
     }
-    if (m_view->isScrollLockEnabled()) {
+    if (m_connection->isScrollLockEnabled()) {
         flags |= KBD_SYNC_SCROLL_LOCK;
     }
 
@@ -1976,12 +1972,12 @@ void RdpSession::destroyDisplay()
 
 void RdpSession::remoteClipboardChanged(QMimeData *data)
 {
-    // Called on a FreeRDP thread, where the view may be deleted at any time.
+    // Called on a FreeRDP thread, where the connection may be deleted at any time.
     QMetaObject::invokeMethod(
         this,
         [this, owned = std::unique_ptr<QMimeData>(data)]() mutable {
-            if (m_view) {
-                m_view->remoteClipboardChanged(owned.release());
+            if (m_connection) {
+                m_connection->remoteClipboardChanged(owned.release());
             }
         },
         Qt::QueuedConnection);

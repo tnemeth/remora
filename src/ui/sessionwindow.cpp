@@ -90,7 +90,7 @@ SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const 
     , m_factory(factory)
     , m_settings(settings)
     , m_url(url)
-    , m_keptPasswords(std::make_shared<RemoteView::KeptPasswords>())
+    , m_keptPasswords(std::make_shared<RemoteConnection::KeptPasswords>())
 {
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(url.toDisplayString(QUrl::StripTrailingSlash));
@@ -102,9 +102,9 @@ SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const 
 void SessionWindow::createView()
 {
     m_area = new SessionArea(this);
-    m_view = m_factory->createView(this, m_url, m_settings);
+    m_view = m_factory->createView(m_factory->createConnection(m_url, m_settings), this);
     if (HostSettings::autoReconnect(m_settings)) {
-        m_view->setKeptPasswords(m_keptPasswords);
+        m_view->connection()->setKeptPasswords(m_keptPasswords);
     } else {
         m_keptPasswords->clear();
     }
@@ -139,22 +139,22 @@ void SessionWindow::createView()
     layout->addWidget(m_area, 1);
     setCentralWidget(content);
 
-    const HostSettings *hostSettings = m_view->hostSettings();
+    const HostSettings *hostSettings = m_view->connection()->hostSettings();
     m_view->showLocalCursor(hostSettings->showLocalCursor() ? RemoteView::CursorOn : RemoteView::CursorOff);
-    m_view->setViewOnly(hostSettings->viewOnly());
+    m_view->connection()->setViewOnly(hostSettings->viewOnly());
     m_area->setWidget(m_view);
     createBar();
 
-    connect(m_view, &RemoteView::statusChanged, this, &SessionWindow::updateStatus);
-    connect(m_view, &RemoteView::connectionError, this, &SessionWindow::handleError);
-    connect(m_view, &RemoteView::disconnected, this, &SessionWindow::handleDisconnected);
-    connect(m_view, &RemoteView::remoteResolutionChanged, this, &SessionWindow::showResolution);
-    connect(m_view, &RemoteView::gatewayMessage, this, &SessionWindow::showGatewayMessage);
+    connect(m_view->connection(), &RemoteConnection::statusChanged, this, &SessionWindow::updateStatus);
+    connect(m_view->connection(), &RemoteConnection::connectionError, this, &SessionWindow::handleError);
+    connect(m_view->connection(), &RemoteConnection::disconnected, this, &SessionWindow::handleDisconnected);
+    connect(m_view->connection(), &RemoteConnection::framebufferResized, this, &SessionWindow::showResolution);
+    connect(m_view->connection(), &RemoteConnection::gatewayMessage, this, &SessionWindow::showGatewayMessage);
     connect(m_view, &RemoteView::keyboardCapturedChanged, m_keyboardLabel, &QWidget::setVisible);
-    connect(m_view, &RemoteView::typingStarted, this, [this] {
+    connect(m_view->connection(), &RemoteConnection::typingStarted, this, [this] {
         statusBar()->showMessage(i18nc("@info:status", "Typing the text of the clipboard…"));
     });
-    connect(m_view, &RemoteView::typingFinished, this, &SessionWindow::showTypingResult);
+    connect(m_view->connection(), &RemoteConnection::typingFinished, this, &SessionWindow::showTypingResult);
     connect(m_view, &RemoteView::keyboardReleaseRequested, this, [this] {
         setFocus(Qt::OtherFocusReason);
     });
@@ -208,7 +208,7 @@ void SessionWindow::createBar()
                                    "folder-network",
                                    i18nc("@action:button", "Share Folder…"),
                                    i18nc("@info:tooltip", "Choose the folder of this computer that the remote desktop can use"));
-    folder->setVisible(m_view->supportsFolderSharing());
+    folder->setVisible(m_view->connection()->supportsFolderSharing());
     connect(folder, &QAction::triggered, this, &SessionWindow::chooseSharedFolder);
 
     QAction *files = createAction("files",
@@ -240,7 +240,7 @@ void SessionWindow::createBar()
 
     m_connectedActions = {m_fullScreenAction, zoom, screenshot, folder, files};
     keys->setEnabled(false);
-    if (!m_view->viewOnly()) {
+    if (!m_view->connection()->viewOnly()) {
         m_connectedActions.append(keys);
     }
     for (QAction *action : std::as_const(m_connectedActions)) {
@@ -288,7 +288,8 @@ void SessionWindow::createStatusBar()
 SessionWindow::~SessionWindow()
 {
     if (RemoteView *view = std::exchange(m_view, nullptr)) {
-        // Views emit signals while they are deleted
+        // They emit signals while they are deleted
+        view->connection()->disconnect(this);
         view->disconnect(this);
         delete view;
     }
@@ -304,8 +305,8 @@ void SessionWindow::start()
 {
     m_view->setFocus(Qt::OtherFocusReason);
     m_startedAt = QDateTime::currentDateTime();
-    updateStatus(m_view->status());
-    m_view->start();
+    updateStatus(m_view->connection()->status());
+    m_view->connection()->start();
 }
 
 void SessionWindow::endSession()
@@ -430,7 +431,7 @@ RemoteView *SessionWindow::view() const
 
 QPixmap SessionWindow::screenshot() const
 {
-    return m_view && m_view->status() == RemoteView::Connected ? m_view->takeScreenshot() : QPixmap();
+    return m_view && m_view->connection()->status() == RemoteConnection::Connected ? m_view->takeScreenshot() : QPixmap();
 }
 
 QMenu *SessionWindow::createKeysMenu()
@@ -463,11 +464,11 @@ QMenu *SessionWindow::createKeysMenu()
     menu->addSeparator();
     QAction *type = menu->addAction(i18nc("@action:inmenu", "Type Clipboard Text"), this, &SessionWindow::typeClipboard);
     type->setObjectName(QStringLiteral("typeClipboard"));
-    QAction *stop = menu->addAction(i18nc("@action:inmenu", "Stop Typing"), m_view, &RemoteView::stopTyping);
+    QAction *stop = menu->addAction(i18nc("@action:inmenu", "Stop Typing"), m_view->connection(), &RemoteConnection::stopTyping);
     stop->setObjectName(QStringLiteral("stopTyping"));
     connect(menu, &QMenu::aboutToShow, this, [this, type, stop] {
         const QMimeData *content = QApplication::clipboard()->mimeData();
-        const bool typing = m_view && m_view->isTyping();
+        const bool typing = m_view && m_view->connection()->isTyping();
         type->setVisible(!typing);
         type->setEnabled(content && content->hasText());
         stop->setVisible(typing);
@@ -481,7 +482,7 @@ void SessionWindow::sendKeys(QKeyCombination keys)
         return; // The session ended while the menu was open
     }
     m_view->setFocus(Qt::OtherFocusReason); // The next keys are often a password
-    m_view->sendKeyCombination(keys);
+    m_view->connection()->sendKeyCombination(keys);
 }
 
 void SessionWindow::typeClipboard()
@@ -492,7 +493,7 @@ void SessionWindow::typeClipboard()
     QString text = QApplication::clipboard()->text();
     text.replace(QLatin1String("\r\n"), QLatin1String("\n"));
     m_view->setFocus(Qt::OtherFocusReason);
-    m_view->typeText(text);
+    m_view->connection()->typeText(text);
 }
 
 void SessionWindow::showTypingResult(int skipped)
@@ -550,8 +551,8 @@ void SessionWindow::chooseSharedFolder()
     if (m_folderDialog) {
         return;
     }
-    const QString remembered = m_view->hostSettings()->configGroup().readEntry("shareMedia", QString());
-    auto *dialog = new SharedFolderDialog(m_view->sharedFolder(), remembered, this);
+    const QString remembered = m_view->connection()->hostSettings()->configGroup().readEntry("shareMedia", QString());
+    auto *dialog = new SharedFolderDialog(m_view->connection()->sharedFolder(), remembered, this);
     m_folderDialog = dialog;
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
@@ -565,12 +566,12 @@ void SessionWindow::shareFolder(const QString &folder, bool remember)
     if (!m_view) {
         return;
     }
-    if (folder != m_view->sharedFolder()) {
-        m_view->setSharedFolder(folder);
+    if (folder != m_view->connection()->sharedFolder()) {
+        m_view->connection()->setSharedFolder(folder);
         statusBar()->showMessage(folder.isEmpty() ? i18nc("@info:status", "No folder is shared any more.") : i18nc("@info:status", "Shared folder changed."),
                                  5000);
     }
-    KConfigGroup group = m_view->hostSettings()->configGroup();
+    KConfigGroup group = m_view->connection()->hostSettings()->configGroup();
     // Unchecking the box of the remembered folder forgets it. Another folder leaves it as it is.
     const bool forget = !remember && folder == group.readEntry("shareMedia", QString());
     if (remember || forget) {
@@ -588,8 +589,8 @@ void SessionWindow::openFiles()
     if (m_filesDialog) {
         return;
     }
-    const QUrl desktop = m_view->url();
-    KConfigGroup settings = m_view->hostSettings()->configGroup();
+    const QUrl desktop = m_view->connection()->url();
+    KConfigGroup settings = m_view->connection()->hostSettings()->configGroup();
     if (!RemoteFiles::needsAccount(settings)) {
         Q_EMIT filesRequested(RemoteFiles::address(desktop, settings));
         return;
@@ -605,8 +606,12 @@ void SessionWindow::openFiles()
     dialog->open();
 }
 
-void SessionWindow::showResolution(const QSize &resolution)
+void SessionWindow::showResolution()
 {
+    const QSize resolution = m_view->connection()->framebufferSize();
+    if (resolution.isEmpty()) {
+        return;
+    }
     // As strings, to have no thousands separators
     const QString width = QString::number(resolution.width());
     const QString height = QString::number(resolution.height());
@@ -614,20 +619,20 @@ void SessionWindow::showResolution(const QSize &resolution)
     m_resolutionLabel->show();
 }
 
-QString SessionWindow::statusText(RemoteView::RemoteStatus status)
+QString SessionWindow::statusText(RemoteConnection::RemoteStatus status)
 {
     switch (status) {
-    case RemoteView::Connecting:
+    case RemoteConnection::Connecting:
         return i18nc("@info:status", "Connecting…");
-    case RemoteView::Authenticating:
+    case RemoteConnection::Authenticating:
         return i18nc("@info:status", "Authenticating…");
-    case RemoteView::Preparing:
+    case RemoteConnection::Preparing:
         return i18nc("@info:status", "Preparing the session…");
-    case RemoteView::Connected:
+    case RemoteConnection::Connected:
         return i18nc("@info:status", "Connected");
-    case RemoteView::Disconnecting:
+    case RemoteConnection::Disconnecting:
         return i18nc("@info:status", "Disconnecting…");
-    case RemoteView::Disconnected:
+    case RemoteConnection::Disconnected:
         return i18nc("@info:status", "Disconnected");
     }
     return {};
@@ -695,7 +700,7 @@ void SessionWindow::changeEvent(QEvent *event)
 void SessionWindow::closeEvent(QCloseEvent *event)
 {
     // Never holds back the end of the desktop session
-    if (m_view && m_view->status() == RemoteView::Connected && !qApp->isSavingSession() && Questions::isAsked(Questions::Question::CloseSession)) {
+    if (m_view && m_view->connection()->status() == RemoteConnection::Connected && !qApp->isSavingSession() && Questions::isAsked(Questions::Question::CloseSession)) {
         event->ignore();
         confirmClosing();
         return;
@@ -730,12 +735,12 @@ void SessionWindow::confirmClosing()
     dialog->open();
 }
 
-void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
+void SessionWindow::updateStatus(RemoteConnection::RemoteStatus status)
 {
     if (!m_view) {
         return;
     }
-    if (status == RemoteView::Connected) {
+    if (status == RemoteConnection::Connected) {
         if (!std::exchange(m_wasConnected, true)) {
             m_connectedTime.start();
             Q_EMIT sessionStarted();
@@ -747,7 +752,7 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
         showSecurity();
     }
     for (QAction *action : std::as_const(m_connectedActions)) {
-        action->setEnabled(status == RemoteView::Connected);
+        action->setEnabled(status == RemoteConnection::Connected);
     }
     m_statusLabel->setText(statusText(status));
     Q_EMIT statusChanged(status);
@@ -756,16 +761,16 @@ void SessionWindow::updateStatus(RemoteView::RemoteStatus status)
 std::optional<Questions::Warning> SessionWindow::securityWarning() const
 {
     // The tunnel encrypts the connection, and has checked the key of the server
-    if (!m_view || m_view->usesSshTunnel()) {
+    if (!m_view || m_view->connection()->usesSshTunnel()) {
         return std::nullopt;
     }
-    switch (m_view->encryption()) {
-    case RemoteView::Encryption::Unknown:
-    case RemoteView::Encryption::Encrypted:
+    switch (m_view->connection()->encryption()) {
+    case RemoteConnection::Encryption::Unknown:
+    case RemoteConnection::Encryption::Encrypted:
         break;
-    case RemoteView::Encryption::NotSecure:
+    case RemoteConnection::Encryption::NotSecure:
         return Questions::Warning::NotSecure;
-    case RemoteView::Encryption::ServerNotVerified:
+    case RemoteConnection::Encryption::ServerNotVerified:
         return Questions::Warning::ServerNotVerified;
     }
     return std::nullopt;
@@ -774,7 +779,7 @@ std::optional<Questions::Warning> SessionWindow::securityWarning() const
 void SessionWindow::showSecurity()
 {
     const auto warning = securityWarning();
-    if (!warning || !Questions::isShown(*warning, m_view->url())) {
+    if (!warning || !Questions::isShown(*warning, m_view->connection()->url())) {
         return;
     }
     switch (*warning) {
@@ -862,7 +867,7 @@ void SessionWindow::hideSecurityWarning(Questions::Scope scope)
     if (!warning) {
         return; // The session ended while the menu was open
     }
-    Questions::stopShowing(*warning, m_view->url(), scope);
+    Questions::stopShowing(*warning, m_view->connection()->url(), scope);
     m_securityWarning->animatedHide();
     Q_EMIT questionStopped();
 }
@@ -870,7 +875,7 @@ void SessionWindow::hideSecurityWarning(Questions::Scope scope)
 void SessionWindow::handleError(const ConnectionError &error)
 {
     // Only the first fatal error is the cause, the next ones come from the teardown
-    if (!m_view || m_view->canceledByUser() || (m_error && m_error->fatal)) {
+    if (!m_view || m_view->connection()->canceledByUser() || (m_error && m_error->fatal)) {
         return;
     }
     m_error = error;
@@ -907,7 +912,7 @@ void SessionWindow::handleDisconnected()
             if (!m_view || m_view != view) {
                 return; // Already over, or replaced by reconnect()
             }
-            if (m_view->canceledByUser()) {
+            if (m_view->connection()->canceledByUser()) {
                 endSession();
             } else if (m_error && m_error->fatal) {
                 // handleError() already deals with it
@@ -992,8 +997,8 @@ void SessionWindow::endWithError(const ConnectionError &error)
     }
     m_keyboardLabel->hide();
     m_resolutionLabel->hide();
-    m_statusLabel->setText(statusText(RemoteView::Disconnected));
-    Q_EMIT statusChanged(RemoteView::Disconnected);
+    m_statusLabel->setText(statusText(RemoteConnection::Disconnected));
+    Q_EMIT statusChanged(RemoteConnection::Disconnected);
 }
 
 void SessionWindow::releaseView(const std::optional<ConnectionError> &error)
@@ -1003,9 +1008,10 @@ void SessionWindow::releaseView(const std::optional<ConnectionError> &error)
         return;
     }
     // Quitting emits signals, which must not reach the next session
+    view->connection()->disconnect(this);
     view->disconnect(this);
     if (!m_urlReplaced) {
-        m_url = view->url(); // With the account that the user typed, if any
+        m_url = view->connection()->url(); // With the account that the user typed, if any
     }
     if (m_closeQuestion) {
         m_closeQuestion->reject(); // The session ended before the answer
@@ -1016,8 +1022,8 @@ void SessionWindow::releaseView(const std::optional<ConnectionError> &error)
     if (m_filesDialog) {
         m_filesDialog->reject();
     }
-    if (!view->isQuitting()) {
-        view->startQuitting();
+    if (!view->connection()->isQuitting()) {
+        view->connection()->startQuitting();
     }
     m_area->takeWidget();
     view->deleteLater();

@@ -14,7 +14,7 @@ endfunction()
 krdc_add_test(keyboardcapturetest)
 krdc_add_test(typetexttest)
 
-# Qt's offscreen clipboard always returns ownsClipboard() == false, which RemoteView's echo/loop checks rely on.
+# Qt's offscreen clipboard always returns ownsClipboard() == false, which RemoteConnection's echo/loop checks rely on.
 find_program(XVFB_RUN xvfb-run)
 find_program(XAUTH xauth)
 if(XVFB_RUN AND XAUTH)
@@ -39,8 +39,9 @@ if(LIBSSH_FOUND AND EXISTS "${LIBSSH_INCLUDE_DIR}/libssh/server.h")
 endif()
 
 if(WITH_RDP)
-    set(rdp_plugin_tests rdpfiletest)
+    set(rdp_plugin_tests rdpfiletest rdphostsettingstest)
     krdc_add_test(rdpfiletest)
+    krdc_add_test(rdphostsettingstest)
 
     # Creates the fake server's certificate
     find_package(OpenSSL 3)
@@ -63,6 +64,8 @@ if(WITH_RDP)
         # Remora: the test replaces a function that the plugin calls
         set_target_properties(rdpconnectiontest PROPERTIES ENABLE_EXPORTS ON)
         target_link_libraries(rdpconnectiontest ${CMAKE_DL_LIBS})
+
+        target_sources(rdpconnectiontest PRIVATE fakerdpgateway.cpp)
 
         find_package(FreeRDP-Server 3.27)
         set_package_properties(FreeRDP-Server PROPERTIES
@@ -95,15 +98,24 @@ if(WITH_SPICE)
     # Loaded by path, so the test uses this build's plugin and not an installed one.
     target_compile_definitions(spicefiletest PRIVATE SPICE_PLUGIN_FILE="$<TARGET_FILE:krdc_spiceplugin>")
     add_dependencies(spicefiletest krdc_spiceplugin)
+
+    pkg_check_modules(SPICESERVER spice-server QUIET IMPORTED_TARGET)
+    if(SPICESERVER_FOUND)
+        krdc_add_test(spiceconnectiontest fakespiceserver.cpp)
+        target_link_libraries(spiceconnectiontest Qt::Network PkgConfig::SPICESERVER)
+        # Loaded by path, so the test uses this build's plugin and not an installed one.
+        target_compile_definitions(spiceconnectiontest PRIVATE SPICE_PLUGIN_FILE="$<TARGET_FILE:krdc_spiceplugin>")
+        add_dependencies(spiceconnectiontest krdc_spiceplugin)
+    endif()
 endif()
 
 if(WITH_VNC)
     pkg_check_modules(VNCSERVER libvncserver QUIET IMPORTED_TARGET)
     if(VNCSERVER_FOUND)
         krdc_add_test(vnctest fakevncserver.cpp)
-        target_link_libraries(vnctest Qt::Network Qt::GuiPrivate KF6::XmlGui PkgConfig::VNCSERVER)
+        target_link_libraries(vnctest Qt::Network Qt::GuiPrivate PkgConfig::VNCSERVER)
         # Loaded by path, so the test uses this build's plugin and not an installed one.
-        target_compile_definitions(vnctest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")
+        target_compile_definitions(vnctest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>" SUPPORT_DESKTOP_RESIZE=${SUPPORT_DESKTOP_RESIZE})
         add_dependencies(vnctest krdc_vncplugin)
     endif()
 
@@ -128,4 +140,32 @@ if(TARGET sshtunneltest AND TARGET rdpconnectiontest AND TARGET vncencryptiontes
         VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>"
     )
     add_dependencies(tunnelcertificatetest krdc_rdpplugin krdc_vncplugin)
+endif()
+
+# On other platforms, QtKeychain doesn't use D-Bus and would open the user's keychain. Before 0.16, it can't be told to use KWallet.
+if(UNIX AND NOT APPLE AND TARGET vnctest AND Qt6Keychain_VERSION VERSION_GREATER_EQUAL 0.16)
+    find_program(DBUS_RUN_SESSION dbus-run-session)
+    if(TARGET Qt6::DBus AND DBUS_RUN_SESSION)
+        krdc_add_test(savedpasswordtest fakekwallet.cpp fakevncserver.cpp)
+        target_link_libraries(savedpasswordtest Qt::DBus Qt::Network Qt6Keychain::Qt6Keychain PkgConfig::VNCSERVER)
+        target_compile_definitions(savedpasswordtest PRIVATE
+            DBUS_RUN_SESSION="${DBUS_RUN_SESSION}"
+            PRIVATE_BUS_CONFIG="${CMAKE_CURRENT_SOURCE_DIR}/privatebus.conf"
+            VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>"
+        )
+        add_dependencies(savedpasswordtest krdc_vncplugin)
+        if(TARGET rdpconnectiontest)
+            target_sources(savedpasswordtest PRIVATE fakerdpgateway.cpp fakerdpserver.cpp)
+            target_include_directories(savedpasswordtest PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR})
+            target_link_libraries(savedpasswordtest freerdp winpr OpenSSL::Crypto)
+            target_compile_definitions(savedpasswordtest PRIVATE HAVE_RDP RDP_PLUGIN_FILE="$<TARGET_FILE:krdc_rdpplugin>")
+            add_dependencies(savedpasswordtest krdc_rdpplugin)
+        endif()
+        if(TARGET spiceconnectiontest)
+            target_sources(savedpasswordtest PRIVATE fakespiceserver.cpp)
+            target_link_libraries(savedpasswordtest PkgConfig::SPICESERVER)
+            target_compile_definitions(savedpasswordtest PRIVATE HAVE_SPICE SPICE_PLUGIN_FILE="$<TARGET_FILE:krdc_spiceplugin>")
+            add_dependencies(savedpasswordtest krdc_spiceplugin)
+        endif()
+    endif()
 endif()

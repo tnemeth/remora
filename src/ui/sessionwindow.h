@@ -76,10 +76,10 @@ public:
     /** Full screen never has a status bar. */
     void setStatusBarShown(bool shown);
 
-    static QString statusText(RemoteView::RemoteStatus status);
+    static QString statusText(RemoteConnection::RemoteStatus status);
 
 Q_SIGNALS:
-    void statusChanged(RemoteView::RemoteStatus status);
+    void statusChanged(RemoteConnection::RemoteStatus status);
     /** For the history of the connections. Emitted again after each reconnection. */
     void sessionStarted();
     /** Follows sessionStarted(). @p reason is empty if the user ended the session. */
@@ -124,9 +124,9 @@ private:
     void shareFolder(const QString &folder, bool remember);
     /** Asks for the SSH account first, if it is not known. */
     void openFiles();
-    void showResolution(const QSize &resolution);
+    void showResolution();
     void confirmClosing();
-    void updateStatus(RemoteView::RemoteStatus status);
+    void updateStatus(RemoteConnection::RemoteStatus status);
     void showSecurity();
     /** Shows @p text, or only its beginning if it is long. The gateway chooses it. */
     void showGatewayMessage(const QString &text);
@@ -157,7 +157,7 @@ private:
     const KConfigGroup m_settings;
     QUrl m_url;
     /** Typed but not saved, to reconnect without the user. Empty unless the user has chosen to reconnect automatically. */
-    const std::shared_ptr<RemoteView::KeptPasswords> m_keptPasswords;
+    const std::shared_ptr<RemoteConnection::KeptPasswords> m_keptPasswords;
     bool m_urlReplaced = false; ///< By setNextUrl(), since the session started
     QPointer<KMessageDialog> m_closeQuestion;
     QPointer<SharedFolderDialog> m_folderDialog;

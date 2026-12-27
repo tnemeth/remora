@@ -172,7 +172,7 @@ static SessionWindow *waitForSession()
         if (!session || !session->view()) {
             break;
         }
-        if (session->view()->status() == RemoteView::Connected) {
+        if (session->view()->connection()->status() == RemoteConnection::Connected) {
             return session;
         }
         if (auto *certificate = session->findChild<KMessageDialog *>(); certificate && certificate->isVisible()) {

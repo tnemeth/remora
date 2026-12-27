@@ -32,6 +32,11 @@ QWidget *RdpHostSettingsDialog::createProtocolSpecificConfigPage(QWidget *sshTun
     addQuickSetting(rdpUi.resolutionField);
     addQuickSetting(rdpUi.kcfg_Sound);
     addQuickSetting(rdpUi.kcfg_ShareMedia);
+    const auto isValidAddress = [](const QString &address) {
+        return !RdpHostSettings::parseServerAddress(address).isEmpty();
+    };
+    addRequiredField(rdpUi.kcfg_GatewayServer, rdpUi.kcfg_UseGateway, isValidAddress);
+    addRequiredField(rdpUi.kcfg_ProxyHost, rdpUi.kcfg_UseProxy, isValidAddress);
 
     rdpUi.kcfg_ScaleToSize->setChecked(m_settings.scaleToSize());
     rdpUi.kcfg_ConsoleMode->setChecked(m_settings.consoleMode());
@@ -59,6 +64,7 @@ QWidget *RdpHostSettingsDialog::createProtocolSpecificConfigPage(QWidget *sshTun
     rdpUi.kcfg_GatewayServer->setText(m_settings.gatewayServer());
     rdpUi.kcfg_GatewayDomain->setText(m_settings.gatewayDomain());
     rdpUi.kcfg_SmartcardName->setReaderName(m_settings.smartcardName());
+    rdpUi.kcfg_SharePrinters->setChecked(m_settings.sharePrinters());
     rdpUi.kcfg_SecurityNLA->setChecked(m_settings.securityNLA());
     rdpUi.kcfg_SecurityTLS->setChecked(m_settings.securityTLS());
     rdpUi.kcfg_SecurityRDP->setChecked(m_settings.securityRDP());
@@ -102,6 +108,7 @@ void RdpHostSettingsDialog::acceptConfig()
     m_settings.setGatewayServer(rdpUi.kcfg_GatewayServer->text());
     m_settings.setGatewayDomain(rdpUi.kcfg_GatewayDomain->text());
     m_settings.setSmartcardName(rdpUi.kcfg_SmartcardName->readerName());
+    m_settings.setSharePrinters(rdpUi.kcfg_SharePrinters->isChecked());
     m_settings.setSecurityNLA(rdpUi.kcfg_SecurityNLA->isChecked());
     m_settings.setSecurityTLS(rdpUi.kcfg_SecurityTLS->isChecked());
     m_settings.setSecurityRDP(rdpUi.kcfg_SecurityRDP->isChecked());

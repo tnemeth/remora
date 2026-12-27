@@ -1219,12 +1219,12 @@ private Q_SLOTS:
         const auto status = [&model](const QString &id) {
             return model.indexOf(id).data(MachineModel::StatusRole).toInt();
         };
-        QCOMPARE(status(id), int(RemoteView::Disconnected));
-        model.setStatus(id, RemoteView::Connected);
-        QCOMPARE(status(id), int(RemoteView::Connected));
-        QCOMPARE(status(otherId), int(RemoteView::Disconnected));
+        QCOMPARE(status(id), int(RemoteConnection::Disconnected));
+        model.setStatus(id, RemoteConnection::Connected);
+        QCOMPARE(status(id), int(RemoteConnection::Connected));
+        QCOMPARE(status(otherId), int(RemoteConnection::Disconnected));
         store.move(otherId, QString(), 0); // Builds the list again
-        QCOMPARE(status(id), int(RemoteView::Connected));
+        QCOMPARE(status(id), int(RemoteConnection::Connected));
 
         // All in words for who cannot see or tell the icons
         const QString name = QStringLiteral("A <b>");

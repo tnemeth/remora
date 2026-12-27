@@ -9,6 +9,7 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QPoint>
 #include <QStringList>
 #include <QTcpServer>
 
@@ -37,7 +38,7 @@ public:
         bool qemuExtendedKeys = false;
         /** Asks for a password (at most 8 characters) unless empty. */
         QByteArray password{};
-        DesktopResize desktopResize = DesktopResize::Refused;
+        DesktopResize desktopResize = DesktopResize::Accepted;
     };
 
     struct PointerEvent {
@@ -63,6 +64,10 @@ public:
     void sendServerCutText(const QString &text);
     /** As if another client had asked for it. */
     void resizeDesktop(int width, int height);
+    /** Moves the cursor as a user at the server does. */
+    void moveCursor(const QPoint &position);
+    /** Resets the connection, so that the client can't send anything more. */
+    void resetConnection();
     bool hasClient() const;
     int connectionCount() const;
     int setEncodingsCount() const;
@@ -80,7 +85,7 @@ public:
     QStringList keyboardEvents;
     QList<PointerEvent> pointerEvents;
     QStringList cutTexts;
-    /** Desktop sizes that the client asked for: "<width>x<height>", then "<width>x<height>+<x>+<y>" for each screen. */
+    /** Requested desktop sizes with their screens: "<desktop>: <id>+<x>+<y> <size>". The height is granted in steps of 8. */
     QStringList desktopSizeRequests;
 
 protected:
@@ -95,11 +100,11 @@ private:
     static rfbBool checkPassword(rfbClientPtr cl, const char *response, int length);
     static void onKeyEvent(rfbBool down, rfbKeySym keySym, rfbClientPtr cl);
     static void onPointerEvent(int buttonMask, int x, int y, rfbClientPtr cl);
+    static int onSetDesktopSize(int width, int height, int numScreens, rfbExtDesktopScreen *screens, rfbClientPtr cl);
     static void onCutText(char *str, int len, rfbClientPtr cl);
 #ifdef LIBVNCSERVER_HAVE_LIBZ
     static void onCutTextUtf8(char *str, int len, rfbClientPtr cl);
 #endif
-    static int onSetDesktopSize(int width, int height, int screenCount, rfbExtDesktopScreen *screens, rfbClientPtr cl);
     static int noDesktopScreen(rfbClientPtr cl);
     static rfbBool onQemuNewClient(rfbClientPtr cl, void **data);
     static rfbBool onQemuEnablePseudoEncoding(rfbClientPtr cl, void **data, int encodingNumber);

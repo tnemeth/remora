@@ -49,6 +49,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
+#include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
@@ -95,7 +96,7 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         const QSignalSpy stopped(window, &SessionWindow::questionStopped);
 
         QVERIFY(!window->close());
@@ -124,7 +125,7 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         const QSignalSpy stopped(window, &SessionWindow::questionStopped);
         window->close();
         auto *dialog = window->findChild<KMessageDialog *>();
@@ -137,7 +138,7 @@ private Q_SLOTS:
         QVERIFY(Questions::isAsked(Questions::Question::Quit)); // Another question
 
         window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QVERIFY(window->close());
         QTRY_VERIFY(!window);
     }
@@ -146,12 +147,12 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         window->close();
         const QPointer<KMessageDialog> dialog = window->findChild<KMessageDialog *>();
         QVERIFY(dialog);
 
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         QTRY_VERIFY(!dialog);
         verifyShowsError(window, QStringLiteral("Network connection interrupted"));
     }
@@ -161,10 +162,10 @@ private Q_SLOTS:
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
         for (int connection = 1; connection <= 3; ++connection) {
-            QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->status() == RemoteView::Connected, Timeout);
+            QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
             QVERIFY(window->view()); // Not ended by a late signal of the previous session
             QCOMPARE(server.connectionCount(), connection);
-            Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+            Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
             QTRY_VERIFY(!window->view());
             auto *button = window->centralWidget()->findChild<QPushButton *>(QStringLiteral("reconnect"));
             QVERIFY(button);
@@ -181,7 +182,7 @@ private Q_SLOTS:
         KConfigGroup settings = m_config.group(QStringLiteral("host"));
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         loseSession(window);
         auto *box = pageWidget<QCheckBox>(window, "autoReconnect");
         QVERIFY(box->isVisibleTo(window));
@@ -199,7 +200,7 @@ private Q_SLOTS:
         QVERIFY(!pageWidget<QLabel>(window, "countdown")->isVisibleTo(window));
 
         box->click();
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         QVERIFY(server.connectionCount() >= 2); // Remora also checks that the server answers
 
         // The session did not last: wait longer
@@ -219,7 +220,7 @@ private Q_SLOTS:
         auto server = std::make_unique<FakeVncServer>();
         const quint16 port = server->serverPort();
         const QPointer<SessionWindow> window = openWindow(port);
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         server.reset();
         waitForPage(window);
         QTRY_VERIFY(pageWidget<QLabel>(window, "countdown")->text().startsWith(QStringLiteral("Waiting for the server")));
@@ -229,7 +230,7 @@ private Q_SLOTS:
         server->close();
         QVERIFY(server->listen(QHostAddress::LocalHost, port));
         // Long before the end of the countdown
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         window->endSession();
         QTRY_VERIFY(!window);
     }
@@ -240,7 +241,7 @@ private Q_SLOTS:
         auto server = std::make_unique<FakeVncServer>();
         const quint16 port = server->serverPort();
         const QPointer<SessionWindow> window = openWindow(port);
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         server.reset();
         waitForPage(window);
         QTRY_VERIFY(pageWidget<QLabel>(window, "countdown")->text().startsWith(QStringLiteral("Waiting for the server")));
@@ -266,7 +267,7 @@ private Q_SLOTS:
 
         loseSession(window);
         window->reconnect();
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout); // Without asking
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout); // Without asking
 
         // Forgotten once refused
         loseSession(window);
@@ -307,7 +308,7 @@ private Q_SLOTS:
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
         auto server = std::make_unique<FakeVncServer>();
         const QPointer<SessionWindow> window = openWindow(server->serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         loseSession(window);
         server.reset();
 
@@ -328,8 +329,8 @@ private Q_SLOTS:
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
         auto server = std::make_unique<FakeVncServer>();
         QPointer<SessionWindow> window = openWindow(server->serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::Authentication));
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::Authentication));
         waitForPage(window);
         QVERIFY(!pageWidget<QLabel>(window, "countdown")->isVisibleTo(window));
         QVERIFY(!pageWidget<QCheckBox>(window, "autoReconnect")->isVisibleTo(window));
@@ -351,8 +352,8 @@ private Q_SLOTS:
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded));
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded));
         waitForPage(window);
         QCOMPARE(pageWidget<QLabel>(window, "countdown")->text(), QStringLiteral("Reconnecting in 10 seconds…"));
         verifyShowsError(window, QStringLiteral("Closed by the server"));
@@ -363,7 +364,7 @@ private Q_SLOTS:
         m_config.group(QStringLiteral("host")).writeEntry("autoReconnect", true);
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         window->findChild<QAction *>(QStringLiteral("disconnect"))->trigger();
         QTRY_VERIFY(!window);
     }
@@ -375,8 +376,8 @@ private Q_SLOTS:
                                                                  QUrl(QStringLiteral("vnc://alice:secret@127.0.0.1:%1").arg(server.serverPort())),
                                                                  m_config.group(QStringLiteral("host")));
         window->open();
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost, QString(), QStringLiteral("errno 104")));
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost, QString(), QStringLiteral("errno 104")));
         waitForPage(window);
         QVERIFY(!pageWidget<QPlainTextEdit>(window, "details")->isVisibleTo(window));
         pageWidget<QPushButton>(window, "showDetails")->click();
@@ -392,7 +393,7 @@ private Q_SLOTS:
 
         // Still shown after a new attempt
         pageWidget<QPushButton>(window, "reconnect")->click();
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         loseSession(window);
         QVERIFY(pageWidget<QPlainTextEdit>(window, "details")->isVisibleTo(window));
         window->close();
@@ -424,13 +425,13 @@ private Q_SLOTS:
         FakeVncServer first;
         FakeVncServer second;
         const QPointer<SessionWindow> window = openWindow(first.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         window->setNextUrl(QUrl(QStringLiteral("vnc://127.0.0.1:%1").arg(second.serverPort())));
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         QTRY_VERIFY(!window->view());
 
         window->reconnect();
-        QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         QVERIFY(window->view());
         QCOMPARE(first.connectionCount(), 1);
         QCOMPARE(second.connectionCount(), 1);
@@ -443,7 +444,7 @@ private Q_SLOTS:
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
         for (int connection = 1; connection <= 3; ++connection) {
-            QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->status() == RemoteView::Connected, Timeout);
+            QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
             QVERIFY(window->view()); // Not ended by a late signal of the previous session
             QCOMPARE(server.connectionCount(), connection);
             QVERIFY(!window->isFullScreen());
@@ -451,12 +452,12 @@ private Q_SLOTS:
             window->restart();
             QVERIFY(window->view());
         }
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
 
         // Also from the page that explains an error
         loseSession(window);
         window->restart();
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         window->endSession();
         QTRY_VERIFY(!window);
     }
@@ -493,15 +494,15 @@ private Q_SLOTS:
         button->click();
         QCOMPARE(sessionWindows().size(), 1);
         const QPointer<SessionWindow> window = sessionWindows().first();
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QCOMPARE(button->text(), QStringLiteral("Reconnect"));
-        QVERIFY(!window->view()->viewOnly());
+        QVERIFY(!window->view()->connection()->viewOnly());
 
         viewOnly->setChecked(true);
         QTRY_COMPARE(button->text(), QStringLiteral("Apply and Reconnect"));
         button->click();
-        QVERIFY(window->view()->viewOnly());
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QVERIFY(window->view()->connection()->viewOnly());
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         QCOMPARE(sessionWindows(), QList<SessionWindow *>{window});
         QCOMPARE(server.connectionCount(), 2);
         QVERIFY(dialog && dialog->isVisible());
@@ -518,7 +519,7 @@ private Q_SLOTS:
         QTRY_COMPARE(button->text(), QStringLiteral("Apply and Connect"));
         button->click();
         const QPointer<SessionWindow> unrecorded = sessionWindows().first();
-        QTRY_COMPARE_WITH_TIMEOUT(unrecorded->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(unrecorded->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         unrecorded->endSession();
         QTRY_VERIFY(!unrecorded);
         QCOMPARE(manager.findChild<ConnectionHistory *>()->connections(id).size(), 2);
@@ -534,29 +535,29 @@ private Q_SLOTS:
         const QSignalSpy started(window, &SessionWindow::sessionStarted);
         const QSignalSpy ended(window, &SessionWindow::sessionEnded);
         const QSignalSpy failed(window, &SessionWindow::connectionFailed);
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QCOMPARE(started.count(), 1);
 
         // The message of this error can have the account
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::Authentication, QStringLiteral("Not accepted: alice")));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::Authentication, QStringLiteral("Not accepted: alice")));
         waitForPage(window);
         QCOMPARE(ended.count(), 1);
         QCOMPARE(ended.last().first().toString(), QStringLiteral("Authentication failed"));
 
         window->reconnect();
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         QCOMPARE(started.count(), 2);
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, QStringLiteral("Idle for too long.")));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, QStringLiteral("Idle for too long.")));
         waitForPage(window);
         QCOMPARE(ended.count(), 2);
         QCOMPARE(ended.last().first().toString(), QStringLiteral("Idle for too long."));
 
         window->reconnect();
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         window->restart(); // The user ends the session
         QCOMPARE(ended.count(), 3);
         QVERIFY(ended.last().first().toString().isEmpty());
-        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(window->view() && window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         QCOMPARE(started.count(), 4);
         loseSession(window);
         QCOMPARE(ended.count(), 4);
@@ -583,9 +584,9 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         const QSignalSpy ended(window, &SessionWindow::sessionEnded);
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded));
         QTRY_VERIFY(!window);
         QCOMPARE(ended.count(), 1);
         QCOMPARE(ended.first().first().toString(), QStringLiteral("Closed by the server"));
@@ -616,7 +617,7 @@ private Q_SLOTS:
         const QList<SessionWindow *> windows = sessionWindows();
         QCOMPARE(windows.size(), 2);
         for (const SessionWindow *window : windows) {
-            QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+            QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         }
 
         quit->trigger();
@@ -648,10 +649,10 @@ private Q_SLOTS:
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
         QVERIFY(window->screenshot().isNull());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QTRY_VERIFY(!window->screenshot().isNull());
 
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         QTRY_VERIFY(!window->view());
         QVERIFY(window->screenshot().isNull());
         window->close();
@@ -662,9 +663,9 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
 
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         verifyShowsError(window, QStringLiteral("Network connection interrupted"));
     }
 
@@ -672,10 +673,10 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
 
         // What the VNC view reports when the server closes the connection
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded));
         QTRY_VERIFY(!window);
     }
 
@@ -683,9 +684,9 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
 
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, QStringLiteral("Idle for too long.")));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, QStringLiteral("Idle for too long.")));
         verifyShowsError(window, QStringLiteral("Idle for too long."));
     }
 
@@ -693,10 +694,10 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
 
         const QString text = QStringLiteral("<a href=\"https://example.org\">Click</a> & log in");
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, text));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::SessionEnded, text));
         verifyShowsError(window, text);
     }
 
@@ -704,21 +705,21 @@ private Q_SLOTS:
     {
         FakeVncServer server; // Only its session matters, as the test speaks for the gateway
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         auto *message = window->findChild<KMessageWidget *>(QStringLiteral("gatewayMessage"));
         QVERIFY(message);
         QVERIFY(!message->isVisible());
 
-        Q_EMIT window->view()->gatewayMessage(QStringLiteral("<b>Restart</b> at noon\nSave your work"));
+        Q_EMIT window->view()->connection()->gatewayMessage(QStringLiteral("<b>Restart</b> at noon\nSave your work"));
         QVERIFY(message->isVisible());
         QCOMPARE(message->text(), QStringLiteral("<qt>Message from the gateway:<br>&lt;b&gt;Restart&lt;/b&gt; at noon<br>Save your work</qt>"));
 
         // A long one must leave some room for the remote desktop
         const QString end = QStringLiteral("\u2026</qt>");
-        Q_EMIT window->view()->gatewayMessage(QStringLiteral("line\n").repeated(50));
+        Q_EMIT window->view()->connection()->gatewayMessage(QStringLiteral("line\n").repeated(50));
         QCOMPARE(message->text().count(QStringLiteral("line")), 10);
         QVERIFY(message->text().endsWith(end));
-        Q_EMIT window->view()->gatewayMessage(QStringLiteral("word ").repeated(1000));
+        Q_EMIT window->view()->connection()->gatewayMessage(QStringLiteral("word ").repeated(1000));
         QVERIFY(message->text().size() < 1100);
         QVERIFY(message->text().endsWith(end));
 
@@ -726,7 +727,7 @@ private Q_SLOTS:
         QTRY_VERIFY(window->isFullScreen());
         QVERIFY(message->isVisible());
 
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         waitForPage(window);
         QTRY_VERIFY(!window->findChild<KMessageWidget *>(QStringLiteral("gatewayMessage")));
         window->close();
@@ -779,7 +780,7 @@ private Q_SLOTS:
             dialog->findChild<QComboBox *>(QStringLiteral("sharedFolder"))->setProperty("folder", folder);
             dialog->findChild<QCheckBox *>(QStringLiteral("rememberFolder"))->setChecked(remember);
             dialog->accept();
-            QCOMPARE(window.view()->sharedFolder(), folder);
+            QCOMPARE(window.view()->connection()->sharedFolder(), folder);
             QTRY_VERIFY(!dialog);
         };
         const QTemporaryDir dir;
@@ -808,7 +809,7 @@ private Q_SLOTS:
         QVERIFY(!box->isChecked());
         dialog->accept();
         QTRY_VERIFY(!dialog);
-        QCOMPARE(window.view()->sharedFolder(), dir.path()); // Forgotten, but still shared
+        QCOMPARE(window.view()->connection()->sharedFolder(), dir.path()); // Forgotten, but still shared
         QVERIFY(!group.hasKey("shareMedia"));
 
         choose(dir.path(), true);
@@ -914,9 +915,15 @@ private Q_SLOTS:
             FakeVncServer server;
             const QPointer<SessionWindow> window = openWindow(server.serverPort());
             m_config.deleteGroup(QStringLiteral("host"));
-            QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
-            // The shape that the server sends, unless the pointer does nothing there
-            QTRY_COMPARE_WITH_TIMEOUT(window->view()->cursor().shape(), viewOnly ? Qt::ArrowCursor : Qt::BitmapCursor, Timeout);
+            QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+            // The shape that the server sends, unless the pointer does nothing there. Until the mouse moves here,
+            // the view can draw the pointer where the server has it, and hide the one of this computer.
+            const auto hasShape = [&window, expected = viewOnly ? Qt::ArrowCursor : Qt::BitmapCursor] {
+                QMouseEvent move(QEvent::MouseMove, QPointF(10, 10), QPointF(10, 10), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+                QApplication::sendEvent(window->view(), &move);
+                return window->view()->cursor().shape() == expected;
+            };
+            QTRY_VERIFY_WITH_TIMEOUT(hasShape(), Timeout);
             window->endSession();
             QTRY_VERIFY(!window);
         }
@@ -992,7 +999,7 @@ private Q_SLOTS:
         QVERIFY(!button("sendKeys")->isEnabled());
         QVERIFY(!button("screenshot")->isEnabled());
         QVERIFY(button("disconnect")->isEnabled());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QVERIFY(button("sendKeys")->isEnabled());
 
         const QSize remoteSize(100, 100); // Of the fake server
@@ -1038,7 +1045,7 @@ private Q_SLOTS:
         const KConfigGroup settings = m_config.group(QStringLiteral("host"));
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QTRY_COMPARE(window->view()->size(), QSize(100, 100)); // Of the fake server
         const auto trigger = [&window](const char *name) {
             window->findChild<QAction *>(QLatin1String(name))->trigger();
@@ -1102,7 +1109,7 @@ private Q_SLOTS:
         const KConfigGroup settings = m_config.group(QStringLiteral("host"));
         FakeVncServer server;
         QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
 
         // The side fills the room that is left, and only the other one can have a scroll bar
         const auto fills = [&window, isWidth] {
@@ -1126,7 +1133,7 @@ private Q_SLOTS:
 
         // Also in the next session
         window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QVERIFY(window->findChild<QAction *>(action)->isChecked());
         QTRY_VERIFY(window->view()->width() > 100);
         QTRY_VERIFY(fills());
@@ -1187,7 +1194,7 @@ private Q_SLOTS:
         QFETCH(QStringList, expected);
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         server.keyboardEvents.clear();
         auto *item = window->findChild<QAction *>(action);
         QVERIFY(item);
@@ -1202,7 +1209,7 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         auto *menu = window->findChild<QMenu *>(QStringLiteral("keysMenu"));
         const auto *type = window->findChild<QAction *>(QStringLiteral("typeClipboard"));
         auto *stop = window->findChild<QAction *>(QStringLiteral("stopTyping"));
@@ -1219,7 +1226,7 @@ private Q_SLOTS:
         Q_EMIT menu->aboutToShow();
         QVERIFY(type->isEnabled());
         server.keyboardEvents.clear();
-        const QSignalSpy finished(window->view(), &RemoteView::typingFinished);
+        const QSignalSpy finished(window->view()->connection(), &RemoteConnection::typingFinished);
         window->findChild<QAction *>(QStringLiteral("typeClipboard"))->trigger();
         QTRY_COMPARE_WITH_TIMEOUT(finished.size(), 1, Timeout);
         QTRY_COMPARE_WITH_TIMEOUT(server.keyboardEvents.size(), 6, Timeout);
@@ -1240,7 +1247,7 @@ private Q_SLOTS:
         QVERIFY(stop->isVisible());
         stop->trigger();
         QCOMPARE(finished.size(), 3);
-        QVERIFY(!window->view()->isTyping());
+        QVERIFY(!window->view()->connection()->isTyping());
         QVERIFY(!window->findChild<KMessageDialog *>());
         window->endSession();
         QTRY_VERIFY(!window);
@@ -1251,7 +1258,7 @@ private Q_SLOTS:
         m_config.group(QStringLiteral("host")).writeEntry("viewOnly", true);
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QVERIFY(!window->findChild<QAction *>(QStringLiteral("sendKeys"))->isEnabled());
         window->endSession();
         QTRY_VERIFY(!window);
@@ -1261,7 +1268,7 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         auto *bar = window->findChild<SessionBar *>();
         const auto *button = bar->findChild<QToolButton *>(QStringLiteral("sendKeys"));
         QMenu *menu = button->defaultAction()->menu();
@@ -1298,7 +1305,7 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         auto *bar = window->findChild<SessionBar *>();
         const auto button = [bar](const char *name) {
             return bar->findChild<QToolButton *>(QLatin1String(name));
@@ -1351,12 +1358,12 @@ private Q_SLOTS:
         QTRY_VERIFY(window->isFullScreen());
         QVERIFY(button("pin")->isVisible()); // Still pinned
 
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         QTRY_VERIFY(!window->view());
         QVERIFY(!window->isFullScreen());
         QVERIFY(window->statusBar()->isVisible());
         window->reconnect();
-        QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->status() == RemoteView::Connected, Timeout);
+        QTRY_VERIFY_WITH_TIMEOUT(!window->view() || window->view()->connection()->status() == RemoteConnection::Connected, Timeout);
         QVERIFY(window->view());
         window->endSession();
         QTRY_VERIFY(!window);
@@ -1366,7 +1373,7 @@ private Q_SLOTS:
     {
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         window->activateWindow();
         QTRY_VERIFY(window->view()->keyboardCaptured());
 
@@ -1397,7 +1404,7 @@ private Q_SLOTS:
         QCOMPARE(label("protocol")->text(), QStringLiteral("VNC"));
         QCOMPARE(label("server")->text(), QStringLiteral("127.0.0.1:%1").arg(server.serverPort()));
         QVERIFY(!label("resolution")->isVisible());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QCOMPARE(label("status")->text(), QStringLiteral("Connected"));
         QVERIFY(label("resolution")->isVisible());
         QCOMPARE(label("resolution")->text(), QStringLiteral("100 × 100"));
@@ -1407,7 +1414,7 @@ private Q_SLOTS:
         Q_EMIT window->view()->keyboardCapturedChanged(false);
         QVERIFY(!label("keyboard")->isVisible());
 
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         QTRY_VERIFY(!window->view());
         QCOMPARE(label("status")->text(), QStringLiteral("Disconnected"));
         QVERIFY(!label("resolution")->isVisible());
@@ -1468,7 +1475,7 @@ private Q_SLOTS:
         QVERIFY(!manager.isVisible());
         QCOMPARE(sessionWindows().size(), 1);
         const QPointer<SessionWindow> window = sessionWindows().first();
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
 
         QAction *showStatusBars = manager.actionCollection()->action(QStringLiteral("show_session_status_bars"));
         QVERIFY(showStatusBars);
@@ -1529,7 +1536,7 @@ private Q_SLOTS:
         manager.connectToServer(name);
         QCOMPARE(sessionWindows().size(), 1);
         const QPointer<SessionWindow> window = sessionWindows().first();
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
 
         QVERIFY(!manager.deleteServer(name).isEmpty());
         QCOMPARE(store->machines().size(), 1);
@@ -1611,7 +1618,7 @@ private Q_SLOTS:
             SessionWindow *window = openWindow(to.serverPort());
             const bool connected = QTest::qWaitFor(
                 [window] {
-                    return window->view() && window->view()->status() == RemoteView::Connected;
+                    return window->view() && window->view()->connection()->status() == RemoteConnection::Connected;
                 },
                 Timeout);
             const bool warned = window->findChild<KMessageWidget *>()->isVisible();
@@ -1620,7 +1627,7 @@ private Q_SLOTS:
         };
 
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         const QSignalSpy stopped(window, &SessionWindow::questionStopped);
         const auto *widget = window->findChild<KMessageWidget *>();
         QVERIFY(widget->isVisible());
@@ -1681,7 +1688,7 @@ private Q_SLOTS:
 
         FakeVeNCryptServer server({.veNCryptType = type, .certificateFile = file.fileName()});
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
 
         const auto *widget = window->findChild<KMessageWidget *>();
         QVERIFY(widget);
@@ -1731,13 +1738,13 @@ private:
         auto *dialog = window->view()->findChild<KPasswordDialog *>();
         dialog->setPassword(password);
         dialog->accept();
-        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
     }
 
     /** Ends the session as when the network is cut. */
     static void loseSession(const QPointer<SessionWindow> &window)
     {
-        Q_EMIT window->view()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
+        Q_EMIT window->view()->connection()->connectionError(ConnectionError::create(ConnectionError::Stage::ConnectionLost));
         waitForPage(window);
     }
 

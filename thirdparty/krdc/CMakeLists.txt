@@ -43,6 +43,7 @@ pkg_check_modules(VNCCLIENT REQUIRED IMPORTED_TARGET libvncclient>=0.9.15)
 # libvncclient must use it too: Remora reads the server certificate from its TLS session
 pkg_check_modules(GNUTLS REQUIRED IMPORTED_TARGET gnutls>=3.6)
 set(SUPPORT_UTF8_CLIPBOARD 1)
+set(SUPPORT_DESKTOP_RESIZE 1)
 
 # Version of the KRDC development branch the code comes from
 ecm_setup_version(27.03.70
@@ -80,8 +81,10 @@ if (BUILD_TESTING)
         rdpconnectiontest
         rdpdisplaytest
         rdpfiletest
+        rdphostsettingstest
         rdpinputtest
         rdpkeyboardtest
+        rdpsharedfoldertest
         sshtunneltest
         tunnelcertificatetest
         typetexttest

@@ -38,7 +38,7 @@ QModelIndex MachineModel::indexOf(const QString &id) const
     return found.isEmpty() ? QModelIndex() : found.first();
 }
 
-void MachineModel::setStatus(const QString &id, RemoteView::RemoteStatus status)
+void MachineModel::setStatus(const QString &id, RemoteConnection::RemoteStatus status)
 {
     m_statuses[id] = status;
     const auto machine = m_store->machine(id);
@@ -131,7 +131,7 @@ QStandardItem *MachineModel::createItem(const Machine &machine) const
 
 void MachineModel::updateStatus(QStandardItem *item, const Machine &machine) const
 {
-    const RemoteView::RemoteStatus status = m_statuses.value(machine.id, RemoteView::Disconnected);
+    const RemoteConnection::RemoteStatus status = m_statuses.value(machine.id, RemoteConnection::Disconnected);
     const QString statusText = SessionWindow::statusText(status);
     item->setData(int(status), StatusRole);
     // The list only shows icons

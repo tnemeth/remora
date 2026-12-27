@@ -453,7 +453,7 @@ void ManagerWindow::updateSummary()
 {
     const qsizetype machines = m_store->machines().size();
     const auto connected = std::count_if(m_windows.keyBegin(), m_windows.keyEnd(), [](const SessionWindow *window) {
-        return window->view() && window->view()->status() == RemoteView::Connected;
+        return window->view() && window->view()->connection()->status() == RemoteConnection::Connected;
     });
     m_summary->setText(i18nc("@info:status %1 is the number of servers, %2 how many are connected",
                              "%1, %2",
@@ -887,10 +887,10 @@ void ManagerWindow::connectTo(const QString &id)
     if (previous) {
         previous->close(); // Only showed why the last session ended
     }
-    connect(window, &SessionWindow::statusChanged, this, [this, id](RemoteView::RemoteStatus status) {
+    connect(window, &SessionWindow::statusChanged, this, [this, id](RemoteConnection::RemoteStatus status) {
         m_model->setStatus(id, status);
         updateActions();
-        if (status == RemoteView::Connected) {
+        if (status == RemoteConnection::Connected) {
             // The remote desktop is not drawn yet
             QTimer::singleShot(FirstPreviewDelay, this, &ManagerWindow::updatePreview);
         } else {
@@ -915,7 +915,7 @@ void ManagerWindow::connectTo(const QString &id)
             return; // Replaced by a new session
         }
         m_sessions.remove(id);
-        m_model->setStatus(id, RemoteView::Disconnected);
+        m_model->setStatus(id, RemoteConnection::Disconnected);
         updateCurrent(); // The session can change the scaling
     });
     window->open();
@@ -1058,7 +1058,7 @@ void ManagerWindow::quit()
     QStringList connected;
     for (auto it = m_windows.keyBegin(); it != m_windows.keyEnd(); ++it) {
         const RemoteView *view = (*it)->view();
-        if (view && view->status() == RemoteView::Connected) {
+        if (view && view->connection()->status() == RemoteConnection::Connected) {
             connected.append((*it)->windowTitle());
         }
     }

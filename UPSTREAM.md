@@ -17,61 +17,27 @@ responsible for these adaptations.
 
 ## Origin
 
-| Item                 | Value                                      |
-|----------------------|--------------------------------------------|
-| Repository           | <https://invent.kde.org/network/krdc>      |
-| Branch               | `master`, future version 27.04             |
-| Version              | 27.03.70                                   |
-| Original commit      | `19d4a73e651c1b3bf038c88cc958a142f85df51f` |
-| Date of that commit  | 22 December 2026                           |
-| Last commit reviewed | `ea98845e`                                 |
+| Item                 | Value                                 |
+|----------------------|---------------------------------------|
+| Repository           | <https://invent.kde.org/network/krdc> |
+| Branch               | `master`, future version 27.04        |
+| Version              | 27.03.70                              |
+| Imported commit      | `ea98845e`                            |
+| Last commit reviewed | `ea98845e`                            |
 
-
-### Commits brought over since
-
-| KRDC commit | Subject                                                              |
-|-------------|----------------------------------------------------------------------|
-| `a6045791`  | Test how RDP connections fail                                        |
-| `77ec682f`  | RDP: Stop clipboard exchange when sharing is off or view only is on  |
-| `cc649a44`  | RDP: Wake up less often while the session is idle                    |
-| `a7a0b956`  | VNC: Stop polling while the session is idle                          |
-| `859f617e`  | RDP: Don't connect around an invalid gateway or proxy                |
-| `549763f5`  | RDP: Fix a crash after disconnecting during a resize                 |
-| `b3e77b35`  | RDP: Check for null before using the pointer                         |
-| `2f28e29f`  | RDP: Fix the port in the certificate prompt                          |
-| `4bca21a5`  | RDP: Don't copy the framebuffer for every repaint on scaled displays |
-| `c58ced3f`  | RDP: Repaint all of an updated area when scaled                      |
-| `6592206c`  | VNC: Show the remote cursor                                          |
-| `84ecb9a7`  | Fix the remote mouse position with fractional scaling                |
-| `5bb16f27`  | Release all held keys when disconnecting                             |
-| `5b3c010e`  | RDP: Fix the black top line of pasted images                         |
-| `1f0daece`  | VNC: Forget a wrong saved password                                   |
-| `8888cd3a`  | RDP: Fix black pasted images that don't state their size             |
-| `ea98845e`  | RDP: Fix shifted pasted images with a short color table              |
-
-Some of them are adapted, as KRDC split its views from its connections in `1c02de79`. That
-change is left for the update to KRDC 27.04.
-
-- `859f617e` also refuses a gateway or a proxy without an address. KRDC then connects
-  directly, as its settings do not accept a missing address (`da78c177`, `ab40a371`).
-- `1f0daece` comes without KRDC's tests of the keychain, which need a D-Bus server.
-
-`05d1c6bb` (RDP: Fix a race between resizing and painting) is not needed: Remora already has
-[its own fix](#rdp-crash-when-the-size-changes).
-
-`e894c450` (RDP: Move the error messages out of RdpView) is left for the update to KRDC
-27.04. It changes nothing for users and conflicts with the changes made for Remora.
+The first import came from commit `19d4a73e`, of 22 December 2026. The Git branch
+`krdc-upstream` has KRDC's code without any change, one commit for each import.
 
 
 ## Imported files
 
-| Folder           | Contents                                   |
-|------------------|--------------------------------------------|
-| `core/`          | Shared library, complete                   |
-| `rdp/`           | RDP plugin, complete                       |
-| `vnc/`           | VNC plugin, complete                       |
-| `autotests/`     | Tests, except those of SPICE and bookmarks |
-| `cmake/modules/` | `FindLibSSH.cmake`                         |
+| Folder           | Contents                                            |
+|------------------|-----------------------------------------------------|
+| `core/`          | Shared library, complete                            |
+| `rdp/`           | RDP plugin, complete                                 |
+| `vnc/`           | VNC plugin, complete                                 |
+| `autotests/`     | Tests, except those of SPICE and KRDC's own windows |
+| `cmake/modules/` | `FindLibSSH.cmake`                                  |
 
 `git ls-files thirdparty/krdc` gives the full list.
 
@@ -93,7 +59,7 @@ The build stops if a test is missing. KRDC skips it silently when a dependency i
 
 ### `autotests/CMakeLists.txt`
 
-- The bookmarks test is removed, as it depends on KRDC's user interface.
+- The tests of KRDC's user interface are removed.
 - The clipboard test also works with Debian's `xvfb-run`. The help of that tool does not
   mention the option KRDC looks for.
 
@@ -112,17 +78,18 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 | Clipboard marker | `application/x-krdc-source-view` | `application/x-remora-source-view` |
 
 - Files changed: the `CMakeLists.txt` of `core/`, `rdp/` and `vnc/`, `core/krdc.kcfg` and
-  `core/remoteview.cpp`.
+  `core/remoteconnection.cpp`.
 - KRDC's headers, settings description and settings modules are not installed.
-- Messages shown to the user name Remora instead of KRDC. This changes `rdp/rdpview.cpp`,
-  `rdp/rdppreferences.ui`, `vnc/vncview.cpp` and `vnc/vncpreferences.ui`.
+- Messages shown to the user name Remora instead of KRDC. This changes `rdp/rdperror.cpp`,
+  `rdp/rdpview.cpp`, `rdp/rdppreferences.ui`, `vnc/vncconnection.cpp` and
+  `vnc/vncpreferences.ui`.
 
 
 ### Passwords
 
 - Passwords are saved in the keychain under `Remora` instead of `KRDC`. The two
   applications never read or replace each other's passwords. This changes
-  `core/remoteview.cpp`.
+  `core/remoteconnection.cpp`.
 - KRDC can save the RDP gateway and proxy passwords in its settings file, in plain text.
   These two settings are removed, with their form fields.
 - The gateway password is asked for when connecting. It can then be saved in the keychain,
@@ -130,17 +97,19 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - Proxies that need a password are not supported.
 - Remora keeps the list of its keychain entries in its settings, without the passwords, so
   it can delete them, all at once or one by one. This adds `core/savedpasswords`, called
-  from `core/remoteview.cpp`.
-- The box that saves a password is not checked, unless a saved password was refused. KRDC
-  remembers the last choice for each host, in the setting `walletSupport`, which is removed.
-  This changes `core/hostsettings`, `core/remoteview`, `rdp/rdpview.cpp` and `vnc/vncview`.
-- A password that the user typed without saving it can stay in memory, for the next views of
-  the same window. `setKeptPasswords()` of `core/remoteview` shares it between them. The
-  password of the RDP gateway is not kept. This also changes `rdp/rdpview` and
-  `vnc/vncview.cpp`. In `autotests/`: `rdpconnectiontest.cpp` and `sshtunneltest.cpp`.
+  from `core/remoteconnection.cpp`.
+- The box that saves a password is not checked, unless a saved password was refused.
+  KRDC remembers the last choice for each host, in the setting `walletSupport`, which is
+  removed. This changes `core/hostsettings`, `core/remoteconnection`,
+  `rdp/rdpconnection.cpp` and `vnc/vncconnection`.
+- A password that the user typed without saving it can stay in memory, for the next
+  sessions of the same window. `setKeptPasswords()` of `core/remoteconnection` shares it
+  between them. The password of the RDP gateway is not kept. This also changes
+  `rdp/rdpconnection` and `vnc/vncconnection.cpp`. In `autotests/`:
+  `rdpconnectiontest.cpp` and `sshtunneltest.cpp`.
 - Files changed: `core/krdc.kcfg`, and in `rdp/`: `rdphostsettings`,
   `rdphostsettingsdialog.cpp`, `rdppreferences.ui`, `rdpsession.cpp`, `rdpsettingsform.h`,
-  `rdpview.cpp` and `rdpviewfactory.cpp`.
+  `rdpconnection.cpp` and `rdpviewfactory.cpp`.
 
 
 ### RDP encryption and certificates
@@ -157,8 +126,18 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - The question about the certificate always comes before the one about the password. In
   KRDC, the password comes first with the servers that do not use NLA, such as xrdp.
 - Files changed: the top-level `CMakeLists.txt`, those of `rdp/` and `autotests/`, and in
-  `rdp/`: `rdphostsettings`, `rdpsession` and `rdpview`. In `autotests/`: `fakerdpserver`
-  and `rdpconnectiontest.cpp`.
+  `rdp/`: `rdphostsettings`, `rdpsession`, `rdpconnection` and `rdperror.cpp`. In
+  `autotests/`: `fakerdpserver` and `rdpconnectiontest.cpp`.
+
+
+### RDP gateway or proxy without an address
+
+- Remora refuses to connect when a gateway or a proxy is turned on but has no address.
+  KRDC then connects directly, which the user did not ask for.
+- KRDC's conversion of older settings can turn off a proxy that has an empty address.
+  Remora keeps the option when it is already set.
+- Files changed: `rdp/rdphostsettings`. In `autotests/`: `rdphostsettingstest.cpp`,
+  where the test of KRDC's choice is removed, and `rdpconnectiontest.cpp`.
 
 
 ### VNC encryption and certificates
@@ -166,10 +145,10 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - KRDC refuses the VNC servers that show a certificate. Remora checks it against the
   authorities of the system, or against a chosen one. An unknown certificate is either
   refused, or accepted if the user agrees, as for RDP.
-- libvncclient cannot ask about a certificate. Remora takes it from the GnuTLS session when
-  libvncclient refuses it. If the user accepts, Remora connects again and trusts only this
-  certificate. This adds `vnc/vncservercertificate`, and a direct dependency on GnuTLS,
-  which libvncclient must use.
+- libvncclient cannot ask about a certificate. Remora takes it from the GnuTLS session
+  when libvncclient refuses it. If the user accepts, Remora connects again and trusts
+  only this certificate. This adds `vnc/vncservercertificate`, and a direct dependency
+  on GnuTLS, which libvncclient must use.
 - Accepted certificates are kept in Remora's data folder, in `vnc/server`.
 - A host can require encryption with a certificate. Remora then refuses the other types
   of security before it sends a password or shows the desktop.
@@ -180,7 +159,7 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - The session also handles the data that GnuTLS has already read, before it waits for the
   server.
 - Files changed: the top-level `CMakeLists.txt`, those of `vnc/` and `autotests/`, and in
-  `vnc/`: `vncclientthread`, `vnchostsettings` and `vncview`.
+  `vnc/`: `vncclientthread`, `vncconnection`, `vnchostsettings` and `vncview`.
 - The tests are Remora's own: `vncencryptiontest.cpp`, `fakevencryptserver` and
   `testcertificates`, in `autotests/`.
 
@@ -188,9 +167,9 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 ### Encryption state
 
 - The engine tells the application how well a session is protected. Remora can then warn
-  the user. This adds `encryption()` to `core/remoteview`.
-- Files changed: in `rdp/`: `rdpsession` and `rdpview`. In `vnc/`: `vncclientthread` and
-  `vncview`. In `autotests/`: `rdpconnectiontest.cpp`.
+  the user. This adds `encryption()` to `core/remoteconnection`.
+- Files changed: in `rdp/`: `rdpsession` and `rdpconnection`. In `vnc/`: `vncclientthread`
+  and `vncconnection`. In `autotests/`: `rdpconnectiontest.cpp`.
 
 
 ### SSH tunnel
@@ -198,29 +177,32 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - The windows that ask for a password say whether it is for the SSH server or for the VNC
   server.
 - An SSH tunnel protects the connection. Remora then does not warn that a VNC session or
-  password is readable on the network. This adds `usesSshTunnel()` to `core/remoteview`.
-- KRDC checks the certificate of the server for `127.0.0.1`, the local end of the tunnel.
-  Remora checks it for the address of the server. A certificate that the user accepted stays
-  accepted, although the port of the tunnel changes each time.
+  password is readable on the network. This adds `usesSshTunnel()` to
+  `core/remoteconnection`.
+- KRDC checks the certificate of the server for `127.0.0.1`, the local end of the
+  tunnel. Remora checks it for the address of the server. A certificate that the user
+  accepted stays accepted, although the port of the tunnel changes each time.
 - With a tunnel, RDP connects to nothing else: a proxy set in the environment is ignored.
-- Files changed: the top-level `CMakeLists.txt`, `core/remoteview`, `rdp/rdpsession`,
-  `rdp/rdpview.cpp`, `vnc/vncclientthread` and `vnc/vncview.cpp`. In `autotests/`:
-  `CMakeLists.txt`, `sshtunneltest.cpp` and `vnctest.cpp`.
+- Files changed: the top-level `CMakeLists.txt`, `core/remoteconnection`,
+  `rdp/rdpsession`, `rdp/rdpconnection.cpp`, `vnc/vncclientthread` and
+  `vnc/vncconnection.cpp`. In `autotests/`: `CMakeLists.txt`, `sshtunneltest.cpp` and
+  `vnctest.cpp`.
 - `autotests/tunnelcertificatetest.cpp` is Remora's own.
 
 
 ### Network cuts
 
-- A connection is lost when the server has not answered for 30 seconds. KRDC gives up after
-  about 4 seconds with VNC, and FreeRDP after about 10. This adds `core/lostconnection`.
-- KRDC does not notice that the connection of an SSH tunnel is cut. Remora does, and tells it
-  as the loss of the session.
-- Closing a session does not wait for the SSH server any more, as this froze the application.
-  This adds `stopInBackground()` to `core/sshtunnelthread`.
+- A connection is lost when the server has not answered for 30 seconds. KRDC gives up
+  after about 4 seconds with VNC, and FreeRDP after about 10. This adds
+  `core/lostconnection`.
+- KRDC does not notice that the connection of an SSH tunnel is cut. Remora does, and
+  tells it as the loss of the session.
+- Closing a session does not wait for the SSH server any more, as this froze the
+  application. This adds `stopInBackground()` to `core/sshtunnelthread`.
 - An attempt to connect to a VNC server lasts at most 20 seconds, instead of 60.
-- Files changed: `core/CMakeLists.txt`, `core/remoteview.cpp`, `core/sshtunnelthread`,
-  `rdp/rdpsession.cpp` and `vnc/vncclientthread`. In `autotests/`: `fakevncserver.cpp` and
-  `sshtunneltest.cpp`.
+- Files changed: `core/CMakeLists.txt`, `core/remoteconnection.cpp`,
+  `core/sshtunnelthread`, `rdp/rdpsession.cpp` and `vnc/vncclientthread`. In `autotests/`:
+  `fakevncserver.cpp` and `sshtunneltest.cpp`.
 
 
 ### Microphone and copied passwords
@@ -228,43 +210,37 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - The microphone has its own setting for RDP, off by default. KRDC shares it whenever the
   sound is played on this computer.
 - RDP can also keep the passwords that a password manager marks, as VNC does in KRDC.
-- Files changed: in `rdp/`: `rdphostsettings`, `rdpsession.cpp` and `rdpview.cpp`. In
-  `autotests/`: `rdpclipboardtest.cpp`.
-
-
-### RDP printers
-
-- An option of the server lets the remote desktop use all the printers of this computer. It
-  is off by default. KRDC does not share printers.
-- Files changed: in `rdp/`: `rdphostsettings` and `rdpsession.cpp`. In `autotests/`:
-  `CMakeLists.txt`, `fakerdpserver` and `rdpsharedfoldertest.cpp`.
+- Files changed: in `rdp/`: `rdphostsettings`, `rdpsession.cpp` and `rdpconnection.cpp`.
+  In `autotests/`: `rdpclipboardtest.cpp`.
 
 
 ### Messages from an RDP gateway
 
-- The user can accept or refuse the message that a gateway shows before the connection. KRDC
-  always refuses it, so the connection fails.
-- The other messages of the gateway go to the application. KRDC refuses them too, which can
-  end the session. This adds the signal `gatewayMessage()` to `core/remoteview.h`.
-- Files changed: `core/remoteview.h`, and in `rdp/`: `rdpsession` and `rdpview`. In
-  `autotests/`: `CMakeLists.txt` and `rdpconnectiontest.cpp`.
+- The window that asks to accept the message of a gateway has a clearer text. When Remora
+  reconnects without the user, it does not ask again about a message already accepted.
+- The other messages of the gateway go to the application, which shows them in the
+  window of the session. KRDC shows a notification of the desktop. This adds the signal
+  `gatewayMessage()` to `core/remoteconnection.h`.
+- Files changed: `core/remoteconnection.h`, and in `rdp/`: `rdpsession.cpp`,
+  `rdpconnection` and `rdpview`. In `autotests/`: `CMakeLists.txt` and
+  `rdpconnectiontest.cpp`.
 
 
 ### VNC mouse on a slow connection
 
-- The mouse moves that wait to be sent are replaced by the last one. Clicks are always sent,
-  where they were made.
+- The mouse moves that wait to be sent are replaced by the last one. Clicks are always
+  sent, where they were made.
 - Files changed: `vnc/vncclientthread`. In `autotests/`: `vnctest.cpp`.
 
 
 ### Resolution and screenshots
 
-- The engine tells the application the resolution of the remote desktop, even when the image
-  is scaled to the window. This adds the signal `remoteResolutionChanged()` to
-  `core/remoteview.h`.
-- A screenshot of a VNC session has the resolution of the remote desktop, as with RDP. KRDC
-  gives the image as the window shows it.
-- Files changed: `core/remoteview.h`, `rdp/rdpview.cpp` and `vnc/vncview`.
+- A screenshot of a VNC session has the resolution of the remote desktop, as with RDP.
+  KRDC gives the image as the window shows it.
+- When the remote desktop follows the size of the window, Remora never asks a VNC server
+  for less than 200 pixels or more than 8192, the limits of RDP. It rounds the size
+  down, so that no scroll bar appears.
+- Files changed: `vnc/vncview`. In `autotests/`: `fakevncserver` and `vnctest.cpp`.
 
 
 ### Zoom
@@ -272,16 +248,13 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - The engine tells the application the size of the remote desktop without zoom. Remora can
   then fit its width or its height to the window. This adds `actualSize()` to
   `core/remoteview`.
-- The zoom of a VNC session does not change the size that Remora asks the server for, as
-  with RDP. KRDC asks for a smaller desktop when the zoom is larger.
-- Files changed: `core/remoteview`, `rdp/rdpview` and `vnc/vncview`. In `autotests/`:
-  `vnctest.cpp`.
+- Files changed: `core/remoteview` and `rdp/rdpview`. In `autotests/`: `vnctest.cpp`.
 
 
 ### Shortcut of the full screen
 
-- One action of the application can keep its shortcuts while the keyboard is captured. Remora
-  uses it to enter and leave the full screen. This adds `setLocalAction()` to
+- One action of the application can keep its shortcuts while the keyboard is captured.
+  Remora uses it to enter and leave the full screen. This adds `setLocalAction()` to
   `core/remoteview`.
 
 
@@ -289,22 +262,22 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 
 - The user can choose, change or stop the shared folder while connected. KRDC only reads
   it from the settings when connecting. This adds `supportsFolderSharing()`,
-  `sharedFolder()` and `setSharedFolder()` to `core/remoteview`.
+  `sharedFolder()` and `setSharedFolder()` to `core/remoteconnection`.
 - `rdp/rdpremovabledrives` shares any folder, and not only the removable drives. FreeRDP's
   channel for drives is therefore always open, even when nothing is shared.
 - `rdp/sharedfolderfield.cpp` does not wait for the window that chooses another folder, as
   the session can end while it is open.
-- Files changed: `core/remoteview`, and in `rdp/`: `rdpremovabledrives`, `rdpsession`,
-  `rdpview` and `sharedfolderfield.cpp`. In `autotests/`: `CMakeLists.txt` and
-  `fakerdpserver`.
+- Files changed: `core/remoteconnection`, and in `rdp/`: `rdpremovabledrives`,
+  `rdpsession`, `rdpconnection` and `sharedfolderfield.cpp`. In `autotests/`:
+  `CMakeLists.txt` and `fakerdpserver`.
 - `autotests/rdpsharedfoldertest.cpp` is Remora's own.
 
 
 ### Selected text
 
-- An option of the server also shares the text that is only selected, which the middle button
-  pastes. KRDC only shares the clipboard.
-- Files changed: `core/hostsettings` and `core/remoteview`. In `autotests/`:
+- An option of the server also shares the text that is only selected, which the middle
+  button pastes. KRDC only shares the clipboard.
+- Files changed: `core/hostsettings` and `core/remoteconnection`. In `autotests/`:
   `clipboardtest.cpp`.
 
 
@@ -312,28 +285,18 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 
 - Remora only shows one short sentence when a connection fails. The messages that needed
   their title to be understood are now complete sentences.
-- Files changed: `core/connectionerror.cpp`, `rdp/rdpsession.cpp`, `rdp/rdpview.cpp` and
-  `vnc/vncview.cpp`.
+- Files changed: `core/connectionerror.cpp`, `rdp/rdpconnection.cpp`, `rdp/rdperror.cpp`
+  and `vnc/vncconnection.cpp`.
 
 
 ## KRDC bugs fixed in Remora
 
 
-### VNC crash with low quality
-
-With the "Low" quality, the VNC plugin looks for a menu action in KRDC's main window. The
-application crashes when that window or action does not exist, as in Remora.
-
-The plugin does not look for this action anymore. Since KRDC's fix of the VNC pointer, the
-"Low" quality does not need it. This changes `vnc/vncview.cpp`, and
-`autotests/vnctest.cpp` checks it.
-
-
 ### VNC desktop too large
 
-A VNC server chooses the size of its desktop. KRDC accepts up to 2 GB, and all the sessions
-end if this memory is not available. Remora refuses more than 512 MB, and ends only this
-session. This changes `vnc/vncclientthread.cpp`. No test checks it.
+A VNC server chooses the size of its desktop. KRDC accepts up to 2 GB, and all the
+sessions end if this memory is not available. Remora refuses more than 512 MB, and ends
+only this session. This changes `vnc/vncclientthread.cpp`. No test checks it.
 
 
 ### Copied text in the VNC log
@@ -344,22 +307,27 @@ message is removed from `vnc/vncclientthread.cpp`.
 
 ### Pointer when only viewing
 
-When a session is view only, KRDC shows the normal pointer, but the server then replaces
-or hides it. The normal pointer now stays. A VNC server may still draw the pointer of the
-remote desktop in its image. This changes `rdp/rdpview.cpp` and `vnc/vncview.cpp`. In
-`autotests/`, `rdpinputtest.cpp` checks it, with an addition to `fakerdpserver`.
+When an RDP session is view only, KRDC shows the normal pointer, but the server then
+replaces or hides it. The normal pointer now stays, as KRDC does with VNC. The server
+may still draw the pointer of the remote desktop in the image.
+
+This changes `core/remoteview.cpp` and `rdp/rdpview.cpp`. In `autotests/`,
+`rdpinputtest.cpp` checks it, with an addition to `fakerdpserver`.
 
 
 ### RDP crash when the size changes
 
-When the size of an RDP session changes, FreeRDP's thread replaces the image of the remote
-desktop. KRDC could still be drawing the old one, already deleted, and crash.
+When the size of an RDP session changes, FreeRDP gets a new image to draw in. If FreeRDP
+fails to change the size, KRDC deletes this image, although FreeRDP can still use it.
+Remora keeps it.
 
-The old image is now kept until it is drawn. This changes `rdpsession`, `rdpview.cpp` and
-`rdpmonitorview.cpp`, in `rdp/`. No test checks it, as the crash depends on timing.
+This changes `rdp/rdpsession.cpp`. No test checks it, as FreeRDP does not fail on demand.
 
 
 ## Bringing over a KRDC fix
+
+This is for one fix. To move to a newer KRDC as a whole, copy its code to the branch
+`krdc-upstream`, commit it there, then merge that branch.
 
 Paths in `thirdparty/krdc/` are the same as in KRDC, so most fixes should apply as they
 are.

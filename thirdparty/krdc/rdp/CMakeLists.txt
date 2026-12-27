@@ -4,7 +4,9 @@ target_compile_definitions(krdc_rdpplugin PRIVATE TRANSLATION_DOMAIN=\"remora\")
 target_sources(krdc_rdpplugin PRIVATE
     rdpcertificate.cpp
     rdpcliprdr.cpp
+    rdpconnection.cpp
     rdpdisp.cpp
+    rdperror.cpp
     rdpgraphics.cpp
     rdpmonitorview.cpp
     rdphostsettingsdialog.cpp

@@ -87,7 +87,7 @@ void RdpSharedFolderTest::initTestCase()
 void RdpSharedFolderTest::cleanup()
 {
     if (m_view) {
-        m_view->startQuitting();
+        m_view->connection()->startQuitting();
     }
     m_server.reset();
     QThreadPool::globalInstance()->waitForDone();
@@ -111,11 +111,11 @@ void RdpSharedFolderTest::connectSharing(const QString &folder)
     m_server = std::make_unique<FakeRdpServer>();
     m_server->enableDrives = true;
     const QUrl url(QStringLiteral("rdp://user:password@localhost:%1").arg(m_server->serverPort()));
-    m_view.reset(m_factory->createView(m_parent.get(), url, group));
-    QVERIFY(m_view->supportsFolderSharing());
-    QCOMPARE(m_view->sharedFolder(), folder);
-    QVERIFY(m_view->start());
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group), m_parent.get()));
+    QVERIFY(m_view->connection()->supportsFolderSharing());
+    QCOMPARE(m_view->connection()->sharedFolder(), folder);
+    QVERIFY(m_view->connection()->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
 }
 
 bool RdpSharedFolderTest::waitForDrives(const QStringList &names) const
@@ -136,11 +136,11 @@ void RdpSharedFolderTest::sharesAFolderChosenLater()
     QTest::qWait(2500); // FreeRDP checks for drives every second
     QVERIFY(m_server->clientDrives.isEmpty());
 
-    m_view->setSharedFolder(m_dir.filePath(QStringLiteral("first")));
+    m_view->connection()->setSharedFolder(m_dir.filePath(QStringLiteral("first")));
     QVERIFY(waitForDrives({QStringLiteral("first")}));
-    m_view->setSharedFolder(m_dir.filePath(QStringLiteral("second")));
+    m_view->connection()->setSharedFolder(m_dir.filePath(QStringLiteral("second")));
     QVERIFY(waitForDrives({QStringLiteral("second")}));
-    m_view->setSharedFolder(QString());
+    m_view->connection()->setSharedFolder(QString());
     QVERIFY(waitForDrives({}));
 
     // Only for the session
@@ -155,11 +155,11 @@ void RdpSharedFolderTest::changesTheFolderOfTheSettings()
     }
     QVERIFY(waitForDrives({QStringLiteral("first")}));
 
-    m_view->setSharedFolder(m_dir.filePath(QStringLiteral("missing")));
+    m_view->connection()->setSharedFolder(m_dir.filePath(QStringLiteral("missing")));
     QVERIFY(waitForDrives({}));
-    m_view->setSharedFolder(m_dir.filePath(QStringLiteral("second")));
+    m_view->connection()->setSharedFolder(m_dir.filePath(QStringLiteral("second")));
     QVERIFY(waitForDrives({QStringLiteral("second")}));
-    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
     QVERIFY(m_server->clientPrinters.isEmpty()); // Only if the user has chosen it
 }
 
@@ -174,7 +174,7 @@ void RdpSharedFolderTest::sharesThePrinters()
     m_server->clientPrinters.sort();
     QCOMPARE(m_server->clientPrinters, QStringList({QStringLiteral("Attic"), QStringLiteral("Office")}));
     QVERIFY(m_server->clientDrives.isEmpty());
-    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
 }
 
 int main(int argc, char *argv[])

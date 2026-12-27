@@ -10,6 +10,7 @@ target_compile_definitions(krdccore PRIVATE TRANSLATION_DOMAIN=\"remora\")
 
 target_sources(krdccore PRIVATE
     remoteviewfactory.cpp
+    remoteconnection.cpp
     remoteview.cpp
     hostsettingsdialog.cpp
     hostsettings.cpp

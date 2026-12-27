@@ -15,9 +15,6 @@
     <entry name="OpenSessions" type="StringList" key="Items">
       <label>Sessions</label>
     </entry>
-    <entry name="NormalUrlInputLine" type="Bool">
-      <default>true</default>
-    </entry>
     <entry name="ShowPreferencesForNewConnections" type="Bool">
       <default>true</default>
     </entry>
@@ -87,6 +84,9 @@
       <default>1</default>
     </entry>
     <entry name="Scaling" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="VncResizeDesktop" type="Bool">
       <default>false</default>
     </entry>
     <entry name="ScrollMultiplier" type="Int">
@@ -171,12 +171,6 @@
     <entry name="Sound" type="Int">
       <default>0</default>
     </entry>
-    <entry name="DefaultRdpUserName" type="String">
-      <default></default>
-    </entry>
-    <entry name="RecognizeLdapLogins" type="Bool">
-      <default>true</default>
-    </entry>
     <entry name="ShareMedia" type="String">
     </entry>
     <entry name="ScaleToSize" type="Bool">
@@ -215,6 +209,9 @@
     </entry>
     <entry name="SmartcardName" type="String">
     </entry>
+    <entry name="SharePrinters" type="Bool">
+      <default>false</default>
+    </entry>
     <entry name="SecurityNLA" type="Bool">
       <default>true</default>
     </entry>
@@ -238,23 +235,6 @@
     </entry>
     <entry name="UseDefaultKerberosRealm" type="Bool">
       <default>false</default>
-    </entry>
-  </group>
-  <group name="NX">
-    <entry name="NxWidth" type="Int">
-      <default>800</default>
-    </entry>
-    <entry name="NxHeight" type="Int">
-      <default>600</default>
-    </entry>
-    <entry name="NxDesktopType" type="Int">
-      <default>0</default>
-    </entry>
-    <entry name="NxKeyboardLayout" type="Int">
-      <default>7</default>
-    </entry>
-    <entry name="NxPrivateKey" type="String">
-      <default>default</default>
     </entry>
   </group>
 </kcfg>

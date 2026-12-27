@@ -63,7 +63,8 @@ static void migrateHostSettings(KConfigGroup &group)
     if (group.hasKey("gatewayServer")) {
         group.writeEntry("useGateway", !group.readEntry("gatewayServer", QString()).isEmpty());
     }
-    if (group.hasKey("proxyHost")) {
+    // Remora: "useProxy" can be there without "useGateway". Turning it off would connect without the proxy.
+    if (group.hasKey("proxyHost") && !group.hasKey("useProxy")) {
         group.writeEntry("useProxy", !group.readEntry("proxyHost", QString()).isEmpty());
     }
     if (group.hasKey("shareMedia")) {
@@ -262,11 +263,6 @@ bool RdpHostSettings::microphone() const
     return m_configGroup.readEntry("microphone", false);
 }
 
-bool RdpHostSettings::sharePrinters() const
-{
-    return m_configGroup.readEntry("sharePrinters", false);
-}
-
 bool RdpHostSettings::dontCopyPasswords() const
 {
     return m_configGroup.readEntry("dont_copy_passwords", Settings::dontCopyPasswords());
@@ -389,6 +385,15 @@ QString RdpHostSettings::smartcardName() const
 void RdpHostSettings::setSmartcardName(const QString &value)
 {
     m_configGroup.writeEntry("smartcardName", value);
+}
+
+bool RdpHostSettings::sharePrinters() const
+{
+    return m_configGroup.readEntry("sharePrinters", Settings::sharePrinters());
+}
+void RdpHostSettings::setSharePrinters(bool enabled)
+{
+    m_configGroup.writeEntry("sharePrinters", enabled);
 }
 
 bool RdpHostSettings::securityNLA() const

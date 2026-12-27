@@ -75,7 +75,7 @@ ZoomMenu::ZoomMenu(RemoteView *view, QScrollArea *area)
         updateFit();
         refresh();
     });
-    connect(view, &RemoteView::remoteResolutionChanged, &m_updateTimer, qOverload<>(&QTimer::start));
+    connect(view->connection(), &RemoteConnection::framebufferResized, &m_updateTimer, qOverload<>(&QTimer::start));
 
     load();
     apply();
@@ -137,7 +137,7 @@ QAction *ZoomMenu::addFit(Fit fit, const QString &name, const QString &icon, con
 
 void ZoomMenu::load()
 {
-    const HostSettings *settings = m_view->hostSettings();
+    const HostSettings *settings = m_view->connection()->hostSettings();
     m_zoom = std::clamp(settings->zoomFactor(), Steps.front(), Steps.back());
     // The RDP view has its own setting, which it already follows
     if (m_view->scaling() || settings->windowedScale()) {
@@ -155,9 +155,9 @@ void ZoomMenu::save()
     if (!m_view) {
         return; // The session ended while the menu was open
     }
-    HostSettings *settings = m_view->hostSettings();
+    HostSettings *settings = m_view->connection()->hostSettings();
     KConfigGroup group = settings->configGroup();
-    if (m_view->url().scheme() == QLatin1String("vnc")) {
+    if (m_view->connection()->url().scheme() == QLatin1String("vnc")) {
         settings->setWindowedScale(m_fit == Fit::Window); // The RDP view saves its own setting
     }
     if (m_fit == Fit::Width || m_fit == Fit::Height) {

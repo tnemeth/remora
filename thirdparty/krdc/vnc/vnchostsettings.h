@@ -17,9 +17,11 @@ public:
     explicit VncHostSettings(const KConfigGroup &configGroup);
 
     bool windowedScale() const override;
+    void setWindowedScale(bool scale) override;
 
-    /** Whether to ask the server for a desktop of the size of the window. */
+    /** Whether the remote desktop follows the size of the window, if the server allows it. */
     bool resizeDesktop() const;
+    void setResizeDesktop(bool resize);
 
     void setQualityPreset(VncQualityPreset preset);
     VncQualityPreset qualityPreset() const;

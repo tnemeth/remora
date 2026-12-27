@@ -163,7 +163,7 @@ void VncEncryptionTest::init()
 void VncEncryptionTest::closeView()
 {
     if (m_view) {
-        m_view->startQuitting();
+        m_view->connection()->startQuitting();
         m_view.reset();
     }
 }
@@ -186,7 +186,7 @@ void VncEncryptionTest::createView(const Server::Options &options)
 {
     m_server = std::make_unique<Server>(options);
     const QUrl url(QStringLiteral("vnc://user:password@127.0.0.1:%1").arg(m_server->serverPort()));
-    m_view.reset(m_factory->createView(nullptr, url, group()));
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
 }
 
 void VncEncryptionTest::createViewForCertificate(const QString &certificate)
@@ -210,9 +210,9 @@ void VncEncryptionTest::useCertificate(const QString &name)
 KMessageDialog *VncEncryptionTest::waitForQuestion()
 {
     const auto finished = [this] {
-        return m_view->findChild<KMessageDialog *>() || m_view->status() == RemoteView::Connected || m_view->isQuitting();
+        return m_view->findChild<KMessageDialog *>() || m_view->connection()->status() == RemoteConnection::Connected || m_view->connection()->isQuitting();
     };
-    if (!m_view->start() || !QTest::qWaitFor(finished, Timeout)) {
+    if (!m_view->connection()->start() || !QTest::qWaitFor(finished, Timeout)) {
         return nullptr;
     }
     return m_view->findChild<KMessageDialog *>();
@@ -220,26 +220,26 @@ KMessageDialog *VncEncryptionTest::waitForQuestion()
 
 bool VncEncryptionTest::connectView()
 {
-    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
     const auto finished = [this] {
-        return m_view->status() == RemoteView::Connected || m_view->isQuitting();
+        return m_view->connection()->status() == RemoteConnection::Connected || m_view->connection()->isQuitting();
     };
-    const bool ended = m_view->start() && QTest::qWaitFor(finished, Timeout);
+    const bool ended = m_view->connection()->start() && QTest::qWaitFor(finished, Timeout);
     for (const QList<QVariant> &arguments : errors) {
         const auto error = arguments.first().value<ConnectionError>();
         qWarning() << error.title << error.message << error.details;
     }
-    return ended && m_view->status() == RemoteView::Connected;
+    return ended && m_view->connection()->status() == RemoteConnection::Connected;
 }
 
 // Returns the error, which has an unknown stage if there was none
 ConnectionError VncEncryptionTest::failToConnect()
 {
-    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
     const auto finished = [this] {
-        return m_view->status() == RemoteView::Connected || m_view->isQuitting();
+        return m_view->connection()->status() == RemoteConnection::Connected || m_view->connection()->isQuitting();
     };
-    if (!m_view->start() || !QTest::qWaitFor(finished, Timeout) || errors.isEmpty()) {
+    if (!m_view->connection()->start() || !QTest::qWaitFor(finished, Timeout) || errors.isEmpty()) {
         return {};
     }
     return errors.first().first().value<ConnectionError>();
@@ -274,7 +274,7 @@ void VncEncryptionTest::connectEncrypted()
     createView({.veNCryptType = type, .certificateFile = m_dir.filePath(certificate)});
 
     QVERIFY(connectView());
-    QCOMPARE(m_view->encryption(), RemoteView::Encryption::Encrypted);
+    QCOMPARE(m_view->connection()->encryption(), RemoteConnection::Encryption::Encrypted);
 
     const auto login = m_server->login();
     QCOMPARE(login.has_value(), type != Server::X509None);
@@ -355,7 +355,7 @@ void VncEncryptionTest::askAboutCertificate()
     QFETCH(bool, accept);
 
     createViewForCertificate(certificate); // Asking is the default
-    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
     auto *dialog = waitForQuestion();
     QVERIFY(dialog);
     QVERIFY(!m_server->login());
@@ -363,12 +363,12 @@ void VncEncryptionTest::askAboutCertificate()
     dialog->done(accept ? int(KMessageDialog::PrimaryAction) : int(QDialog::Rejected));
 
     if (accept) {
-        QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
-        QCOMPARE(m_view->encryption(), RemoteView::Encryption::Encrypted);
+        QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
+        QCOMPARE(m_view->connection()->encryption(), RemoteConnection::Encryption::Encrypted);
         QCOMPARE(m_server->login()->password, QByteArray("password"));
     } else {
-        QVERIFY(m_view->isQuitting());
-        QVERIFY(m_view->canceledByUser());
+        QVERIFY(m_view->connection()->isQuitting());
+        QVERIFY(m_view->connection()->canceledByUser());
         QVERIFY(!m_server->login());
     }
     QCOMPARE(errors.size(), 0);
@@ -399,16 +399,16 @@ void VncEncryptionTest::rememberCertificate()
     QVERIFY(dialog);
     dialog->setDontAskAgainChecked(true);
     dialog->done(KMessageDialog::PrimaryAction);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
     QCOMPARE(rememberedFiles(), QStringList{QStringLiteral("127.0.0.1_%1.pem").arg(m_server->serverPort())});
 
-    const QUrl url = m_view->url();
+    const QUrl url = m_view->connection()->url();
     closeView();
     group().writeEntry("serverVerification", verification);
     group().writeEntry("certificateAuthority", m_dir.filePath(QStringLiteral("system-root.pem")));
-    m_view.reset(m_factory->createView(nullptr, url, group()));
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
     QVERIFY(!waitForQuestion());
-    QCOMPARE(m_view->status() == RemoteView::Connected, accepted);
+    QCOMPARE(m_view->connection()->status() == RemoteConnection::Connected, accepted);
 }
 
 void VncEncryptionTest::refuseChangedCertificate()
@@ -418,13 +418,13 @@ void VncEncryptionTest::refuseChangedCertificate()
     QVERIFY(dialog);
     dialog->setDontAskAgainChecked(true);
     dialog->done(KMessageDialog::PrimaryAction);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
 
-    const QUrl url = m_view->url();
+    const QUrl url = m_view->connection()->url();
     closeView();
     useCertificate(QStringLiteral("server-new.pem"));
     group().writeEntry("serverVerification", RefuseIfUnknown);
-    m_view.reset(m_factory->createView(nullptr, url, group()));
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
     const ConnectionError error = failToConnect();
     QCOMPARE(error.stage, ConnectionError::Stage::Security);
     QVERIFY2(error.message.contains(QLatin1String("accepted before")), qPrintable(error.message));
@@ -432,28 +432,28 @@ void VncEncryptionTest::refuseChangedCertificate()
 
     // No question if an authority of the system issued the new one
     useCertificate(QStringLiteral("system-server.pem"));
-    m_view.reset(m_factory->createView(nullptr, url, group()));
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
     QVERIFY(!waitForQuestion());
-    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
 }
 
 void VncEncryptionTest::replaceChangedCertificate()
 {
     createViewForCertificate(QStringLiteral("server.pem"));
-    const QUrl url = m_view->url();
+    const QUrl url = m_view->connection()->url();
     for (const char *title : {"Verify Certificate", "Certificate has Changed"}) {
         auto *dialog = waitForQuestion();
         QVERIFY(dialog);
         QVERIFY2(dialog->windowTitle().contains(QLatin1String(title)), qPrintable(dialog->windowTitle()));
         dialog->setDontAskAgainChecked(true);
         dialog->done(KMessageDialog::PrimaryAction);
-        QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
         closeView();
         useCertificate(QStringLiteral("server-new.pem"));
-        m_view.reset(m_factory->createView(nullptr, url, group()));
+        m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
     }
     QVERIFY(!waitForQuestion());
-    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
 }
 
 // Accepting a certificate does not accept the others from the authority that came with it
@@ -464,15 +464,15 @@ void VncEncryptionTest::refuseCertificateOfTheSameAuthority()
     QVERIFY(dialog);
     dialog->setDontAskAgainChecked(true);
     dialog->done(KMessageDialog::PrimaryAction);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
 
-    const QUrl url = m_view->url();
+    const QUrl url = m_view->connection()->url();
     closeView();
     // The login of the first connection must not count below
     QTRY_VERIFY_WITH_TIMEOUT(!m_server->isServing(), Timeout);
     m_server->forgetLogin();
     useCertificate(QStringLiteral("chain-new.pem"));
-    m_view.reset(m_factory->createView(nullptr, url, group()));
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
     QVERIFY(waitForQuestion());
     QVERIFY(!m_server->login());
 }
@@ -539,7 +539,7 @@ void VncEncryptionTest::encryptionIsOptional()
 
     QVERIFY(connectView());
     QVERIFY(!m_view->findChild<KMessageDialog *>());
-    QCOMPARE(m_view->encryption(), securityType == Server::VeNCrypt ? RemoteView::Encryption::ServerNotVerified : RemoteView::Encryption::NotSecure);
+    QCOMPARE(m_view->connection()->encryption(), securityType == Server::VeNCrypt ? RemoteConnection::Encryption::ServerNotVerified : RemoteConnection::Encryption::NotSecure);
 }
 
 void VncEncryptionTest::confirmReadableLogin_data()
@@ -555,10 +555,10 @@ void VncEncryptionTest::confirmReadableLogin()
     QFETCH(bool, accept);
 
     createView({.veNCryptType = Server::Plain});
-    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
-    QVERIFY(m_view->start());
+    const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
+    QVERIFY(m_view->connection()->start());
     const auto finished = [this] {
-        return m_view->findChild<KMessageDialog *>() || m_view->status() == RemoteView::Connected || m_view->isQuitting();
+        return m_view->findChild<KMessageDialog *>() || m_view->connection()->status() == RemoteConnection::Connected || m_view->connection()->isQuitting();
     };
     QVERIFY(QTest::qWaitFor(finished, Timeout));
     auto *dialog = m_view->findChild<KMessageDialog *>();
@@ -568,12 +568,12 @@ void VncEncryptionTest::confirmReadableLogin()
     dialog->done(accept ? int(KMessageDialog::PrimaryAction) : int(QDialog::Rejected));
 
     if (accept) {
-        QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
         QVERIFY(m_server->login());
         QCOMPARE(m_server->login()->password, QByteArray("password"));
     } else {
-        QVERIFY(m_view->isQuitting());
-        QVERIFY(m_view->canceledByUser()); // or the window offers to connect again
+        QVERIFY(m_view->connection()->isQuitting());
+        QVERIFY(m_view->connection()->canceledByUser()); // or the window offers to connect again
         QTRY_VERIFY_WITH_TIMEOUT(!m_server->isServing(), Timeout);
         QVERIFY(!m_server->login());
     }

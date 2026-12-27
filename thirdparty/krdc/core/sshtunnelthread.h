@@ -64,8 +64,6 @@ Q_SIGNALS:
     void passwordRequest(PasswordRequestFlags flags);
     void listenReady();
     void errorMessage(const QString &message, SshTunnelThread::Failure failure);
-    /** By stopInBackground(): no answer is expected any more. */
-    void stopping();
 
 private:
     bool connectToServer(ssh_session session);
@@ -83,7 +81,7 @@ private:
     QByteArray m_sshUserName;
     bool m_loopback;
     QString m_password;
-    PasswordOrigin m_passwordOrigin;
+    PasswordOrigin m_passwordOrigin = PasswordFromWallet;
 
     QSemaphore m_promptAnswered;
     std::atomic_bool m_stop_thread;

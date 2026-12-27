@@ -26,9 +26,9 @@
 static QIcon statusIcon(int status)
 {
     switch (status) {
-    case RemoteView::Connected:
+    case RemoteConnection::Connected:
         return QIcon::fromTheme(QStringLiteral("media-playback-start"));
-    case RemoteView::Disconnected:
+    case RemoteConnection::Disconnected:
         return QIcon::fromTheme(QStringLiteral("media-playback-stop"));
     default: // Between the two
         return QIcon::fromTheme(QStringLiteral("view-refresh"));

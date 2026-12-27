@@ -7,7 +7,7 @@
 #ifndef VNCCLIENTTHREAD_H
 #define VNCCLIENTTHREAD_H
 
-#include "remoteview.h"
+#include "remoteconnection.h"
 #include "vncquality.h"
 #include "vncservercertificate.h"
 
@@ -25,6 +25,7 @@
 #include <mutex>
 #include <optional>
 #include <utility>
+#include <variant>
 
 extern "C" {
 #include <rfb/rfbclient.h>
@@ -32,112 +33,50 @@ extern "C" {
 
 struct addrinfo;
 
-class ClientEvent
-{
-public:
-    virtual ~ClientEvent();
+// Requests from the GUI thread. fire() sends one from the VNC thread and returns false if that failed.
 
-    virtual bool fire(rfbClient *) = 0;
-    virtual bool flushOnStop() const
-    {
-        return false;
-    }
+struct ServerDrawsCursorEvent {
+    bool serverDraws;
+
+    bool fire(rfbClient *cl) const;
 };
 
-class ServerDrawsCursorEvent : public ClientEvent
-{
-public:
-    explicit ServerDrawsCursorEvent(bool serverDraws)
-        : m_serverDraws(serverDraws)
-    {
-    }
+struct UpdateQualityEvent {
+    VncQualitySettings settings;
 
-    bool fire(rfbClient *) override;
-
-private:
-    bool m_serverDraws;
+    bool fire(rfbClient *cl) const;
 };
 
-class UpdateQualityEvent : public ClientEvent
-{
-public:
-    explicit UpdateQualityEvent(const VncQualitySettings &settings)
-        : m_settings(settings)
-    {
-    }
+struct KeyClientEvent {
+    int key;
+    quint32 keycode; // XT scan code for QEMU extended key events, or 0
+    bool pressed;
 
-    bool fire(rfbClient *) override;
-
-private:
-    VncQualitySettings m_settings;
+    bool fire(rfbClient *cl) const;
 };
 
-class KeyClientEvent : public ClientEvent
-{
-public:
-    KeyClientEvent(int key, quint32 keycode, int pressed)
-        : m_key(key)
-        , m_keycode(keycode)
-        , m_pressed(pressed)
-    {
-    }
+struct PointerClientEvent {
+    int x;
+    int y;
+    int buttonMask;
+    bool isMove; // no button changed since the previous event
 
-    bool fire(rfbClient *) override;
-    bool flushOnStop() const override
-    {
-        return !m_pressed;
-    }
-
-private:
-    int m_key;
-    quint32 m_keycode; // XT scan code for QEMU extended key events, or 0
-    int m_pressed;
+    bool fire(rfbClient *cl) const;
 };
 
-class PointerClientEvent : public ClientEvent
-{
-public:
-    /** @p isMove tells that no button changed since the previous event. */
-    PointerClientEvent(int x, int y, int buttonMask, bool isMove)
-        : m_x(x)
-        , m_y(y)
-        , m_buttonMask(buttonMask)
-        , m_isMove(isMove)
-    {
-    }
-
-    bool fire(rfbClient *) override;
-
-    bool isMove() const
-    {
-        return m_isMove;
-    }
-    void moveTo(int x, int y)
-    {
-        m_x = x;
-        m_y = y;
-    }
-
-private:
-    int m_x;
-    int m_y;
-    int m_buttonMask;
-    bool m_isMove;
-};
-
-class ClientCutEvent : public ClientEvent
-{
-public:
-    explicit ClientCutEvent(const QString &text)
-        : text(text)
-    {
-    }
-
-    bool fire(rfbClient *) override;
-
-private:
+struct ClientCutEvent {
     QString text;
+
+    bool fire(rfbClient *cl) const;
 };
+
+struct ResizeDesktopEvent {
+    QSize size;
+
+    bool fire(rfbClient *cl) const;
+};
+
+using ClientEvent = std::variant<ServerDrawsCursorEvent, UpdateQualityEvent, KeyClientEvent, PointerClientEvent, ClientCutEvent, ResizeDesktopEvent>;
 
 class VncClientThread : public QThread
 {
@@ -217,8 +156,7 @@ public:
     void provideCertificateAnswer(bool accepted);
     /** Whether the server draws its cursor into the image, instead of sending the shape with gotCursor(). */
     void setServerDrawsCursor(bool serverDraws);
-    /** Asks the server for another desktop size, in pixels. Nothing happens if it cannot change it. */
-    void requestDesktopSize(const QSize &size);
+    void resizeDesktop(const QSize &size);
 
     ColorDepth colorDepth() const;
 
@@ -226,18 +164,23 @@ Q_SIGNALS:
     void imageUpdated();
     void gotCut(const QString &text);
     void gotCursor(const QImage &image, const QPoint &hotspot);
+    void cursorMoved(const QPoint &position);
     /** Emitted when the server may never show a cursor. */
     void localCursorNeeded();
-    /** @p readable means that others on the network could read what is sent. */
-    /** @param rejected whether the server rejected the previous password, rather than the connection being lost */
+    /**
+     * @param readable whether others on the network could read what is sent
+     * @param rejected whether the server rejected the previous password, rather than the connection being lost
+     */
     void passwordRequest(bool includingUsername, bool readable, bool rejected);
     /** The server certificate, a VncServerCertificate::Chain, is unknown. */
     void certificateRequest(const QByteArrayList &certificate);
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
 
-    void clientConnected(RemoteView::Encryption encryption);
+    void clientConnected(RemoteConnection::Encryption encryption);
+    // The server takes resizeDesktop() requests, though it may still refuse them
+    void desktopResizable();
 
-public Q_SLOTS:
+public:
     void mouseEvent(int x, int y, int buttonMask);
     void keyEvent(int key, quint32 keycode, bool pressed);
     void clientCut(const QString &text);
@@ -261,6 +204,7 @@ private:
     static rfbCredential *credentialHandlerStatic(rfbClient *cl, int credentialType);
     static void outputHandlerStatic(const char *format, ...);
     static void cursorShapeHandlerStatic(rfbClient *cl, int xhot, int yhot, int width, int height, int bpp);
+    static rfbBool cursorPositionHandlerStatic(rfbClient *cl, int x, int y);
 
     // Member functions corresponding to the above static methods.
     rfbBool newclient();
@@ -317,14 +261,13 @@ private:
     std::unique_ptr<QTemporaryFile> m_trustFile; // libvncclient reads m_acceptedCertificate from it
     int m_port = 0;
     bool m_serverDrawsCursor = false;
-    QSize m_requestedDesktopSize; // not sent yet, empty if there is none
-    std::mutex m_mutex; // protects m_host, m_port, m_serverDrawsCursor, m_stopSocket, m_requestedDesktopSize, and m_eventQueue
+    std::mutex m_mutex; // protects m_host, m_port, m_serverDrawsCursor, m_stopSocket, and m_eventQueue
     VncQualitySettings m_qualitySettings;
     EncryptionSettings m_encryptionSettings;
     ColorDepth m_colorDepth = bpp32;
-    std::deque<std::unique_ptr<ClientEvent>> m_eventQueue;
+    std::deque<ClientEvent> m_eventQueue;
     int m_lastButtonMask = 0; // of the last mouse event queued, also protected by m_mutex
-    int m_wakePipe[2] = {-1, -1}; // interrupts the wait for server messages when there is something to send
+    int m_wakePipe[2] = {-1, -1}; // interrupts the wait for server messages when an event is queued
     // color table for 8bit indexed colors
     QList<QRgb> m_colorTable;
     // Set on this thread, delivered from the GUI thread by checkOutputErrorMessage()
@@ -341,15 +284,11 @@ private:
     // Run clientCreate(), again after each wrong password or accepted certificate; returns false if it failed or was stopped.
     bool clientCreateWithRetries();
     // Queue an event and wake this thread to send it; m_mutex must be held.
-    void queueEvent(std::unique_ptr<ClientEvent> event);
-    // Stop waiting for the server, to send what the GUI thread asks for.
-    void wake();
+    void queueEvent(ClientEvent event);
     // Whether the server sent data that was read from the socket, but not handled yet.
     bool hasBufferedInput() const;
     // Send the events queued by the GUI thread; returns false if one could not be sent.
     bool sendQueuedEvents();
-    // Send the size asked by the GUI thread, once the server has told its screen; returns false if it could not be sent.
-    bool sendDesktopSize();
     // Flush queued key releases before closing a healthy connection, without blocking if the socket cannot write.
     void flushKeyReleases();
 
@@ -367,7 +306,6 @@ private:
     void clientDestroy();
     void closeStopSocket();
 
-private Q_SLOTS:
     void checkOutputErrorMessage();
 };
 

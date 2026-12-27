@@ -4,10 +4,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "hostsettings.h"
-#include "remoteview.h"
-
-#include <KConfig>
+#include "fakeconnection.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -16,6 +13,7 @@
 #include <QMimeData>
 #include <QPointer>
 #include <QProcess>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
 #include <QThread>
@@ -93,42 +91,14 @@ static QImage solidImage(const QColor &color)
     return image;
 }
 
-class ClipboardView : public RemoteView
+class ClipboardConnection : public FakeConnection
 {
 public:
-    explicit ClipboardView(RemoteStatus initialStatus = Connected)
-        : m_config(QString(), KConfig::SimpleConfig)
-        , m_settings(m_config.group(QStringLiteral("host")))
-    {
-        if (initialStatus != Disconnected) {
-            setStatus(initialStatus);
-        }
-    }
-
-    HostSettings *hostSettings() override
-    {
-        return &m_settings;
-    }
+    using FakeConnection::FakeConnection;
 
     QList<ClipboardPayload> received;
 
 protected:
-    bool startConnection() override
-    {
-        return true;
-    }
-    void startQuittingConnection() override
-    {
-    }
-    void handleKeyEvent(QKeyEvent *) override
-    {
-    }
-    void handleWheelEvent(QWheelEvent *) override
-    {
-    }
-    void handleMouseEvent(QMouseEvent *) override
-    {
-    }
     void handleLocalClipboardChanged(const QMimeData *data) override
     {
         ClipboardPayload payload;
@@ -150,10 +120,6 @@ protected:
         }
         received.append(payload);
     }
-
-private:
-    KConfig m_config;
-    HostSettings m_settings;
 };
 
 // Another application that selects or copies text: what this process owns is not sent
@@ -198,7 +164,7 @@ private Q_SLOTS:
     void guardsBlockLocalToRemote();
     void guardsBlockRemoteToLocal_data();
     void guardsBlockRemoteToLocal();
-    void crossThreadDeliveryCancelledWhenViewDestroyed();
+    void crossThreadDeliveryCancelledWhenConnectionDestroyed();
     void localSelectionSent_data();
     void localSelectionSent();
     void sameClipboardKeepsNewerSelection();
@@ -208,9 +174,18 @@ private Q_SLOTS:
 
 void ClipboardTest::cleanup()
 {
-    QApplication::clipboard()->clear(QClipboard::Clipboard);
-    QApplication::clipboard()->clear(QClipboard::Selection);
-    QCoreApplication::processEvents();
+    QClipboard *clipboard = QApplication::clipboard();
+    clipboard->clear(QClipboard::Selection);
+    if (!clipboard->ownsClipboard()) {
+        QCoreApplication::processEvents();
+        return;
+    }
+    clipboard->clear(QClipboard::Clipboard);
+
+    // Qt on X11 reports its own clear a second time when the X server's event arrives.
+    // Wait for it here, or the next case's connections get it as a local clipboard change.
+    QSignalSpy lateChange(clipboard, &QClipboard::dataChanged);
+    QVERIFY(lateChange.wait());
 }
 
 void ClipboardTest::echoLoopSuppression_data()
@@ -236,70 +211,70 @@ void ClipboardTest::echoLoopSuppression()
     QFETCH(ClipboardPayload, fromB);
     QFETCH(bool, expectRelayToA);
 
-    ClipboardView viewA;
-    ClipboardView viewB;
+    ClipboardConnection connectionA;
+    ClipboardConnection connectionB;
 
-    viewA.remoteClipboardChanged(makeMimeData(fromA));
-    QCOMPARE(viewB.received.size(), 1);
-    QVERIFY(viewA.received.isEmpty());
-    viewB.received.clear();
+    connectionA.remoteClipboardChanged(makeMimeData(fromA));
+    QCOMPARE(connectionB.received.size(), 1);
+    QVERIFY(connectionA.received.isEmpty());
+    connectionB.received.clear();
 
-    viewB.remoteClipboardChanged(makeMimeData(fromB));
+    connectionB.remoteClipboardChanged(makeMimeData(fromB));
 
-    QVERIFY(viewB.received.isEmpty());
+    QVERIFY(connectionB.received.isEmpty());
     if (expectRelayToA) {
-        QCOMPARE(viewA.received.size(), 1);
-        QCOMPARE(viewA.received.first().text, fromB.text);
-        QCOMPARE(viewA.received.first().html, fromB.html);
-        QCOMPARE(viewA.received.first().image, fromB.image);
+        QCOMPARE(connectionA.received.size(), 1);
+        QCOMPARE(connectionA.received.first().text, fromB.text);
+        QCOMPARE(connectionA.received.first().html, fromB.html);
+        QCOMPARE(connectionA.received.first().image, fromB.image);
     } else {
-        QVERIFY(viewA.received.isEmpty());
+        QVERIFY(connectionA.received.isEmpty());
     }
 }
 
 void ClipboardTest::crossSessionFileUrlsClearInsteadOfRelaying()
 {
-    ClipboardView viewA;
-    ClipboardView viewB;
+    ClipboardConnection connectionA;
+    ClipboardConnection connectionB;
 
     const QList<QUrl> fuseUrls = {QUrl::fromLocalFile(QStringLiteral("/tmp/rdp-fuse/secret.txt"))};
     auto *data = new QMimeData;
     data->setUrls(fuseUrls);
     data->setText(QStringLiteral("/tmp/rdp-fuse/secret.txt"));
 
-    viewA.remoteClipboardChanged(data);
+    connectionA.remoteClipboardChanged(data);
 
-    // Local clipboard keeps the URLs for local paste, but the other view gets an empty-text clear.
+    // Local clipboard keeps the URLs for local paste, but the other connection gets an empty-text clear.
     const QMimeData *local = QApplication::clipboard()->mimeData(QClipboard::Clipboard);
     QVERIFY(local);
     QCOMPARE(local->urls(), fuseUrls);
-    QVERIFY(viewA.received.isEmpty());
-    QCOMPARE(viewB.received.size(), 1);
-    QVERIFY(!viewB.received.first().hasUrls);
-    QVERIFY(viewB.received.first().urls.isEmpty());
-    QVERIFY(viewB.received.first().hasText);
-    QVERIFY(viewB.received.first().text.isEmpty());
+    QVERIFY(connectionA.received.isEmpty());
+    QCOMPARE(connectionB.received.size(), 1);
+    QVERIFY(!connectionB.received.first().hasUrls);
+    QVERIFY(connectionB.received.first().urls.isEmpty());
+    QVERIFY(connectionB.received.first().hasText);
+    QVERIFY(connectionB.received.first().text.isEmpty());
 }
 
 void ClipboardTest::emptyTextOnlyOfferIgnored()
 {
-    ClipboardView viewA;
-    ClipboardView viewB;
+    ClipboardConnection connectionA;
+    ClipboardConnection connectionB;
 
-    viewA.remoteClipboardChanged(textMimeData(QString()));
+    connectionA.remoteClipboardChanged(textMimeData(QString()));
 
     const QMimeData *local = QApplication::clipboard()->mimeData(QClipboard::Clipboard);
     QVERIFY(local && local->hasText() && local->text().isEmpty());
-    QVERIFY(viewB.received.isEmpty());
+    QVERIFY(connectionB.received.isEmpty());
 
     // Empty text accompanied by another format (e.g. an image) must still be relayed.
     const QImage image = solidImage(Qt::green);
     ClipboardPayload emptyTextWithImage = ClipboardPayload::fromImage(image);
     emptyTextWithImage.hasText = true;
-    viewA.remoteClipboardChanged(makeMimeData(emptyTextWithImage));
-    QCOMPARE(viewB.received.size(), 1);
-    QVERIFY(viewB.received.first().hasImage);
-    QCOMPARE(viewB.received.first().image, image);
+    connectionA.remoteClipboardChanged(makeMimeData(emptyTextWithImage));
+    QCOMPARE(connectionB.received.size(), 1);
+    QVERIFY(connectionB.received.first().hasImage);
+    QCOMPARE(connectionB.received.first().image, image);
 }
 
 void ClipboardTest::guardsBlockLocalToRemote_data()
@@ -319,14 +294,14 @@ void ClipboardTest::guardsBlockLocalToRemote()
     QFETCH(bool, clipboardSharing);
     QFETCH(bool, connected);
 
-    ClipboardView viewA;
-    ClipboardView viewB(connected ? RemoteView::Connected : RemoteView::Disconnected);
-    viewB.setViewOnly(viewOnly);
-    viewB.hostSettings()->setClipboardSharing(clipboardSharing);
+    ClipboardConnection connectionA;
+    ClipboardConnection connectionB(connected ? RemoteConnection::Connected : RemoteConnection::Disconnected);
+    connectionB.setViewOnly(viewOnly);
+    connectionB.hostSettings()->setClipboardSharing(clipboardSharing);
 
-    viewA.remoteClipboardChanged(textMimeData(QStringLiteral("from-a")));
+    connectionA.remoteClipboardChanged(textMimeData(QStringLiteral("from-a")));
 
-    QVERIFY(viewB.received.isEmpty());
+    QVERIFY(connectionB.received.isEmpty());
 }
 
 void ClipboardTest::guardsBlockRemoteToLocal_data()
@@ -343,45 +318,45 @@ void ClipboardTest::guardsBlockRemoteToLocal()
     QFETCH(bool, viewOnly);
     QFETCH(bool, clipboardSharing);
 
-    ClipboardView viewA;
-    ClipboardView viewB;
+    ClipboardConnection connectionA;
+    ClipboardConnection connectionB;
 
-    viewB.remoteClipboardChanged(textMimeData(QStringLiteral("existing")));
-    viewB.received.clear();
+    connectionB.remoteClipboardChanged(textMimeData(QStringLiteral("existing")));
+    connectionB.received.clear();
 
-    viewA.setViewOnly(viewOnly);
-    viewA.hostSettings()->setClipboardSharing(clipboardSharing);
+    connectionA.setViewOnly(viewOnly);
+    connectionA.hostSettings()->setClipboardSharing(clipboardSharing);
 
     QMimeData *blocked = textMimeData(QStringLiteral("blocked"));
     const QPointer<QMimeData> guard(blocked);
-    viewA.remoteClipboardChanged(blocked);
+    connectionA.remoteClipboardChanged(blocked);
 
     QVERIFY(guard.isNull());
     QCOMPARE(QApplication::clipboard()->text(QClipboard::Clipboard), QStringLiteral("existing"));
-    QVERIFY(viewB.received.isEmpty());
+    QVERIFY(connectionB.received.isEmpty());
 }
 
-void ClipboardTest::crossThreadDeliveryCancelledWhenViewDestroyed()
+void ClipboardTest::crossThreadDeliveryCancelledWhenConnectionDestroyed()
 {
-    auto viewA = std::make_unique<ClipboardView>();
-    ClipboardView viewB;
+    auto connectionA = std::make_unique<ClipboardConnection>();
+    ClipboardConnection connectionB;
 
     QMimeData *data = textMimeData(QStringLiteral("after-destroy"));
     const QPointer<QMimeData> guard(data);
 
-    std::unique_ptr<QThread> worker(QThread::create([view = viewA.get(), data]() {
-        view->remoteClipboardChanged(data);
+    std::unique_ptr<QThread> worker(QThread::create([connection = connectionA.get(), data]() {
+        connection->remoteClipboardChanged(data);
     }));
     worker->start();
     QVERIFY(worker->wait(5000));
 
-    // Destroy the view before the main thread processes the queued delivery.
-    viewA.reset();
+    // Destroy the connection before the main thread processes the queued delivery.
+    connectionA.reset();
     QCoreApplication::processEvents();
 
     QVERIFY(guard.isNull());
     QVERIFY(QApplication::clipboard()->text(QClipboard::Clipboard).isEmpty());
-    QVERIFY(viewB.received.isEmpty());
+    QVERIFY(connectionB.received.isEmpty());
 }
 
 void ClipboardTest::localSelectionSent_data()
@@ -404,48 +379,48 @@ void ClipboardTest::localSelectionSent()
     QFETCH(bool, viewOnly);
     QFETCH(bool, expectSent);
 
-    ClipboardView view;
-    view.hostSettings()->setClipboardSharing(clipboardSharing);
-    view.hostSettings()->setSelectionSharing(selectionSharing);
-    view.setViewOnly(viewOnly);
+    ClipboardConnection connection;
+    connection.hostSettings()->setClipboardSharing(clipboardSharing);
+    connection.hostSettings()->setSelectionSharing(selectionSharing);
+    connection.setViewOnly(viewOnly);
 
     OtherApplication other;
     QVERIFY(other.own(QStringLiteral("selected"), QClipboard::Selection));
     if (!expectSent) {
-        QTest::qWait(3 * RemoteView::selectionDelay);
-        QVERIFY(view.received.isEmpty());
+        QTest::qWait(3 * RemoteConnection::selectionDelay);
+        QVERIFY(connection.received.isEmpty());
         return;
     }
-    QTRY_COMPARE(view.received.size(), 1);
-    QCOMPARE(view.received.first().text, QStringLiteral("selected"));
+    QTRY_COMPARE(connection.received.size(), 1);
+    QCOMPARE(connection.received.first().text, QStringLiteral("selected"));
 
     // Announced again with the same text
     Q_EMIT QApplication::clipboard()->selectionChanged();
-    QTest::qWait(3 * RemoteView::selectionDelay);
-    QCOMPARE(view.received.size(), 1);
+    QTest::qWait(3 * RemoteConnection::selectionDelay);
+    QCOMPARE(connection.received.size(), 1);
 }
 
 void ClipboardTest::sameClipboardKeepsNewerSelection()
 {
-    ClipboardView view;
-    view.hostSettings()->setSelectionSharing(true);
+    ClipboardConnection connection;
+    connection.hostSettings()->setSelectionSharing(true);
 
     OtherApplication copying;
     QVERIFY(copying.own(QStringLiteral("copied"), QClipboard::Clipboard));
-    QTRY_COMPARE(view.received.size(), 1);
+    QTRY_COMPARE(connection.received.size(), 1);
 
     OtherApplication selecting;
     QVERIFY(selecting.own(QStringLiteral("selected"), QClipboard::Selection));
-    QTRY_COMPARE(view.received.size(), 2);
+    QTRY_COMPARE(connection.received.size(), 2);
 
     Q_EMIT QApplication::clipboard()->dataChanged();
-    QCOMPARE(view.received.size(), 2);
+    QCOMPARE(connection.received.size(), 2);
 
     // Once the remote desktop has copied something, the same text can be sent again
-    view.remoteClipboardChanged(textMimeData(QStringLiteral("remote")));
+    connection.remoteClipboardChanged(textMimeData(QStringLiteral("remote")));
     QVERIFY(copying.own(QStringLiteral("copied"), QClipboard::Clipboard));
-    QTRY_COMPARE(view.received.size(), 3);
-    QCOMPARE(view.received.last().text, QStringLiteral("copied"));
+    QTRY_COMPARE(connection.received.size(), 3);
+    QCOMPARE(connection.received.last().text, QStringLiteral("copied"));
 }
 
 void ClipboardTest::remoteTextSetsSelection_data()
@@ -460,20 +435,20 @@ void ClipboardTest::remoteTextSetsSelection()
 {
     QFETCH(bool, selectionSharing);
 
-    ClipboardView viewA;
-    ClipboardView viewB;
-    viewA.hostSettings()->setSelectionSharing(selectionSharing);
-    viewB.hostSettings()->setSelectionSharing(selectionSharing);
+    ClipboardConnection connectionA;
+    ClipboardConnection connectionB;
+    connectionA.hostSettings()->setSelectionSharing(selectionSharing);
+    connectionB.hostSettings()->setSelectionSharing(selectionSharing);
 
-    viewA.remoteClipboardChanged(textMimeData(QStringLiteral("remote")));
+    connectionA.remoteClipboardChanged(textMimeData(QStringLiteral("remote")));
 
     QCOMPARE(QApplication::clipboard()->text(QClipboard::Clipboard), QStringLiteral("remote"));
     QCOMPARE(QApplication::clipboard()->text(QClipboard::Selection), selectionSharing ? QStringLiteral("remote") : QString());
 
     // The other session gets it once, and nothing comes back
-    QTest::qWait(3 * RemoteView::selectionDelay);
-    QCOMPARE(viewB.received.size(), 1);
-    QVERIFY(viewA.received.isEmpty());
+    QTest::qWait(3 * RemoteConnection::selectionDelay);
+    QCOMPARE(connectionB.received.size(), 1);
+    QVERIFY(connectionA.received.isEmpty());
 }
 
 int main(int argc, char *argv[])

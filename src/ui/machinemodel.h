@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "remoteview.h"
+#include "remoteconnection.h"
 
 #include <QHash>
 #include <QStandardItemModel>
@@ -23,13 +23,13 @@ public:
         IdRole = Qt::UserRole + 1, ///< Empty for a group
         GroupRole, ///< Name of the group, or of the group of the machine
         SearchRole, ///< All the text that a search looks at
-        StatusRole, ///< RemoteView::RemoteStatus as an int, not set for a group
+        StatusRole, ///< RemoteConnection::RemoteStatus as an int, not set for a group
     };
 
     explicit MachineModel(MachineStore *store, QObject *parent = nullptr);
 
     QModelIndex indexOf(const QString &id) const;
-    void setStatus(const QString &id, RemoteView::RemoteStatus status);
+    void setStatus(const QString &id, RemoteConnection::RemoteStatus status);
 
     Qt::DropActions supportedDropActions() const override;
     QStringList mimeTypes() const override;
@@ -47,5 +47,5 @@ private:
     void updateStatus(QStandardItem *item, const Machine &machine) const;
 
     MachineStore *const m_store;
-    QHash<QString, RemoteView::RemoteStatus> m_statuses;
+    QHash<QString, RemoteConnection::RemoteStatus> m_statuses;
 };

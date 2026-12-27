@@ -16,6 +16,7 @@
 #include <KPluginMetaData>
 
 #include <QApplication>
+#include <QBitmap>
 #include <QClipboard>
 #include <QFile>
 #include <QFocusEvent>
@@ -23,6 +24,7 @@
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QScopeGuard>
+#include <QScrollArea>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -104,6 +106,7 @@ private Q_SLOTS:
     void failedLogin();
     void cancelPassword();
     void savesPasswordOnlyWhenAsked();
+    void loginKeepsAddress();
     void shortPortExpansion_data();
     void shortPortExpansion();
     void keyboardEvents_data();
@@ -119,11 +122,16 @@ private Q_SLOTS:
     void colorDepthAndQuality_data();
     void colorDepthAndQuality();
     void liveQualityUpdate();
+    void viewOnlyKeepsCursorVisible();
     void remoteCursor();
     void remoteCursorScalesWithView();
-    void resizesDesktop();
+    void cursorMovedAtServer();
+#if SUPPORT_DESKTOP_RESIZE
+    void resizeDesktop();
+    void desktopFollowsWindow();
     void keepsDesktopSize_data();
     void keepsDesktopSize();
+#endif
 
 private:
     bool startWithWrongPassword(FakeVncServer::LoginAnswer answer = FakeVncServer::LoginAnswer::CheckPassword);
@@ -131,10 +139,15 @@ private:
     bool connectView(const FakeVncServer::Options &options = {}, const std::function<void(KConfigGroup &)> &configure = {});
     QString receivedKeyEvents();
     bool flushPointerEvents();
+    bool waitForCursor(Qt::CursorShape shape);
+#if SUPPORT_DESKTOP_RESIZE
+    void showInWindow(const QSize &size);
+#endif
 
     RemoteViewFactory *m_factory = nullptr;
     KConfig m_config{QString(), KConfig::SimpleConfig}; // In memory
     std::unique_ptr<FakeVncServer> m_server;
+    std::unique_ptr<QScrollArea> m_window;
     std::unique_ptr<RemoteView> m_view;
 };
 
@@ -149,9 +162,10 @@ void VncTest::initTestCase()
 void VncTest::cleanup()
 {
     if (m_view) {
-        m_view->startQuitting();
+        m_view->connection()->startQuitting();
         m_view.reset();
     }
+    m_window.reset();
     if (m_server) {
         QVERIFY(QTest::qWaitFor(
             [this] {
@@ -161,6 +175,7 @@ void VncTest::cleanup()
         m_server.reset();
     }
     m_config.deleteGroup(QStringLiteral("host"));
+    Settings::setVncResizeDesktop(false);
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 }
 
@@ -174,12 +189,12 @@ bool VncTest::connectView(const FakeVncServer::Options &options, const std::func
 
     m_server = std::make_unique<FakeVncServer>(options);
     const QUrl url(QStringLiteral("vnc://127.0.0.1:%1").arg(m_server->serverPort()));
-    m_view.reset(m_factory->createView(nullptr, url, group));
-    const QSignalSpy disconnected(m_view.get(), &RemoteView::disconnected);
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group), nullptr));
+    const QSignalSpy disconnected(m_view->connection(), &RemoteConnection::disconnected);
     const auto finished = [this, &disconnected] {
-        return m_view->status() == RemoteView::Connected || !disconnected.isEmpty();
+        return m_view->connection()->status() == RemoteConnection::Connected || !disconnected.isEmpty();
     };
-    if (!m_view->start() || !QTest::qWaitFor(finished, Timeout) || !disconnected.isEmpty()) {
+    if (!m_view->connection()->start() || !QTest::qWaitFor(finished, Timeout) || !disconnected.isEmpty()) {
         return false;
     }
 
@@ -194,8 +209,8 @@ bool VncTest::startWithWrongPassword(FakeVncServer::LoginAnswer answer)
     m_server = std::make_unique<FakeVncServer>(FakeVncServer::Options{.password = QByteArrayLiteral("secret")});
     m_server->loginAnswer = answer;
     const QUrl url(QStringLiteral("vnc://:wrong@127.0.0.1:%1").arg(m_server->serverPort()));
-    m_view.reset(m_factory->createView(nullptr, url, m_config.group(QStringLiteral("host"))));
-    return m_view->start();
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, m_config.group(QStringLiteral("host"))), nullptr));
+    return m_view->connection()->start();
 }
 
 KPasswordDialog *VncTest::waitForPasswordDialog()
@@ -205,7 +220,7 @@ KPasswordDialog *VncTest::waitForPasswordDialog()
         const auto dialogs = m_view->findChildren<KPasswordDialog *>();
         const auto it = std::ranges::find_if(dialogs, &QWidget::isVisible);
         visible = it == dialogs.end() ? nullptr : *it;
-        return visible || m_view->isQuitting();
+        return visible || m_view->connection()->isQuitting();
     };
     return QTest::qWaitFor(finished, Timeout) ? visible : nullptr;
 }
@@ -213,7 +228,7 @@ KPasswordDialog *VncTest::waitForPasswordDialog()
 void VncTest::rejectedPasswordAsksAgain()
 {
     QVERIFY(startWithWrongPassword());
-    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
 
     for (const QString &password : {QStringLiteral("typo"), QStringLiteral("secret")}) {
         KPasswordDialog *dialog = waitForPasswordDialog();
@@ -223,8 +238,8 @@ void VncTest::rejectedPasswordAsksAgain()
         dialog->accept();
     }
 
-    QTRY_VERIFY_WITH_TIMEOUT(m_view->status() == RemoteView::Connected || m_view->isQuitting(), Timeout);
-    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->connection()->status() == RemoteConnection::Connected || m_view->connection()->isQuitting(), Timeout);
+    QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
     QCOMPARE(errors.size(), 0);
 }
 
@@ -244,7 +259,7 @@ void VncTest::failedLogin()
     QFETCH(const QString, prompt);
 
     QVERIFY(startWithWrongPassword(answer));
-    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
     KPasswordDialog *dialog = waitForPasswordDialog();
 
     if (prompt.isEmpty()) {
@@ -257,21 +272,21 @@ void VncTest::failedLogin()
     m_server->loginAnswer = FakeVncServer::LoginAnswer::CheckPassword;
     dialog->setPassword(QStringLiteral("secret"));
     dialog->accept();
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
 }
 
 void VncTest::cancelPassword()
 {
     QVERIFY(startWithWrongPassword());
-    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
 
     KPasswordDialog *dialog = waitForPasswordDialog();
     QVERIFY(dialog);
     const int connections = m_server->connectionCount();
     dialog->reject();
 
-    QVERIFY(m_view->isQuitting());
-    QVERIFY(m_view->canceledByUser()); // or the tab offers to connect again
+    QVERIFY(m_view->connection()->isQuitting());
+    QVERIFY(m_view->connection()->canceledByUser()); // or the tab offers to connect again
     QVERIFY(QTest::qWaitFor(
         [this] {
             return !m_server->hasClient();
@@ -313,6 +328,17 @@ void VncTest::savesPasswordOnlyWhenAsked()
     dialog->reject();
 }
 
+void VncTest::loginKeepsAddress()
+{
+    m_server = std::make_unique<FakeVncServer>(FakeVncServer::Options{.password = QByteArrayLiteral("secret")});
+    const QUrl url(QStringLiteral("vnc://alice%2Badmin:secret@127.0.0.1:%1").arg(m_server->serverPort()));
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, m_config.group(QStringLiteral("host"))), nullptr));
+    QVERIFY(m_view->connection()->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
+
+    QCOMPARE(m_view->connection()->url(), url);
+}
+
 // Ends the input with a synthetic F12 so we know when the server has received every prior key
 QString VncTest::receivedKeyEvents()
 {
@@ -342,6 +368,17 @@ bool VncTest::flushPointerEvents()
     return true;
 }
 
+// Keeps moving the pointer, as the server reports where its cursor is when it starts to send shapes
+bool VncTest::waitForCursor(Qt::CursorShape shape)
+{
+    return QTest::qWaitFor(
+        [this, shape] {
+            sendMouseMove(m_view.get(), QPointF(10, 10));
+            return m_server->encodingState().cursorShapes == (shape == Qt::BitmapCursor) && m_view->cursor().shape() == shape;
+        },
+        Timeout);
+}
+
 void VncTest::shortPortExpansion_data()
 {
     QTest::addColumn<QUrl>("url");
@@ -358,8 +395,8 @@ void VncTest::shortPortExpansion()
     QFETCH(int, expectedPort);
 
     KConfigGroup group = m_config.group(QStringLiteral("host"));
-    m_view.reset(m_factory->createView(nullptr, url, group));
-    QCOMPARE(m_view->port(), expectedPort);
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group), nullptr));
+    QCOMPARE(m_view->connection()->port(), expectedPort);
 }
 
 void VncTest::keyboardEvents_data()
@@ -408,9 +445,9 @@ void VncTest::typeText()
 {
     QVERIFY(connectView());
 
-    QSignalSpy finished(m_view.get(), &RemoteView::typingFinished);
-    // \n delegates to RemoteView::typeCharacter (Return), é is Latin-1, € is Unicode, \x01 is skipped
-    m_view->typeText(QStringLiteral("\n\u00e9\u20ac\x01"));
+    QSignalSpy finished(m_view->connection(), &RemoteConnection::typingFinished);
+    // \n delegates to RemoteConnection::typeCharacter (Return), é is Latin-1, € is Unicode, \x01 is skipped
+    m_view->connection()->typeText(QStringLiteral("\n\u00e9\u20ac\x01"));
     QVERIFY(QTest::qWaitFor(
         [&finished] {
             return !finished.isEmpty();
@@ -438,7 +475,7 @@ void VncTest::qemuExtendedKeys()
     sendKey(m_view.get(), {QEvent::KeyPress, Qt::Key_Right, 114, 0xff53, Qt::NoModifier, false, true});
     sendKey(m_view.get(), {QEvent::KeyRelease, Qt::Key_Right, 114, 0xff53, Qt::NoModifier, false, true});
     // Synthetic key combination sends keycode 0, falling back to plain RFB key events
-    m_view->sendKeyCombination(QKeyCombination(Qt::Key_Delete));
+    m_view->connection()->sendKeyCombination(QKeyCombination(Qt::Key_Delete));
 
     QCOMPARE(receivedKeyEvents(),
              QStringLiteral("ext 0x61 0x1e down, ext 0x61 0x1e up, ext 0xff53 0xcd down, ext 0xff53 0xcd up, sym 0xffff down, sym 0xffff up"));
@@ -509,7 +546,7 @@ void VncTest::wheelScrolling()
     sendWheel(m_view.get(), pos, QPoint(-120, 0));
 
     // Host scroll_multiplier repeats each tick after live configuration update
-    m_view->hostSettings()->configGroup().writeEntry("scroll_multiplier", 3);
+    m_view->connection()->hostSettings()->configGroup().writeEntry("scroll_multiplier", 3);
     m_view->updateConfiguration();
     sendWheel(m_view.get(), pos, QPoint(0, 120));
 
@@ -618,9 +655,8 @@ void VncTest::colorDepthAndQuality()
     const FakeVncServer::EncodingState state = m_server->encodingState();
     QCOMPARE(state.bitsPerPixel, expectedBpp);
     QCOMPARE(state.preferredEncoding == rfbEncodingTight, expectedTight);
-    // QEMU's cursor shapes are broken in other formats (bug 497215), and it does not draw its cursor either
+    // QEMU's cursor shapes are broken in other formats (bug 497215)
     QCOMPARE(state.cursorShapes, expectedBpp == 32);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->cursor().shape(), expectedBpp == 32 ? Qt::BitmapCursor : Qt::ArrowCursor, Timeout);
 }
 
 void VncTest::liveQualityUpdate()
@@ -631,7 +667,7 @@ void VncTest::liveQualityUpdate()
     }));
 
     const int encodingsBefore = m_server->setEncodingsCount();
-    KConfigGroup group = m_view->hostSettings()->configGroup();
+    KConfigGroup group = m_view->connection()->hostSettings()->configGroup();
     group.writeEntry("quality", QualityCustom);
     group.writeEntry("compressLevel", 2);
     group.writeEntry("enableJpeg", false);
@@ -651,38 +687,47 @@ void VncTest::liveQualityUpdate()
     QCOMPARE(updated.jpegQualityLevel, -1);
 }
 
+// The server draws its own cursor into the picture, so the local one must not be hidden
+void VncTest::viewOnlyKeepsCursorVisible()
+{
+    m_server = std::make_unique<FakeVncServer>(FakeVncServer::Options{});
+    const QUrl url(QStringLiteral("vnc://127.0.0.1:%1").arg(m_server->serverPort()));
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, m_config.group(QStringLiteral("host"))), nullptr));
+    m_view->showLocalCursor(RemoteView::CursorOff);
+    m_view->connection()->setViewOnly(true);
+
+    QVERIFY(m_view->connection()->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
+    QCOMPARE(m_view->cursor().shape(), Qt::ArrowCursor);
+}
+
 // Bugs 497215 and 442356
 void VncTest::remoteCursor()
 {
     QVERIFY(connectView());
-    const auto cursorIs = [this](Qt::CursorShape shape) {
-        return QTest::qWaitFor(
-            [this, shape] {
-                return m_view->cursor().shape() == shape && m_server->encodingState().cursorShapes == (shape == Qt::BitmapCursor);
-            },
-            Timeout);
-    };
 
     // QEMU never draws the cursor itself, so the local one takes the shape it sends
-    QVERIFY(cursorIs(Qt::BitmapCursor));
+    QVERIFY(waitForCursor(Qt::BitmapCursor));
 
     // The server draws its cursor next to the local one
     m_view->showLocalCursor(RemoteView::CursorOn);
-    QVERIFY(cursorIs(Qt::ArrowCursor));
+    QVERIFY(waitForCursor(Qt::ArrowCursor));
     m_view->showLocalCursor(RemoteView::CursorOff);
-    QVERIFY(cursorIs(Qt::BitmapCursor));
+    QVERIFY(waitForCursor(Qt::BitmapCursor));
 
-    m_view->setViewOnly(true);
-    QVERIFY(cursorIs(Qt::ArrowCursor));
-    m_view->setViewOnly(false);
-    QVERIFY(cursorIs(Qt::BitmapCursor));
+    m_view->connection()->setViewOnly(true);
+    QVERIFY(waitForCursor(Qt::ArrowCursor));
+    m_view->connection()->setViewOnly(false);
+    QVERIFY(waitForCursor(Qt::BitmapCursor));
     QCOMPARE(m_server->connectionCount(), 1);
 }
 
 void VncTest::remoteCursorScalesWithView()
 {
     QVERIFY(connectView());
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->cursor().shape(), Qt::BitmapCursor, Timeout);
+    m_view->show();
+    QVERIFY(QTest::qWaitForWindowExposed(m_view.get()));
+    QVERIFY(waitForCursor(Qt::BitmapCursor));
     const QSizeF size = m_view->cursor().pixmap().deviceIndependentSize();
 
     m_view->enableScaling(true);
@@ -690,38 +735,139 @@ void VncTest::remoteCursorScalesWithView()
     QCOMPARE(m_view->cursor().pixmap().deviceIndependentSize(), size * 3);
 }
 
-void VncTest::resizesDesktop()
+void VncTest::cursorMovedAtServer()
 {
-    QVERIFY(connectView({.desktopResize = FakeVncServer::DesktopResize::Accepted}, [](KConfigGroup &group) {
+    QVERIFY(connectView());
+    // The framebuffer is black, and so is all but the cursor
+    const auto paintedCursor = [this] {
+        return QRegion(m_view->grab().createMaskFromColor(Qt::black)).boundingRect();
+    };
+
+    m_server->moveCursor(QPoint(50, 60));
+    QTRY_VERIFY_WITH_TIMEOUT(paintedCursor().intersects(QRect(48, 58, 5, 5)), Timeout);
+    QCOMPARE(m_view->cursor().shape(), Qt::BlankCursor); // or there would be two
+
+    // The remote cursor follows the local one again
+    sendMouseMove(m_view.get(), QPointF(10, 10));
+    QCOMPARE(m_view->cursor().shape(), Qt::BitmapCursor);
+    QCOMPARE(paintedCursor(), QRect());
+
+    // Krfb reports the moves made here too
+    m_server->moveCursor(QPoint(9, 9));
+    QApplication::clipboard()->clear();
+    m_server->sendServerCutText(QStringLiteral("after the move"));
+    QTRY_COMPARE_WITH_TIMEOUT(QApplication::clipboard()->text(), QStringLiteral("after the move"), Timeout);
+    QCOMPARE(m_view->cursor().shape(), Qt::BitmapCursor);
+}
+
+#if SUPPORT_DESKTOP_RESIZE
+void VncTest::resizeDesktop()
+{
+    QVERIFY(connectView());
+    const auto framebufferIs = [this](const QSize &size) {
+        return QTest::qWaitFor(
+            [this, size] {
+                return m_view->connection()->framebufferSize() == size;
+            },
+            Timeout);
+    };
+
+    m_window = std::make_unique<QScrollArea>();
+    m_window->setFrameStyle(QFrame::NoFrame);
+    m_window->setWidget(m_view.get());
+    m_window->resize(120, 110);
+    m_window->show();
+
+    // Off by default: the desktop may be shared
+    m_view->updateConfiguration();
+    QVERIFY(flushPointerEvents());
+    QCOMPARE(m_server->desktopSizeRequests, QStringList());
+
+    // Nor for a host saved with a scaling choice before the setting existed
+    Settings::setVncResizeDesktop(true);
+    KConfigGroup group = m_view->connection()->hostSettings()->configGroup();
+    group.writeEntry("windowedScale", false);
+    m_view->updateConfiguration();
+    QVERIFY(flushPointerEvents());
+    QCOMPARE(m_server->desktopSizeRequests, QStringList());
+
+    // Zooming, which saves the scaling choice, keeps following the default
+    group.deleteEntry("windowedScale");
+    m_view->connection()->hostSettings()->setWindowedScale(false);
+    m_window->resize(300, 205);
+    m_view->scaleResize(300, 205);
+    QVERIFY(framebufferIs(QSize(300, 200)));
+
+    // Not repeated for the size that the server picked instead. updateConfiguration() requests without the timer.
+    m_view->updateConfiguration();
+
+    m_window->resize(400, 240);
+    m_view->connection()->setViewOnly(true);
+    m_window->resize(240, 208);
+    m_view->connection()->setViewOnly(false);
+    QVERIFY(framebufferIs(QSize(240, 208)));
+
+    m_window->resize(320, 240);
+    m_view->scaleResize(320, 240);
+    QVERIFY(framebufferIs(QSize(320, 240)));
+
+    // A tab in the background gets its size when it is shown
+    m_window->hide();
+    m_window->resize(260, 216);
+    m_view->updateConfiguration();
+    m_window->resize(280, 216);
+    m_window->show();
+    QVERIFY(framebufferIs(QSize(280, 216)));
+
+    const QStringList expected = {
+        QStringLiteral("300x205: 1+0+0 300x205"),
+        QStringLiteral("240x208: 1+0+0 240x208"),
+        QStringLiteral("320x240: 1+0+0 320x240"),
+        QStringLiteral("280x216: 1+0+0 280x216"),
+    };
+    QCOMPARE(m_server->desktopSizeRequests, expected);
+}
+
+void VncTest::showInWindow(const QSize &size)
+{
+    if (!m_window) {
+        m_window = std::make_unique<QScrollArea>();
+        m_window->setFrameStyle(QFrame::NoFrame);
+        m_window->setWidget(m_view.get());
+    }
+    m_window->resize(size);
+    m_window->show();
+    m_view->scaleResize(size.width(), size.height());
+}
+
+void VncTest::desktopFollowsWindow()
+{
+    QVERIFY(connectView({}, [](KConfigGroup &group) {
         group.writeEntry("resizeDesktop", true);
     }));
-
-    // Only the last size of a window being resized
-    m_view->scaleResize(320, 240);
-    m_view->scaleResize(641, 479);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->framebufferSize(), QSize(641, 479), Timeout);
-    QStringList expected{QStringLiteral("641x479 641x479+0+0")};
+    const RemoteConnection *connection = m_view->connection();
+    showInWindow(QSize(640, 480));
+    QTRY_COMPARE_WITH_TIMEOUT(connection->framebufferSize(), QSize(640, 480), Timeout);
+    QStringList expected{QStringLiteral("640x480: 1+0+0 640x480")};
     QCOMPARE(m_server->desktopSizeRequests, expected);
 
     // Another client can have the last word
-    m_view->enableScaling(true);
-    m_server->resizeDesktop(400, 300);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->framebufferSize(), QSize(400, 300), Timeout);
-    m_view->scaleResize(641, 479);
+    m_server->resizeDesktop(400, 304);
+    QTRY_COMPARE_WITH_TIMEOUT(connection->framebufferSize(), QSize(400, 304), Timeout);
+    showInWindow(QSize(640, 480));
     QTest::qWait(NoRequestDelay);
     QCOMPARE(m_server->desktopSizeRequests, expected);
 
     // Until the window changes, but never with a tiny desktop
-    m_view->scaleResize(500, 50);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->framebufferSize(), QSize(500, 200), Timeout);
-    expected << QStringLiteral("500x200 500x200+0+0");
+    showInWindow(QSize(504, 48));
+    QTRY_COMPARE_WITH_TIMEOUT(connection->framebufferSize(), QSize(504, 200), Timeout);
+    expected << QStringLiteral("504x200: 1+0+0 504x200");
     QCOMPARE(m_server->desktopSizeRequests, expected);
 
     // Whatever the zoom
-    m_view->enableScaling(false);
     m_view->setZoomFactor(2);
-    m_view->scaleResize(600, 400);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->framebufferSize(), QSize(600, 400), Timeout);
+    showInWindow(QSize(600, 400));
+    QTRY_COMPARE_WITH_TIMEOUT(connection->framebufferSize(), QSize(600, 400), Timeout);
     QCOMPARE(m_view->actualSize(), QSizeF(600, 400));
     QCOMPARE(m_view->size(), QSize(1200, 800));
 }
@@ -752,17 +898,18 @@ void VncTest::keepsDesktopSize()
             group.writeEntry("resizeDesktop", true);
         }
     }));
-    m_view->setViewOnly(viewOnly);
-    m_view->scaleResize(640, 480);
+    m_view->connection()->setViewOnly(viewOnly);
+    showInWindow(QSize(640, 480));
     QTest::qWait(NoRequestDelay);
     QTRY_COMPARE_WITH_TIMEOUT(m_server->desktopSizeRequests.size(), requests, Timeout);
+    QCOMPARE(m_view->connection()->framebufferSize(), QSize(100, 100));
 
     // The session goes on
-    m_view->setViewOnly(false);
+    m_view->connection()->setViewOnly(false);
     QVERIFY(flushPointerEvents());
-    QCOMPARE(m_view->status(), RemoteView::Connected);
-    QCOMPARE(m_view->framebufferSize(), QSize(100, 100));
+    QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
 }
+#endif
 
 int main(int argc, char *argv[])
 {

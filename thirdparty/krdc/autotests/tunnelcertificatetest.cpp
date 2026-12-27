@@ -136,7 +136,7 @@ void TunnelCertificateTest::init()
 void TunnelCertificateTest::cleanup()
 {
     if (m_view) {
-        m_view->startQuitting();
+        m_view->connection()->startQuitting();
     }
     QThreadPool::globalInstance()->waitForDone(); // RdpView stops the session there
     m_view.reset();
@@ -161,13 +161,13 @@ bool TunnelCertificateTest::start(RemoteViewFactory *factory, const QUrl &url)
     if (!trustSshServer(url.host())) {
         return false;
     }
-    m_view.reset(factory->createView(nullptr, url, m_group));
+    m_view.reset(factory->createView(factory->createConnection(url, m_group), nullptr));
     KPasswordDialog *dialog = nullptr;
     const auto asked = [this, &dialog] {
         dialog = m_view->findChild<KPasswordDialog *>();
-        return dialog || m_view->isQuitting();
+        return dialog || m_view->connection()->isQuitting();
     };
-    if (!m_view->start() || !QTest::qWaitFor(asked, Timeout) || !dialog) {
+    if (!m_view->connection()->start() || !QTest::qWaitFor(asked, Timeout) || !dialog) {
         return false;
     }
     dialog->setPassword(QStringLiteral("secret"));
@@ -180,7 +180,7 @@ bool TunnelCertificateTest::waitForEnd()
 {
     return QTest::qWaitFor(
         [this] {
-            return m_view->status() == RemoteView::Connected || m_view->findChild<KMessageDialog *>() || m_view->isQuitting();
+            return m_view->connection()->status() == RemoteConnection::Connected || m_view->findChild<KMessageDialog *>() || m_view->connection()->isQuitting();
         },
         Timeout);
 }
@@ -198,19 +198,19 @@ void TunnelCertificateTest::rdpRemembersTheCertificate()
     QVERIFY(dialog);
     dialog->setDontAskAgainChecked(true);
     dialog->done(KMessageDialog::PrimaryAction);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
-    m_view->startQuitting();
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
+    m_view->connection()->startQuitting();
     QTRY_VERIFY_WITH_TIMEOUT(QThreadPool::globalInstance()->waitForDone(0), Timeout);
 
     QVERIFY(start(m_rdp, url));
     QVERIFY(waitForEnd());
     QVERIFY(!m_view->findChild<KMessageDialog *>());
-    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
     // Both went through the tunnel
     const FakeSshServer::ForwardTarget target{QStringLiteral("127.0.0.1"), server.serverPort()};
     QCOMPARE(m_ssh->forwardedTargets(), QList<FakeSshServer::ForwardTarget>({target, target}));
 
-    m_view->startQuitting();
+    m_view->connection()->startQuitting();
     QTRY_VERIFY_WITH_TIMEOUT(QThreadPool::globalInstance()->waitForDone(0), Timeout);
 }
 
@@ -222,10 +222,10 @@ void TunnelCertificateTest::rdpChecksTheName()
 
     QVERIFY(start(m_rdp, QUrl(QStringLiteral("rdp://user:password@localhost:%1").arg(server.serverPort()))));
     QVERIFY(waitForEnd());
-    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
     QCOMPARE(m_ssh->forwardedTargets().size(), 1);
 
-    m_view->startQuitting();
+    m_view->connection()->startQuitting();
     QTRY_VERIFY_WITH_TIMEOUT(QThreadPool::globalInstance()->waitForDone(0), Timeout);
 }
 
@@ -242,19 +242,19 @@ void TunnelCertificateTest::vncRemembersTheCertificate()
     QVERIFY(dialog);
     dialog->setDontAskAgainChecked(true);
     dialog->done(KMessageDialog::PrimaryAction);
-    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
-    m_view->startQuitting();
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
+    m_view->connection()->startQuitting();
     QTRY_VERIFY_WITH_TIMEOUT(!server.isServing(), Timeout);
 
     QVERIFY(start(m_vnc, url));
     QVERIFY(waitForEnd());
     QVERIFY(!m_view->findChild<KMessageDialog *>());
-    QCOMPARE(m_view->status(), RemoteView::Connected);
+    QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
     // Before the question, after it, then the second session
     const FakeSshServer::ForwardTarget target{QStringLiteral("127.0.0.1"), server.serverPort()};
     QCOMPARE(m_ssh->forwardedTargets(), QList<FakeSshServer::ForwardTarget>({target, target, target}));
 
-    m_view->startQuitting();
+    m_view->connection()->startQuitting();
     QTRY_VERIFY_WITH_TIMEOUT(!server.isServing(), Timeout);
 }
 
@@ -279,16 +279,16 @@ void TunnelCertificateTest::vncChecksTheName()
     m_group.writeEntry("certificateAuthority", file);
 
     QVERIFY(start(m_vnc, QUrl(QStringLiteral("vnc://localhost:%1").arg(server.serverPort()))));
-    const QSignalSpy errors(m_view.get(), &RemoteView::connectionError);
+    const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
     QVERIFY(waitForEnd());
-    QCOMPARE(m_view->status() == RemoteView::Connected, accepted);
+    QCOMPARE(m_view->connection()->status() == RemoteConnection::Connected, accepted);
     QCOMPARE(m_ssh->forwardedTargets().size(), 1);
     if (!accepted) {
         QVERIFY(!errors.isEmpty());
         QVERIFY(errors.first().first().value<ConnectionError>().message.contains(QLatin1String("another name")));
     }
 
-    m_view->startQuitting();
+    m_view->connection()->startQuitting();
     QTRY_VERIFY_WITH_TIMEOUT(!server.isServing(), Timeout);
 }
 

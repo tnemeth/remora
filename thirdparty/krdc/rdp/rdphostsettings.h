@@ -118,8 +118,6 @@ public:
 
     /** Whether the remote desktop can listen to the microphone. */
     bool microphone() const;
-    /** Whether the remote desktop can print on all the printers of this computer. */
-    bool sharePrinters() const;
     bool dontCopyPasswords() const;
 
     Acceleration acceleration() const;
@@ -132,6 +130,7 @@ public:
     void setTlsSecLevel(TlsSecLevel value);
 
     // Proxy settings
+    /** Whether connections go through the proxy. It may have no address: connecting then fails. */
     bool useProxy() const;
     void setUseProxy(bool value);
 
@@ -151,6 +150,7 @@ public:
     static QUrl parseServerAddress(const QString &address);
 
     // Gateway settings
+    /** Whether connections go through the gateway. It may have no address: connecting then fails. */
     bool useGateway() const;
     void setUseGateway(bool value);
 
@@ -168,6 +168,10 @@ public:
 
     QString smartcardName() const;
     void setSmartcardName(const QString &value);
+
+    /** Whether the remote desktop can print on all the printers of this computer. */
+    bool sharePrinters() const;
+    void setSharePrinters(bool enabled);
 
     bool securityNLA() const;
     void setSecurityNLA(bool enabled);
