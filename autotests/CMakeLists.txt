@@ -58,9 +58,18 @@ ecm_add_test(layouttest.cpp
     LINK_LIBRARIES remora_ui Qt6::Network Qt6::Test PkgConfig::VNCSERVER
 )
 target_include_directories(layouttest PRIVATE ${KRDC_TESTS_DIR})
-target_compile_definitions(layouttest PRIVATE VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>")
-add_dependencies(layouttest krdc_vncplugin)
-set_tests_properties(layouttest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+target_compile_definitions(layouttest PRIVATE
+    VNC_PLUGIN_FILE="$<TARGET_FILE:krdc_vncplugin>"
+    TRANSLATIONS_DIR="${PROJECT_BINARY_DIR}/locale"
+)
+add_dependencies(layouttest krdc_vncplugin pofiles)
+# gettext translates nothing in the C.UTF-8 locale, the only one of the container: give it another name
+file(COPY /usr/lib/locale/C.utf8/ DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/locales/en_US.UTF-8)
+set_tests_properties(layouttest PROPERTIES ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen;LOCPATH=${CMAKE_CURRENT_BINARY_DIR}/locales;LC_ALL=en_US.UTF-8"
+)
+
+add_test(NAME translationstest COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/translationstest.sh ${PROJECT_SOURCE_DIR})
 
 # They can write to the same settings file: never at the same time
 set_tests_properties(layouttest managerwindowtest savedpasswordstest sessionwindowtest PROPERTIES RESOURCE_LOCK settings)

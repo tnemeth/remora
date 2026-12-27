@@ -25,6 +25,7 @@ Docker is the only tool you need.
 | `scripts/manual-tests.sh` | Compiles, tests changes and packages    |
 | `scripts/check.sh`        | Tests the package in a fresh container  |
 | `scripts/full-check.sh`   | Does it all again before a release      |
+| `scripts/translations.sh` | Updates the files to translate          |
 | `scripts/run.sh`          | Runs the application from the container |
 | `scripts/shell.sh`        | Opens a shell in the container          |
 | `scripts/test-servers.sh` | Starts or stops the test servers        |
@@ -46,6 +47,24 @@ this:
 ```sh
 JOBS=8 BUILD_MEMORY=8g scripts/build.sh
 ```
+
+
+## Translations
+
+The texts are in English in the code. The file `po/<language>/remora.po` holds their
+translation. French is the only one for now.
+
+1. After a text changes in the code, run `scripts/translations.sh`. It updates the files, and
+   tells how many texts are not translated.
+2. Translate them with an editor such as Lokalize. A text marked "fuzzy" had another
+   version before: review it, then remove the mark.
+3. Run `scripts/build.sh`, then `scripts/test.sh`. The tests fail if a French text is
+   missing.
+
+To start a new language, give its code: `scripts/translations.sh de`.
+
+The menu entry and the description of the application are translated in their own files,
+in `data/`. The manual page has one file for each language, such as `data/remora.fr.1`.
 
 
 ## Test servers

@@ -1,0 +1,116 @@
+.\" SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+.\" SPDX-License-Identifier: GPL-2.0-or-later
+.TH REMORA 1 "Décembre 2026" "Remora 0.1.0" "Commandes de l'utilisateur"
+.SH NOM
+remora \- gestionnaire de bureaux à distance RDP et VNC
+.SH SYNOPSIS
+.B remora
+.RB [ \-\-connect
+.IR serveur ]
+.RI [ fichier ]
+.br
+.B remora \-\-delete
+.I serveur
+.br
+.B remora
+.RB [ \-\-forget\-passwords ]
+.RB [ \-\-forget\-certificates ]
+.SH DESCRIPTION
+Remora garde une liste d'ordinateurs distants, avec leurs réglages, et ouvre chaque session
+dans sa propre fenêtre.
+.PP
+Sans argument, il affiche la fenêtre principale.
+Avec un
+.IR fichier ,
+il ajoute d'abord à la liste les serveurs de ce fichier
+.IR .remora .
+Les serveurs qui sont déjà dans la liste avec les mêmes réglages ne changent pas.
+.PP
+Remora ne s'exécute qu'une fois.
+Un second lancement transmet sa ligne de commande au premier, puis se termine.
+.SH OPTIONS
+.TP
+.BI \-\-connect " serveur"
+Se connecter à un serveur sans afficher la fenêtre principale.
+.I serveur
+est le nom d'un serveur de la liste, ou une adresse telle que
+.IR \%rdp://alice@192.168.1.10:3389 .
+Un serveur donné par son adresse n'est pas ajouté à la liste.
+Si le serveur est déjà connecté, sa fenêtre est affichée.
+.TP
+.BI \-\-delete " serveur"
+Supprimer de la liste un serveur et ses réglages, sans confirmation, puis quitter.
+.I serveur
+est son nom dans la liste.
+Ses mots de passe enregistrés et son certificat mémorisé sont conservés.
+Cette option marche aussi pendant que Remora s'exécute.
+Un serveur dont une session est ouverte n'est pas supprimé.
+Ne peut pas être utilisée avec un fichier ou une autre option.
+.TP
+.B \-\-forget\-passwords
+Supprimer tous les mots de passe enregistrés par Remora, puis quitter.
+.TP
+.B \-\-forget\-certificates
+Supprimer tous les certificats de serveurs que vous avez demandé à Remora de mémoriser, puis
+quitter.
+Remora pose à nouveau la question pour ces serveurs à la prochaine connexion.
+Peut être utilisée avec
+.BR \-\-forget\-passwords .
+.TP
+.BR \-h ", " \-\-help
+Afficher les options, puis quitter.
+.TP
+.BR \-v ", " \-\-version
+Afficher la version, puis quitter.
+.PP
+Remora accepte aussi les options habituelles des applications Qt et KDE.
+.B \-\-help\-all
+affiche celles de Qt.
+.SH CODE DE RETOUR
+.TP
+.B 0
+Succès.
+.TP
+.B 1
+Les options ne sont pas valables, le serveur n'a pas pu être supprimé, ou des mots de passe
+ou des certificats n'ont pas pu être supprimés.
+.SH FICHIERS
+.TP
+.I ~/.config/remoramachinesrc
+La liste des serveurs et leurs réglages.
+Il ne contient aucun mot de passe : ils sont gardés dans le portefeuille du système.
+.TP
+.I ~/.config/remorarc
+Les réglages de l'application.
+.SH EXEMPLES
+Ajouter à la liste les serveurs d'un fichier :
+.PP
+.RS
+.EX
+remora serveurs.remora
+.EE
+.RE
+.PP
+Se connecter à un serveur de la liste :
+.PP
+.RS
+.EX
+remora \-\-connect Comptabilité
+.EE
+.RE
+.PP
+Se connecter à une adresse :
+.PP
+.RS
+.EX
+remora \-\-connect rdp://alice@192.168.1.10:3389
+.EE
+.RE
+.SH AUTEURS
+Thomas Nemeth.
+Le moteur de connexion vient de KRDC, le client de bureau à distance de KDE.
+Tout le mérite en revient aux auteurs de KRDC.
+.SH SIGNALER UN PROBLÈME
+Écrire à <tnemeth@free.fr>.
+.SH VOIR AUSSI
+.BR xfreerdp3 (1)

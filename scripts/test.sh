@@ -14,7 +14,7 @@ fi
 # build/passed/ keeps, for each test, a checksum of what it ran when it last passed.
 in_build bash -euc '
     # Everything a test depends on: its declaration, its program, the library and
-    # the plugins of the engine, and the packages of the image.
+    # the plugins of the engine, the translations, and the packages of the image.
     fingerprint() {
         local program=build/bin/$1 plugin
         {
@@ -31,6 +31,11 @@ in_build bash -euc '
                         sha256sum "$plugin"
                     fi
                 done
+                if tr -d "\0" <"$program" | grep -qaF /build/locale; then
+                    find build/locale -name "*.mo" -exec sha256sum {} +
+                fi
+            else
+                date +%s%N # A script, which reads the sources: always run it
             fi
         } | sha256sum
     }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr> -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!-- Tells xgettext where the texts are in the forms (.ui) and the menus (.rc). -->
+<its:rules version="1.0"
+    xmlns:its="http://www.w3.org/2005/11/its"
+    xmlns:gt="https://www.gnu.org/s/gettext/ns/its/extensions/1.0">
+  <its:translateRule selector="/*" translate="no"/>
+  <its:translateRule selector="//string[not(@notr='true')]" translate="yes"/>
+  <gt:contextRule selector="//string[@comment]" contextPointer="@comment"/>
+  <its:translateRule selector="//*[local-name()='text']" translate="yes"/>
+  <gt:contextRule selector="//*[local-name()='text'][@context]" contextPointer="@context"/>
+  <its:preserveSpaceRule selector="//string | //*[local-name()='text']" space="preserve"/>
+  <gt:escapeRule selector="//string | //*[local-name()='text']" escape="no"/>
+</its:rules>

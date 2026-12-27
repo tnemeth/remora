@@ -20,7 +20,7 @@ rm -f "$ROOT"/dist/remora*.deb
 # dpkg-buildpackage writes to the parent directory, so work on a copy
 in_build bash -ec '
     mkdir -p /tmp/work/remora
-    tar -C /src -c CMakeLists.txt LICENSES UPSTREAM.md autotests data debian src thirdparty | tar -C /tmp/work/remora -x
+    tar -C /src -c CMakeLists.txt LICENSES UPSTREAM.md autotests data debian po src thirdparty | tar -C /tmp/work/remora -x
     cd /tmp/work/remora
     export DEB_BUILD_OPTIONS="$DEB_BUILD_OPTIONS $1"
     # Read by CMake. The cache is kept between two packages.

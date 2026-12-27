@@ -48,5 +48,7 @@ install(PROGRAMS data/remora.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES data/remora.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 install(FILES data/io.github.tnemeth.remora.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
 install(FILES data/remora.1 DESTINATION ${KDE_INSTALL_MANDIR}/man1)
+install(FILES data/remora.fr.1 DESTINATION ${KDE_INSTALL_MANDIR}/fr/man1 RENAME remora.1)
+ki18n_install(po)
 
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

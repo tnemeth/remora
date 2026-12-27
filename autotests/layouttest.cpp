@@ -178,7 +178,7 @@ static bool isSound(QWidget *window, const char *name)
     return found.isEmpty();
 }
 
-/** Checks all the windows at their smallest size, also with the long texts and the large font that some users have. */
+/** Checks all the windows at their smallest size, also with a translation, the long texts and the large font that some users have. */
 class LayoutTest : public QObject
 {
     Q_OBJECT
@@ -186,18 +186,21 @@ class LayoutTest : public QObject
 private Q_SLOTS:
     void initTestCase_data()
     {
+        QTest::addColumn<QString>("language");
         QTest::addColumn<bool>("longTexts");
         QTest::addColumn<bool>("largeFont");
         QTest::addColumn<bool>("rightToLeft");
-        QTest::newRow("English") << false << false << false;
-        QTest::newRow("long texts") << true << false << false;
-        QTest::newRow("long texts, large font") << true << true << false;
-        QTest::newRow("long texts, right to left") << true << false << true;
+        QTest::newRow("English") << QString() << false << false << false;
+        QTest::newRow("French") << QStringLiteral("fr") << false << false << false;
+        QTest::newRow("long texts") << QString() << true << false << false;
+        QTest::newRow("long texts, large font") << QString() << true << true << false;
+        QTest::newRow("long texts, right to left") << QString() << true << false << true;
     }
 
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
+        KLocalizedString::addDomainLocaleDir(QByteArrayLiteral("remora"), QStringLiteral(TRANSLATIONS_DIR));
         KAboutData::setApplicationData(KAboutData(QStringLiteral("remora"), QStringLiteral("Remora"), QStringLiteral("0")));
         const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(VNC_PLUGIN_FILE)), this);
         QVERIFY2(result, qPrintable(result.errorText));
@@ -208,10 +211,12 @@ private Q_SLOTS:
 
     void init()
     {
+        QFETCH_GLOBAL(const QString, language);
         QFETCH_GLOBAL(const bool, longTexts);
         QFETCH_GLOBAL(const bool, largeFont);
         QFETCH_GLOBAL(const bool, rightToLeft);
         s_longTexts = longTexts;
+        KLocalizedString::setLanguages({language.isEmpty() ? QStringLiteral("en_US") : language});
         QFont font = m_font;
         if (largeFont) {
             font.setPointSizeF(font.pointSizeF() * 1.5);
@@ -228,11 +233,18 @@ private Q_SLOTS:
         }
     }
 
-    void usesLongTexts()
+    void usesTheRightTexts()
     {
+        QFETCH_GLOBAL(const QString, language);
         QFETCH_GLOBAL(const bool, longTexts);
         const QuickConnectDialog dialog(QStringList{});
-        QCOMPARE(dialog.windowTitle(), longTexts ? QStringLiteral("Quick Connect words") : QStringLiteral("Quick Connect"));
+        QString expected = QStringLiteral("Quick Connect");
+        if (language == QLatin1String("fr")) {
+            expected = QStringLiteral("Connexion rapide");
+        } else if (longTexts) {
+            expected = QStringLiteral("Quick Connect words");
+        }
+        QCOMPARE(dialog.windowTitle(), expected);
     }
 
     void welcome()
@@ -413,13 +425,14 @@ private Q_SLOTS:
     }
 
 private:
-    /** The explanation of @p dialog must not wrap when it opens, unless it is long. */
+    /** The explanation of @p dialog must not wrap when it opens, unless it is long or translated. */
     static void verifyOpensWithLines(const QDialog &dialog, int lines)
     {
+        QFETCH_GLOBAL(const QString, language);
         QFETCH_GLOBAL(const bool, longTexts);
         const auto labels = dialog.findChildren<QLabel *>();
         for (const QLabel *label : labels) {
-            if (label->wordWrap() && !longTexts) {
+            if (label->wordWrap() && !longTexts && language.isEmpty()) {
                 QVERIFY(label->heightForWidth(label->width()) < (lines + 1) * label->fontMetrics().lineSpacing());
             }
         }

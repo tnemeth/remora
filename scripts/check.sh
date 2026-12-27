@@ -22,12 +22,13 @@ docker run --rm \
     echo "OK: the plugins find their libraries"
 
     for path in applications/remora.desktop icons/hicolor/scalable/apps/remora.svg \
-        metainfo/io.github.tnemeth.remora.metainfo.xml man/man1/remora.1.gz; do
+        metainfo/io.github.tnemeth.remora.metainfo.xml man/man1/remora.1.gz \
+        locale/fr/LC_MESSAGES/remora.mo man/fr/man1/remora.1.gz; do
         [ -s "/usr/share/$path" ] || { echo "FAILED: missing file: /usr/share/$path"; exit 1; }
     done
     grep -qx "Icon=remora" /usr/share/applications/remora.desktop || { echo "FAILED: the menu entry has another icon"; exit 1; }
     grep -qx "Exec=remora" /usr/share/applications/remora.desktop || { echo "FAILED: the menu entry has another command"; exit 1; }
-    echo "OK: menu entry, icon, description and manual page"
+    echo "OK: menu entry, icon, description, manual page and translations"
 
     export QT_QPA_PLATFORM=offscreen
     remora --version
