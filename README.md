@@ -24,13 +24,15 @@ Docker is the only tool you need.
 | `scripts/package.sh`      | Creates the Debian package in `dist/`   |
 | `scripts/manual-tests.sh` | Compiles, tests changes and packages    |
 | `scripts/check.sh`        | Tests the package in a fresh container  |
+| `scripts/full-check.sh`   | Does it all again before a release      |
 | `scripts/run.sh`          | Runs the application from the container |
 | `scripts/shell.sh`        | Opens a shell in the container          |
 | `scripts/test-servers.sh` | Starts or stops the test servers        |
 | `scripts/clean.sh`        | Deletes the generated files             |
 
 `scripts/package.sh` does not run the tests, to be faster. Before giving the package to
-someone, use `scripts/package.sh --full`, which stops if a test fails.
+someone, use `scripts/full-check.sh`. It updates the image, creates the package with all the
+tests, then installs and removes it in a fresh container. It stops at the first problem.
 
 `scripts/test.sh --changed` only runs the tests whose programs changed since they last
 passed. `scripts/manual-tests.sh` uses it. Without this option, all the tests run.
