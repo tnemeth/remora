@@ -13,7 +13,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"(n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: src/app/main.cpp
 #, kde-format
@@ -48,7 +49,10 @@ msgid ""
 "The connection engine comes from KRDC, the KDE remote desktop client. All "
 "credit for it goes to the KRDC authors. Remora is an independent project, "
 "not published or endorsed by KDE."
-msgstr "Ryšio variklis paimtas iš KRDC, KDE nuotolinio darbalaukio kliento. Visi nuopelnai už jį priklauso KRDC autoriams. Remora yra nepriklausomas projektas, kurio KDE neleidžia ir neremia."
+msgstr ""
+"Ryšio variklis paimtas iš KRDC, KDE nuotolinio darbalaukio kliento. Visi "
+"nuopelnai už jį priklauso KRDC autoriams. Remora yra nepriklausomas "
+"projektas, kurio KDE neleidžia ir neremia."
 
 #: src/app/main.cpp
 #, kde-format
@@ -161,7 +165,9 @@ msgstr "Ištrinti visus Remora įsimintus serverių liudijimus ir baigti darbą.
 msgid ""
 "Connect to the server with this name or address, without showing the main "
 "window."
-msgstr "Prisijungti prie serverio šiuo pavadinimu ar adresu, nerodant pagrindinio lango."
+msgstr ""
+"Prisijungti prie serverio šiuo pavadinimu ar adresu, nerodant pagrindinio "
+"lango."
 
 #: src/app/main.cpp
 #, kde-format
@@ -172,7 +178,8 @@ msgstr "serveris"
 #, kde-format
 msgid ""
 "Delete the server with this name from the list, without asking, then exit."
-msgstr "Neklausiant ištrinti iš sąrašo serverį šiuo pavadinimu ir baigti darbą."
+msgstr ""
+"Neklausiant ištrinti iš sąrašo serverį šiuo pavadinimu ir baigti darbą."
 
 #: src/app/main.cpp
 #, kde-format
@@ -220,7 +227,9 @@ msgstr "Prisijungti prie konsolės (administravimo) seanso"
 msgctxt "@info:tooltip"
 msgid ""
 "The session used to manage a Windows server, instead of a new user session."
-msgstr "Seansas, naudojamas Windows serveriui tvarkyti, vietoj naujo naudotojo seanso."
+msgstr ""
+"Seansas, naudojamas Windows serveriui tvarkyti, vietoj naujo naudotojo "
+"seanso."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -234,7 +243,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Moves the remote pointer every few minutes, so that the session does not "
 "look idle."
-msgstr "Kas kelias minutes pajudina nuotolinį žymeklį, kad seansas neatrodytų neveiklus."
+msgstr ""
+"Kas kelias minutes pajudina nuotolinį žymeklį, kad seansas neatrodytų "
+"neveiklus."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -344,7 +355,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Encrypts the connection with the SSH server of the remote computer. The SSH "
 "server uses the host given on the General page."
-msgstr "Šifruoja ryšį naudojant nuotolinio kompiuterio SSH serverį. SSH serveris naudoja puslapyje „Bendra“ nurodytą mazgą."
+msgstr ""
+"Šifruoja ryšį naudojant nuotolinio kompiuterio SSH serverį. SSH serveris "
+"naudoja puslapyje „Bendra“ nurodytą mazgą."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -358,7 +371,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The port of the SSH server, usually 22. The port of the remote desktop is on "
 "the General page."
-msgstr "SSH serverio prievadas, paprastai 22. Nuotolinio darbalaukio prievadas yra puslapyje „Bendra“."
+msgstr ""
+"SSH serverio prievadas, paprastai 22. Nuotolinio darbalaukio prievadas yra "
+"puslapyje „Bendra“."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -372,7 +387,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "At the end of the tunnel, connects to 127.0.0.1 instead of the host given on "
 "the General page."
-msgstr "Tunelio gale jungiasi prie 127.0.0.1, o ne prie puslapyje „Bendra“ nurodyto mazgo."
+msgstr ""
+"Tunelio gale jungiasi prie 127.0.0.1, o ne prie puslapyje „Bendra“ nurodyto "
+"mazgo."
 
 #: src/ui/advancedform.cpp src/ui/filesaccountdialog.cpp
 #, kde-format
@@ -398,7 +415,9 @@ msgctxt "@info"
 msgid ""
 "Enter the address of the gateway, such as gateway.example.org or "
 "gateway.example.org:443."
-msgstr "Įveskite šliuzo adresą, pavyzdžiui, gateway.example.org arba gateway.example.org:443."
+msgstr ""
+"Įveskite šliuzo adresą, pavyzdžiui, gateway.example.org arba "
+"gateway.example.org:443."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -406,7 +425,9 @@ msgctxt "@info"
 msgid ""
 "Enter the address of the proxy server, such as proxy.example.org or "
 "proxy.example.org:8080."
-msgstr "Įveskite įgaliotojo serverio adresą, pavyzdžiui, proxy.example.org arba proxy.example.org:8080."
+msgstr ""
+"Įveskite įgaliotojo serverio adresą, pavyzdžiui, proxy.example.org arba "
+"proxy.example.org:8080."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -515,13 +536,17 @@ msgid ""
 "Connects again when the session is lost. VNC does not tell whether you "
 "logged out: Remora can then open a new desktop. To leave without closing the "
 "desktop, use Disconnect."
-msgstr "Praradus seansą prisijungia iš naujo. VNC nepraneša, ar atsijungėte nuo sistemos: tada Remora gali atverti naują darbalaukį. Norėdami išeiti neužverdami darbalaukio, naudokite „Atsijungti“."
+msgstr ""
+"Praradus seansą prisijungia iš naujo. VNC nepraneša, ar atsijungėte nuo "
+"sistemos: tada Remora gali atverti naują darbalaukį. Norėdami išeiti "
+"neužverdami darbalaukio, naudokite „Atsijungti“."
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Connects again when the session is lost, but not after you log out."
-msgstr "Praradus seansą prisijungia iš naujo, bet ne po atsijungimo nuo sistemos."
+msgstr ""
+"Praradus seansą prisijungia iš naujo, bet ne po atsijungimo nuo sistemos."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -595,7 +620,8 @@ msgctxt "@info:tooltip"
 msgid ""
 "Otherwise, scroll bars appear when the remote desktop is larger than the "
 "window."
-msgstr "Kitaip, kai nuotolinis darbalaukis didesnis už langą, atsiranda slankjuostės."
+msgstr ""
+"Kitaip, kai nuotolinis darbalaukis didesnis už langą, atsiranda slankjuostės."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -614,7 +640,9 @@ msgstr "Kai nuotolinis darbalaukis didesnis už langą, atsiranda slankjuostės.
 msgctxt "@info:tooltip"
 msgid ""
 "Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr "Pasirinkta mastelio meniu seanso metu. Bet koks kitas pasirinkimas čia tai pamiršta."
+msgstr ""
+"Pasirinkta mastelio meniu seanso metu. Bet koks kitas pasirinkimas čia tai "
+"pamiršta."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -627,7 +655,9 @@ msgstr "Vaizdo mastelis pritaikytas langui"
 msgctxt "@info:tooltip"
 msgid ""
 "The remote desktop keeps its size. Only its image is enlarged or reduced."
-msgstr "Nuotolinio darbalaukio dydis nesikeičia. Padidinamas ar sumažinamas tik jo vaizdas."
+msgstr ""
+"Nuotolinio darbalaukio dydis nesikeičia. Padidinamas ar sumažinamas tik jo "
+"vaizdas."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -641,7 +671,10 @@ msgctxt "@info:tooltip"
 msgid ""
 "The size also changes for the other users of this desktop, and stays after "
 "the session. Some servers do not allow it: scroll bars then appear if needed."
-msgstr "Dydis pasikeičia ir kitiems šio darbalaukio naudotojams bei išlieka po seanso. Kai kurie serveriai to neleidžia: tada prireikus atsiranda slankjuostės."
+msgstr ""
+"Dydis pasikeičia ir kitiems šio darbalaukio naudotojams bei išlieka po "
+"seanso. Kai kurie serveriai to neleidžia: tada prireikus atsiranda "
+"slankjuostės."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -677,7 +710,9 @@ msgstr "Glaudinimo lygis:"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "From 0 (none) to 9 (smallest data, but more work for both computers)."
-msgstr "Nuo 0 (nėra) iki 9 (mažiausiai duomenų, bet daugiau darbo abiem kompiuteriams)."
+msgstr ""
+"Nuo 0 (nėra) iki 9 (mažiausiai duomenų, bet daugiau darbo abiem "
+"kompiuteriams)."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -769,7 +804,10 @@ msgctxt "@info:tooltip"
 msgid ""
 "Enlarges the texts and windows of the remote desktop. Automatic uses the "
 "scale set in Plasma for the screen of this computer. Some servers ignore it."
-msgstr "Padidina nuotolinio darbalaukio tekstus ir langus. „Automatinis“ naudoja Plasma nustatytą šio kompiuterio ekrano mastelį. Kai kurie serveriai to nepaiso."
+msgstr ""
+"Padidina nuotolinio darbalaukio tekstus ir langus. „Automatinis“ naudoja "
+"Plasma nustatytą šio kompiuterio ekrano mastelį. Kai kurie serveriai to "
+"nepaiso."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -856,7 +894,9 @@ msgid ""
 "Your file manager will connect to the SSH server of <resource>%1</resource>."
 "<nl/>This account is remembered. You can change it in the settings of the "
 "server."
-msgstr "Jūsų failų tvarkytuvė prisijungs prie <resource>%1</resource> SSH serverio.<nl/>Ši paskyra įsimenama. Ją galite pakeisti serverio nuostatose."
+msgstr ""
+"Jūsų failų tvarkytuvė prisijungs prie <resource>%1</resource> SSH serverio."
+"<nl/>Ši paskyra įsimenama. Ją galite pakeisti serverio nuostatose."
 
 #: src/ui/forgetdialog.cpp src/ui/restoredialog.cpp
 #, kde-format
@@ -877,7 +917,9 @@ msgctxt "@info"
 msgid ""
 "Remora will ask again for what it forgets, at the next connection. All the "
 "accounts of a server share its certificate."
-msgstr "Tai, ką pamirš, Remora vėl paprašys kito prisijungimo metu. Visos serverio paskyros naudoja bendrą jo liudijimą."
+msgstr ""
+"Tai, ką pamirš, Remora vėl paprašys kito prisijungimo metu. Visos serverio "
+"paskyros naudoja bendrą jo liudijimą."
 
 #: src/ui/forgetdialog.cpp
 #, kde-format
@@ -968,7 +1010,9 @@ msgstr "Serverio %1 ryšių istorija"
 msgctxt "@info %1 is a number"
 msgid ""
 "Remora keeps the last %1 connections of this server, for one year at most."
-msgstr "Remora saugo paskutinius %1 šio serverio ryšių ne ilgiau kaip vienerius metus."
+msgstr ""
+"Remora saugo paskutinius %1 šio serverio ryšių ne ilgiau kaip vienerius "
+"metus."
 
 #: src/ui/historydialog.cpp
 #, kde-format
@@ -1032,7 +1076,9 @@ msgstr "%1, trukmė %2"
 msgctxt "@info:tooltip"
 msgid ""
 "The keyboard layout that the remote desktop uses to read the keys you press."
-msgstr "Klaviatūros išdėstymas, kurį nuotolinis darbalaukis naudoja jūsų spaudžiamiems klavišams perskaityti."
+msgstr ""
+"Klaviatūros išdėstymas, kurį nuotolinis darbalaukis naudoja jūsų "
+"spaudžiamiems klavišams perskaityti."
 
 #: src/ui/inputform.cpp
 #, kde-format
@@ -1045,7 +1091,8 @@ msgstr " ×"
 msgctxt "@info:tooltip"
 msgid ""
 "Increase it if the mouse wheel scrolls too slowly in the remote desktop."
-msgstr "Padidinkite, jei pelės ratukas nuotoliniame darbalaukyje slenka per lėtai."
+msgstr ""
+"Padidinkite, jei pelės ratukas nuotoliniame darbalaukyje slenka per lėtai."
 
 #: src/ui/inputform.cpp
 #, kde-format
@@ -1059,7 +1106,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The remote desktop gets neither the keyboard nor the mouse. The clipboard is "
 "not shared either."
-msgstr "Nuotolinis darbalaukis negauna nei klaviatūros, nei pelės įvesties. Iškarpinė taip pat nebendrinama."
+msgstr ""
+"Nuotolinis darbalaukis negauna nei klaviatūros, nei pelės įvesties. "
+"Iškarpinė taip pat nebendrinama."
 
 #: src/ui/inputform.cpp
 #, kde-format
@@ -1229,7 +1278,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Replace the current session with a new one, which uses these settings. This "
 "window stays open."
-msgstr "Pakeičia dabartinį seansą nauju, naudojančiu šias nuostatas. Šis langas lieka atvertas."
+msgstr ""
+"Pakeičia dabartinį seansą nauju, naudojančiu šias nuostatas. Šis langas "
+"lieka atvertas."
 
 #: src/ui/machinedialog.cpp
 #, kde-format
@@ -1315,7 +1366,9 @@ msgctxt "@info %1 is a list such as rdp, vnc"
 msgid ""
 "The address must have the form protocol://[user@]server[:port]. Supported "
 "protocols: %1"
-msgstr "Adresas turi būti tokios formos: protokolas://[naudotojas@]serveris[:prievadas]. Palaikomi protokolai: %1"
+msgstr ""
+"Adresas turi būti tokios formos: protokolas://"
+"[naudotojas@]serveris[:prievadas]. Palaikomi protokolai: %1"
 
 #: src/ui/machinedialog.cpp
 #, kde-format
@@ -1341,7 +1394,9 @@ msgctxt "@info"
 msgid ""
 "The host must only be a name or an IP address. The port and the account have "
 "their own fields."
-msgstr "Mazgas turi būti tik vardas arba IP adresas. Prievadui ir paskyrai skirti atskiri laukai."
+msgstr ""
+"Mazgas turi būti tik vardas arba IP adresas. Prievadui ir paskyrai skirti "
+"atskiri laukai."
 
 #: src/ui/machinedialog.cpp
 #, kde-format
@@ -1403,7 +1458,10 @@ msgctxt "@info"
 msgid ""
 "<para>Nothing was loaded from <filename>%1</filename>.</para><para>Check the "
 "name, protocol, host and port of the server <resource>%2</resource>.</para>"
-msgstr "<para>Iš <filename>%1</filename> nieko neįkelta.</para><para>Patikrinkite serverio <resource>%2</resource> pavadinimą, protokolą, mazgą ir prievadą.</para>"
+msgstr ""
+"<para>Iš <filename>%1</filename> nieko neįkelta.</para><para>Patikrinkite "
+"serverio <resource>%2</resource> pavadinimą, protokolą, mazgą ir prievadą.</"
+"para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-kuit-format
@@ -1411,7 +1469,9 @@ msgctxt "@info"
 msgid ""
 "<para>Nothing was loaded from <filename>%1</filename>.</para><para>It has "
 "several servers with the name <resource>%2</resource>.</para>"
-msgstr "<para>Iš <filename>%1</filename> nieko neįkelta.</para><para>Jame yra keli serveriai pavadinimu <resource>%2</resource>.</para>"
+msgstr ""
+"<para>Iš <filename>%1</filename> nieko neįkelta.</para><para>Jame yra keli "
+"serveriai pavadinimu <resource>%2</resource>.</para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1425,7 +1485,9 @@ msgctxt "@info"
 msgid ""
 "Remora could not save the list of servers. Check the free space and the "
 "permissions of your settings folder."
-msgstr "Remora nepavyko įrašyti serverių sąrašo. Patikrinkite laisvą vietą ir nuostatų aplanko leidimus."
+msgstr ""
+"Remora nepavyko įrašyti serverių sąrašo. Patikrinkite laisvą vietą ir "
+"nuostatų aplanko leidimus."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1559,7 +1621,8 @@ msgctxt "@info"
 msgid ""
 "The RDP and VNC plugins were not found. Check that Remora is correctly "
 "installed."
-msgstr "RDP ir VNC papildiniai nerasti. Patikrinkite, ar Remora tinkamai įdiegta."
+msgstr ""
+"RDP ir VNC papildiniai nerasti. Patikrinkite, ar Remora tinkamai įdiegta."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1708,14 +1771,17 @@ msgstr "Pavadinimą „%1“ turi keli serveriai. Nė vienas neištrintas."
 #: src/ui/managerwindow.cpp
 #, kde-format
 msgid "The server “%1” has an open session. Disconnect it before deleting it."
-msgstr "Serveris „%1“ turi atvertą seansą. Prieš ištrindami atsijunkite nuo jo."
+msgstr ""
+"Serveris „%1“ turi atvertą seansą. Prieš ištrindami atsijunkite nuo jo."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
 msgid ""
 "Remora could not save the list of servers. Check the free space and the "
 "permissions of your settings folder."
-msgstr "Remora nepavyko įrašyti serverių sąrašo. Patikrinkite laisvą vietą ir nuostatų aplanko leidimus."
+msgstr ""
+"Remora nepavyko įrašyti serverių sąrašo. Patikrinkite laisvą vietą ir "
+"nuostatų aplanko leidimus."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1748,7 +1814,9 @@ msgctxt "@info"
 msgid ""
 "<para>Delete the server <resource>%1</resource> and its settings?</"
 "para><para>Remora also remembers for this server:</para>"
-msgstr "<para>Ištrinti serverį <resource>%1</resource> ir jo nuostatas?</para><para>Apie šį serverį Remora taip pat prisimena:</para>"
+msgstr ""
+"<para>Ištrinti serverį <resource>%1</resource> ir jo nuostatas?</"
+"para><para>Apie šį serverį Remora taip pat prisimena:</para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1852,7 +1920,9 @@ msgctxt "@info"
 msgid ""
 "Remora could not erase the history from the disk. Check the free space and "
 "the permissions of your state folder."
-msgstr "Remora nepavyko ištrinti istorijos iš disko. Patikrinkite laisvą vietą ir būsenos aplanko leidimus."
+msgstr ""
+"Remora nepavyko ištrinti istorijos iš disko. Patikrinkite laisvą vietą ir "
+"būsenos aplanko leidimus."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1860,7 +1930,8 @@ msgctxt "@info"
 msgid ""
 "Remora could not forget everything. Check the keychain and the permissions "
 "of these files:"
-msgstr "Remora nepavyko visko pamiršti. Patikrinkite raktinę ir šių failų leidimus:"
+msgstr ""
+"Remora nepavyko visko pamiršti. Patikrinkite raktinę ir šių failų leidimus:"
 
 #: src/ui/quickconnectdialog.cpp
 #, kde-format
@@ -1886,7 +1957,9 @@ msgctxt "@info"
 msgid ""
 "This address is not valid. Use the form protocol://[user@]server[:port], for "
 "example rdp://alice@192.168.1.10:3389."
-msgstr "Šis adresas netinkamas. Naudokite formą protokolas://[naudotojas@]serveris[:prievadas], pavyzdžiui, rdp://alice@192.168.1.10:3389."
+msgstr ""
+"Šis adresas netinkamas. Naudokite formą protokolas://"
+"[naudotojas@]serveris[:prievadas], pavyzdžiui, rdp://alice@192.168.1.10:3389."
 
 #: src/ui/quickconnectdialog.cpp
 #, kde-format
@@ -1900,7 +1973,9 @@ msgctxt "@info"
 msgid ""
 "This computer cannot open the files of a server. Install the package "
 "<resource>kio-extras</resource>."
-msgstr "Šis kompiuteris negali atverti serverio failų. Įdiekite paketą <resource>kio-extras</resource>."
+msgstr ""
+"Šis kompiuteris negali atverti serverio failų. Įdiekite paketą <resource>kio-"
+"extras</resource>."
 
 #: src/ui/remotefiles.cpp
 #, kde-format
@@ -2096,7 +2171,8 @@ msgctxt "@info"
 msgid ""
 "The file of the authority cannot be read, or has no certificate in PEM "
 "format."
-msgstr "Įstaigos failo nepavyksta perskaityti arba jame nėra PEM formato liudijimo."
+msgstr ""
+"Įstaigos failo nepavyksta perskaityti arba jame nėra PEM formato liudijimo."
 
 #: src/ui/securityform.cpp
 #, kde-format
@@ -2110,7 +2186,9 @@ msgctxt "@info"
 msgid ""
 "The file of the client certificate cannot be read, or has no certificate in "
 "PEM format."
-msgstr "Kliento liudijimo failo nepavyksta perskaityti arba jame nėra PEM formato liudijimo."
+msgstr ""
+"Kliento liudijimo failo nepavyksta perskaityti arba jame nėra PEM formato "
+"liudijimo."
 
 #: src/ui/securityform.cpp
 #, kde-format
@@ -2118,7 +2196,9 @@ msgctxt "@info"
 msgid ""
 "The file of the client key cannot be read, or has no private key in PEM "
 "format."
-msgstr "Kliento rakto failo nepavyksta perskaityti arba jame nėra PEM formato privačiojo rakto."
+msgstr ""
+"Kliento rakto failo nepavyksta perskaityti arba jame nėra PEM formato "
+"privačiojo rakto."
 
 # Security: in English until a native speaker reviews its translation
 #: src/ui/securityform.cpp
@@ -2232,7 +2312,8 @@ msgstr "Siųsti klavišus"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Send special keys or the text of the clipboard to the remote desktop"
-msgstr "Siųsti į nuotolinį darbalaukį specialiuosius klavišus arba iškarpinės tekstą"
+msgstr ""
+"Siųsti į nuotolinį darbalaukį specialiuosius klavišus arba iškarpinės tekstą"
 
 #: src/ui/sessionwindow.cpp
 #, kde-format
@@ -2256,7 +2337,8 @@ msgstr "Bendrinti aplanką…"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Choose the folder of this computer that the remote desktop can use"
-msgstr "Pasirinkti šio kompiuterio aplanką, kurį galės naudoti nuotolinis darbalaukis"
+msgstr ""
+"Pasirinkti šio kompiuterio aplanką, kurį galės naudoti nuotolinis darbalaukis"
 
 #: src/ui/sessionwindow.cpp
 #, kde-format
@@ -2317,7 +2399,9 @@ msgstr "Klaviatūra perimta"
 msgctxt "@info:tooltip"
 msgid ""
 "All the keys go to the remote desktop, even the shortcuts of this computer."
-msgstr "Visi klavišai siunčiami į nuotolinį darbalaukį, net šio kompiuterio spartieji klavišai."
+msgstr ""
+"Visi klavišai siunčiami į nuotolinį darbalaukį, net šio kompiuterio "
+"spartieji klavišai."
 
 #: src/ui/sessionwindow.cpp
 #, kde-format
@@ -2599,7 +2683,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "What you copy on one side can be pasted on the other. View only sessions "
 "never share it."
-msgstr "Tai, ką nukopijuojate vienoje pusėje, galima įdėti kitoje. „Tik stebėti“ seansai jos niekada nebendrina."
+msgstr ""
+"Tai, ką nukopijuojate vienoje pusėje, galima įdėti kitoje. „Tik stebėti“ "
+"seansai jos niekada nebendrina."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2614,7 +2700,10 @@ msgid ""
 "Selecting text on this computer replaces the clipboard of the remote "
 "desktop. What the remote desktop copies can be pasted here with the middle "
 "button."
-msgstr "Pažymėjus tekstą šiame kompiuteryje, pakeičiama nuotolinio darbalaukio iškarpinė. Tai, ką nukopijuoja nuotolinis darbalaukis, čia galima įdėti viduriniu mygtuku."
+msgstr ""
+"Pažymėjus tekstą šiame kompiuteryje, pakeičiama nuotolinio darbalaukio "
+"iškarpinė. Tai, ką nukopijuoja nuotolinis darbalaukis, čia galima įdėti "
+"viduriniu mygtuku."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2628,7 +2717,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Only works with the password managers that mark what they copy, such as "
 "KeePassXC."
-msgstr "Veikia tik su slaptažodžių tvarkytuvėmis, kurios pažymi tai, ką nukopijuoja, pavyzdžiui, KeePassXC."
+msgstr ""
+"Veikia tik su slaptažodžių tvarkytuvėmis, kurios pažymi tai, ką nukopijuoja, "
+"pavyzdžiui, KeePassXC."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2666,7 +2757,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The programs of the remote desktop can then listen to you, for example for a "
 "call."
-msgstr "Tada nuotolinio darbalaukio programos gali jus girdėti, pavyzdžiui, skambučio metu."
+msgstr ""
+"Tada nuotolinio darbalaukio programos gali jus girdėti, pavyzdžiui, "
+"skambučio metu."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2680,7 +2773,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The remote desktop sees all the printers of this computer and can print on "
 "them, if the server allows it."
-msgstr "Nuotolinis darbalaukis mato visus šio kompiuterio spausdintuvus ir gali jais spausdinti, jei serveris leidžia."
+msgstr ""
+"Nuotolinis darbalaukis mato visus šio kompiuterio spausdintuvus ir gali jais "
+"spausdinti, jei serveris leidžia."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2694,7 +2789,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The “Open Files” button of a session opens the files of the server with SSH. "
 "With an SSH tunnel, it uses the account and the port of the tunnel."
-msgstr "Seanso mygtukas „Atverti failus“ atveria serverio failus per SSH. Naudojant SSH tunelį, jis naudoja tunelio paskyrą ir prievadą."
+msgstr ""
+"Seanso mygtukas „Atverti failus“ atveria serverio failus per SSH. Naudojant "
+"SSH tunelį, jis naudoja tunelio paskyrą ir prievadą."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2846,14 +2943,18 @@ msgctxt "@info"
 msgid ""
 "Log in with an SSH client in a terminal to confirm that the server is "
 "reachable and your credentials work."
-msgstr "Prisijunkite SSH klientu terminale ir įsitikinkite, kad serveris pasiekiamas, o jūsų prisijungimo duomenys veikia."
+msgstr ""
+"Prisijunkite SSH klientu terminale ir įsitikinkite, kad serveris "
+"pasiekiamas, o jūsų prisijungimo duomenys veikia."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
 msgctxt "@info"
 msgid ""
 "If you use key authentication, add the key to your SSH agent with ssh-add."
-msgstr "Jei naudojate tapatybės nustatymą raktu, pridėkite raktą į SSH agentą komanda ssh-add."
+msgstr ""
+"Jei naudojate tapatybės nustatymą raktu, pridėkite raktą į SSH agentą "
+"komanda ssh-add."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2897,13 +2998,16 @@ msgctxt "@info"
 msgid ""
 "Make sure the remote computer is turned on, awake and connected to the "
 "network."
-msgstr "Įsitikinkite, kad nuotolinis kompiuteris įjungtas, nemiega ir prijungtas prie tinklo."
+msgstr ""
+"Įsitikinkite, kad nuotolinis kompiuteris įjungtas, nemiega ir prijungtas "
+"prie tinklo."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
 msgctxt "@info"
 msgid "Check that remote desktop sharing is enabled on the remote computer."
-msgstr "Patikrinkite, ar nuotoliniame kompiuteryje įjungtas darbalaukio bendrinimas."
+msgstr ""
+"Patikrinkite, ar nuotoliniame kompiuteryje įjungtas darbalaukio bendrinimas."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2911,7 +3015,9 @@ msgctxt "@info"
 msgid ""
 "Check the port in the address. The defaults are 3389 for RDP and 5900 for "
 "VNC and SPICE."
-msgstr "Patikrinkite adrese nurodytą prievadą. Numatytieji yra 3389 (RDP) bei 5900 (VNC ir SPICE)."
+msgstr ""
+"Patikrinkite adrese nurodytą prievadą. Numatytieji yra 3389 (RDP) bei 5900 "
+"(VNC ir SPICE)."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2930,7 +3036,8 @@ msgstr "Nepavyko užmegzti saugaus ryšio"
 msgctxt "@info"
 msgid ""
 "Review the security settings for this host, or reset them to their defaults."
-msgstr "Peržiūrėkite šio mazgo saugumo nuostatas arba atstatykite numatytąsias."
+msgstr ""
+"Peržiūrėkite šio mazgo saugumo nuostatas arba atstatykite numatytąsias."
 
 # Security: in English until a native speaker reviews its translation
 #: thirdparty/krdc/core/connectionerror.cpp
@@ -2951,13 +3058,17 @@ msgstr "Nepavyko nustatyti tapatybės"
 #, kde-format
 msgctxt "@info"
 msgid "Check the user name, password and domain, and that Caps Lock is off."
-msgstr "Patikrinkite naudotojo vardą, slaptažodį ir sritį, taip pat ar išjungtas Caps Lock."
+msgstr ""
+"Patikrinkite naudotojo vardą, slaptažodį ir sritį, taip pat ar išjungtas "
+"Caps Lock."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
 msgctxt "@info"
 msgid "If you use a saved password, enter it again. It may be out of date."
-msgstr "Jei naudojate įrašytą slaptažodį, įveskite jį iš naujo. Jis gali būti pasenęs."
+msgstr ""
+"Jei naudojate įrašytą slaptažodį, įveskite jį iš naujo. Jis gali būti "
+"pasenęs."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2965,7 +3076,9 @@ msgctxt "@info"
 msgid ""
 "If the account is locked or expired, contact the administrator of the remote "
 "computer."
-msgstr "Jei paskyra užrakinta ar nebegalioja, kreipkitės į nuotolinio kompiuterio administratorių."
+msgstr ""
+"Jei paskyra užrakinta ar nebegalioja, kreipkitės į nuotolinio kompiuterio "
+"administratorių."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2979,7 +3092,9 @@ msgctxt "@info"
 msgid ""
 "Reset advanced options in the host settings, such as graphics acceleration "
 "or color depth, to their defaults."
-msgstr "Mazgo nuostatose atstatykite numatytąsias išplėstines parinktis, pavyzdžiui, grafikos spartinimą ar spalvų gylį."
+msgstr ""
+"Mazgo nuostatose atstatykite numatytąsias išplėstines parinktis, pavyzdžiui, "
+"grafikos spartinimą ar spalvų gylį."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2987,7 +3102,9 @@ msgctxt "@info"
 msgid ""
 "Ask the administrator of the remote computer whether new sessions are "
 "allowed. The number of users may be limited."
-msgstr "Paklauskite nuotolinio kompiuterio administratoriaus, ar leidžiami nauji seansai. Naudotojų skaičius gali būti ribojamas."
+msgstr ""
+"Paklauskite nuotolinio kompiuterio administratoriaus, ar leidžiami nauji "
+"seansai. Naudotojų skaičius gali būti ribojamas."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3007,7 +3124,9 @@ msgctxt "@info"
 msgid ""
 "If the remote computer restarted or went to sleep, wait until it is back, "
 "then reconnect."
-msgstr "Jei nuotolinis kompiuteris buvo paleistas iš naujo ar užmigo, palaukite, kol jis sugrįš, ir prisijunkite iš naujo."
+msgstr ""
+"Jei nuotolinis kompiuteris buvo paleistas iš naujo ar užmigo, palaukite, kol "
+"jis sugrįš, ir prisijunkite iš naujo."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3039,13 +3158,17 @@ msgctxt "@info"
 msgid ""
 "If another viewer is connected, close it. Some servers allow only one at a "
 "time."
-msgstr "Jei prisijungęs kitas žiūryklis, užverkite jį. Kai kurie serveriai vienu metu leidžia tik vieną."
+msgstr ""
+"Jei prisijungęs kitas žiūryklis, užverkite jį. Kai kurie serveriai vienu "
+"metu leidžia tik vieną."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
 msgctxt "@info"
 msgid "Check that this port belongs to the remote desktop service you expect."
-msgstr "Patikrinkite, ar šis prievadas priklauso nuotolinio darbalaukio paslaugai, kurios tikitės."
+msgstr ""
+"Patikrinkite, ar šis prievadas priklauso nuotolinio darbalaukio paslaugai, "
+"kurios tikitės."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3053,7 +3176,9 @@ msgctxt "@info"
 msgid ""
 "Check the access and security settings of the server, or its log, for why it "
 "closed the connection."
-msgstr "Serverio prieigos ir saugumo nuostatose arba žurnale patikrinkite, kodėl jis užvėrė ryšį."
+msgstr ""
+"Serverio prieigos ir saugumo nuostatose arba žurnale patikrinkite, kodėl jis "
+"užvėrė ryšį."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3106,7 +3231,8 @@ msgstr "Mazgo konfigūracija"
 #, kde-format
 msgctxt "@info"
 msgid "Some changes will only take effect after you reconnect to this host."
-msgstr "Kai kurie pakeitimai įsigalios tik iš naujo prisijungus prie šio mazgo."
+msgstr ""
+"Kai kurie pakeitimai įsigalios tik iš naujo prisijungus prie šio mazgo."
 
 #: thirdparty/krdc/core/hostsettingsdialog.cpp
 #, kde-format
@@ -3139,7 +3265,10 @@ msgid ""
 "When the connection to this host is lost or the remote computer restarts, "
 "keep trying to connect again until it is back. Without a change here, this "
 "follows the global setting."
-msgstr "Nutrūkus ryšiui su šiuo mazgu ar nuotoliniam kompiuteriui pasileidžiant iš naujo, bandyti prisijungti, kol jis sugrįš. Čia nieko nepakeitus, laikomasi visuotinės nuostatos."
+msgstr ""
+"Nutrūkus ryšiui su šiuo mazgu ar nuotoliniam kompiuteriui pasileidžiant iš "
+"naujo, bandyti prisijungti, kol jis sugrįš. Čia nieko nepakeitus, laikomasi "
+"visuotinės nuostatos."
 
 #: thirdparty/krdc/core/hostsettingsdialog.cpp
 #, kde-format
@@ -3151,6 +3280,130 @@ msgstr "Vėl ro&dyti šį dialogą šiam mazgui"
 msgctxt "@action:button"
 msgid "&All Settings…"
 msgstr "&Visos nuostatos…"
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Enter your password on the SSH server %1."
+msgstr "Įveskite savo slaptažodį SSH serveryje %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of %1 on the SSH server %2."
+msgstr "Įveskite paskyros %1 slaptažodį SSH serveryje %2."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH tunnel on port %1 could not be set up."
+msgstr "Nepavyko sukurti SSH tunelio į prievadą %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH server not reachable"
+msgstr "SSH serveris nepasiekiamas"
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept a connection on port %1."
+msgstr "SSH serveris nepriėmė ryšio prievade %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Make sure the SSH server is running and listens on port %1."
+msgstr "Įsitikinkite, kad SSH serveris veikia ir klausosi prievado %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the host name, and that the computer is reachable from this network."
+msgstr "Patikrinkite mazgo vardą ir ar kompiuteris pasiekiamas iš šio tinklo."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall blocks SSH connections."
+msgstr "Patikrinkite, ar užkarda neblokuoja SSH ryšių."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH login failed"
+msgstr "Nepavyko prisijungti per SSH"
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login."
+msgstr "SSH serveris nepriėmė prisijungimo."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login for “%1”."
+msgstr "SSH serveris nepriėmė paskyros „%1“ prisijungimo."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the SSH user name in the host settings, and the password."
+msgstr "Patikrinkite SSH naudotojo vardą mazgo nuostatose ir slaptažodį."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you use key authentication, add the key to your SSH agent with ssh-add, "
+"and make sure it is authorized on the server."
+msgstr ""
+"Jei naudojate tapatybės nustatymą raktu, pridėkite raktą į SSH agentą "
+"komanda ssh-add ir įsitikinkite, kad jis įgaliotas serveryje."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the SSH server does not allow password logins, set up key authentication."
+msgstr ""
+"Jei SSH serveris neleidžia prisijungti slaptažodžiu, nustatykite tapatybės "
+"nustatymą raktu."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No free local port could be opened for the tunnel on this computer."
+msgstr "Šiame kompiuteryje nepavyko atverti laisvo vietinio prievado tuneliui."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Close other applications that open many network connections, then connect "
+"again."
+msgstr ""
+"Užverkite kitas programas, atveriančias daug tinklo ryšių, ir prisijunkite "
+"iš naujo."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH host key verification failed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Confirm the SSH host key fingerprint with the server administrator before "
+"connecting again."
+msgstr ""
 
 #: thirdparty/krdc/core/remoteview.cpp
 msgid "Right Ctrl"
@@ -3196,124 +3449,6 @@ msgstr ""
 #, kde-format
 msgctxt "@action:button"
 msgid "Trust and Connect"
-msgstr ""
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "Enter your password on the SSH server %1."
-msgstr "Įveskite savo slaptažodį SSH serveryje %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label %1 is an account, %2 a server address"
-msgid "Enter the password of %1 on the SSH server %2."
-msgstr "Įveskite paskyros %1 slaptažodį SSH serveryje %2."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH tunnel on port %1 could not be set up."
-msgstr "Nepavyko sukurti SSH tunelio į prievadą %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "SSH server not reachable"
-msgstr "SSH serveris nepasiekiamas"
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH server did not accept a connection on port %1."
-msgstr "SSH serveris nepriėmė ryšio prievade %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Make sure the SSH server is running and listens on port %1."
-msgstr "Įsitikinkite, kad SSH serveris veikia ir klausosi prievado %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Check the host name, and that the computer is reachable from this network."
-msgstr "Patikrinkite mazgo vardą ir ar kompiuteris pasiekiamas iš šio tinklo."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check that no firewall blocks SSH connections."
-msgstr "Patikrinkite, ar užkarda neblokuoja SSH ryšių."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "SSH login failed"
-msgstr "Nepavyko prisijungti per SSH"
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH server did not accept the login."
-msgstr "SSH serveris nepriėmė prisijungimo."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH server did not accept the login for “%1”."
-msgstr "SSH serveris nepriėmė paskyros „%1“ prisijungimo."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the SSH user name in the host settings, and the password."
-msgstr "Patikrinkite SSH naudotojo vardą mazgo nuostatose ir slaptažodį."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If you use key authentication, add the key to your SSH agent with ssh-add, "
-"and make sure it is authorized on the server."
-msgstr "Jei naudojate tapatybės nustatymą raktu, pridėkite raktą į SSH agentą komanda ssh-add ir įsitikinkite, kad jis įgaliotas serveryje."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If the SSH server does not allow password logins, set up key authentication."
-msgstr "Jei SSH serveris neleidžia prisijungti slaptažodžiu, nustatykite tapatybės nustatymą raktu."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "No free local port could be opened for the tunnel on this computer."
-msgstr "Šiame kompiuteryje nepavyko atverti laisvo vietinio prievado tuneliui."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Close other applications that open many network connections, then connect "
-"again."
-msgstr "Užverkite kitas programas, atveriančias daug tinklo ryšių, ir prisijunkite iš naujo."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "SSH host key verification failed"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Confirm the SSH host key fingerprint with the server administrator before "
-"connecting again."
 msgstr ""
 
 #: thirdparty/krdc/core/sshtunnelthread.cpp
@@ -3364,6 +3499,472 @@ msgstr "Klaida nustatant tapatybę slaptažodžiu: %1"
 #, kde-format
 msgid "Error creating tunnel socket"
 msgstr "Klaida kuriant tunelio lizdą"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The gateway address “%1” is not valid."
+msgstr "Šliuzo adresas „%1“ netinkamas."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy address “%1” is not valid."
+msgstr "Įgaliotojo serverio adresas „%1“ netinkamas."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Invalid address"
+msgstr "Netinkamas adresas"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Correct the address in the host settings."
+msgstr "Pataisykite adresą mazgo nuostatose."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The password was not accepted."
+msgstr "Slaptažodis nepriimtas."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The saved password was not accepted."
+msgstr "Įrašytas slaptažodis nepriimtas."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to the gateway and this system requires a username and password."
+msgstr ""
+"Prieigai prie šliuzo ir šios sistemos reikia naudotojo vardo ir slaptažodžio."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to this system requires a username and password."
+msgstr "Prieigai prie šios sistemos reikia naudotojo vardo ir slaptažodžio."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Access to the gateway %1 requires a username and password."
+msgstr "Prieigai prie šliuzo %1 reikia naudotojo vardo ir slaptažodžio."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Verify Certificate"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Certificate has Changed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/rdp/rdpsession.cpp
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Previous certificate:\n"
+"%1\n"
+"New Certificate:\n"
+"%2"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Gateway certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the server which certificate it uses. Someone may "
+"be intercepting the connection."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that the address is the one the certificate was issued for."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Review how the server certificate is checked in the security settings for "
+"this host."
+msgstr ""
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer reported a problem while logging in."
+msgstr "Prisijungiant nuotolinis kompiuteris pranešė apie problemą."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check that this user may log in to the remote computer, and that the session "
+"is not busy."
+msgstr ""
+"Patikrinkite, ar šiam naudotojui leidžiama prisijungti prie nuotolinio "
+"kompiuterio ir ar seansas neužimtas."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Access denied"
+msgstr "Prieiga uždrausta"
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The credentials for “%1” were not accepted."
+msgstr "Paskyros „%1“ prisijungimo duomenys nepriimti."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the RD Gateway credentials in the host settings."
+msgstr "Patikrinkite RD šliuzo prisijungimo duomenis mazgo nuostatose."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway or the remote computer refused this login."
+msgstr "Šliuzas arba nuotolinis kompiuteris atmetė šį prisijungimą."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "This account may not log in remotely."
+msgstr "Šiai paskyrai neleidžiama prisijungti nuotoliniu būdu."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "“%1” may not log in remotely."
+msgstr "„%1“ neleidžiama prisijungti nuotoliniu būdu."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check whether the account is locked, disabled or expired."
+msgstr "Patikrinkite, ar paskyra neužrakinta, neišjungta ir tebegalioja."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the remote computer to add the account to the "
+"Remote Desktop Users group, or log in with a different account."
+msgstr ""
+"Paprašykite nuotolinio kompiuterio administratoriaus įtraukti paskyrą į "
+"grupę „Nuotolinio darbalaukio naudotojai“ arba prisijunkite kita paskyra."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"NTLM is turned off for this host. Turn it on in the host settings unless the "
+"domain controller can be reached."
+msgstr ""
+"Šiam mazgui NTLM išjungta. Įjunkite ją mazgo nuostatose, nebent srities "
+"valdiklis yra pasiekiamas."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Set the TLS security level in the host settings to “Any”. The server may not "
+"support the level selected."
+msgstr ""
+"Mazgo nuostatose nustatykite TLS saugumo lygį „Bet koks“. Serveris gali "
+"nepalaikyti pasirinkto lygio."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the RD Gateway settings for this host. The gateway “%1” may be "
+"unreachable or reject the connection."
+msgstr ""
+"Patikrinkite šio mazgo RD šliuzo nuostatas. Šliuzas „%1“ gali būti "
+"nepasiekiamas arba atmesti ryšį."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The password must be changed before it can be used to log in remotely."
+msgstr "Prieš naudojant nuotoliniam prisijungimui, slaptažodį reikia pakeisti."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Password expired"
+msgstr "Slaptažodis nebegalioja"
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Change the password by logging in locally on the remote computer, or ask its "
+"administrator to reset it."
+msgstr ""
+"Pakeiskite slaptažodį prisijungę vietoje prie nuotolinio kompiuterio arba "
+"paprašykite jo administratoriaus atstatyti."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The Kerberos domain controller could not be reached."
+msgstr "Nepavyko pasiekti Kerberos srities valdiklio."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the domain you entered when logging in."
+msgstr "Patikrinkite sritį, kurią įvedėte prisijungdami."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN of the domain."
+msgstr "Prisijunkite prie srities tinklo ar VPN."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this account to connect to “%1”."
+msgstr "Šliuzas neleidžia šiai paskyrai jungtis prie „%1“."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Try the full name of the computer. The gateway may only know it by that name."
+msgstr ""
+"Pabandykite visą kompiuterio vardą. Šliuzas gali žinoti jį tik tuo vardu."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to allow this account and computer in "
+"its resource authorization policy."
+msgstr ""
+"Paprašykite šliuzo administratoriaus leisti šią paskyrą ir kompiuterį "
+"išteklių prieigos strategijoje."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this device to connect."
+msgstr "Šliuzas neleidžia šiam įrenginiui prisijungti."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to check its connection authorization "
+"policy."
+msgstr ""
+"Paprašykite šliuzo administratoriaus patikrinti ryšių prieigos strategiją."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway could not reach “%1”."
+msgstr "Šliuzui nepavyko pasiekti „%1“."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make sure the remote computer is running, and that the gateway can reach it "
+"by this name."
+msgstr ""
+"Įsitikinkite, kad nuotolinis kompiuteris veikia ir šliuzas gali jį pasiekti "
+"šiuo vardu."
+
+#: thirdparty/krdc/rdp/rdperror.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No IP address was found for this name."
+msgstr "Šiam vardui nerasta IP adreso."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Logging in to the gateway failed, or the server and Remora could not agree "
+"on a security protocol."
+msgstr ""
+"Nepavyko prisijungti prie šliuzo arba serveris ir Remora nesutarė dėl "
+"saugumo protokolo."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"seem to offer."
+msgstr ""
+"Šis mazgas reikalauja šifravimo liudijimais, kurio serveris, panašu, nesiūlo."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server and Remora could not agree on a security protocol."
+msgstr "Serveris ir Remora nesutarė dėl saugumo protokolo."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server requires Network Level Authentication (NLA)."
+msgstr "Serveris reikalauja tinklo lygmens tapatybės nustatymo (NLA)."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Enable NLA in the security settings for this host."
+msgstr "Įjunkite NLA šio mazgo saugumo nuostatose."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer did not finish starting the session in time."
+msgstr "Nuotolinis kompiuteris laiku nebaigė paleisti seanso."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The remote computer may still be starting up or be under heavy load. Wait a "
+"minute, then connect again."
+msgstr ""
+"Nuotolinis kompiuteris gali dar būti paleidžiamas arba labai apkrautas. "
+"Palaukite minutę ir prisijunkite dar kartą."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server refused to start a session."
+msgstr "Serveris atsisakė pradėti seansą."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Session refused"
+msgstr "Seansas atmestas"
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server did not accept the options selected for this host."
+msgstr "Serveris nepriėmė šiam mazgui pasirinktų parinkčių."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator or another program disconnected this session."
+msgstr "Administratorius arba kita programa atjungė šį seansą."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator signed this session out."
+msgstr "Administratorius atjungė šį seansą nuo sistemos."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was disconnected from the remote computer."
+msgstr "Seansas buvo atjungtas nuo nuotolinio kompiuterio."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Disconnected because someone else connected to this session."
+msgstr "Atjungta, nes prie šio seanso prisijungė kitas asmuo."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Reconnect to take the session back. This disconnects the other user."
+msgstr ""
+"Prisijunkite iš naujo, kad susigrąžintumėte seansą. Tai atjungs kitą "
+"naudotoją."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was closed after being idle for too long."
+msgstr "Seansas užvertas, nes per ilgai buvo neveiklus."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Reconnect to continue. The idle time limit is set by the administrator of "
+"the server."
+msgstr ""
+"Norėdami tęsti, prisijunkite iš naujo. Neveiklumo laiko ribą nustato "
+"serverio administratorius."
 
 #: thirdparty/krdc/rdp/rdpkeyboard.cpp
 msgid "Arabic (ar)"
@@ -3529,22 +4130,10 @@ msgid "Other (Send as Text)"
 msgstr "Kitas (siųsti kaip tekstą)"
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate is not the one accepted before."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/rdp/rdpview.cpp
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"Previous certificate:\n"
-"%1\n"
-"New Certificate:\n"
-"%2"
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
@@ -3569,21 +4158,21 @@ msgid "The certificate was not issued by the authority chosen for this host."
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate was issued for another name or address."
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate has expired."
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate is not valid yet."
@@ -3608,146 +4197,11 @@ msgid ""
 "Fingerprint: %6\n"
 msgstr ""
 
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "The gateway address “%1” is not valid."
-msgstr "Šliuzo adresas „%1“ netinkamas."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "The proxy address “%1” is not valid."
-msgstr "Įgaliotojo serverio adresas „%1“ netinkamas."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Invalid address"
-msgstr "Netinkamas adresas"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Correct the address in the host settings."
-msgstr "Pataisykite adresą mazgo nuostatose."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "Access to the gateway and this system requires a username and password."
-msgstr "Prieigai prie šliuzo ir šios sistemos reikia naudotojo vardo ir slaptažodžio."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "Access to this system requires a username and password."
-msgstr "Prieigai prie šios sistemos reikia naudotojo vardo ir slaptažodžio."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "The password was not accepted."
-msgstr "Slaptažodis nepriimtas."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "The saved password was not accepted."
-msgstr "Įrašytas slaptažodis nepriimtas."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "Access to the gateway %1 requires a username and password."
-msgstr "Prieigai prie šliuzo %1 reikia naudotojo vardo ir slaptažodžio."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title:dialog"
-msgid "Verify Certificate"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this gateway is unknown. Do you wish to continue?"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this system is unknown. Do you wish to continue?"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title:dialog"
-msgid "Certificate has Changed"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this gateway has changed. Do you wish to continue?"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this system has changed. Do you wish to continue?"
-msgstr ""
-
 # Security: in English until a native speaker reviews its translation
 #: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
 #, kde-format
 msgctxt "@label"
 msgid "Remember this certificate"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Gateway certificate refused"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Server certificate refused"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the server which certificate it uses. Someone may "
-"be intercepting the connection."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check that the address is the one the certificate was issued for."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Review how the server certificate is checked in the security settings for "
-"this host."
 msgstr ""
 
 #: thirdparty/krdc/rdp/rdpview.cpp
@@ -3767,297 +4221,6 @@ msgstr "Kad prisijungtumėte, priimkite šį šliuzo %1 pranešimą:"
 msgctxt "@action:button"
 msgid "Accept"
 msgstr "Priimti"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The credentials for “%1” were not accepted."
-msgstr "Paskyros „%1“ prisijungimo duomenys nepriimti."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the RD Gateway credentials in the host settings."
-msgstr "Patikrinkite RD šliuzo prisijungimo duomenis mazgo nuostatose."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "This account may not log in remotely."
-msgstr "Šiai paskyrai neleidžiama prisijungti nuotoliniu būdu."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "“%1” may not log in remotely."
-msgstr "„%1“ neleidžiama prisijungti nuotoliniu būdu."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Access denied"
-msgstr "Prieiga uždrausta"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway or the remote computer refused this login."
-msgstr "Šliuzas arba nuotolinis kompiuteris atmetė šį prisijungimą."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check whether the account is locked, disabled or expired."
-msgstr "Patikrinkite, ar paskyra neužrakinta, neišjungta ir tebegalioja."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the remote computer to add the account to the "
-"Remote Desktop Users group, or log in with a different account."
-msgstr "Paprašykite nuotolinio kompiuterio administratoriaus įtraukti paskyrą į grupę „Nuotolinio darbalaukio naudotojai“ arba prisijunkite kita paskyra."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The password must be changed before it can be used to log in remotely."
-msgstr "Prieš naudojant nuotoliniam prisijungimui, slaptažodį reikia pakeisti."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Password expired"
-msgstr "Slaptažodis nebegalioja"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Change the password by logging in locally on the remote computer, or ask its "
-"administrator to reset it."
-msgstr "Pakeiskite slaptažodį prisijungę vietoje prie nuotolinio kompiuterio arba paprašykite jo administratoriaus atstatyti."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The Kerberos domain controller could not be reached."
-msgstr "Nepavyko pasiekti Kerberos srities valdiklio."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the domain you entered when logging in."
-msgstr "Patikrinkite sritį, kurią įvedėte prisijungdami."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Connect to the network or VPN of the domain."
-msgstr "Prisijunkite prie srities tinklo ar VPN."
-
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "No IP address was found for this name."
-msgstr "Šiam vardui nerasta IP adreso."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server and Remora could not agree on a security protocol."
-msgstr "Serveris ir Remora nesutarė dėl saugumo protokolo."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"Logging in to the gateway failed, or the server and Remora could not agree "
-"on a security protocol."
-msgstr "Nepavyko prisijungti prie šliuzo arba serveris ir Remora nesutarė dėl saugumo protokolo."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"This host requires encryption with certificates, which the server does not "
-"seem to offer."
-msgstr "Šis mazgas reikalauja šifravimo liudijimais, kurio serveris, panašu, nesiūlo."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"NTLM is turned off for this host. Turn it on in the host settings unless the "
-"domain controller can be reached."
-msgstr "Šiam mazgui NTLM išjungta. Įjunkite ją mazgo nuostatose, nebent srities valdiklis yra pasiekiamas."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Set the TLS security level in the host settings to “Any”. The server may not "
-"support the level selected."
-msgstr "Mazgo nuostatose nustatykite TLS saugumo lygį „Bet koks“. Serveris gali nepalaikyti pasirinkto lygio."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server requires Network Level Authentication (NLA)."
-msgstr "Serveris reikalauja tinklo lygmens tapatybės nustatymo (NLA)."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Enable NLA in the security settings for this host."
-msgstr "Įjunkite NLA šio mazgo saugumo nuostatose."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Check the RD Gateway settings for this host. The gateway “%1” may be "
-"unreachable or reject the connection."
-msgstr "Patikrinkite šio mazgo RD šliuzo nuostatas. Šliuzas „%1“ gali būti nepasiekiamas arba atmesti ryšį."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The remote computer did not finish starting the session in time."
-msgstr "Nuotolinis kompiuteris laiku nebaigė paleisti seanso."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The remote computer may still be starting up or be under heavy load. Wait a "
-"minute, then connect again."
-msgstr "Nuotolinis kompiuteris gali dar būti paleidžiamas arba labai apkrautas. Palaukite minutę ir prisijunkite dar kartą."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway does not allow this account to connect to “%1”."
-msgstr "Šliuzas neleidžia šiai paskyrai jungtis prie „%1“."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Try the full name of the computer. The gateway may only know it by that name."
-msgstr "Pabandykite visą kompiuterio vardą. Šliuzas gali žinoti jį tik tuo vardu."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the gateway to allow this account and computer in "
-"its resource authorization policy."
-msgstr "Paprašykite šliuzo administratoriaus leisti šią paskyrą ir kompiuterį išteklių prieigos strategijoje."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway does not allow this device to connect."
-msgstr "Šliuzas neleidžia šiam įrenginiui prisijungti."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the gateway to check its connection authorization "
-"policy."
-msgstr "Paprašykite šliuzo administratoriaus patikrinti ryšių prieigos strategiją."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway could not reach “%1”."
-msgstr "Šliuzui nepavyko pasiekti „%1“."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Make sure the remote computer is running, and that the gateway can reach it "
-"by this name."
-msgstr "Įsitikinkite, kad nuotolinis kompiuteris veikia ir šliuzas gali jį pasiekti šiuo vardu."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server refused to start a session."
-msgstr "Serveris atsisakė pradėti seansą."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Session refused"
-msgstr "Seansas atmestas"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server did not accept the options selected for this host."
-msgstr "Serveris nepriėmė šiam mazgui pasirinktų parinkčių."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "An administrator or another program disconnected this session."
-msgstr "Administratorius arba kita programa atjungė šį seansą."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "An administrator signed this session out."
-msgstr "Administratorius atjungė šį seansą nuo sistemos."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The session was disconnected from the remote computer."
-msgstr "Seansas buvo atjungtas nuo nuotolinio kompiuterio."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "Disconnected because someone else connected to this session."
-msgstr "Atjungta, nes prie šio seanso prisijungė kitas asmuo."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Reconnect to take the session back. This disconnects the other user."
-msgstr "Prisijunkite iš naujo, kad susigrąžintumėte seansą. Tai atjungs kitą naudotoją."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The session was closed after being idle for too long."
-msgstr "Seansas užvertas, nes per ilgai buvo neveiklus."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Reconnect to continue. The idle time limit is set by the administrator of "
-"the server."
-msgstr "Norėdami tęsti, prisijunkite iš naujo. Neveiklumo laiko ribą nustato serverio administratorius."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The remote computer reported a problem while logging in."
-msgstr "Prisijungiant nuotolinis kompiuteris pranešė apie problemą."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Check that this user may log in to the remote computer, and that the session "
-"is not busy."
-msgstr "Patikrinkite, ar šiam naudotojui leidžiama prisijungti prie nuotolinio kompiuterio ir ar seansas neužimtas."
 
 #: thirdparty/krdc/rdp/rdpview.cpp
 #, kde-format
@@ -4111,7 +4274,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "USB drives and memory cards, including ones plugged in during the session. "
 "Network shares are not included."
-msgstr "USB diskai ir atminties kortelės, taip pat prijungti seanso metu. Tinklo viešiniai neįtraukiami."
+msgstr ""
+"USB diskai ir atminties kortelės, taip pat prijungti seanso metu. Tinklo "
+"viešiniai neįtraukiami."
 
 #: thirdparty/krdc/rdp/sharedfolderfield.cpp
 #, kde-format
@@ -4168,6 +4333,234 @@ msgid "All readers"
 msgstr "Visi skaitytuvai"
 
 # Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The certificate for this system is unknown, and was issued for another name "
+"or address. Do you wish to continue?"
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server refused this login. Please try again."
+msgstr "VNC serveris atmetė šį prisijungimą. Bandykite dar kartą."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The connection was lost during the login. Please try again."
+msgstr "Prisijungimo metu ryšys nutrūko. Bandykite dar kartą."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires an account and a password."
+msgstr "VNC serveris reikalauja paskyros ir slaptažodžio."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires a password."
+msgstr "VNC serveris reikalauja slaptažodžio."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the certificate comes from a private authority, choose the file of this "
+"authority in the security settings for this host."
+msgstr ""
+"Jei liudijimą išdavė privati įstaiga, šio mazgo saugumo nuostatose "
+"pasirinkite tos įstaigos failą."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Client certificate not usable"
+msgstr "Kliento liudijimo negalima naudoti"
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgid "VNC authentication failed because of too many authentication tries."
+msgstr "VNC tapatybės nustatymas nepavyko dėl per didelio bandymų skaičiaus."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Wait a few minutes. The server blocks logins for a while after several "
+"failed attempts."
+msgstr ""
+"Palaukite kelias minutes. Po kelių nesėkmingų bandymų serveris kuriam laikui "
+"blokuoja prisijungimus."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Then connect again and enter the password carefully."
+msgstr "Tada prisijunkite dar kartą ir atidžiai įveskite slaptažodį."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server requires an authentication method that Remora does not support."
+msgstr ""
+"Serveris reikalauja tapatybės nustatymo metodo, kurio Remora nepalaiko."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Configure the VNC server to use VNC password authentication."
+msgstr ""
+"Sukonfigūruokite VNC serverį, kad jis naudotų VNC tapatybės nustatymą "
+"slaptažodžiu."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"offer."
+msgstr "Šis mazgas reikalauja šifravimo liudijimais, kurio serveris nesiūlo."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Turn on encryption with certificates on the server. The security types to "
+"allow start with X509."
+msgstr ""
+"Įjunkite serveryje šifravimą liudijimais. Leistini saugumo tipai prasideda "
+"X509."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you trust the network, stop requiring encryption in the security settings "
+"for this host."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server chose an encryption without a certificate, so nothing proves who "
+"it is."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"On the server, put the security types that start with X509 before those that "
+"start with TLS, or only allow the former."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The encryption could not be set up with the server."
+msgstr "Nepavyko su serveriu nustatyti šifravimo."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the server requires a client certificate, check the one in the security "
+"settings for this host."
+msgstr ""
+"Jei serveris reikalauja kliento liudijimo, patikrinkite nurodytąjį šio mazgo "
+"saugumo nuostatose."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the log of the server for why it refused the connection."
+msgstr "Serverio žurnale patikrinkite, kodėl jis atmetė ryšį."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the certificate authority cannot be used."
+msgstr "Liudijimų įstaigos failo negalima naudoti."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Choose another file in the security settings for this host. It must be in "
+"PEM format."
+msgstr ""
+"Šio mazgo saugumo nuostatose pasirinkite kitą failą. Jis turi būti PEM "
+"formato."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Install the certificate authorities of the system, from the package ca-"
+"certificates."
+msgstr "Įdiekite sistemos liudijimų įstaigas iš paketo ca-certificates."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was not issued by a trusted authority."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The file of the client certificate cannot be read, or has no certificate."
+msgstr ""
+"Kliento liudijimo failo nepavyksta perskaityti arba jame nėra liudijimo."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the client key cannot be read, or has no private key."
+msgstr ""
+"Kliento rakto failo nepavyksta perskaityti arba jame nėra privačiojo rakto."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The client key is protected by a passphrase, which Remora does not support "
+"for VNC."
+msgstr ""
+"Kliento raktas apsaugotas slaptafraze, o Remora to nepalaiko naudojant VNC."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Use a copy of the key without a passphrase, in a file that only you can read."
+msgstr ""
+"Naudokite rakto kopiją be slaptafrazės faile, kurį galite skaityti tik jūs."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The client key does not belong to the client certificate."
+msgstr "Kliento raktas nepriklauso kliento liudijimui."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the key that was made with this certificate."
+msgstr "Pasirinkite raktą, sukurtą kartu su šiuo liudijimu."
+
+# Security: in English until a native speaker reviews its translation
 #: thirdparty/krdc/vnc/vncservercertificate.cpp
 #, kde-format
 msgctxt "@label"
@@ -4176,15 +4569,6 @@ msgid ""
 "Subject: %2\n"
 "Issuer: %3\n"
 "Fingerprint: %4\n"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The certificate for this system is unknown, and was issued for another name "
-"or address. Do you wish to continue?"
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
@@ -4210,208 +4594,6 @@ msgstr ""
 msgctxt "@action:button"
 msgid "Send Anyway"
 msgstr ""
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The VNC server refused this login. Please try again."
-msgstr "VNC serveris atmetė šį prisijungimą. Bandykite dar kartą."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The connection was lost during the login. Please try again."
-msgstr "Prisijungimo metu ryšys nutrūko. Bandykite dar kartą."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The VNC server requires an account and a password."
-msgstr "VNC serveris reikalauja paskyros ir slaptažodžio."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The VNC server requires a password."
-msgstr "VNC serveris reikalauja slaptažodžio."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If the certificate comes from a private authority, choose the file of this "
-"authority in the security settings for this host."
-msgstr "Jei liudijimą išdavė privati įstaiga, šio mazgo saugumo nuostatose pasirinkite tos įstaigos failą."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Client certificate not usable"
-msgstr "Kliento liudijimo negalima naudoti"
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgid "VNC authentication failed because of too many authentication tries."
-msgstr "VNC tapatybės nustatymas nepavyko dėl per didelio bandymų skaičiaus."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Wait a few minutes. The server blocks logins for a while after several "
-"failed attempts."
-msgstr "Palaukite kelias minutes. Po kelių nesėkmingų bandymų serveris kuriam laikui blokuoja prisijungimus."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Then connect again and enter the password carefully."
-msgstr "Tada prisijunkite dar kartą ir atidžiai įveskite slaptažodį."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The server requires an authentication method that Remora does not support."
-msgstr "Serveris reikalauja tapatybės nustatymo metodo, kurio Remora nepalaiko."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Configure the VNC server to use VNC password authentication."
-msgstr "Sukonfigūruokite VNC serverį, kad jis naudotų VNC tapatybės nustatymą slaptažodžiu."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"This host requires encryption with certificates, which the server does not "
-"offer."
-msgstr "Šis mazgas reikalauja šifravimo liudijimais, kurio serveris nesiūlo."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Turn on encryption with certificates on the server. The security types to "
-"allow start with X509."
-msgstr "Įjunkite serveryje šifravimą liudijimais. Leistini saugumo tipai prasideda X509."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If you trust the network, stop requiring encryption in the security settings "
-"for this host."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The server chose an encryption without a certificate, so nothing proves who "
-"it is."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"On the server, put the security types that start with X509 before those that "
-"start with TLS, or only allow the former."
-msgstr ""
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The encryption could not be set up with the server."
-msgstr "Nepavyko su serveriu nustatyti šifravimo."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If the server requires a client certificate, check the one in the security "
-"settings for this host."
-msgstr "Jei serveris reikalauja kliento liudijimo, patikrinkite nurodytąjį šio mazgo saugumo nuostatose."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the log of the server for why it refused the connection."
-msgstr "Serverio žurnale patikrinkite, kodėl jis atmetė ryšį."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The file of the certificate authority cannot be used."
-msgstr "Liudijimų įstaigos failo negalima naudoti."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Choose another file in the security settings for this host. It must be in "
-"PEM format."
-msgstr "Šio mazgo saugumo nuostatose pasirinkite kitą failą. Jis turi būti PEM formato."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Install the certificate authorities of the system, from the package ca-"
-"certificates."
-msgstr "Įdiekite sistemos liudijimų įstaigas iš paketo ca-certificates."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate was not issued by a trusted authority."
-msgstr ""
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The file of the client certificate cannot be read, or has no certificate."
-msgstr "Kliento liudijimo failo nepavyksta perskaityti arba jame nėra liudijimo."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The file of the client key cannot be read, or has no private key."
-msgstr "Kliento rakto failo nepavyksta perskaityti arba jame nėra privačiojo rakto."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr "Kliento raktas apsaugotas slaptafraze, o Remora to nepalaiko naudojant VNC."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr "Naudokite rakto kopiją be slaptafrazės faile, kurį galite skaityti tik jūs."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The client key does not belong to the client certificate."
-msgstr "Kliento raktas nepriklauso kliento liudijimui."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Choose the key that was made with this certificate."
-msgstr "Pasirinkite raktą, sukurtą kartu su šiuo liudijimu."
 
 #: src/ui/remoraui.rc
 msgctxt "@title:menu"
@@ -4442,11 +4624,11 @@ msgstr "Tunelis per grįžtamojo ryšio adresą"
 msgid "Display"
 msgstr "Vaizdavimas"
 
-#: thirdparty/krdc/rdp/rdppreferences.ui
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Display:"
 msgstr "Vaizdavimas:"
 
-#: thirdparty/krdc/rdp/rdppreferences.ui
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Resize remote desktop to fit window"
 msgstr "Keisti nuotolinio darbalaukio dydį, kad tilptų lange"
 
@@ -4516,7 +4698,9 @@ msgstr "Nuotolinio darbalaukio aukštis, kai pasirinkta tinkinta raiška."
 msgid ""
 "Scale the remote desktop image locally to fit inside the Remora window "
 "instead of showing scrollbars."
-msgstr "Užuot rodžius slankjuostes, vietoje keisti nuotolinio darbalaukio vaizdo mastelį, kad jis tilptų Remora lange."
+msgstr ""
+"Užuot rodžius slankjuostes, vietoje keisti nuotolinio darbalaukio vaizdo "
+"mastelį, kad jis tilptų Remora lange."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Scale to fit window"
@@ -4630,7 +4814,11 @@ msgid ""
 "Use this to specify your keyboard layout. This layout setting is used to "
 "send the correct keyboard codes to the server. If your layout is not listed, "
 "choose Other (Send as Text) to send the characters you type instead."
-msgstr "Čia nurodykite savo klaviatūros išdėstymą. Ši nuostata naudojama siunčiant serveriui teisingus klaviatūros kodus. Jei jūsų išdėstymo sąraše nėra, pasirinkite „Kitas (siųsti kaip tekstą)“, kad vietoj to būtų siunčiami renkami simboliai."
+msgstr ""
+"Čia nurodykite savo klaviatūros išdėstymą. Ši nuostata naudojama siunčiant "
+"serveriui teisingus klaviatūros kodus. Jei jūsų išdėstymo sąraše nėra, "
+"pasirinkite „Kitas (siųsti kaip tekstą)“, kad vietoj to būtų siunčiami "
+"renkami simboliai."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Shared folder:"
@@ -4638,12 +4826,29 @@ msgstr "Bendrinamas aplankas:"
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "A folder on this computer that the remote computer can read and write."
-msgstr "Šio kompiuterio aplankas, kurį nuotolinis kompiuteris gali skaityti ir į kurį gali rašyti."
+msgstr ""
+"Šio kompiuterio aplankas, kurį nuotolinis kompiuteris gali skaityti ir į "
+"kurį gali rašyti."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgctxt "@label:listbox"
 msgid "Shared smartcard:"
 msgstr "Bendrinama intelektualioji kortelė:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Printers:"
+msgstr "Spausdintuvai:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Share with the remote computer"
+msgstr "Bendrinti su nuotoliniu kompiuteriu"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Programs on the remote computer can print on the printers of this computer."
+msgstr ""
+"Nuotolinio kompiuterio programos gali spausdinti šio kompiuterio "
+"spausdintuvais."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Connection"
@@ -4661,7 +4866,9 @@ msgstr "Prisijungti prie konsolės (administravimo) seanso"
 msgid ""
 "Connect to the session an administrator uses to manage the remote computer, "
 "instead of a new user session."
-msgstr "Prisijungti prie seanso, kurį administratorius naudoja nuotoliniam kompiuteriui tvarkyti, vietoj naujo naudotojo seanso."
+msgstr ""
+"Prisijungti prie seanso, kurį administratorius naudoja nuotoliniam "
+"kompiuteriui tvarkyti, vietoj naujo naudotojo seanso."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Keep the remote session from locking"
@@ -4671,7 +4878,9 @@ msgstr "Neleisti užsirakinti nuotoliniam seansui"
 msgid ""
 "Move the remote mouse pointer every few minutes so that the remote computer "
 "does not lock the session while it is idle."
-msgstr "Kas kelias minutes pajudinti nuotolinės pelės žymeklį, kad nuotolinis kompiuteris neužrakintų neveiklaus seanso."
+msgstr ""
+"Kas kelias minutes pajudinti nuotolinės pelės žymeklį, kad nuotolinis "
+"kompiuteris neužrakintų neveiklaus seanso."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Connect through a Remote Desktop Gateway"
@@ -4731,7 +4940,9 @@ msgstr "NLA"
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Network Level Authentication: sign in before the remote session starts."
-msgstr "Tinklo lygmens tapatybės nustatymas: prisijungiama prieš prasidedant nuotoliniam seansui."
+msgstr ""
+"Tinklo lygmens tapatybės nustatymas: prisijungiama prieš prasidedant "
+"nuotoliniam seansui."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "TLS"
@@ -4739,7 +4950,8 @@ msgstr "TLS"
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "TLS encryption, signing in on the login screen of the remote computer."
-msgstr "TLS šifravimas, prisijungiama nuotolinio kompiuterio prisijungimo ekrane."
+msgstr ""
+"TLS šifravimas, prisijungiama nuotolinio kompiuterio prisijungimo ekrane."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "RDP"
@@ -4757,7 +4969,9 @@ msgstr "Ext"
 msgid ""
 "Extended Network Level Authentication, which also checks that the account "
 "may sign in before the session starts."
-msgstr "Išplėstinis tinklo lygmens tapatybės nustatymas, kuris prieš prasidedant seansui taip pat patikrina, ar paskyrai leidžiama prisijungti."
+msgstr ""
+"Išplėstinis tinklo lygmens tapatybės nustatymas, kuris prieš prasidedant "
+"seansui taip pat patikrina, ar paskyrai leidžiama prisijungti."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "TLS security level:"
@@ -4767,7 +4981,9 @@ msgstr "TLS saugumo lygis:"
 msgid ""
 "The weakest TLS encryption to accept. A higher level may refuse to connect "
 "to older servers."
-msgstr "Silpniausias priimtinas TLS šifravimas. Aukštesnis lygis gali neleisti prisijungti prie senesnių serverių."
+msgstr ""
+"Silpniausias priimtinas TLS šifravimas. Aukštesnis lygis gali neleisti "
+"prisijungti prie senesnių serverių."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Any"
@@ -4802,7 +5018,10 @@ msgid ""
 "Checked packages may be used during CredSSP/NLA negotiation; unchecked "
 "packages are explicitly forbidden. For Kerberos-only authentication (e.g. "
 "Active Directory Protected Users accounts), uncheck NTLM."
-msgstr "Pažymėti paketai gali būti naudojami CredSSP/NLA derybose; nepažymėti paketai yra griežtai uždrausti. Norėdami naudoti tik Kerberos (pvz., „Active Directory Protected Users“ paskyroms), nužymėkite NTLM."
+msgstr ""
+"Pažymėti paketai gali būti naudojami CredSSP/NLA derybose; nepažymėti "
+"paketai yra griežtai uždrausti. Norėdami naudoti tik Kerberos (pvz., „Active "
+"Directory Protected Users“ paskyroms), nužymėkite NTLM."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Kerberos"
@@ -4826,11 +5045,11 @@ msgid ""
 "your Kerberos configuration. The desktop and gateway login names may be sent "
 "to that realm. Leave this unchecked if the default realm is unrelated to "
 "this connection."
-msgstr "Įjunkite tai alternatyviai prisijungimo priesagai, naudojančiai numatytąją jūsų Kerberos konfigūracijos sritį. Darbalaukio ir šliuzo prisijungimo vardai gali būti siunčiami į tą sritį. Palikite nepažymėtą, jei numatytoji sritis nesusijusi su šiuo ryšiu."
-
-#: thirdparty/krdc/vnc/vncpreferences.ui
-msgid "Scaling:"
-msgstr "Mastelio keitimas:"
+msgstr ""
+"Įjunkite tai alternatyviai prisijungimo priesagai, naudojančiai numatytąją "
+"jūsų Kerberos konfigūracijos sritį. Darbalaukio ir šliuzo prisijungimo "
+"vardai gali būti siunčiami į tą sritį. Palikite nepažymėtą, jei numatytoji "
+"sritis nesusijusi su šiuo ryšiu."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "&Original size (no scaling)"
@@ -4842,9 +5061,22 @@ msgstr "&Keisti mastelį, kad tilptų lange"
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
+"Keep the remote desktop the size of the window, for everyone who uses it. If "
+"the server does not allow this, the image is scaled to fit the window, but "
+"not in full screen mode."
+msgstr ""
+"Išlaikyti nuotolinį darbalaukį lango dydžio visiems, kas juo naudojasi. Jei "
+"serveris to neleidžia, keičiamas vaizdo mastelis, kad tilptų lange, bet ne "
+"viso ekrano veiksenoje."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
 "Color depth requested from the VNC server. Automatic uses 24-bit color for "
 "High, Medium, and Custom quality, and 8-bit color for Low quality."
-msgstr "Spalvų gylis, kurio prašoma iš VNC serverio. „Automatinis“ naudoja 24 bitų spalvas aukštai, vidutinei ir tinkintai kokybei, o 8 bitų spalvas – žemai kokybei."
+msgstr ""
+"Spalvų gylis, kurio prašoma iš VNC serverio. „Automatinis“ naudoja 24 bitų "
+"spalvas aukštai, vidutinei ir tinkintai kokybei, o 8 bitų spalvas – žemai "
+"kokybei."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Automatic (Match Quality)"
@@ -4873,14 +5105,19 @@ msgstr "Slinkimo &daugiklis:"
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
 "Number of scroll events sent to the remote desktop for each mouse wheel step."
-msgstr "Slinkimo įvykių, siunčiamų į nuotolinį darbalaukį, skaičius kiekvienam pelės ratuko žingsniui."
+msgstr ""
+"Slinkimo įvykių, siunčiamų į nuotolinį darbalaukį, skaičius kiekvienam pelės "
+"ratuko žingsniui."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
 "Number of scroll events sent to the remote desktop for each mouse wheel "
 "step. Increase this if scrolling is too slow, for example with macOS Screen "
 "Sharing."
-msgstr "Slinkimo įvykių, siunčiamų į nuotolinį darbalaukį, skaičius kiekvienam pelės ratuko žingsniui. Padidinkite, jei slenkama per lėtai, pavyzdžiui, naudojant macOS ekrano bendrinimą."
+msgstr ""
+"Slinkimo įvykių, siunčiamų į nuotolinį darbalaukį, skaičius kiekvienam pelės "
+"ratuko žingsniui. Padidinkite, jei slenkama per lėtai, pavyzdžiui, naudojant "
+"macOS ekrano bendrinimą."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Clipboard:"
@@ -4895,7 +5132,10 @@ msgid ""
 "Supported password managers (like KeePassXC) mark copied passwords with the "
 "MIME type \"x-kde-passwordManagerHint\", which Remora uses to avoid sending "
 "them to the remote clipboard."
-msgstr "Palaikomos slaptažodžių tvarkytuvės (pvz., KeePassXC) pažymi nukopijuotus slaptažodžius MIME tipu „x-kde-passwordManagerHint“, pagal kurį Remora jų nesiunčia į nuotolinę iškarpinę."
+msgstr ""
+"Palaikomos slaptažodžių tvarkytuvės (pvz., KeePassXC) pažymi nukopijuotus "
+"slaptažodžius MIME tipu „x-kde-passwordManagerHint“, pagal kurį Remora jų "
+"nesiunčia į nuotolinę iškarpinę."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "&Quality:"
@@ -4905,7 +5145,9 @@ msgstr "&Kokybė:"
 msgid ""
 "Select a preset for compression and JPEG settings, or adjust the individual "
 "controls below for a custom configuration."
-msgstr "Pasirinkite glaudinimo ir JPEG nuostatų šabloną arba tinkintai konfigūracijai keiskite atskirus valdiklius žemiau."
+msgstr ""
+"Pasirinkite glaudinimo ir JPEG nuostatų šabloną arba tinkintai "
+"konfigūracijai keiskite atskirus valdiklius žemiau."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "High (Lossless)"
@@ -4926,7 +5168,9 @@ msgstr "&Glaudinimas:"
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
 "Compression level for image updates (0 = fastest, 9 = smallest bandwidth)."
-msgstr "Vaizdo atnaujinimų glaudinimo lygis (0 = sparčiausias, 9 = mažiausias pralaidumas)."
+msgstr ""
+"Vaizdo atnaujinimų glaudinimo lygis (0 = sparčiausias, 9 = mažiausias "
+"pralaidumas)."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "JPEG:"
@@ -4940,7 +5184,9 @@ msgstr "&Leisti JPEG glaudinimą"
 msgid ""
 "Use lossy JPEG sub-encoding to reduce bandwidth on 16-bit and 24-bit "
 "connections."
-msgstr "Naudoti nuostolingą JPEG antrinį kodavimą pralaidumui sumažinti 16 bitų ir 24 bitų ryšiuose."
+msgstr ""
+"Naudoti nuostolingą JPEG antrinį kodavimą pralaidumui sumažinti 16 bitų ir "
+"24 bitų ryšiuose."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "&JPEG quality:"
@@ -4950,4 +5196,6 @@ msgstr "&JPEG kokybė:"
 msgid ""
 "JPEG image quality when JPEG compression is enabled (0 = lowest quality, 9 = "
 "highest quality)."
-msgstr "JPEG vaizdo kokybė, kai įjungtas JPEG glaudinimas (0 = žemiausia kokybė, 9 = aukščiausia kokybė)."
+msgstr ""
+"JPEG vaizdo kokybė, kai įjungtas JPEG glaudinimas (0 = žemiausia kokybė, 9 = "
+"aukščiausia kokybė)."

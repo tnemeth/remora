@@ -48,7 +48,10 @@ msgid ""
 "The connection engine comes from KRDC, the KDE remote desktop client. All "
 "credit for it goes to the KRDC authors. Remora is an independent project, "
 "not published or endorsed by KDE."
-msgstr "Anslutningsmotorn kommer från KRDC, KDE:s klient för fjärrskrivbord. All ära för den går till upphovspersonerna bakom KRDC. Remora är ett oberoende projekt som varken ges ut eller stöds av KDE."
+msgstr ""
+"Anslutningsmotorn kommer från KRDC, KDE:s klient för fjärrskrivbord. All ära "
+"för den går till upphovspersonerna bakom KRDC. Remora är ett oberoende "
+"projekt som varken ges ut eller stöds av KDE."
 
 #: src/app/main.cpp
 #, kde-format
@@ -152,14 +155,17 @@ msgstr "Ta bort alla lösenord som Remora sparat och avsluta sedan."
 #: src/app/main.cpp
 #, kde-format
 msgid "Delete all server certificates remembered by Remora, then exit."
-msgstr "Ta bort alla servercertifikat som Remora kommer ihåg och avsluta sedan."
+msgstr ""
+"Ta bort alla servercertifikat som Remora kommer ihåg och avsluta sedan."
 
 #: src/app/main.cpp
 #, kde-format
 msgid ""
 "Connect to the server with this name or address, without showing the main "
 "window."
-msgstr "Anslut till servern med detta namn eller denna adress utan att visa huvudfönstret."
+msgstr ""
+"Anslut till servern med detta namn eller denna adress utan att visa "
+"huvudfönstret."
 
 #: src/app/main.cpp
 #, kde-format
@@ -170,7 +176,8 @@ msgstr "server"
 #, kde-format
 msgid ""
 "Delete the server with this name from the list, without asking, then exit."
-msgstr "Ta bort servern med detta namn från listan utan att fråga och avsluta sedan."
+msgstr ""
+"Ta bort servern med detta namn från listan utan att fråga och avsluta sedan."
 
 #: src/app/main.cpp
 #, kde-format
@@ -205,7 +212,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Keeps the date, the duration and the end of each connection, only on this "
 "computer."
-msgstr "Sparar datum, varaktighet och avslut för varje anslutning, endast på den här datorn."
+msgstr ""
+"Sparar datum, varaktighet och avslut för varje anslutning, endast på den här "
+"datorn."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -218,7 +227,9 @@ msgstr "Anslut till konsolsessionen (administration)"
 msgctxt "@info:tooltip"
 msgid ""
 "The session used to manage a Windows server, instead of a new user session."
-msgstr "Sessionen som används för att administrera en Windows-server, i stället för en ny användarsession."
+msgstr ""
+"Sessionen som används för att administrera en Windows-server, i stället för "
+"en ny användarsession."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -232,7 +243,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Moves the remote pointer every few minutes, so that the session does not "
 "look idle."
-msgstr "Flyttar fjärrpekaren med några minuters mellanrum, så att sessionen inte verkar inaktiv."
+msgstr ""
+"Flyttar fjärrpekaren med några minuters mellanrum, så att sessionen inte "
+"verkar inaktiv."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -342,7 +355,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Encrypts the connection with the SSH server of the remote computer. The SSH "
 "server uses the host given on the General page."
-msgstr "Krypterar anslutningen med fjärrdatorns SSH-server. SSH-servern använder värddatorn som anges på sidan Allmänt."
+msgstr ""
+"Krypterar anslutningen med fjärrdatorns SSH-server. SSH-servern använder "
+"värddatorn som anges på sidan Allmänt."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -356,7 +371,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The port of the SSH server, usually 22. The port of the remote desktop is on "
 "the General page."
-msgstr "SSH-serverns port, vanligtvis 22. Fjärrskrivbordets port anges på sidan Allmänt."
+msgstr ""
+"SSH-serverns port, vanligtvis 22. Fjärrskrivbordets port anges på sidan "
+"Allmänt."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -370,7 +387,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "At the end of the tunnel, connects to 127.0.0.1 instead of the host given on "
 "the General page."
-msgstr "Ansluter i tunnelns ände till 127.0.0.1 i stället för värddatorn som anges på sidan Allmänt."
+msgstr ""
+"Ansluter i tunnelns ände till 127.0.0.1 i stället för värddatorn som anges "
+"på sidan Allmänt."
 
 #: src/ui/advancedform.cpp src/ui/filesaccountdialog.cpp
 #, kde-format
@@ -396,7 +415,9 @@ msgctxt "@info"
 msgid ""
 "Enter the address of the gateway, such as gateway.example.org or "
 "gateway.example.org:443."
-msgstr "Ange adressen till gatewayen, till exempel gateway.example.org eller gateway.example.org:443."
+msgstr ""
+"Ange adressen till gatewayen, till exempel gateway.example.org eller "
+"gateway.example.org:443."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -404,14 +425,18 @@ msgctxt "@info"
 msgid ""
 "Enter the address of the proxy server, such as proxy.example.org or "
 "proxy.example.org:8080."
-msgstr "Ange adressen till proxyservern, till exempel proxy.example.org eller proxy.example.org:8080."
+msgstr ""
+"Ange adressen till proxyservern, till exempel proxy.example.org eller "
+"proxy.example.org:8080."
 
 #: src/ui/advancedform.cpp
 #, kde-format
 msgctxt "@info"
 msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
-msgstr "SSH-tunneln kan inte användas tillsammans med en gateway eller en proxyserver."
+msgstr ""
+"SSH-tunneln kan inte användas tillsammans med en gateway eller en "
+"proxyserver."
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -512,13 +537,18 @@ msgid ""
 "Connects again when the session is lost. VNC does not tell whether you "
 "logged out: Remora can then open a new desktop. To leave without closing the "
 "desktop, use Disconnect."
-msgstr "Ansluter igen när sessionen går förlorad. VNC talar inte om ifall du har loggat ut: Remora kan då öppna ett nytt skrivbord. Använd Koppla från för att lämna utan att stänga skrivbordet."
+msgstr ""
+"Ansluter igen när sessionen går förlorad. VNC talar inte om ifall du har "
+"loggat ut: Remora kan då öppna ett nytt skrivbord. Använd Koppla från för "
+"att lämna utan att stänga skrivbordet."
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Connects again when the session is lost, but not after you log out."
-msgstr "Ansluter igen när sessionen går förlorad, men inte efter att du har loggat ut."
+msgstr ""
+"Ansluter igen när sessionen går förlorad, men inte efter att du har loggat "
+"ut."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -592,7 +622,8 @@ msgctxt "@info:tooltip"
 msgid ""
 "Otherwise, scroll bars appear when the remote desktop is larger than the "
 "window."
-msgstr "Annars visas rullningslister när fjärrskrivbordet är större än fönstret."
+msgstr ""
+"Annars visas rullningslister när fjärrskrivbordet är större än fönstret."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -624,7 +655,9 @@ msgstr "Bilden skalad till fönstret"
 msgctxt "@info:tooltip"
 msgid ""
 "The remote desktop keeps its size. Only its image is enlarged or reduced."
-msgstr "Fjärrskrivbordet behåller sin storlek. Endast bilden av det förstoras eller förminskas."
+msgstr ""
+"Fjärrskrivbordet behåller sin storlek. Endast bilden av det förstoras eller "
+"förminskas."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -638,7 +671,10 @@ msgctxt "@info:tooltip"
 msgid ""
 "The size also changes for the other users of this desktop, and stays after "
 "the session. Some servers do not allow it: scroll bars then appear if needed."
-msgstr "Storleken ändras även för andra användare av detta skrivbord och kvarstår efter sessionen. Vissa servrar tillåter inte det: då visas rullningslister vid behov."
+msgstr ""
+"Storleken ändras även för andra användare av detta skrivbord och kvarstår "
+"efter sessionen. Vissa servrar tillåter inte det: då visas rullningslister "
+"vid behov."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -766,7 +802,10 @@ msgctxt "@info:tooltip"
 msgid ""
 "Enlarges the texts and windows of the remote desktop. Automatic uses the "
 "scale set in Plasma for the screen of this computer. Some servers ignore it."
-msgstr "Förstorar texter och fönster på fjärrskrivbordet. Automatisk använder skalan som ställts in i Plasma för den här datorns skärm. Vissa servrar ignorerar den."
+msgstr ""
+"Förstorar texter och fönster på fjärrskrivbordet. Automatisk använder skalan "
+"som ställts in i Plasma för den här datorns skärm. Vissa servrar ignorerar "
+"den."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -853,7 +892,9 @@ msgid ""
 "Your file manager will connect to the SSH server of <resource>%1</resource>."
 "<nl/>This account is remembered. You can change it in the settings of the "
 "server."
-msgstr "Filhanteraren ansluter till SSH-servern på <resource>%1</resource>.<nl/>Det här kontot kommer ihåg. Du kan ändra det i inställningarna för servern."
+msgstr ""
+"Filhanteraren ansluter till SSH-servern på <resource>%1</resource>.<nl/>Det "
+"här kontot kommer ihåg. Du kan ändra det i inställningarna för servern."
 
 #: src/ui/forgetdialog.cpp src/ui/restoredialog.cpp
 #, kde-format
@@ -874,7 +915,9 @@ msgctxt "@info"
 msgid ""
 "Remora will ask again for what it forgets, at the next connection. All the "
 "accounts of a server share its certificate."
-msgstr "Remora frågar igen efter det som glöms vid nästa anslutning. Alla konton på en server delar dess certifikat."
+msgstr ""
+"Remora frågar igen efter det som glöms vid nästa anslutning. Alla konton på "
+"en server delar dess certifikat."
 
 #: src/ui/forgetdialog.cpp
 #, kde-format
@@ -965,7 +1008,9 @@ msgstr "Anslutningshistorik för %1"
 msgctxt "@info %1 is a number"
 msgid ""
 "Remora keeps the last %1 connections of this server, for one year at most."
-msgstr "Remora sparar de senaste %1 anslutningarna till den här servern, i högst ett år."
+msgstr ""
+"Remora sparar de senaste %1 anslutningarna till den här servern, i högst ett "
+"år."
 
 #: src/ui/historydialog.cpp
 #, kde-format
@@ -973,7 +1018,9 @@ msgctxt "@info"
 msgid ""
 "New connections are not added: the history is turned off in the settings of "
 "this server."
-msgstr "Nya anslutningar läggs inte till: historiken är avstängd i inställningarna för den här servern."
+msgstr ""
+"Nya anslutningar läggs inte till: historiken är avstängd i inställningarna "
+"för den här servern."
 
 #: src/ui/historydialog.cpp
 #, kde-format
@@ -1029,7 +1076,9 @@ msgstr "%1, i %2"
 msgctxt "@info:tooltip"
 msgid ""
 "The keyboard layout that the remote desktop uses to read the keys you press."
-msgstr "Tangentbordslayouten som fjärrskrivbordet använder för att tolka tangenterna du trycker på."
+msgstr ""
+"Tangentbordslayouten som fjärrskrivbordet använder för att tolka tangenterna "
+"du trycker på."
 
 #: src/ui/inputform.cpp
 #, kde-format
@@ -1056,7 +1105,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The remote desktop gets neither the keyboard nor the mouse. The clipboard is "
 "not shared either."
-msgstr "Fjärrskrivbordet får varken tangentbordet eller musen. Klippbordet delas inte heller."
+msgstr ""
+"Fjärrskrivbordet får varken tangentbordet eller musen. Klippbordet delas "
+"inte heller."
 
 #: src/ui/inputform.cpp
 #, kde-format
@@ -1226,7 +1277,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Replace the current session with a new one, which uses these settings. This "
 "window stays open."
-msgstr "Ersätt den aktuella sessionen med en ny som använder dessa inställningar. Det här fönstret förblir öppet."
+msgstr ""
+"Ersätt den aktuella sessionen med en ny som använder dessa inställningar. "
+"Det här fönstret förblir öppet."
 
 #: src/ui/machinedialog.cpp
 #, kde-format
@@ -1312,7 +1365,9 @@ msgctxt "@info %1 is a list such as rdp, vnc"
 msgid ""
 "The address must have the form protocol://[user@]server[:port]. Supported "
 "protocols: %1"
-msgstr "Adressen måste ha formen protocol://[användare@]server[:port]. Protokoll som stöds: %1"
+msgstr ""
+"Adressen måste ha formen protocol://[användare@]server[:port]. Protokoll som "
+"stöds: %1"
 
 #: src/ui/machinedialog.cpp
 #, kde-format
@@ -1338,7 +1393,9 @@ msgctxt "@info"
 msgid ""
 "The host must only be a name or an IP address. The port and the account have "
 "their own fields."
-msgstr "Värddatorn får bara vara ett namn eller en IP-adress. Porten och kontot har egna fält."
+msgstr ""
+"Värddatorn får bara vara ett namn eller en IP-adress. Porten och kontot har "
+"egna fält."
 
 #: src/ui/machinedialog.cpp
 #, kde-format
@@ -1400,7 +1457,10 @@ msgctxt "@info"
 msgid ""
 "<para>Nothing was loaded from <filename>%1</filename>.</para><para>Check the "
 "name, protocol, host and port of the server <resource>%2</resource>.</para>"
-msgstr "<para>Inget lästes in från <filename>%1</filename>.</para><para>Kontrollera namn, protokoll, värddator och port för servern <resource>%2</resource>.</para>"
+msgstr ""
+"<para>Inget lästes in från <filename>%1</filename>.</para><para>Kontrollera "
+"namn, protokoll, värddator och port för servern <resource>%2</resource>.</"
+"para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-kuit-format
@@ -1408,7 +1468,9 @@ msgctxt "@info"
 msgid ""
 "<para>Nothing was loaded from <filename>%1</filename>.</para><para>It has "
 "several servers with the name <resource>%2</resource>.</para>"
-msgstr "<para>Inget lästes in från <filename>%1</filename>.</para><para>Den har flera servrar med namnet <resource>%2</resource>.</para>"
+msgstr ""
+"<para>Inget lästes in från <filename>%1</filename>.</para><para>Den har "
+"flera servrar med namnet <resource>%2</resource>.</para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1422,7 +1484,9 @@ msgctxt "@info"
 msgid ""
 "Remora could not save the list of servers. Check the free space and the "
 "permissions of your settings folder."
-msgstr "Remora kunde inte spara serverlistan. Kontrollera det lediga utrymmet och behörigheterna för din inställningskatalog."
+msgstr ""
+"Remora kunde inte spara serverlistan. Kontrollera det lediga utrymmet och "
+"behörigheterna för din inställningskatalog."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1556,7 +1620,9 @@ msgctxt "@info"
 msgid ""
 "The RDP and VNC plugins were not found. Check that Remora is correctly "
 "installed."
-msgstr "Insticksprogrammen för RDP och VNC hittades inte. Kontrollera att Remora är rätt installerat."
+msgstr ""
+"Insticksprogrammen för RDP och VNC hittades inte. Kontrollera att Remora är "
+"rätt installerat."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1639,7 +1705,9 @@ msgstr "%1: skrivare"
 msgctxt "@info"
 msgid ""
 "These servers are already in the list, with other settings. Replace them?"
-msgstr "De här servrarna finns redan i listan med andra inställningar. Vill du ersätta dem?"
+msgstr ""
+"De här servrarna finns redan i listan med andra inställningar. Vill du "
+"ersätta dem?"
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1703,14 +1771,17 @@ msgstr "Flera servrar har namnet ”%1”. Ingen togs bort."
 #: src/ui/managerwindow.cpp
 #, kde-format
 msgid "The server “%1” has an open session. Disconnect it before deleting it."
-msgstr "Servern ”%1” har en öppen session. Koppla från den innan du tar bort servern."
+msgstr ""
+"Servern ”%1” har en öppen session. Koppla från den innan du tar bort servern."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
 msgid ""
 "Remora could not save the list of servers. Check the free space and the "
 "permissions of your settings folder."
-msgstr "Remora kunde inte spara serverlistan. Kontrollera det lediga utrymmet och behörigheterna för din inställningskatalog."
+msgstr ""
+"Remora kunde inte spara serverlistan. Kontrollera det lediga utrymmet och "
+"behörigheterna för din inställningskatalog."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1735,7 +1806,8 @@ msgstr "Filen <filename>%1</filename> kan inte skrivas."
 msgctxt "@info"
 msgid ""
 "<para>Delete the server <resource>%1</resource> and its settings?</para>"
-msgstr "<para>Ta bort servern <resource>%1</resource> och dess inställningar?</para>"
+msgstr ""
+"<para>Ta bort servern <resource>%1</resource> och dess inställningar?</para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-kuit-format
@@ -1743,7 +1815,9 @@ msgctxt "@info"
 msgid ""
 "<para>Delete the server <resource>%1</resource> and its settings?</"
 "para><para>Remora also remembers for this server:</para>"
-msgstr "<para>Ta bort servern <resource>%1</resource> och dess inställningar?</para><para>Remora kommer även ihåg följande för den här servern:</para>"
+msgstr ""
+"<para>Ta bort servern <resource>%1</resource> och dess inställningar?</"
+"para><para>Remora kommer även ihåg följande för den här servern:</para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1847,7 +1921,9 @@ msgctxt "@info"
 msgid ""
 "Remora could not erase the history from the disk. Check the free space and "
 "the permissions of your state folder."
-msgstr "Remora kunde inte radera historiken från disken. Kontrollera det lediga utrymmet och behörigheterna för din tillståndskatalog."
+msgstr ""
+"Remora kunde inte radera historiken från disken. Kontrollera det lediga "
+"utrymmet och behörigheterna för din tillståndskatalog."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1855,7 +1931,9 @@ msgctxt "@info"
 msgid ""
 "Remora could not forget everything. Check the keychain and the permissions "
 "of these files:"
-msgstr "Remora kunde inte glömma allt. Kontrollera nyckelringen och behörigheterna för dessa filer:"
+msgstr ""
+"Remora kunde inte glömma allt. Kontrollera nyckelringen och behörigheterna "
+"för dessa filer:"
 
 #: src/ui/quickconnectdialog.cpp
 #, kde-format
@@ -1881,7 +1959,9 @@ msgctxt "@info"
 msgid ""
 "This address is not valid. Use the form protocol://[user@]server[:port], for "
 "example rdp://alice@192.168.1.10:3389."
-msgstr "Adressen är inte giltig. Använd formen protocol://[användare@]server[:port], till exempel rdp://alice@192.168.1.10:3389."
+msgstr ""
+"Adressen är inte giltig. Använd formen protocol://[användare@]server[:port], "
+"till exempel rdp://alice@192.168.1.10:3389."
 
 #: src/ui/quickconnectdialog.cpp
 #, kde-format
@@ -1895,7 +1975,9 @@ msgctxt "@info"
 msgid ""
 "This computer cannot open the files of a server. Install the package "
 "<resource>kio-extras</resource>."
-msgstr "Den här datorn kan inte öppna filerna på en server. Installera paketet <resource>kio-extras</resource>."
+msgstr ""
+"Den här datorn kan inte öppna filerna på en server. Installera paketet "
+"<resource>kio-extras</resource>."
 
 #: src/ui/remotefiles.cpp
 #, kde-format
@@ -2091,7 +2173,9 @@ msgctxt "@info"
 msgid ""
 "The file of the authority cannot be read, or has no certificate in PEM "
 "format."
-msgstr "Utfärdarens fil kan inte läsas eller innehåller inget certifikat i PEM-format."
+msgstr ""
+"Utfärdarens fil kan inte läsas eller innehåller inget certifikat i PEM-"
+"format."
 
 #: src/ui/securityform.cpp
 #, kde-format
@@ -2105,7 +2189,9 @@ msgctxt "@info"
 msgid ""
 "The file of the client certificate cannot be read, or has no certificate in "
 "PEM format."
-msgstr "Klientcertifikatets fil kan inte läsas eller innehåller inget certifikat i PEM-format."
+msgstr ""
+"Klientcertifikatets fil kan inte läsas eller innehåller inget certifikat i "
+"PEM-format."
 
 #: src/ui/securityform.cpp
 #, kde-format
@@ -2113,7 +2199,9 @@ msgctxt "@info"
 msgid ""
 "The file of the client key cannot be read, or has no private key in PEM "
 "format."
-msgstr "Klientnyckelns fil kan inte läsas eller innehåller ingen privat nyckel i PEM-format."
+msgstr ""
+"Klientnyckelns fil kan inte läsas eller innehåller ingen privat nyckel i PEM-"
+"format."
 
 # Security: in English until a native speaker reviews its translation
 #: src/ui/securityform.cpp
@@ -2312,7 +2400,8 @@ msgstr "Tangentbordet fångat"
 msgctxt "@info:tooltip"
 msgid ""
 "All the keys go to the remote desktop, even the shortcuts of this computer."
-msgstr "Alla tangenter går till fjärrskrivbordet, även den här datorns genvägar."
+msgstr ""
+"Alla tangenter går till fjärrskrivbordet, även den här datorns genvägar."
 
 #: src/ui/sessionwindow.cpp
 #, kde-format
@@ -2593,7 +2682,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "What you copy on one side can be pasted on the other. View only sessions "
 "never share it."
-msgstr "Det du kopierar på ena sidan kan klistras in på den andra. Sessioner med endast visning delar det aldrig."
+msgstr ""
+"Det du kopierar på ena sidan kan klistras in på den andra. Sessioner med "
+"endast visning delar det aldrig."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2608,7 +2699,9 @@ msgid ""
 "Selecting text on this computer replaces the clipboard of the remote "
 "desktop. What the remote desktop copies can be pasted here with the middle "
 "button."
-msgstr "Att markera text på den här datorn ersätter fjärrskrivbordets klippbord. Det fjärrskrivbordet kopierar kan klistras in här med mittenknappen."
+msgstr ""
+"Att markera text på den här datorn ersätter fjärrskrivbordets klippbord. Det "
+"fjärrskrivbordet kopierar kan klistras in här med mittenknappen."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2622,7 +2715,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Only works with the password managers that mark what they copy, such as "
 "KeePassXC."
-msgstr "Fungerar bara med lösenordshanterare som märker det de kopierar, till exempel KeePassXC."
+msgstr ""
+"Fungerar bara med lösenordshanterare som märker det de kopierar, till "
+"exempel KeePassXC."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2660,7 +2755,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The programs of the remote desktop can then listen to you, for example for a "
 "call."
-msgstr "Programmen på fjärrskrivbordet kan då lyssna på dig, till exempel vid ett samtal."
+msgstr ""
+"Programmen på fjärrskrivbordet kan då lyssna på dig, till exempel vid ett "
+"samtal."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2674,7 +2771,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The remote desktop sees all the printers of this computer and can print on "
 "them, if the server allows it."
-msgstr "Fjärrskrivbordet ser alla skrivare på den här datorn och kan skriva ut på dem, om servern tillåter det."
+msgstr ""
+"Fjärrskrivbordet ser alla skrivare på den här datorn och kan skriva ut på "
+"dem, om servern tillåter det."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2688,7 +2787,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The “Open Files” button of a session opens the files of the server with SSH. "
 "With an SSH tunnel, it uses the account and the port of the tunnel."
-msgstr "Knappen ”Öppna filer” i en session öppnar serverns filer med SSH. Med en SSH-tunnel används tunnelns konto och port."
+msgstr ""
+"Knappen ”Öppna filer” i en session öppnar serverns filer med SSH. Med en SSH-"
+"tunnel används tunnelns konto och port."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2832,7 +2933,9 @@ msgstr "SSH-tunneln misslyckades"
 #, kde-format
 msgctxt "@info"
 msgid "Check the SSH tunnel user name and port in the host settings."
-msgstr "Kontrollera användarnamnet och porten för SSH-tunneln i värddatorns inställningar."
+msgstr ""
+"Kontrollera användarnamnet och porten för SSH-tunneln i värddatorns "
+"inställningar."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2840,14 +2943,18 @@ msgctxt "@info"
 msgid ""
 "Log in with an SSH client in a terminal to confirm that the server is "
 "reachable and your credentials work."
-msgstr "Logga in med en SSH-klient i en terminal för att bekräfta att servern kan nås och att dina inloggningsuppgifter fungerar."
+msgstr ""
+"Logga in med en SSH-klient i en terminal för att bekräfta att servern kan "
+"nås och att dina inloggningsuppgifter fungerar."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
 msgctxt "@info"
 msgid ""
 "If you use key authentication, add the key to your SSH agent with ssh-add."
-msgstr "Om du använder nyckelautentisering, lägg till nyckeln i SSH-agenten med ssh-add."
+msgstr ""
+"Om du använder nyckelautentisering, lägg till nyckeln i SSH-agenten med ssh-"
+"add."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2891,7 +2998,8 @@ msgctxt "@info"
 msgid ""
 "Make sure the remote computer is turned on, awake and connected to the "
 "network."
-msgstr "Se till att fjärrdatorn är påslagen, vaken och ansluten till nätverket."
+msgstr ""
+"Se till att fjärrdatorn är påslagen, vaken och ansluten till nätverket."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2905,7 +3013,9 @@ msgctxt "@info"
 msgid ""
 "Check the port in the address. The defaults are 3389 for RDP and 5900 for "
 "VNC and SPICE."
-msgstr "Kontrollera porten i adressen. Standardportarna är 3389 för RDP och 5900 för VNC och SPICE."
+msgstr ""
+"Kontrollera porten i adressen. Standardportarna är 3389 för RDP och 5900 för "
+"VNC och SPICE."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2924,7 +3034,9 @@ msgstr "Säker anslutning misslyckades"
 msgctxt "@info"
 msgid ""
 "Review the security settings for this host, or reset them to their defaults."
-msgstr "Se över säkerhetsinställningarna för den här värddatorn, eller återställ dem till standardvärdena."
+msgstr ""
+"Se över säkerhetsinställningarna för den här värddatorn, eller återställ dem "
+"till standardvärdena."
 
 # Security: in English until a native speaker reviews its translation
 #: thirdparty/krdc/core/connectionerror.cpp
@@ -2945,13 +3057,15 @@ msgstr "Autentiseringen misslyckades"
 #, kde-format
 msgctxt "@info"
 msgid "Check the user name, password and domain, and that Caps Lock is off."
-msgstr "Kontrollera användarnamn, lösenord och domän, och att Caps Lock är avstängt."
+msgstr ""
+"Kontrollera användarnamn, lösenord och domän, och att Caps Lock är avstängt."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
 msgctxt "@info"
 msgid "If you use a saved password, enter it again. It may be out of date."
-msgstr "Om du använder ett sparat lösenord, ange det igen. Det kan vara inaktuellt."
+msgstr ""
+"Om du använder ett sparat lösenord, ange det igen. Det kan vara inaktuellt."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2959,7 +3073,8 @@ msgctxt "@info"
 msgid ""
 "If the account is locked or expired, contact the administrator of the remote "
 "computer."
-msgstr "Om kontot är låst eller har gått ut, kontakta fjärrdatorns administratör."
+msgstr ""
+"Om kontot är låst eller har gått ut, kontakta fjärrdatorns administratör."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2973,7 +3088,9 @@ msgctxt "@info"
 msgid ""
 "Reset advanced options in the host settings, such as graphics acceleration "
 "or color depth, to their defaults."
-msgstr "Återställ avancerade alternativ i värddatorns inställningar, till exempel grafikacceleration eller färgdjup, till standardvärdena."
+msgstr ""
+"Återställ avancerade alternativ i värddatorns inställningar, till exempel "
+"grafikacceleration eller färgdjup, till standardvärdena."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2981,7 +3098,9 @@ msgctxt "@info"
 msgid ""
 "Ask the administrator of the remote computer whether new sessions are "
 "allowed. The number of users may be limited."
-msgstr "Fråga fjärrdatorns administratör om nya sessioner är tillåtna. Antalet användare kan vara begränsat."
+msgstr ""
+"Fråga fjärrdatorns administratör om nya sessioner är tillåtna. Antalet "
+"användare kan vara begränsat."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3001,7 +3120,9 @@ msgctxt "@info"
 msgid ""
 "If the remote computer restarted or went to sleep, wait until it is back, "
 "then reconnect."
-msgstr "Om fjärrdatorn har startat om eller gått i viloläge, vänta tills den är tillbaka och återanslut sedan."
+msgstr ""
+"Om fjärrdatorn har startat om eller gått i viloläge, vänta tills den är "
+"tillbaka och återanslut sedan."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3033,13 +3154,16 @@ msgctxt "@info"
 msgid ""
 "If another viewer is connected, close it. Some servers allow only one at a "
 "time."
-msgstr "Om en annan visare är ansluten, stäng den. Vissa servrar tillåter bara en åt gången."
+msgstr ""
+"Om en annan visare är ansluten, stäng den. Vissa servrar tillåter bara en åt "
+"gången."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
 msgctxt "@info"
 msgid "Check that this port belongs to the remote desktop service you expect."
-msgstr "Kontrollera att porten hör till den fjärrskrivbordstjänst du förväntar dig."
+msgstr ""
+"Kontrollera att porten hör till den fjärrskrivbordstjänst du förväntar dig."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3047,7 +3171,9 @@ msgctxt "@info"
 msgid ""
 "Check the access and security settings of the server, or its log, for why it "
 "closed the connection."
-msgstr "Kontrollera serverns åtkomst- och säkerhetsinställningar, eller dess logg, för att se varför den stängde anslutningen."
+msgstr ""
+"Kontrollera serverns åtkomst- och säkerhetsinställningar, eller dess logg, "
+"för att se varför den stängde anslutningen."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3100,7 +3226,9 @@ msgstr "Värddatorinställningar"
 #, kde-format
 msgctxt "@info"
 msgid "Some changes will only take effect after you reconnect to this host."
-msgstr "Vissa ändringar börjar inte gälla förrän du återansluter till den här värddatorn."
+msgstr ""
+"Vissa ändringar börjar inte gälla förrän du återansluter till den här "
+"värddatorn."
 
 #: thirdparty/krdc/core/hostsettingsdialog.cpp
 #, kde-format
@@ -3133,7 +3261,10 @@ msgid ""
 "When the connection to this host is lost or the remote computer restarts, "
 "keep trying to connect again until it is back. Without a change here, this "
 "follows the global setting."
-msgstr "När anslutningen till den här värddatorn går förlorad eller fjärrdatorn startar om, fortsätt försöka ansluta tills den är tillbaka. Utan en ändring här följs den globala inställningen."
+msgstr ""
+"När anslutningen till den här värddatorn går förlorad eller fjärrdatorn "
+"startar om, fortsätt försöka ansluta tills den är tillbaka. Utan en ändring "
+"här följs den globala inställningen."
 
 #: thirdparty/krdc/core/hostsettingsdialog.cpp
 #, kde-format
@@ -3145,6 +3276,132 @@ msgstr "&Visa den här dialogrutan igen för den här värddatorn"
 msgctxt "@action:button"
 msgid "&All Settings…"
 msgstr "&Alla inställningar…"
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Enter your password on the SSH server %1."
+msgstr "Ange ditt lösenord på SSH-servern %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of %1 on the SSH server %2."
+msgstr "Ange lösenordet för %1 på SSH-servern %2."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH tunnel on port %1 could not be set up."
+msgstr "SSH-tunneln på port %1 kunde inte upprättas."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH server not reachable"
+msgstr "SSH-servern kan inte nås"
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept a connection on port %1."
+msgstr "SSH-servern accepterade inte en anslutning på port %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Make sure the SSH server is running and listens on port %1."
+msgstr "Se till att SSH-servern körs och lyssnar på port %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the host name, and that the computer is reachable from this network."
+msgstr ""
+"Kontrollera värddatornamnet och att datorn kan nås från det här nätverket."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall blocks SSH connections."
+msgstr "Kontrollera att ingen brandvägg blockerar SSH-anslutningar."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH login failed"
+msgstr "SSH-inloggningen misslyckades"
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login."
+msgstr "SSH-servern accepterade inte inloggningen."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login for “%1”."
+msgstr "SSH-servern accepterade inte inloggningen för ”%1”."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the SSH user name in the host settings, and the password."
+msgstr ""
+"Kontrollera SSH-användarnamnet i värddatorns inställningar och lösenordet."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you use key authentication, add the key to your SSH agent with ssh-add, "
+"and make sure it is authorized on the server."
+msgstr ""
+"Om du använder nyckelautentisering, lägg till nyckeln i SSH-agenten med ssh-"
+"add och se till att den är godkänd på servern."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the SSH server does not allow password logins, set up key authentication."
+msgstr ""
+"Om SSH-servern inte tillåter inloggning med lösenord, ställ in "
+"nyckelautentisering."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No free local port could be opened for the tunnel on this computer."
+msgstr "Ingen ledig lokal port kunde öppnas för tunneln på den här datorn."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Close other applications that open many network connections, then connect "
+"again."
+msgstr ""
+"Stäng andra program som öppnar många nätverksanslutningar och anslut sedan "
+"igen."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH host key verification failed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Confirm the SSH host key fingerprint with the server administrator before "
+"connecting again."
+msgstr ""
 
 #: thirdparty/krdc/core/remoteview.cpp
 msgid "Right Ctrl"
@@ -3190,124 +3447,6 @@ msgstr ""
 #, kde-format
 msgctxt "@action:button"
 msgid "Trust and Connect"
-msgstr ""
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "Enter your password on the SSH server %1."
-msgstr "Ange ditt lösenord på SSH-servern %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label %1 is an account, %2 a server address"
-msgid "Enter the password of %1 on the SSH server %2."
-msgstr "Ange lösenordet för %1 på SSH-servern %2."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH tunnel on port %1 could not be set up."
-msgstr "SSH-tunneln på port %1 kunde inte upprättas."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "SSH server not reachable"
-msgstr "SSH-servern kan inte nås"
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH server did not accept a connection on port %1."
-msgstr "SSH-servern accepterade inte en anslutning på port %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Make sure the SSH server is running and listens on port %1."
-msgstr "Se till att SSH-servern körs och lyssnar på port %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Check the host name, and that the computer is reachable from this network."
-msgstr "Kontrollera värddatornamnet och att datorn kan nås från det här nätverket."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check that no firewall blocks SSH connections."
-msgstr "Kontrollera att ingen brandvägg blockerar SSH-anslutningar."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "SSH login failed"
-msgstr "SSH-inloggningen misslyckades"
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH server did not accept the login."
-msgstr "SSH-servern accepterade inte inloggningen."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH server did not accept the login for “%1”."
-msgstr "SSH-servern accepterade inte inloggningen för ”%1”."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the SSH user name in the host settings, and the password."
-msgstr "Kontrollera SSH-användarnamnet i värddatorns inställningar och lösenordet."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If you use key authentication, add the key to your SSH agent with ssh-add, "
-"and make sure it is authorized on the server."
-msgstr "Om du använder nyckelautentisering, lägg till nyckeln i SSH-agenten med ssh-add och se till att den är godkänd på servern."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If the SSH server does not allow password logins, set up key authentication."
-msgstr "Om SSH-servern inte tillåter inloggning med lösenord, ställ in nyckelautentisering."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "No free local port could be opened for the tunnel on this computer."
-msgstr "Ingen ledig lokal port kunde öppnas för tunneln på den här datorn."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Close other applications that open many network connections, then connect "
-"again."
-msgstr "Stäng andra program som öppnar många nätverksanslutningar och anslut sedan igen."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "SSH host key verification failed"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Confirm the SSH host key fingerprint with the server administrator before "
-"connecting again."
 msgstr ""
 
 #: thirdparty/krdc/core/sshtunnelthread.cpp
@@ -3358,6 +3497,480 @@ msgstr "Fel vid autentisering med lösenord: %1"
 #, kde-format
 msgid "Error creating tunnel socket"
 msgstr "Fel när tunnelns uttag skulle skapas"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The gateway address “%1” is not valid."
+msgstr "Gatewayadressen ”%1” är inte giltig."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy address “%1” is not valid."
+msgstr "Proxyadressen ”%1” är inte giltig."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Invalid address"
+msgstr "Ogiltig adress"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Correct the address in the host settings."
+msgstr "Rätta adressen i värddatorns inställningar."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The password was not accepted."
+msgstr "Lösenordet accepterades inte."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The saved password was not accepted."
+msgstr "Det sparade lösenordet accepterades inte."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to the gateway and this system requires a username and password."
+msgstr ""
+"Åtkomst till gatewayen och det här systemet kräver användarnamn och lösenord."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to this system requires a username and password."
+msgstr "Åtkomst till det här systemet kräver användarnamn och lösenord."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Access to the gateway %1 requires a username and password."
+msgstr "Åtkomst till gatewayen %1 kräver användarnamn och lösenord."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Verify Certificate"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Certificate has Changed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/rdp/rdpsession.cpp
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Previous certificate:\n"
+"%1\n"
+"New Certificate:\n"
+"%2"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Gateway certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the server which certificate it uses. Someone may "
+"be intercepting the connection."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that the address is the one the certificate was issued for."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Review how the server certificate is checked in the security settings for "
+"this host."
+msgstr ""
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer reported a problem while logging in."
+msgstr "Fjärrdatorn rapporterade ett problem vid inloggningen."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check that this user may log in to the remote computer, and that the session "
+"is not busy."
+msgstr ""
+"Kontrollera att användaren får logga in på fjärrdatorn och att sessionen "
+"inte är upptagen."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Access denied"
+msgstr "Åtkomst nekad"
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The credentials for “%1” were not accepted."
+msgstr "Inloggningsuppgifterna för ”%1” accepterades inte."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the RD Gateway credentials in the host settings."
+msgstr ""
+"Kontrollera inloggningsuppgifterna för RD Gateway i värddatorns "
+"inställningar."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway or the remote computer refused this login."
+msgstr "Gatewayen eller fjärrdatorn avvisade den här inloggningen."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "This account may not log in remotely."
+msgstr "Det här kontot får inte fjärrinloggas."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "“%1” may not log in remotely."
+msgstr "”%1” får inte fjärrinloggas."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check whether the account is locked, disabled or expired."
+msgstr "Kontrollera om kontot är låst, inaktiverat eller har gått ut."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the remote computer to add the account to the "
+"Remote Desktop Users group, or log in with a different account."
+msgstr ""
+"Be fjärrdatorns administratör att lägga till kontot i gruppen Användare av "
+"fjärrskrivbord, eller logga in med ett annat konto."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"NTLM is turned off for this host. Turn it on in the host settings unless the "
+"domain controller can be reached."
+msgstr ""
+"NTLM är avstängt för den här värddatorn. Slå på det i värddatorns "
+"inställningar om inte domänkontrollanten kan nås."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Set the TLS security level in the host settings to “Any”. The server may not "
+"support the level selected."
+msgstr ""
+"Ställ in TLS-säkerhetsnivån i värddatorns inställningar till ”Vilken som "
+"helst”. Servern kanske inte stöder den valda nivån."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the RD Gateway settings for this host. The gateway “%1” may be "
+"unreachable or reject the connection."
+msgstr ""
+"Kontrollera inställningarna för RD Gateway för den här värddatorn. Gatewayen "
+"”%1” kan vara onåbar eller avvisa anslutningen."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The password must be changed before it can be used to log in remotely."
+msgstr ""
+"Lösenordet måste ändras innan det kan användas för att logga in på distans."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Password expired"
+msgstr "Lösenordet har gått ut"
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Change the password by logging in locally on the remote computer, or ask its "
+"administrator to reset it."
+msgstr ""
+"Ändra lösenordet genom att logga in lokalt på fjärrdatorn, eller be dess "
+"administratör att återställa det."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The Kerberos domain controller could not be reached."
+msgstr "Kerberos-domänkontrollanten kunde inte nås."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the domain you entered when logging in."
+msgstr "Kontrollera domänen du angav vid inloggningen."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN of the domain."
+msgstr "Anslut till domänens nätverk eller VPN."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this account to connect to “%1”."
+msgstr "Gatewayen tillåter inte att det här kontot ansluter till ”%1”."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Try the full name of the computer. The gateway may only know it by that name."
+msgstr ""
+"Prova datorns fullständiga namn. Gatewayen kanske bara känner till den under "
+"det namnet."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to allow this account and computer in "
+"its resource authorization policy."
+msgstr ""
+"Be gatewayens administratör att tillåta det här kontot och den här datorn i "
+"dess policy för resursauktorisering."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this device to connect."
+msgstr "Gatewayen tillåter inte att den här enheten ansluter."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to check its connection authorization "
+"policy."
+msgstr ""
+"Be gatewayens administratör att kontrollera dess policy för "
+"anslutningsauktorisering."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway could not reach “%1”."
+msgstr "Gatewayen kunde inte nå ”%1”."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make sure the remote computer is running, and that the gateway can reach it "
+"by this name."
+msgstr ""
+"Se till att fjärrdatorn är igång och att gatewayen kan nå den under det här "
+"namnet."
+
+#: thirdparty/krdc/rdp/rdperror.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No IP address was found for this name."
+msgstr "Ingen IP-adress hittades för det här namnet."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Logging in to the gateway failed, or the server and Remora could not agree "
+"on a security protocol."
+msgstr ""
+"Inloggningen på gatewayen misslyckades, eller så kunde servern och Remora "
+"inte enas om ett säkerhetsprotokoll."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"seem to offer."
+msgstr ""
+"Den här värddatorn kräver kryptering med certifikat, vilket servern inte "
+"verkar erbjuda."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server and Remora could not agree on a security protocol."
+msgstr "Servern och Remora kunde inte enas om ett säkerhetsprotokoll."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server requires Network Level Authentication (NLA)."
+msgstr "Servern kräver Network Level Authentication (NLA)."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Enable NLA in the security settings for this host."
+msgstr "Aktivera NLA i säkerhetsinställningarna för den här värddatorn."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer did not finish starting the session in time."
+msgstr "Fjärrdatorn hann inte starta klart sessionen i tid."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The remote computer may still be starting up or be under heavy load. Wait a "
+"minute, then connect again."
+msgstr ""
+"Fjärrdatorn kanske fortfarande startar eller är hårt belastad. Vänta en "
+"minut och anslut sedan igen."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server refused to start a session."
+msgstr "Servern vägrade att starta en session."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Session refused"
+msgstr "Sessionen nekades"
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server did not accept the options selected for this host."
+msgstr ""
+"Servern accepterade inte alternativen som valts för den här värddatorn."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator or another program disconnected this session."
+msgstr ""
+"En administratör eller ett annat program kopplade från den här sessionen."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator signed this session out."
+msgstr "En administratör loggade ut den här sessionen."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was disconnected from the remote computer."
+msgstr "Sessionen kopplades från av fjärrdatorn."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Disconnected because someone else connected to this session."
+msgstr "Frånkopplad eftersom någon annan anslöt till den här sessionen."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Reconnect to take the session back. This disconnects the other user."
+msgstr ""
+"Återanslut för att ta tillbaka sessionen. Då kopplas den andra användaren "
+"från."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was closed after being idle for too long."
+msgstr "Sessionen stängdes efter att ha varit inaktiv för länge."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Reconnect to continue. The idle time limit is set by the administrator of "
+"the server."
+msgstr ""
+"Återanslut för att fortsätta. Tidsgränsen för inaktivitet bestäms av "
+"serverns administratör."
 
 #: thirdparty/krdc/rdp/rdpkeyboard.cpp
 msgid "Arabic (ar)"
@@ -3523,22 +4136,10 @@ msgid "Other (Send as Text)"
 msgstr "Annan (skicka som text)"
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate is not the one accepted before."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/rdp/rdpview.cpp
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"Previous certificate:\n"
-"%1\n"
-"New Certificate:\n"
-"%2"
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
@@ -3563,21 +4164,21 @@ msgid "The certificate was not issued by the authority chosen for this host."
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate was issued for another name or address."
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate has expired."
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate is not valid yet."
@@ -3602,146 +4203,11 @@ msgid ""
 "Fingerprint: %6\n"
 msgstr ""
 
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "The gateway address “%1” is not valid."
-msgstr "Gatewayadressen ”%1” är inte giltig."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "The proxy address “%1” is not valid."
-msgstr "Proxyadressen ”%1” är inte giltig."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Invalid address"
-msgstr "Ogiltig adress"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Correct the address in the host settings."
-msgstr "Rätta adressen i värddatorns inställningar."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "Access to the gateway and this system requires a username and password."
-msgstr "Åtkomst till gatewayen och det här systemet kräver användarnamn och lösenord."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "Access to this system requires a username and password."
-msgstr "Åtkomst till det här systemet kräver användarnamn och lösenord."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "The password was not accepted."
-msgstr "Lösenordet accepterades inte."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "The saved password was not accepted."
-msgstr "Det sparade lösenordet accepterades inte."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "Access to the gateway %1 requires a username and password."
-msgstr "Åtkomst till gatewayen %1 kräver användarnamn och lösenord."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title:dialog"
-msgid "Verify Certificate"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this gateway is unknown. Do you wish to continue?"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this system is unknown. Do you wish to continue?"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title:dialog"
-msgid "Certificate has Changed"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this gateway has changed. Do you wish to continue?"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this system has changed. Do you wish to continue?"
-msgstr ""
-
 # Security: in English until a native speaker reviews its translation
 #: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
 #, kde-format
 msgctxt "@label"
 msgid "Remember this certificate"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Gateway certificate refused"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Server certificate refused"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the server which certificate it uses. Someone may "
-"be intercepting the connection."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check that the address is the one the certificate was issued for."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Review how the server certificate is checked in the security settings for "
-"this host."
 msgstr ""
 
 #: thirdparty/krdc/rdp/rdpview.cpp
@@ -3761,297 +4227,6 @@ msgstr "Acceptera det här meddelandet från gatewayen %1 för att ansluta:"
 msgctxt "@action:button"
 msgid "Accept"
 msgstr "Acceptera"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The credentials for “%1” were not accepted."
-msgstr "Inloggningsuppgifterna för ”%1” accepterades inte."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the RD Gateway credentials in the host settings."
-msgstr "Kontrollera inloggningsuppgifterna för RD Gateway i värddatorns inställningar."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "This account may not log in remotely."
-msgstr "Det här kontot får inte fjärrinloggas."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "“%1” may not log in remotely."
-msgstr "”%1” får inte fjärrinloggas."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Access denied"
-msgstr "Åtkomst nekad"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway or the remote computer refused this login."
-msgstr "Gatewayen eller fjärrdatorn avvisade den här inloggningen."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check whether the account is locked, disabled or expired."
-msgstr "Kontrollera om kontot är låst, inaktiverat eller har gått ut."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the remote computer to add the account to the "
-"Remote Desktop Users group, or log in with a different account."
-msgstr "Be fjärrdatorns administratör att lägga till kontot i gruppen Användare av fjärrskrivbord, eller logga in med ett annat konto."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The password must be changed before it can be used to log in remotely."
-msgstr "Lösenordet måste ändras innan det kan användas för att logga in på distans."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Password expired"
-msgstr "Lösenordet har gått ut"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Change the password by logging in locally on the remote computer, or ask its "
-"administrator to reset it."
-msgstr "Ändra lösenordet genom att logga in lokalt på fjärrdatorn, eller be dess administratör att återställa det."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The Kerberos domain controller could not be reached."
-msgstr "Kerberos-domänkontrollanten kunde inte nås."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the domain you entered when logging in."
-msgstr "Kontrollera domänen du angav vid inloggningen."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Connect to the network or VPN of the domain."
-msgstr "Anslut till domänens nätverk eller VPN."
-
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "No IP address was found for this name."
-msgstr "Ingen IP-adress hittades för det här namnet."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server and Remora could not agree on a security protocol."
-msgstr "Servern och Remora kunde inte enas om ett säkerhetsprotokoll."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"Logging in to the gateway failed, or the server and Remora could not agree "
-"on a security protocol."
-msgstr "Inloggningen på gatewayen misslyckades, eller så kunde servern och Remora inte enas om ett säkerhetsprotokoll."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"This host requires encryption with certificates, which the server does not "
-"seem to offer."
-msgstr "Den här värddatorn kräver kryptering med certifikat, vilket servern inte verkar erbjuda."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"NTLM is turned off for this host. Turn it on in the host settings unless the "
-"domain controller can be reached."
-msgstr "NTLM är avstängt för den här värddatorn. Slå på det i värddatorns inställningar om inte domänkontrollanten kan nås."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Set the TLS security level in the host settings to “Any”. The server may not "
-"support the level selected."
-msgstr "Ställ in TLS-säkerhetsnivån i värddatorns inställningar till ”Vilken som helst”. Servern kanske inte stöder den valda nivån."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server requires Network Level Authentication (NLA)."
-msgstr "Servern kräver Network Level Authentication (NLA)."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Enable NLA in the security settings for this host."
-msgstr "Aktivera NLA i säkerhetsinställningarna för den här värddatorn."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Check the RD Gateway settings for this host. The gateway “%1” may be "
-"unreachable or reject the connection."
-msgstr "Kontrollera inställningarna för RD Gateway för den här värddatorn. Gatewayen ”%1” kan vara onåbar eller avvisa anslutningen."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The remote computer did not finish starting the session in time."
-msgstr "Fjärrdatorn hann inte starta klart sessionen i tid."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The remote computer may still be starting up or be under heavy load. Wait a "
-"minute, then connect again."
-msgstr "Fjärrdatorn kanske fortfarande startar eller är hårt belastad. Vänta en minut och anslut sedan igen."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway does not allow this account to connect to “%1”."
-msgstr "Gatewayen tillåter inte att det här kontot ansluter till ”%1”."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Try the full name of the computer. The gateway may only know it by that name."
-msgstr "Prova datorns fullständiga namn. Gatewayen kanske bara känner till den under det namnet."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the gateway to allow this account and computer in "
-"its resource authorization policy."
-msgstr "Be gatewayens administratör att tillåta det här kontot och den här datorn i dess policy för resursauktorisering."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway does not allow this device to connect."
-msgstr "Gatewayen tillåter inte att den här enheten ansluter."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the gateway to check its connection authorization "
-"policy."
-msgstr "Be gatewayens administratör att kontrollera dess policy för anslutningsauktorisering."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway could not reach “%1”."
-msgstr "Gatewayen kunde inte nå ”%1”."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Make sure the remote computer is running, and that the gateway can reach it "
-"by this name."
-msgstr "Se till att fjärrdatorn är igång och att gatewayen kan nå den under det här namnet."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server refused to start a session."
-msgstr "Servern vägrade att starta en session."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Session refused"
-msgstr "Sessionen nekades"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server did not accept the options selected for this host."
-msgstr "Servern accepterade inte alternativen som valts för den här värddatorn."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "An administrator or another program disconnected this session."
-msgstr "En administratör eller ett annat program kopplade från den här sessionen."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "An administrator signed this session out."
-msgstr "En administratör loggade ut den här sessionen."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The session was disconnected from the remote computer."
-msgstr "Sessionen kopplades från av fjärrdatorn."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "Disconnected because someone else connected to this session."
-msgstr "Frånkopplad eftersom någon annan anslöt till den här sessionen."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Reconnect to take the session back. This disconnects the other user."
-msgstr "Återanslut för att ta tillbaka sessionen. Då kopplas den andra användaren från."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The session was closed after being idle for too long."
-msgstr "Sessionen stängdes efter att ha varit inaktiv för länge."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Reconnect to continue. The idle time limit is set by the administrator of "
-"the server."
-msgstr "Återanslut för att fortsätta. Tidsgränsen för inaktivitet bestäms av serverns administratör."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The remote computer reported a problem while logging in."
-msgstr "Fjärrdatorn rapporterade ett problem vid inloggningen."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Check that this user may log in to the remote computer, and that the session "
-"is not busy."
-msgstr "Kontrollera att användaren får logga in på fjärrdatorn och att sessionen inte är upptagen."
 
 #: thirdparty/krdc/rdp/rdpview.cpp
 #, kde-format
@@ -4105,7 +4280,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "USB drives and memory cards, including ones plugged in during the session. "
 "Network shares are not included."
-msgstr "USB-enheter och minneskort, även sådana som ansluts under sessionen. Nätverksutdelningar ingår inte."
+msgstr ""
+"USB-enheter och minneskort, även sådana som ansluts under sessionen. "
+"Nätverksutdelningar ingår inte."
 
 #: thirdparty/krdc/rdp/sharedfolderfield.cpp
 #, kde-format
@@ -4162,6 +4339,235 @@ msgid "All readers"
 msgstr "Alla läsare"
 
 # Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The certificate for this system is unknown, and was issued for another name "
+"or address. Do you wish to continue?"
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server refused this login. Please try again."
+msgstr "VNC-servern avvisade den här inloggningen. Försök igen."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The connection was lost during the login. Please try again."
+msgstr "Anslutningen bröts under inloggningen. Försök igen."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires an account and a password."
+msgstr "VNC-servern kräver ett konto och ett lösenord."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires a password."
+msgstr "VNC-servern kräver ett lösenord."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the certificate comes from a private authority, choose the file of this "
+"authority in the security settings for this host."
+msgstr ""
+"Om certifikatet kommer från en privat utfärdare, välj utfärdarens fil i "
+"säkerhetsinställningarna för den här värddatorn."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Client certificate not usable"
+msgstr "Klientcertifikatet kan inte användas"
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgid "VNC authentication failed because of too many authentication tries."
+msgstr ""
+"VNC-autentiseringen misslyckades på grund av för många autentiseringsförsök."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Wait a few minutes. The server blocks logins for a while after several "
+"failed attempts."
+msgstr ""
+"Vänta några minuter. Servern blockerar inloggningar en stund efter flera "
+"misslyckade försök."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Then connect again and enter the password carefully."
+msgstr "Anslut sedan igen och ange lösenordet noggrant."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server requires an authentication method that Remora does not support."
+msgstr "Servern kräver en autentiseringsmetod som Remora inte stöder."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Configure the VNC server to use VNC password authentication."
+msgstr ""
+"Anpassa VNC-servern så att den använder VNC-autentisering med lösenord."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"offer."
+msgstr ""
+"Den här värddatorn kräver kryptering med certifikat, vilket servern inte "
+"erbjuder."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Turn on encryption with certificates on the server. The security types to "
+"allow start with X509."
+msgstr ""
+"Slå på kryptering med certifikat på servern. Säkerhetstyperna som ska "
+"tillåtas börjar med X509."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you trust the network, stop requiring encryption in the security settings "
+"for this host."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server chose an encryption without a certificate, so nothing proves who "
+"it is."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"On the server, put the security types that start with X509 before those that "
+"start with TLS, or only allow the former."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The encryption could not be set up with the server."
+msgstr "Krypteringen kunde inte upprättas med servern."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the server requires a client certificate, check the one in the security "
+"settings for this host."
+msgstr ""
+"Om servern kräver ett klientcertifikat, kontrollera det som anges i "
+"säkerhetsinställningarna för den här värddatorn."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the log of the server for why it refused the connection."
+msgstr "Se i serverns logg varför den avvisade anslutningen."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the certificate authority cannot be used."
+msgstr "Certifikatutfärdarens fil kan inte användas."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Choose another file in the security settings for this host. It must be in "
+"PEM format."
+msgstr ""
+"Välj en annan fil i säkerhetsinställningarna för den här värddatorn. Den "
+"måste vara i PEM-format."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Install the certificate authorities of the system, from the package ca-"
+"certificates."
+msgstr "Installera systemets certifikatutfärdare från paketet ca-certificates."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was not issued by a trusted authority."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The file of the client certificate cannot be read, or has no certificate."
+msgstr ""
+"Klientcertifikatets fil kan inte läsas eller innehåller inget certifikat."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the client key cannot be read, or has no private key."
+msgstr ""
+"Klientnyckelns fil kan inte läsas eller innehåller ingen privat nyckel."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The client key is protected by a passphrase, which Remora does not support "
+"for VNC."
+msgstr ""
+"Klientnyckeln skyddas av en lösenfras, vilket Remora inte stöder för VNC."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Use a copy of the key without a passphrase, in a file that only you can read."
+msgstr ""
+"Använd en kopia av nyckeln utan lösenfras, i en fil som bara du kan läsa."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The client key does not belong to the client certificate."
+msgstr "Klientnyckeln hör inte till klientcertifikatet."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the key that was made with this certificate."
+msgstr "Välj nyckeln som skapades tillsammans med det här certifikatet."
+
+# Security: in English until a native speaker reviews its translation
 #: thirdparty/krdc/vnc/vncservercertificate.cpp
 #, kde-format
 msgctxt "@label"
@@ -4170,15 +4576,6 @@ msgid ""
 "Subject: %2\n"
 "Issuer: %3\n"
 "Fingerprint: %4\n"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The certificate for this system is unknown, and was issued for another name "
-"or address. Do you wish to continue?"
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
@@ -4204,208 +4601,6 @@ msgstr ""
 msgctxt "@action:button"
 msgid "Send Anyway"
 msgstr ""
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The VNC server refused this login. Please try again."
-msgstr "VNC-servern avvisade den här inloggningen. Försök igen."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The connection was lost during the login. Please try again."
-msgstr "Anslutningen bröts under inloggningen. Försök igen."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The VNC server requires an account and a password."
-msgstr "VNC-servern kräver ett konto och ett lösenord."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The VNC server requires a password."
-msgstr "VNC-servern kräver ett lösenord."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If the certificate comes from a private authority, choose the file of this "
-"authority in the security settings for this host."
-msgstr "Om certifikatet kommer från en privat utfärdare, välj utfärdarens fil i säkerhetsinställningarna för den här värddatorn."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Client certificate not usable"
-msgstr "Klientcertifikatet kan inte användas"
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgid "VNC authentication failed because of too many authentication tries."
-msgstr "VNC-autentiseringen misslyckades på grund av för många autentiseringsförsök."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Wait a few minutes. The server blocks logins for a while after several "
-"failed attempts."
-msgstr "Vänta några minuter. Servern blockerar inloggningar en stund efter flera misslyckade försök."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Then connect again and enter the password carefully."
-msgstr "Anslut sedan igen och ange lösenordet noggrant."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The server requires an authentication method that Remora does not support."
-msgstr "Servern kräver en autentiseringsmetod som Remora inte stöder."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Configure the VNC server to use VNC password authentication."
-msgstr "Anpassa VNC-servern så att den använder VNC-autentisering med lösenord."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"This host requires encryption with certificates, which the server does not "
-"offer."
-msgstr "Den här värddatorn kräver kryptering med certifikat, vilket servern inte erbjuder."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Turn on encryption with certificates on the server. The security types to "
-"allow start with X509."
-msgstr "Slå på kryptering med certifikat på servern. Säkerhetstyperna som ska tillåtas börjar med X509."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If you trust the network, stop requiring encryption in the security settings "
-"for this host."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The server chose an encryption without a certificate, so nothing proves who "
-"it is."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"On the server, put the security types that start with X509 before those that "
-"start with TLS, or only allow the former."
-msgstr ""
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The encryption could not be set up with the server."
-msgstr "Krypteringen kunde inte upprättas med servern."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If the server requires a client certificate, check the one in the security "
-"settings for this host."
-msgstr "Om servern kräver ett klientcertifikat, kontrollera det som anges i säkerhetsinställningarna för den här värddatorn."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the log of the server for why it refused the connection."
-msgstr "Se i serverns logg varför den avvisade anslutningen."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The file of the certificate authority cannot be used."
-msgstr "Certifikatutfärdarens fil kan inte användas."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Choose another file in the security settings for this host. It must be in "
-"PEM format."
-msgstr "Välj en annan fil i säkerhetsinställningarna för den här värddatorn. Den måste vara i PEM-format."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Install the certificate authorities of the system, from the package ca-"
-"certificates."
-msgstr "Installera systemets certifikatutfärdare från paketet ca-certificates."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate was not issued by a trusted authority."
-msgstr ""
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The file of the client certificate cannot be read, or has no certificate."
-msgstr "Klientcertifikatets fil kan inte läsas eller innehåller inget certifikat."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The file of the client key cannot be read, or has no private key."
-msgstr "Klientnyckelns fil kan inte läsas eller innehåller ingen privat nyckel."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr "Klientnyckeln skyddas av en lösenfras, vilket Remora inte stöder för VNC."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr "Använd en kopia av nyckeln utan lösenfras, i en fil som bara du kan läsa."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The client key does not belong to the client certificate."
-msgstr "Klientnyckeln hör inte till klientcertifikatet."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Choose the key that was made with this certificate."
-msgstr "Välj nyckeln som skapades tillsammans med det här certifikatet."
 
 #: src/ui/remoraui.rc
 msgctxt "@title:menu"
@@ -4436,11 +4631,11 @@ msgstr "Tunnel via loopback-adress"
 msgid "Display"
 msgstr "Visning"
 
-#: thirdparty/krdc/rdp/rdppreferences.ui
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Display:"
 msgstr "Visning:"
 
-#: thirdparty/krdc/rdp/rdppreferences.ui
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Resize remote desktop to fit window"
 msgstr "Ändra fjärrskrivbordets storlek efter fönstret"
 
@@ -4510,7 +4705,9 @@ msgstr "Detta är fjärrskrivbordets höjd när Egen upplösning är vald."
 msgid ""
 "Scale the remote desktop image locally to fit inside the Remora window "
 "instead of showing scrollbars."
-msgstr "Skala bilden av fjärrskrivbordet lokalt så att den passar i Remoras fönster i stället för att visa rullningslister."
+msgstr ""
+"Skala bilden av fjärrskrivbordet lokalt så att den passar i Remoras fönster "
+"i stället för att visa rullningslister."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Scale to fit window"
@@ -4624,7 +4821,11 @@ msgid ""
 "Use this to specify your keyboard layout. This layout setting is used to "
 "send the correct keyboard codes to the server. If your layout is not listed, "
 "choose Other (Send as Text) to send the characters you type instead."
-msgstr "Använd detta för att ange din tangentbordslayout. Layoutinställningen används för att skicka rätt tangentkoder till servern. Om din layout inte finns i listan, välj Annan (skicka som text) för att i stället skicka tecknen du skriver."
+msgstr ""
+"Använd detta för att ange din tangentbordslayout. Layoutinställningen "
+"används för att skicka rätt tangentkoder till servern. Om din layout inte "
+"finns i listan, välj Annan (skicka som text) för att i stället skicka "
+"tecknen du skriver."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Shared folder:"
@@ -4638,6 +4839,19 @@ msgstr "En katalog på den här datorn som fjärrdatorn kan läsa och skriva i."
 msgctxt "@label:listbox"
 msgid "Shared smartcard:"
 msgstr "Delat smartkort:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Printers:"
+msgstr "Skrivare:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Share with the remote computer"
+msgstr "Dela med fjärrdatorn"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Programs on the remote computer can print on the printers of this computer."
+msgstr "Program på fjärrdatorn kan skriva ut på den här datorns skrivare."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Connection"
@@ -4655,7 +4869,9 @@ msgstr "Anslut till konsolsessionen (admin)"
 msgid ""
 "Connect to the session an administrator uses to manage the remote computer, "
 "instead of a new user session."
-msgstr "Anslut till sessionen som en administratör använder för att hantera fjärrdatorn, i stället för en ny användarsession."
+msgstr ""
+"Anslut till sessionen som en administratör använder för att hantera "
+"fjärrdatorn, i stället för en ny användarsession."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Keep the remote session from locking"
@@ -4665,7 +4881,9 @@ msgstr "Förhindra att fjärrsessionen låses"
 msgid ""
 "Move the remote mouse pointer every few minutes so that the remote computer "
 "does not lock the session while it is idle."
-msgstr "Flytta fjärrmuspekaren med några minuters mellanrum, så att fjärrdatorn inte låser sessionen medan den är inaktiv."
+msgstr ""
+"Flytta fjärrmuspekaren med några minuters mellanrum, så att fjärrdatorn inte "
+"låser sessionen medan den är inaktiv."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Connect through a Remote Desktop Gateway"
@@ -4741,7 +4959,8 @@ msgstr "RDP"
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Standard RDP security, the older encryption built into the protocol."
-msgstr "Standard RDP-säkerhet, den äldre krypteringen som är inbyggd i protokollet."
+msgstr ""
+"Standard RDP-säkerhet, den äldre krypteringen som är inbyggd i protokollet."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Ext"
@@ -4751,7 +4970,9 @@ msgstr "Ext"
 msgid ""
 "Extended Network Level Authentication, which also checks that the account "
 "may sign in before the session starts."
-msgstr "Utökad Network Level Authentication, som även kontrollerar att kontot får logga in innan sessionen startar."
+msgstr ""
+"Utökad Network Level Authentication, som även kontrollerar att kontot får "
+"logga in innan sessionen startar."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "TLS security level:"
@@ -4761,7 +4982,9 @@ msgstr "TLS-säkerhetsnivå:"
 msgid ""
 "The weakest TLS encryption to accept. A higher level may refuse to connect "
 "to older servers."
-msgstr "Den svagaste TLS-kryptering som accepteras. En högre nivå kan vägra att ansluta till äldre servrar."
+msgstr ""
+"Den svagaste TLS-kryptering som accepteras. En högre nivå kan vägra att "
+"ansluta till äldre servrar."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Any"
@@ -4796,7 +5019,10 @@ msgid ""
 "Checked packages may be used during CredSSP/NLA negotiation; unchecked "
 "packages are explicitly forbidden. For Kerberos-only authentication (e.g. "
 "Active Directory Protected Users accounts), uncheck NTLM."
-msgstr "Markerade paket får användas vid CredSSP/NLA-förhandlingen; omarkerade paket är uttryckligen förbjudna. Avmarkera NTLM för autentisering med enbart Kerberos (t.ex. konton i Protected Users i Active Directory)."
+msgstr ""
+"Markerade paket får användas vid CredSSP/NLA-förhandlingen; omarkerade paket "
+"är uttryckligen förbjudna. Avmarkera NTLM för autentisering med enbart "
+"Kerberos (t.ex. konton i Protected Users i Active Directory)."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Kerberos"
@@ -4820,11 +5046,11 @@ msgid ""
 "your Kerberos configuration. The desktop and gateway login names may be sent "
 "to that realm. Leave this unchecked if the default realm is unrelated to "
 "this connection."
-msgstr "Aktivera detta för ett alternativt inloggningssuffix som använder standardriket i din Kerberos-inställning. Inloggningsnamnen för skrivbordet och gatewayen kan skickas till det riket. Lämna omarkerat om standardriket inte har med den här anslutningen att göra."
-
-#: thirdparty/krdc/vnc/vncpreferences.ui
-msgid "Scaling:"
-msgstr "Skalning:"
+msgstr ""
+"Aktivera detta för ett alternativt inloggningssuffix som använder "
+"standardriket i din Kerberos-inställning. Inloggningsnamnen för skrivbordet "
+"och gatewayen kan skickas till det riket. Lämna omarkerat om standardriket "
+"inte har med den här anslutningen att göra."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "&Original size (no scaling)"
@@ -4836,9 +5062,21 @@ msgstr "&Skala till fönstret"
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
+"Keep the remote desktop the size of the window, for everyone who uses it. If "
+"the server does not allow this, the image is scaled to fit the window, but "
+"not in full screen mode."
+msgstr ""
+"Håll fjärrskrivbordet lika stort som fönstret, för alla som använder det. Om "
+"servern inte tillåter detta skalas bilden så att den passar i fönstret, men "
+"inte i helskärmsläge."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
 "Color depth requested from the VNC server. Automatic uses 24-bit color for "
 "High, Medium, and Custom quality, and 8-bit color for Low quality."
-msgstr "Färgdjup som begärs från VNC-servern. Automatisk använder 24-bitars färg för kvaliteterna Hög, Medel och Egen, och 8-bitars färg för kvaliteten Låg."
+msgstr ""
+"Färgdjup som begärs från VNC-servern. Automatisk använder 24-bitars färg för "
+"kvaliteterna Hög, Medel och Egen, och 8-bitars färg för kvaliteten Låg."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Automatic (Match Quality)"
@@ -4867,14 +5105,19 @@ msgstr "Rullnings&multiplikator:"
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
 "Number of scroll events sent to the remote desktop for each mouse wheel step."
-msgstr "Antal rullningshändelser som skickas till fjärrskrivbordet för varje steg på mushjulet."
+msgstr ""
+"Antal rullningshändelser som skickas till fjärrskrivbordet för varje steg på "
+"mushjulet."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
 "Number of scroll events sent to the remote desktop for each mouse wheel "
 "step. Increase this if scrolling is too slow, for example with macOS Screen "
 "Sharing."
-msgstr "Antal rullningshändelser som skickas till fjärrskrivbordet för varje steg på mushjulet. Öka värdet om rullningen är för långsam, till exempel med macOS Skärmdelning."
+msgstr ""
+"Antal rullningshändelser som skickas till fjärrskrivbordet för varje steg på "
+"mushjulet. Öka värdet om rullningen är för långsam, till exempel med macOS "
+"Skärmdelning."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Clipboard:"
@@ -4889,7 +5132,10 @@ msgid ""
 "Supported password managers (like KeePassXC) mark copied passwords with the "
 "MIME type \"x-kde-passwordManagerHint\", which Remora uses to avoid sending "
 "them to the remote clipboard."
-msgstr "Lösenordshanterare som stöds (som KeePassXC) märker kopierade lösenord med MIME-typen \"x-kde-passwordManagerHint\", som Remora använder för att inte skicka dem till fjärrklippbordet."
+msgstr ""
+"Lösenordshanterare som stöds (som KeePassXC) märker kopierade lösenord med "
+"MIME-typen \"x-kde-passwordManagerHint\", som Remora använder för att inte "
+"skicka dem till fjärrklippbordet."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "&Quality:"
@@ -4899,7 +5145,9 @@ msgstr "&Kvalitet:"
 msgid ""
 "Select a preset for compression and JPEG settings, or adjust the individual "
 "controls below for a custom configuration."
-msgstr "Välj en förinställning för komprimering och JPEG, eller justera de enskilda reglagen nedan för en egen inställning."
+msgstr ""
+"Välj en förinställning för komprimering och JPEG, eller justera de enskilda "
+"reglagen nedan för en egen inställning."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "High (Lossless)"
@@ -4920,7 +5168,8 @@ msgstr "Kom&primering:"
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
 "Compression level for image updates (0 = fastest, 9 = smallest bandwidth)."
-msgstr "Komprimeringsnivå för bilduppdateringar (0 = snabbast, 9 = minst bandbredd)."
+msgstr ""
+"Komprimeringsnivå för bilduppdateringar (0 = snabbast, 9 = minst bandbredd)."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "JPEG:"
@@ -4934,7 +5183,9 @@ msgstr "&Tillåt JPEG-komprimering"
 msgid ""
 "Use lossy JPEG sub-encoding to reduce bandwidth on 16-bit and 24-bit "
 "connections."
-msgstr "Använd förstörande JPEG-delkodning för att minska bandbredden på 16- och 24-bitars anslutningar."
+msgstr ""
+"Använd förstörande JPEG-delkodning för att minska bandbredden på 16- och 24-"
+"bitars anslutningar."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "&JPEG quality:"
@@ -4944,4 +5195,6 @@ msgstr "&JPEG-kvalitet:"
 msgid ""
 "JPEG image quality when JPEG compression is enabled (0 = lowest quality, 9 = "
 "highest quality)."
-msgstr "JPEG-bildkvalitet när JPEG-komprimering är aktiverad (0 = lägsta kvalitet, 9 = högsta kvalitet)."
+msgstr ""
+"JPEG-bildkvalitet när JPEG-komprimering är aktiverad (0 = lägsta kvalitet, 9 "
+"= högsta kvalitet)."

@@ -13,7 +13,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
 #: src/app/main.cpp
 #, kde-format
@@ -48,7 +49,10 @@ msgid ""
 "The connection engine comes from KRDC, the KDE remote desktop client. All "
 "credit for it goes to the KRDC authors. Remora is an independent project, "
 "not published or endorsed by KDE."
-msgstr "Механизам повезивања потиче из KRDC-а, KDE клијента за удаљену радну површину. Све заслуге за њега припадају ауторима KRDC-а. Remora је независан пројекат, који KDE не објављује нити подржава."
+msgstr ""
+"Механизам повезивања потиче из KRDC-а, KDE клијента за удаљену радну "
+"површину. Све заслуге за њега припадају ауторима KRDC-а. Remora је независан "
+"пројекат, који KDE не објављује нити подржава."
 
 #: src/app/main.cpp
 #, kde-format
@@ -161,7 +165,8 @@ msgstr "Обриши све сертификате сервера које је 
 msgid ""
 "Connect to the server with this name or address, without showing the main "
 "window."
-msgstr "Повежи се са сервером с овим именом или адресом, без приказа главног прозора."
+msgstr ""
+"Повежи се са сервером с овим именом или адресом, без приказа главног прозора."
 
 #: src/app/main.cpp
 #, kde-format
@@ -234,7 +239,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Moves the remote pointer every few minutes, so that the session does not "
 "look idle."
-msgstr "Помера удаљени показивач сваких неколико минута, како сесија не би изгледала неактивно."
+msgstr ""
+"Помера удаљени показивач сваких неколико минута, како сесија не би изгледала "
+"неактивно."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -344,7 +351,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Encrypts the connection with the SSH server of the remote computer. The SSH "
 "server uses the host given on the General page."
-msgstr "Шифрује везу преко SSH сервера удаљеног рачунара. SSH сервер користи домаћина наведеног на страници „Опште“."
+msgstr ""
+"Шифрује везу преко SSH сервера удаљеног рачунара. SSH сервер користи "
+"домаћина наведеног на страници „Опште“."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -358,7 +367,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The port of the SSH server, usually 22. The port of the remote desktop is on "
 "the General page."
-msgstr "Порт SSH сервера, обично 22. Порт удаљене радне површине је на страници „Опште“."
+msgstr ""
+"Порт SSH сервера, обично 22. Порт удаљене радне површине је на страници "
+"„Опште“."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -372,7 +383,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "At the end of the tunnel, connects to 127.0.0.1 instead of the host given on "
 "the General page."
-msgstr "На крају тунела повезује се на 127.0.0.1 уместо на домаћина наведеног на страници „Опште“."
+msgstr ""
+"На крају тунела повезује се на 127.0.0.1 уместо на домаћина наведеног на "
+"страници „Опште“."
 
 #: src/ui/advancedform.cpp src/ui/filesaccountdialog.cpp
 #, kde-format
@@ -398,7 +411,9 @@ msgctxt "@info"
 msgid ""
 "Enter the address of the gateway, such as gateway.example.org or "
 "gateway.example.org:443."
-msgstr "Унесите адресу мрежног пролаза, на пример gateway.example.org или gateway.example.org:443."
+msgstr ""
+"Унесите адресу мрежног пролаза, на пример gateway.example.org или "
+"gateway.example.org:443."
 
 #: src/ui/advancedform.cpp
 #, kde-format
@@ -406,14 +421,18 @@ msgctxt "@info"
 msgid ""
 "Enter the address of the proxy server, such as proxy.example.org or "
 "proxy.example.org:8080."
-msgstr "Унесите адресу прокси сервера, на пример proxy.example.org или proxy.example.org:8080."
+msgstr ""
+"Унесите адресу прокси сервера, на пример proxy.example.org или "
+"proxy.example.org:8080."
 
 #: src/ui/advancedform.cpp
 #, kde-format
 msgctxt "@info"
 msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
-msgstr "SSH тунел се не може користити заједно с мрежним пролазом или прокси сервером."
+msgstr ""
+"SSH тунел се не може користити заједно с мрежним пролазом или прокси "
+"сервером."
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -515,13 +534,17 @@ msgid ""
 "Connects again when the session is lost. VNC does not tell whether you "
 "logged out: Remora can then open a new desktop. To leave without closing the "
 "desktop, use Disconnect."
-msgstr "Поново се повезује када се сесија изгуби. VNC не јавља да ли сте се одјавили: Remora тада може да отвори нову радну површину. Да бисте изашли без затварања радне површине, употребите „Прекини везу“."
+msgstr ""
+"Поново се повезује када се сесија изгуби. VNC не јавља да ли сте се "
+"одјавили: Remora тада може да отвори нову радну површину. Да бисте изашли "
+"без затварања радне површине, употребите „Прекини везу“."
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Connects again when the session is lost, but not after you log out."
-msgstr "Поново се повезује када се сесија изгуби, али не и након што се одјавите."
+msgstr ""
+"Поново се повезује када се сесија изгуби, али не и након што се одјавите."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -595,7 +618,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Otherwise, scroll bars appear when the remote desktop is larger than the "
 "window."
-msgstr "У супротном се појављују клизачи када је удаљена радна површина већа од прозора."
+msgstr ""
+"У супротном се појављују клизачи када је удаљена радна површина већа од "
+"прозора."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -614,7 +639,9 @@ msgstr "Клизачи се појављују када је удаљена ра
 msgctxt "@info:tooltip"
 msgid ""
 "Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr "Изабрано у менију увећања током сесије. Било који други избор овде то поништава."
+msgstr ""
+"Изабрано у менију увећања током сесије. Било који други избор овде то "
+"поништава."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -627,7 +654,9 @@ msgstr "Слика скалирана на величину прозора"
 msgctxt "@info:tooltip"
 msgid ""
 "The remote desktop keeps its size. Only its image is enlarged or reduced."
-msgstr "Удаљена радна површина задржава величину. Увећава се или умањује само њена слика."
+msgstr ""
+"Удаљена радна површина задржава величину. Увећава се или умањује само њена "
+"слика."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -641,7 +670,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The size also changes for the other users of this desktop, and stays after "
 "the session. Some servers do not allow it: scroll bars then appear if needed."
-msgstr "Величина се мења и за остале кориснике ове радне површине и остаје после сесије. Неки сервери то не дозвољавају: тада се по потреби појављују клизачи."
+msgstr ""
+"Величина се мења и за остале кориснике ове радне површине и остаје после "
+"сесије. Неки сервери то не дозвољавају: тада се по потреби појављују клизачи."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -677,7 +708,9 @@ msgstr "Ниво компресије:"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "From 0 (none) to 9 (smallest data, but more work for both computers)."
-msgstr "Од 0 (без компресије) до 9 (најмање података, али више посла за оба рачунара)."
+msgstr ""
+"Од 0 (без компресије) до 9 (најмање података, али више посла за оба "
+"рачунара)."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -769,7 +802,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Enlarges the texts and windows of the remote desktop. Automatic uses the "
 "scale set in Plasma for the screen of this computer. Some servers ignore it."
-msgstr "Увећава текст и прозоре удаљене радне површине. Аутоматска користи размеру подешену у Plasma-и за екран овог рачунара. Неки сервери је занемарују."
+msgstr ""
+"Увећава текст и прозоре удаљене радне површине. Аутоматска користи размеру "
+"подешену у Plasma-и за екран овог рачунара. Неки сервери је занемарују."
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -856,7 +891,9 @@ msgid ""
 "Your file manager will connect to the SSH server of <resource>%1</resource>."
 "<nl/>This account is remembered. You can change it in the settings of the "
 "server."
-msgstr "Ваш менаџер фајлова ће се повезати на SSH сервер рачунара <resource>%1</resource>.<nl/>Овај налог се памти. Можете га променити у поставкама сервера."
+msgstr ""
+"Ваш менаџер фајлова ће се повезати на SSH сервер рачунара <resource>%1</"
+"resource>.<nl/>Овај налог се памти. Можете га променити у поставкама сервера."
 
 #: src/ui/forgetdialog.cpp src/ui/restoredialog.cpp
 #, kde-format
@@ -877,7 +914,9 @@ msgctxt "@info"
 msgid ""
 "Remora will ask again for what it forgets, at the next connection. All the "
 "accounts of a server share its certificate."
-msgstr "Remora ће при следећем повезивању поново тражити оно што заборави. Сви налози једног сервера деле његов сертификат."
+msgstr ""
+"Remora ће при следећем повезивању поново тражити оно што заборави. Сви "
+"налози једног сервера деле његов сертификат."
 
 #: src/ui/forgetdialog.cpp
 #, kde-format
@@ -976,7 +1015,8 @@ msgctxt "@info"
 msgid ""
 "New connections are not added: the history is turned off in the settings of "
 "this server."
-msgstr "Нове везе се не додају: историјат је искључен у поставкама овог сервера."
+msgstr ""
+"Нове везе се не додају: историјат је искључен у поставкама овог сервера."
 
 #: src/ui/historydialog.cpp
 #, kde-format
@@ -1032,7 +1072,8 @@ msgstr "%1, у трајању од %2"
 msgctxt "@info:tooltip"
 msgid ""
 "The keyboard layout that the remote desktop uses to read the keys you press."
-msgstr "Распоред тастатуре којим удаљена радна површина чита тастере које притискате."
+msgstr ""
+"Распоред тастатуре којим удаљена радна површина чита тастере које притискате."
 
 #: src/ui/inputform.cpp
 #, kde-format
@@ -1059,7 +1100,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The remote desktop gets neither the keyboard nor the mouse. The clipboard is "
 "not shared either."
-msgstr "Удаљена радна површина не добија ни тастатуру ни миша. Ни клипборд се не дели."
+msgstr ""
+"Удаљена радна површина не добија ни тастатуру ни миша. Ни клипборд се не "
+"дели."
 
 #: src/ui/inputform.cpp
 #, kde-format
@@ -1229,7 +1272,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Replace the current session with a new one, which uses these settings. This "
 "window stays open."
-msgstr "Замењује тренутну сесију новом, која користи ове поставке. Овај прозор остаје отворен."
+msgstr ""
+"Замењује тренутну сесију новом, која користи ове поставке. Овај прозор "
+"остаје отворен."
 
 #: src/ui/machinedialog.cpp
 #, kde-format
@@ -1315,7 +1360,9 @@ msgctxt "@info %1 is a list such as rdp, vnc"
 msgid ""
 "The address must have the form protocol://[user@]server[:port]. Supported "
 "protocols: %1"
-msgstr "Адреса мора имати облик протокол://[корисник@]сервер[:порт]. Подржани протоколи: %1"
+msgstr ""
+"Адреса мора имати облик протокол://[корисник@]сервер[:порт]. Подржани "
+"протоколи: %1"
 
 #: src/ui/machinedialog.cpp
 #, kde-format
@@ -1341,7 +1388,8 @@ msgctxt "@info"
 msgid ""
 "The host must only be a name or an IP address. The port and the account have "
 "their own fields."
-msgstr "Домаћин мора бити само име или IP адреса. Порт и налог имају своја поља."
+msgstr ""
+"Домаћин мора бити само име или IP адреса. Порт и налог имају своја поља."
 
 #: src/ui/machinedialog.cpp
 #, kde-format
@@ -1403,7 +1451,9 @@ msgctxt "@info"
 msgid ""
 "<para>Nothing was loaded from <filename>%1</filename>.</para><para>Check the "
 "name, protocol, host and port of the server <resource>%2</resource>.</para>"
-msgstr "<para>Ништа није учитано из <filename>%1</filename>.</para><para>Проверите име, протокол, домаћина и порт сервера <resource>%2</resource>.</para>"
+msgstr ""
+"<para>Ништа није учитано из <filename>%1</filename>.</para><para>Проверите "
+"име, протокол, домаћина и порт сервера <resource>%2</resource>.</para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-kuit-format
@@ -1411,7 +1461,9 @@ msgctxt "@info"
 msgid ""
 "<para>Nothing was loaded from <filename>%1</filename>.</para><para>It has "
 "several servers with the name <resource>%2</resource>.</para>"
-msgstr "<para>Ништа није учитано из <filename>%1</filename>.</para><para>Садржи више сервера с именом <resource>%2</resource>.</para>"
+msgstr ""
+"<para>Ништа није учитано из <filename>%1</filename>.</para><para>Садржи више "
+"сервера с именом <resource>%2</resource>.</para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1425,7 +1477,9 @@ msgctxt "@info"
 msgid ""
 "Remora could not save the list of servers. Check the free space and the "
 "permissions of your settings folder."
-msgstr "Remora није могла да сачува списак сервера. Проверите слободан простор и дозволе фасцикле с вашим поставкама."
+msgstr ""
+"Remora није могла да сачува списак сервера. Проверите слободан простор и "
+"дозволе фасцикле с вашим поставкама."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1559,13 +1613,17 @@ msgctxt "@info"
 msgid ""
 "The RDP and VNC plugins were not found. Check that Remora is correctly "
 "installed."
-msgstr "RDP и VNC прикључци нису нађени. Проверите да ли је Remora исправно инсталирана."
+msgstr ""
+"RDP и VNC прикључци нису нађени. Проверите да ли је Remora исправно "
+"инсталирана."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
 msgctxt "@info"
 msgid "Welcome to Remora. Add a first server to connect to it."
-msgstr "Добро дошли у програм Remora. Додајте први сервер да бисте се повезали на њега."
+msgstr ""
+"Добро дошли у програм Remora. Додајте први сервер да бисте се повезали на "
+"њега."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1663,7 +1721,8 @@ msgstr "Задржи оба"
 msgctxt "@info"
 msgid ""
 "Nothing was loaded. Disconnect from these servers before replacing them:"
-msgstr "Ништа није учитано. Прекините везу с овим серверима пре него што их замените:"
+msgstr ""
+"Ништа није учитано. Прекините везу с овим серверима пре него што их замените:"
 
 # Security: in English until a native speaker reviews its translation
 #: src/ui/managerwindow.cpp
@@ -1708,14 +1767,17 @@ msgstr "Више сервера има име „%1“. Ниједан није 
 #: src/ui/managerwindow.cpp
 #, kde-format
 msgid "The server “%1” has an open session. Disconnect it before deleting it."
-msgstr "Сервер „%1“ има отворену сесију. Прекините везу пре него што га обришете."
+msgstr ""
+"Сервер „%1“ има отворену сесију. Прекините везу пре него што га обришете."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
 msgid ""
 "Remora could not save the list of servers. Check the free space and the "
 "permissions of your settings folder."
-msgstr "Remora није могла да сачува списак сервера. Проверите слободан простор и дозволе фасцикле с вашим поставкама."
+msgstr ""
+"Remora није могла да сачува списак сервера. Проверите слободан простор и "
+"дозволе фасцикле с вашим поставкама."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1740,7 +1802,8 @@ msgstr "Фајл <filename>%1</filename> не може да се упише."
 msgctxt "@info"
 msgid ""
 "<para>Delete the server <resource>%1</resource> and its settings?</para>"
-msgstr "<para>Обрисати сервер <resource>%1</resource> и његове поставке?</para>"
+msgstr ""
+"<para>Обрисати сервер <resource>%1</resource> и његове поставке?</para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-kuit-format
@@ -1748,7 +1811,9 @@ msgctxt "@info"
 msgid ""
 "<para>Delete the server <resource>%1</resource> and its settings?</"
 "para><para>Remora also remembers for this server:</para>"
-msgstr "<para>Обрисати сервер <resource>%1</resource> и његове поставке?</para><para>Remora за овај сервер памти и:</para>"
+msgstr ""
+"<para>Обрисати сервер <resource>%1</resource> и његове поставке?</"
+"para><para>Remora за овај сервер памти и:</para>"
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1852,7 +1917,9 @@ msgctxt "@info"
 msgid ""
 "Remora could not erase the history from the disk. Check the free space and "
 "the permissions of your state folder."
-msgstr "Remora није могла да избрише историјат с диска. Проверите слободан простор и дозволе фасцикле стања."
+msgstr ""
+"Remora није могла да избрише историјат с диска. Проверите слободан простор и "
+"дозволе фасцикле стања."
 
 #: src/ui/managerwindow.cpp
 #, kde-format
@@ -1860,7 +1927,9 @@ msgctxt "@info"
 msgid ""
 "Remora could not forget everything. Check the keychain and the permissions "
 "of these files:"
-msgstr "Remora није могла све да заборави. Проверите привезак кључева и дозволе ових фајлова:"
+msgstr ""
+"Remora није могла све да заборави. Проверите привезак кључева и дозволе ових "
+"фајлова:"
 
 #: src/ui/quickconnectdialog.cpp
 #, kde-format
@@ -1886,7 +1955,9 @@ msgctxt "@info"
 msgid ""
 "This address is not valid. Use the form protocol://[user@]server[:port], for "
 "example rdp://alice@192.168.1.10:3389."
-msgstr "Ова адреса није исправна. Користите облик протокол://[корисник@]сервер[:порт], на пример rdp://alice@192.168.1.10:3389."
+msgstr ""
+"Ова адреса није исправна. Користите облик протокол://"
+"[корисник@]сервер[:порт], на пример rdp://alice@192.168.1.10:3389."
 
 #: src/ui/quickconnectdialog.cpp
 #, kde-format
@@ -1900,7 +1971,9 @@ msgctxt "@info"
 msgid ""
 "This computer cannot open the files of a server. Install the package "
 "<resource>kio-extras</resource>."
-msgstr "Овај рачунар не може да отвори фајлове сервера. Инсталирајте пакет <resource>kio-extras</resource>."
+msgstr ""
+"Овај рачунар не може да отвори фајлове сервера. Инсталирајте пакет "
+"<resource>kio-extras</resource>."
 
 #: src/ui/remotefiles.cpp
 #, kde-format
@@ -1950,7 +2023,8 @@ msgstr "Враћање сакривених питања и упозорења"
 #, kde-format
 msgctxt "@info"
 msgid "Remora will show again what is checked. The rest stays hidden."
-msgstr "Remora ће поново приказивати оно што је означено. Остало остаје сакривено."
+msgstr ""
+"Remora ће поново приказивати оно што је означено. Остало остаје сакривено."
 
 #: src/ui/restoredialog.cpp
 #, kde-format
@@ -2096,7 +2170,9 @@ msgctxt "@info"
 msgid ""
 "The file of the authority cannot be read, or has no certificate in PEM "
 "format."
-msgstr "Фајл сертификационог тела не може да се прочита или не садржи сертификат у PEM формату."
+msgstr ""
+"Фајл сертификационог тела не може да се прочита или не садржи сертификат у "
+"PEM формату."
 
 #: src/ui/securityform.cpp
 #, kde-format
@@ -2110,7 +2186,9 @@ msgctxt "@info"
 msgid ""
 "The file of the client certificate cannot be read, or has no certificate in "
 "PEM format."
-msgstr "Фајл клијентског сертификата не може да се прочита или не садржи сертификат у PEM формату."
+msgstr ""
+"Фајл клијентског сертификата не може да се прочита или не садржи сертификат "
+"у PEM формату."
 
 #: src/ui/securityform.cpp
 #, kde-format
@@ -2118,7 +2196,9 @@ msgctxt "@info"
 msgid ""
 "The file of the client key cannot be read, or has no private key in PEM "
 "format."
-msgstr "Фајл клијентског кључа не може да се прочита или не садржи приватни кључ у PEM формату."
+msgstr ""
+"Фајл клијентског кључа не може да се прочита или не садржи приватни кључ у "
+"PEM формату."
 
 # Security: in English until a native speaker reviews its translation
 #: src/ui/securityform.cpp
@@ -2232,7 +2312,8 @@ msgstr "Пошаљи тастере"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Send special keys or the text of the clipboard to the remote desktop"
-msgstr "Пошаљи посебне тастере или текст из клипборда на удаљену радну површину"
+msgstr ""
+"Пошаљи посебне тастере или текст из клипборда на удаљену радну површину"
 
 #: src/ui/sessionwindow.cpp
 #, kde-format
@@ -2256,7 +2337,8 @@ msgstr "Подели фасциклу…"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Choose the folder of this computer that the remote desktop can use"
-msgstr "Изаберите фасциклу овог рачунара коју удаљена радна површина може да користи"
+msgstr ""
+"Изаберите фасциклу овог рачунара коју удаљена радна површина може да користи"
 
 #: src/ui/sessionwindow.cpp
 #, kde-format
@@ -2317,7 +2399,8 @@ msgstr "Тастатура је заробљена"
 msgctxt "@info:tooltip"
 msgid ""
 "All the keys go to the remote desktop, even the shortcuts of this computer."
-msgstr "Сви тастери иду на удаљену радну површину, чак и пречице овог рачунара."
+msgstr ""
+"Сви тастери иду на удаљену радну површину, чак и пречице овог рачунара."
 
 #: src/ui/sessionwindow.cpp
 #, kde-format
@@ -2379,9 +2462,12 @@ msgctxt "@info"
 msgid "%1 character of the clipboard could not be typed on the remote desktop."
 msgid_plural ""
 "%1 characters of the clipboard could not be typed on the remote desktop."
-msgstr[0] "%1 знак из клипборда није могао да се укуца на удаљеној радној површини."
-msgstr[1] "%1 знака из клипборда нису могла да се укуцају на удаљеној радној површини."
-msgstr[2] "%1 знакова из клипборда није могло да се укуца на удаљеној радној површини."
+msgstr[0] ""
+"%1 знак из клипборда није могао да се укуца на удаљеној радној површини."
+msgstr[1] ""
+"%1 знака из клипборда нису могла да се укуцају на удаљеној радној површини."
+msgstr[2] ""
+"%1 знакова из клипборда није могло да се укуца на удаљеној радној површини."
 
 #: src/ui/sessionwindow.cpp
 #, kde-format
@@ -2599,7 +2685,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "What you copy on one side can be pasted on the other. View only sessions "
 "never share it."
-msgstr "Оно што копирате на једној страни може да се налепи на другој. Сесије само за приказ га никада не деле."
+msgstr ""
+"Оно што копирате на једној страни може да се налепи на другој. Сесије само "
+"за приказ га никада не деле."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2614,7 +2702,9 @@ msgid ""
 "Selecting text on this computer replaces the clipboard of the remote "
 "desktop. What the remote desktop copies can be pasted here with the middle "
 "button."
-msgstr "Избор текста на овом рачунару замењује клипборд удаљене радне површине. Оно што удаљена радна површина копира може овде да се налепи средњим дугметом."
+msgstr ""
+"Избор текста на овом рачунару замењује клипборд удаљене радне површине. Оно "
+"што удаљена радна површина копира може овде да се налепи средњим дугметом."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2628,7 +2718,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Only works with the password managers that mark what they copy, such as "
 "KeePassXC."
-msgstr "Ради само с менаџерима лозинки који означавају оно што копирају, као што је KeePassXC."
+msgstr ""
+"Ради само с менаџерима лозинки који означавају оно што копирају, као што је "
+"KeePassXC."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2666,7 +2758,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The programs of the remote desktop can then listen to you, for example for a "
 "call."
-msgstr "Програми на удаљеној радној површини тада могу да вас слушају, на пример ради позива."
+msgstr ""
+"Програми на удаљеној радној површини тада могу да вас слушају, на пример "
+"ради позива."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2680,7 +2774,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The remote desktop sees all the printers of this computer and can print on "
 "them, if the server allows it."
-msgstr "Удаљена радна површина види све штампаче овог рачунара и може да штампа на њима, ако сервер то дозволи."
+msgstr ""
+"Удаљена радна површина види све штампаче овог рачунара и може да штампа на "
+"њима, ако сервер то дозволи."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2694,7 +2790,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "The “Open Files” button of a session opens the files of the server with SSH. "
 "With an SSH tunnel, it uses the account and the port of the tunnel."
-msgstr "Дугме „Отвори фајлове“ у сесији отвара фајлове сервера преко SSH. Уз SSH тунел користи налог и порт тунела."
+msgstr ""
+"Дугме „Отвори фајлове“ у сесији отвара фајлове сервера преко SSH. Уз SSH "
+"тунел користи налог и порт тунела."
 
 #: src/ui/sharesform.cpp
 #, kde-format
@@ -2846,14 +2944,18 @@ msgctxt "@info"
 msgid ""
 "Log in with an SSH client in a terminal to confirm that the server is "
 "reachable and your credentials work."
-msgstr "Пријавите се SSH клијентом у терминалу да бисте потврдили да је сервер доступан и да ваши акредитиви раде."
+msgstr ""
+"Пријавите се SSH клијентом у терминалу да бисте потврдили да је сервер "
+"доступан и да ваши акредитиви раде."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
 msgctxt "@info"
 msgid ""
 "If you use key authentication, add the key to your SSH agent with ssh-add."
-msgstr "Ако користите аутентификацију кључем, додајте кључ у SSH агента помоћу ssh-add."
+msgstr ""
+"Ако користите аутентификацију кључем, додајте кључ у SSH агента помоћу ssh-"
+"add."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2903,7 +3005,8 @@ msgstr "Уверите се да је удаљени рачунар укључе
 #, kde-format
 msgctxt "@info"
 msgid "Check that remote desktop sharing is enabled on the remote computer."
-msgstr "Проверите да ли је дељење радне површине укључено на удаљеном рачунару."
+msgstr ""
+"Проверите да ли је дељење радне површине укључено на удаљеном рачунару."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2911,7 +3014,8 @@ msgctxt "@info"
 msgid ""
 "Check the port in the address. The defaults are 3389 for RDP and 5900 for "
 "VNC and SPICE."
-msgstr "Проверите порт у адреси. Подразумевани су 3389 за RDP и 5900 за VNC и SPICE."
+msgstr ""
+"Проверите порт у адреси. Подразумевани су 3389 за RDP и 5900 за VNC и SPICE."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2930,7 +3034,9 @@ msgstr "Безбедна веза није успела"
 msgctxt "@info"
 msgid ""
 "Review the security settings for this host, or reset them to their defaults."
-msgstr "Прегледајте безбедносне поставке овог домаћина или их вратите на подразумеване."
+msgstr ""
+"Прегледајте безбедносне поставке овог домаћина или их вратите на "
+"подразумеване."
 
 # Security: in English until a native speaker reviews its translation
 #: thirdparty/krdc/core/connectionerror.cpp
@@ -2951,7 +3057,8 @@ msgstr "Аутентификација није успела"
 #, kde-format
 msgctxt "@info"
 msgid "Check the user name, password and domain, and that Caps Lock is off."
-msgstr "Проверите корисничко име, лозинку и домен, и да ли је Caps Lock искључен."
+msgstr ""
+"Проверите корисничко име, лозинку и домен, и да ли је Caps Lock искључен."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2965,7 +3072,9 @@ msgctxt "@info"
 msgid ""
 "If the account is locked or expired, contact the administrator of the remote "
 "computer."
-msgstr "Ако је налог закључан или истекао, обратите се администратору удаљеног рачунара."
+msgstr ""
+"Ако је налог закључан или истекао, обратите се администратору удаљеног "
+"рачунара."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2979,7 +3088,9 @@ msgctxt "@info"
 msgid ""
 "Reset advanced options in the host settings, such as graphics acceleration "
 "or color depth, to their defaults."
-msgstr "Вратите напредне опције у поставкама домаћина, као што су графичко убрзање или дубина боје, на подразумеване."
+msgstr ""
+"Вратите напредне опције у поставкама домаћина, као што су графичко убрзање "
+"или дубина боје, на подразумеване."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -2987,7 +3098,9 @@ msgctxt "@info"
 msgid ""
 "Ask the administrator of the remote computer whether new sessions are "
 "allowed. The number of users may be limited."
-msgstr "Питајте администратора удаљеног рачунара да ли су нове сесије дозвољене. Број корисника је можда ограничен."
+msgstr ""
+"Питајте администратора удаљеног рачунара да ли су нове сесије дозвољене. "
+"Број корисника је можда ограничен."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3007,7 +3120,9 @@ msgctxt "@info"
 msgid ""
 "If the remote computer restarted or went to sleep, wait until it is back, "
 "then reconnect."
-msgstr "Ако се удаљени рачунар поново покренуо или је прешао у спавање, сачекајте да се врати, па се повежите поново."
+msgstr ""
+"Ако се удаљени рачунар поново покренуо или је прешао у спавање, сачекајте да "
+"се врати, па се повежите поново."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3039,13 +3154,17 @@ msgctxt "@info"
 msgid ""
 "If another viewer is connected, close it. Some servers allow only one at a "
 "time."
-msgstr "Ако је повезан други приказивач, затворите га. Неки сервери дозвољавају само једног истовремено."
+msgstr ""
+"Ако је повезан други приказивач, затворите га. Неки сервери дозвољавају само "
+"једног истовремено."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
 msgctxt "@info"
 msgid "Check that this port belongs to the remote desktop service you expect."
-msgstr "Проверите да ли овај порт припада услузи удаљене радне површине коју очекујете."
+msgstr ""
+"Проверите да ли овај порт припада услузи удаљене радне површине коју "
+"очекујете."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3053,7 +3172,9 @@ msgctxt "@info"
 msgid ""
 "Check the access and security settings of the server, or its log, for why it "
 "closed the connection."
-msgstr "Проверите поставке приступа и безбедности сервера, или његов дневник, да бисте видели зашто је затворио везу."
+msgstr ""
+"Проверите поставке приступа и безбедности сервера, или његов дневник, да "
+"бисте видели зашто је затворио везу."
 
 #: thirdparty/krdc/core/connectionerror.cpp
 #, kde-format
@@ -3106,7 +3227,8 @@ msgstr "Подешавање домаћина"
 #, kde-format
 msgctxt "@info"
 msgid "Some changes will only take effect after you reconnect to this host."
-msgstr "Неке измене ће се применити тек када се поново повежете на овог домаћина."
+msgstr ""
+"Неке измене ће се применити тек када се поново повежете на овог домаћина."
 
 #: thirdparty/krdc/core/hostsettingsdialog.cpp
 #, kde-format
@@ -3139,7 +3261,10 @@ msgid ""
 "When the connection to this host is lost or the remote computer restarts, "
 "keep trying to connect again until it is back. Without a change here, this "
 "follows the global setting."
-msgstr "Када се веза с овим домаћином изгуби или се удаљени рачунар поново покрене, покушава да се повеже поново док се не врати. Без измене овде важи општа поставка."
+msgstr ""
+"Када се веза с овим домаћином изгуби или се удаљени рачунар поново покрене, "
+"покушава да се повеже поново док се не врати. Без измене овде важи општа "
+"поставка."
 
 #: thirdparty/krdc/core/hostsettingsdialog.cpp
 #, kde-format
@@ -3151,6 +3276,131 @@ msgstr "Поново прикажи овај &дијалог за овог до�
 msgctxt "@action:button"
 msgid "&All Settings…"
 msgstr "&Све поставке…"
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Enter your password on the SSH server %1."
+msgstr "Унесите своју лозинку на SSH серверу %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of %1 on the SSH server %2."
+msgstr "Унесите лозинку налога %1 на SSH серверу %2."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH tunnel on port %1 could not be set up."
+msgstr "SSH тунел на порту %1 није могао да се успостави."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH server not reachable"
+msgstr "SSH сервер није доступан"
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept a connection on port %1."
+msgstr "SSH сервер није прихватио везу на порту %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Make sure the SSH server is running and listens on port %1."
+msgstr "Уверите се да SSH сервер ради и да слуша на порту %1."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the host name, and that the computer is reachable from this network."
+msgstr "Проверите име домаћина и да ли је рачунар доступан из ове мреже."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall blocks SSH connections."
+msgstr "Проверите да ли заштитни зид блокира SSH везе."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH login failed"
+msgstr "SSH пријављивање није успело"
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login."
+msgstr "SSH сервер није прихватио пријаву."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login for “%1”."
+msgstr "SSH сервер није прихватио пријаву за „%1“."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the SSH user name in the host settings, and the password."
+msgstr "Проверите SSH корисничко име у поставкама домаћина и лозинку."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you use key authentication, add the key to your SSH agent with ssh-add, "
+"and make sure it is authorized on the server."
+msgstr ""
+"Ако користите аутентификацију кључем, додајте кључ у SSH агента помоћу ssh-"
+"add и уверите се да је одобрен на серверу."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the SSH server does not allow password logins, set up key authentication."
+msgstr ""
+"Ако SSH сервер не дозвољава пријаву лозинком, подесите аутентификацију "
+"кључем."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No free local port could be opened for the tunnel on this computer."
+msgstr ""
+"На овом рачунару није могао да се отвори слободан локални порт за тунел."
+
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Close other applications that open many network connections, then connect "
+"again."
+msgstr ""
+"Затворите друге програме који отварају много мрежних веза, па се повежите "
+"поново."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH host key verification failed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Confirm the SSH host key fingerprint with the server administrator before "
+"connecting again."
+msgstr ""
 
 #: thirdparty/krdc/core/remoteview.cpp
 msgid "Right Ctrl"
@@ -3196,124 +3446,6 @@ msgstr ""
 #, kde-format
 msgctxt "@action:button"
 msgid "Trust and Connect"
-msgstr ""
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "Enter your password on the SSH server %1."
-msgstr "Унесите своју лозинку на SSH серверу %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label %1 is an account, %2 a server address"
-msgid "Enter the password of %1 on the SSH server %2."
-msgstr "Унесите лозинку налога %1 на SSH серверу %2."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH tunnel on port %1 could not be set up."
-msgstr "SSH тунел на порту %1 није могао да се успостави."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "SSH server not reachable"
-msgstr "SSH сервер није доступан"
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH server did not accept a connection on port %1."
-msgstr "SSH сервер није прихватио везу на порту %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Make sure the SSH server is running and listens on port %1."
-msgstr "Уверите се да SSH сервер ради и да слуша на порту %1."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Check the host name, and that the computer is reachable from this network."
-msgstr "Проверите име домаћина и да ли је рачунар доступан из ове мреже."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check that no firewall blocks SSH connections."
-msgstr "Проверите да ли заштитни зид блокира SSH везе."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "SSH login failed"
-msgstr "SSH пријављивање није успело"
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH server did not accept the login."
-msgstr "SSH сервер није прихватио пријаву."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The SSH server did not accept the login for “%1”."
-msgstr "SSH сервер није прихватио пријаву за „%1“."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the SSH user name in the host settings, and the password."
-msgstr "Проверите SSH корисничко име у поставкама домаћина и лозинку."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If you use key authentication, add the key to your SSH agent with ssh-add, "
-"and make sure it is authorized on the server."
-msgstr "Ако користите аутентификацију кључем, додајте кључ у SSH агента помоћу ssh-add и уверите се да је одобрен на серверу."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If the SSH server does not allow password logins, set up key authentication."
-msgstr "Ако SSH сервер не дозвољава пријаву лозинком, подесите аутентификацију кључем."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "No free local port could be opened for the tunnel on this computer."
-msgstr "На овом рачунару није могао да се отвори слободан локални порт за тунел."
-
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Close other applications that open many network connections, then connect "
-"again."
-msgstr "Затворите друге програме који отварају много мрежних веза, па се повежите поново."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "SSH host key verification failed"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/core/remoteview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Confirm the SSH host key fingerprint with the server administrator before "
-"connecting again."
 msgstr ""
 
 #: thirdparty/krdc/core/sshtunnelthread.cpp
@@ -3364,6 +3496,475 @@ msgstr "Грешка при аутентификацији лозинком: %1"
 #, kde-format
 msgid "Error creating tunnel socket"
 msgstr "Грешка при прављењу прикључнице тунела"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The gateway address “%1” is not valid."
+msgstr "Адреса мрежног пролаза „%1“ није исправна."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy address “%1” is not valid."
+msgstr "Адреса проксија „%1“ није исправна."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Invalid address"
+msgstr "Неисправна адреса"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Correct the address in the host settings."
+msgstr "Исправите адресу у поставкама домаћина."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The password was not accepted."
+msgstr "Лозинка није прихваћена."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The saved password was not accepted."
+msgstr "Сачувана лозинка није прихваћена."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to the gateway and this system requires a username and password."
+msgstr ""
+"Приступ мрежном пролазу и овом систему захтева корисничко име и лозинку."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to this system requires a username and password."
+msgstr "Приступ овом систему захтева корисничко име и лозинку."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Access to the gateway %1 requires a username and password."
+msgstr "Приступ мрежном пролазу %1 захтева корисничко име и лозинку."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Verify Certificate"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Certificate has Changed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/rdp/rdpsession.cpp
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Previous certificate:\n"
+"%1\n"
+"New Certificate:\n"
+"%2"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Gateway certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the server which certificate it uses. Someone may "
+"be intercepting the connection."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that the address is the one the certificate was issued for."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Review how the server certificate is checked in the security settings for "
+"this host."
+msgstr ""
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer reported a problem while logging in."
+msgstr "Удаљени рачунар је пријавио проблем током пријављивања."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check that this user may log in to the remote computer, and that the session "
+"is not busy."
+msgstr ""
+"Проверите да ли овај корисник сме да се пријави на удаљени рачунар и да "
+"сесија није заузета."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Access denied"
+msgstr "Приступ је одбијен"
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The credentials for “%1” were not accepted."
+msgstr "Акредитиви за „%1“ нису прихваћени."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the RD Gateway credentials in the host settings."
+msgstr "Проверите акредитиве за RD мрежни пролаз у поставкама домаћина."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway or the remote computer refused this login."
+msgstr "Мрежни пролаз или удаљени рачунар је одбио ову пријаву."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "This account may not log in remotely."
+msgstr "Овај налог не сме да се пријављује удаљено."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "“%1” may not log in remotely."
+msgstr "„%1“ не сме да се пријављује удаљено."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check whether the account is locked, disabled or expired."
+msgstr "Проверите да ли је налог закључан, онемогућен или истекао."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the remote computer to add the account to the "
+"Remote Desktop Users group, or log in with a different account."
+msgstr ""
+"Затражите од администратора удаљеног рачунара да дода налог у групу Remote "
+"Desktop Users, или се пријавите другим налогом."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"NTLM is turned off for this host. Turn it on in the host settings unless the "
+"domain controller can be reached."
+msgstr ""
+"NTLM је искључен за овог домаћина. Укључите га у поставкама домаћина, осим "
+"ако контролер домена може да буде доступан."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Set the TLS security level in the host settings to “Any”. The server may not "
+"support the level selected."
+msgstr ""
+"Поставите ниво TLS безбедности у поставкама домаћина на „Било који“. Сервер "
+"можда не подржава изабрани ниво."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the RD Gateway settings for this host. The gateway “%1” may be "
+"unreachable or reject the connection."
+msgstr ""
+"Проверите поставке RD мрежног пролаза за овог домаћина. Мрежни пролаз „%1“ "
+"можда није доступан или одбија везу."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The password must be changed before it can be used to log in remotely."
+msgstr ""
+"Лозинка мора да се промени пре него што се њоме може пријавити удаљено."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Password expired"
+msgstr "Лозинка је истекла"
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Change the password by logging in locally on the remote computer, or ask its "
+"administrator to reset it."
+msgstr ""
+"Промените лозинку локалном пријавом на удаљеном рачунару или затражите од "
+"његовог администратора да је ресетује."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The Kerberos domain controller could not be reached."
+msgstr "Kerberos контролер домена није доступан."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the domain you entered when logging in."
+msgstr "Проверите домен који сте унели при пријављивању."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN of the domain."
+msgstr "Повежите се на мрежу или VPN домена."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this account to connect to “%1”."
+msgstr "Мрежни пролаз не дозвољава овом налогу да се повеже на „%1“."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Try the full name of the computer. The gateway may only know it by that name."
+msgstr ""
+"Пробајте пуно име рачунара. Мрежни пролаз га можда познаје само под тим "
+"именом."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to allow this account and computer in "
+"its resource authorization policy."
+msgstr ""
+"Затражите од администратора мрежног пролаза да дозволи овај налог и рачунар "
+"у својој политици овлашћења за ресурсе."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this device to connect."
+msgstr "Мрежни пролаз не дозвољава овом уређају да се повеже."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to check its connection authorization "
+"policy."
+msgstr ""
+"Затражите од администратора мрежног пролаза да провери своју политику "
+"овлашћења за повезивање."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway could not reach “%1”."
+msgstr "Мрежни пролаз није могао да дође до „%1“."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make sure the remote computer is running, and that the gateway can reach it "
+"by this name."
+msgstr ""
+"Уверите се да удаљени рачунар ради и да мрежни пролаз може да дође до њега "
+"под овим именом."
+
+#: thirdparty/krdc/rdp/rdperror.cpp thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No IP address was found for this name."
+msgstr "За ово име није нађена IP адреса."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Logging in to the gateway failed, or the server and Remora could not agree "
+"on a security protocol."
+msgstr ""
+"Пријављивање на мрежни пролаз није успело, или сервер и Remora нису могли да "
+"се договоре о безбедносном протоколу."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"seem to offer."
+msgstr ""
+"Овај домаћин захтева шифровање сертификатима, које сервер изгледа не нуди."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server and Remora could not agree on a security protocol."
+msgstr "Сервер и Remora нису могли да се договоре о безбедносном протоколу."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server requires Network Level Authentication (NLA)."
+msgstr "Сервер захтева аутентификацију на нивоу мреже (NLA)."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Enable NLA in the security settings for this host."
+msgstr "Омогућите NLA у безбедносним поставкама овог домаћина."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer did not finish starting the session in time."
+msgstr "Удаљени рачунар није на време завршио покретање сесије."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The remote computer may still be starting up or be under heavy load. Wait a "
+"minute, then connect again."
+msgstr ""
+"Удаљени рачунар се можда још покреће или је веома оптерећен. Сачекајте "
+"минут, па се повежите поново."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server refused to start a session."
+msgstr "Сервер је одбио да покрене сесију."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Session refused"
+msgstr "Сесија је одбијена"
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server did not accept the options selected for this host."
+msgstr "Сервер није прихватио опције изабране за овог домаћина."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator or another program disconnected this session."
+msgstr "Администратор или други програм је прекинуо ову сесију."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator signed this session out."
+msgstr "Администратор је одјавио ову сесију."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was disconnected from the remote computer."
+msgstr "Сесија је прекинута са удаљеног рачунара."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Disconnected because someone else connected to this session."
+msgstr "Веза је прекинута јер се неко други повезао на ову сесију."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Reconnect to take the session back. This disconnects the other user."
+msgstr ""
+"Повежите се поново да бисте преузели сесију. Тиме се прекида веза другом "
+"кориснику."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was closed after being idle for too long."
+msgstr "Сесија је затворена јер је предуго била неактивна."
+
+#: thirdparty/krdc/rdp/rdperror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Reconnect to continue. The idle time limit is set by the administrator of "
+"the server."
+msgstr ""
+"Повежите се поново да бисте наставили. Ограничење неактивности поставља "
+"администратор сервера."
 
 #: thirdparty/krdc/rdp/rdpkeyboard.cpp
 msgid "Arabic (ar)"
@@ -3529,22 +4130,10 @@ msgid "Other (Send as Text)"
 msgstr "Друго (слање као текст)"
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate is not the one accepted before."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/rdp/rdpview.cpp
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"Previous certificate:\n"
-"%1\n"
-"New Certificate:\n"
-"%2"
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
@@ -3569,21 +4158,21 @@ msgid "The certificate was not issued by the authority chosen for this host."
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate was issued for another name or address."
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate has expired."
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@label"
 msgid "The certificate is not valid yet."
@@ -3608,146 +4197,11 @@ msgid ""
 "Fingerprint: %6\n"
 msgstr ""
 
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "The gateway address “%1” is not valid."
-msgstr "Адреса мрежног пролаза „%1“ није исправна."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "The proxy address “%1” is not valid."
-msgstr "Адреса проксија „%1“ није исправна."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Invalid address"
-msgstr "Неисправна адреса"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Correct the address in the host settings."
-msgstr "Исправите адресу у поставкама домаћина."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "Access to the gateway and this system requires a username and password."
-msgstr "Приступ мрежном пролазу и овом систему захтева корисничко име и лозинку."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "Access to this system requires a username and password."
-msgstr "Приступ овом систему захтева корисничко име и лозинку."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "The password was not accepted."
-msgstr "Лозинка није прихваћена."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "The saved password was not accepted."
-msgstr "Сачувана лозинка није прихваћена."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label %1 is a server address"
-msgid "Access to the gateway %1 requires a username and password."
-msgstr "Приступ мрежном пролазу %1 захтева корисничко име и лозинку."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title:dialog"
-msgid "Verify Certificate"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this gateway is unknown. Do you wish to continue?"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this system is unknown. Do you wish to continue?"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title:dialog"
-msgid "Certificate has Changed"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this gateway has changed. Do you wish to continue?"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate for this system has changed. Do you wish to continue?"
-msgstr ""
-
 # Security: in English until a native speaker reviews its translation
 #: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
 #, kde-format
 msgctxt "@label"
 msgid "Remember this certificate"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Gateway certificate refused"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Server certificate refused"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the server which certificate it uses. Someone may "
-"be intercepting the connection."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check that the address is the one the certificate was issued for."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Review how the server certificate is checked in the security settings for "
-"this host."
 msgstr ""
 
 #: thirdparty/krdc/rdp/rdpview.cpp
@@ -3767,297 +4221,6 @@ msgstr "Да бисте се повезали, прихватите ову по�
 msgctxt "@action:button"
 msgid "Accept"
 msgstr "Прихвати"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The credentials for “%1” were not accepted."
-msgstr "Акредитиви за „%1“ нису прихваћени."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the RD Gateway credentials in the host settings."
-msgstr "Проверите акредитиве за RD мрежни пролаз у поставкама домаћина."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "This account may not log in remotely."
-msgstr "Овај налог не сме да се пријављује удаљено."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "“%1” may not log in remotely."
-msgstr "„%1“ не сме да се пријављује удаљено."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Access denied"
-msgstr "Приступ је одбијен"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway or the remote computer refused this login."
-msgstr "Мрежни пролаз или удаљени рачунар је одбио ову пријаву."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check whether the account is locked, disabled or expired."
-msgstr "Проверите да ли је налог закључан, онемогућен или истекао."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the remote computer to add the account to the "
-"Remote Desktop Users group, or log in with a different account."
-msgstr "Затражите од администратора удаљеног рачунара да дода налог у групу Remote Desktop Users, или се пријавите другим налогом."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The password must be changed before it can be used to log in remotely."
-msgstr "Лозинка мора да се промени пре него што се њоме може пријавити удаљено."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Password expired"
-msgstr "Лозинка је истекла"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Change the password by logging in locally on the remote computer, or ask its "
-"administrator to reset it."
-msgstr "Промените лозинку локалном пријавом на удаљеном рачунару или затражите од његовог администратора да је ресетује."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The Kerberos domain controller could not be reached."
-msgstr "Kerberos контролер домена није доступан."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the domain you entered when logging in."
-msgstr "Проверите домен који сте унели при пријављивању."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Connect to the network or VPN of the domain."
-msgstr "Повежите се на мрежу или VPN домена."
-
-#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "No IP address was found for this name."
-msgstr "За ово име није нађена IP адреса."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server and Remora could not agree on a security protocol."
-msgstr "Сервер и Remora нису могли да се договоре о безбедносном протоколу."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"Logging in to the gateway failed, or the server and Remora could not agree "
-"on a security protocol."
-msgstr "Пријављивање на мрежни пролаз није успело, или сервер и Remora нису могли да се договоре о безбедносном протоколу."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"This host requires encryption with certificates, which the server does not "
-"seem to offer."
-msgstr "Овај домаћин захтева шифровање сертификатима, које сервер изгледа не нуди."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"NTLM is turned off for this host. Turn it on in the host settings unless the "
-"domain controller can be reached."
-msgstr "NTLM је искључен за овог домаћина. Укључите га у поставкама домаћина, осим ако контролер домена може да буде доступан."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Set the TLS security level in the host settings to “Any”. The server may not "
-"support the level selected."
-msgstr "Поставите ниво TLS безбедности у поставкама домаћина на „Било који“. Сервер можда не подржава изабрани ниво."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server requires Network Level Authentication (NLA)."
-msgstr "Сервер захтева аутентификацију на нивоу мреже (NLA)."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Enable NLA in the security settings for this host."
-msgstr "Омогућите NLA у безбедносним поставкама овог домаћина."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Check the RD Gateway settings for this host. The gateway “%1” may be "
-"unreachable or reject the connection."
-msgstr "Проверите поставке RD мрежног пролаза за овог домаћина. Мрежни пролаз „%1“ можда није доступан или одбија везу."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The remote computer did not finish starting the session in time."
-msgstr "Удаљени рачунар није на време завршио покретање сесије."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The remote computer may still be starting up or be under heavy load. Wait a "
-"minute, then connect again."
-msgstr "Удаљени рачунар се можда још покреће или је веома оптерећен. Сачекајте минут, па се повежите поново."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway does not allow this account to connect to “%1”."
-msgstr "Мрежни пролаз не дозвољава овом налогу да се повеже на „%1“."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Try the full name of the computer. The gateway may only know it by that name."
-msgstr "Пробајте пуно име рачунара. Мрежни пролаз га можда познаје само под тим именом."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the gateway to allow this account and computer in "
-"its resource authorization policy."
-msgstr "Затражите од администратора мрежног пролаза да дозволи овај налог и рачунар у својој политици овлашћења за ресурсе."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway does not allow this device to connect."
-msgstr "Мрежни пролаз не дозвољава овом уређају да се повеже."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Ask the administrator of the gateway to check its connection authorization "
-"policy."
-msgstr "Затражите од администратора мрежног пролаза да провери своју политику овлашћења за повезивање."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The gateway could not reach “%1”."
-msgstr "Мрежни пролаз није могао да дође до „%1“."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Make sure the remote computer is running, and that the gateway can reach it "
-"by this name."
-msgstr "Уверите се да удаљени рачунар ради и да мрежни пролаз може да дође до њега под овим именом."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server refused to start a session."
-msgstr "Сервер је одбио да покрене сесију."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Session refused"
-msgstr "Сесија је одбијена"
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The server did not accept the options selected for this host."
-msgstr "Сервер није прихватио опције изабране за овог домаћина."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "An administrator or another program disconnected this session."
-msgstr "Администратор или други програм је прекинуо ову сесију."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "An administrator signed this session out."
-msgstr "Администратор је одјавио ову сесију."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The session was disconnected from the remote computer."
-msgstr "Сесија је прекинута са удаљеног рачунара."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "Disconnected because someone else connected to this session."
-msgstr "Веза је прекинута јер се неко други повезао на ову сесију."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Reconnect to take the session back. This disconnects the other user."
-msgstr "Повежите се поново да бисте преузели сесију. Тиме се прекида веза другом кориснику."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The session was closed after being idle for too long."
-msgstr "Сесија је затворена јер је предуго била неактивна."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Reconnect to continue. The idle time limit is set by the administrator of "
-"the server."
-msgstr "Повежите се поново да бисте наставили. Ограничење неактивности поставља администратор сервера."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The remote computer reported a problem while logging in."
-msgstr "Удаљени рачунар је пријавио проблем током пријављивања."
-
-#: thirdparty/krdc/rdp/rdpview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Check that this user may log in to the remote computer, and that the session "
-"is not busy."
-msgstr "Проверите да ли овај корисник сме да се пријави на удаљени рачунар и да сесија није заузета."
 
 #: thirdparty/krdc/rdp/rdpview.cpp
 #, kde-format
@@ -4111,7 +4274,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "USB drives and memory cards, including ones plugged in during the session. "
 "Network shares are not included."
-msgstr "USB дискови и меморијске картице, укључујући оне прикључене током сесије. Мрежна дељења нису обухваћена."
+msgstr ""
+"USB дискови и меморијске картице, укључујући оне прикључене током сесије. "
+"Мрежна дељења нису обухваћена."
 
 #: thirdparty/krdc/rdp/sharedfolderfield.cpp
 #, kde-format
@@ -4168,6 +4333,232 @@ msgid "All readers"
 msgstr "Сви читачи"
 
 # Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The certificate for this system is unknown, and was issued for another name "
+"or address. Do you wish to continue?"
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server refused this login. Please try again."
+msgstr "VNC сервер је одбио ову пријаву. Покушајте поново."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The connection was lost during the login. Please try again."
+msgstr "Веза је изгубљена током пријављивања. Покушајте поново."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires an account and a password."
+msgstr "VNC сервер захтева налог и лозинку."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires a password."
+msgstr "VNC сервер захтева лозинку."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the certificate comes from a private authority, choose the file of this "
+"authority in the security settings for this host."
+msgstr ""
+"Ако сертификат потиче од приватног тела, изаберите фајл тог тела у "
+"безбедносним поставкама овог домаћина."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Client certificate not usable"
+msgstr "Клијентски сертификат није употребљив"
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgid "VNC authentication failed because of too many authentication tries."
+msgstr "VNC аутентификација није успела због превише покушаја."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Wait a few minutes. The server blocks logins for a while after several "
+"failed attempts."
+msgstr ""
+"Сачекајте неколико минута. Сервер после више неуспелих покушаја привремено "
+"блокира пријаве."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Then connect again and enter the password carefully."
+msgstr "Затим се повежите поново и пажљиво унесите лозинку."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server requires an authentication method that Remora does not support."
+msgstr "Сервер захтева метод аутентификације који Remora не подржава."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Configure the VNC server to use VNC password authentication."
+msgstr "Подесите VNC сервер да користи аутентификацију VNC лозинком."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"offer."
+msgstr "Овај домаћин захтева шифровање сертификатима, које сервер не нуди."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Turn on encryption with certificates on the server. The security types to "
+"allow start with X509."
+msgstr ""
+"Укључите шифровање сертификатима на серверу. Дозвољени типови безбедности "
+"почињу са X509."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you trust the network, stop requiring encryption in the security settings "
+"for this host."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server chose an encryption without a certificate, so nothing proves who "
+"it is."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"On the server, put the security types that start with X509 before those that "
+"start with TLS, or only allow the former."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The encryption could not be set up with the server."
+msgstr "Шифровање са сервером није могло да се успостави."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the server requires a client certificate, check the one in the security "
+"settings for this host."
+msgstr ""
+"Ако сервер захтева клијентски сертификат, проверите онај у безбедносним "
+"поставкама овог домаћина."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the log of the server for why it refused the connection."
+msgstr "Проверите у дневнику сервера зашто је одбио везу."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the certificate authority cannot be used."
+msgstr "Фајл сертификационог тела не може да се користи."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Choose another file in the security settings for this host. It must be in "
+"PEM format."
+msgstr ""
+"Изаберите други фајл у безбедносним поставкама овог домаћина. Мора бити у "
+"PEM формату."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Install the certificate authorities of the system, from the package ca-"
+"certificates."
+msgstr "Инсталирајте сертификациона тела система, из пакета ca-certificates."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was not issued by a trusted authority."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The file of the client certificate cannot be read, or has no certificate."
+msgstr ""
+"Фајл клијентског сертификата не може да се прочита или не садржи сертификат."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the client key cannot be read, or has no private key."
+msgstr ""
+"Фајл клијентског кључа не може да се прочита или не садржи приватни кључ."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The client key is protected by a passphrase, which Remora does not support "
+"for VNC."
+msgstr ""
+"Клијентски кључ је заштићен приступном фразом, што Remora не подржава за VNC."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Use a copy of the key without a passphrase, in a file that only you can read."
+msgstr ""
+"Користите копију кључа без приступне фразе, у фајлу који само ви можете да "
+"читате."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The client key does not belong to the client certificate."
+msgstr "Клијентски кључ не припада клијентском сертификату."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the key that was made with this certificate."
+msgstr "Изаберите кључ који је направљен уз овај сертификат."
+
+# Security: in English until a native speaker reviews its translation
 #: thirdparty/krdc/vnc/vncservercertificate.cpp
 #, kde-format
 msgctxt "@label"
@@ -4176,15 +4567,6 @@ msgid ""
 "Subject: %2\n"
 "Issuer: %3\n"
 "Fingerprint: %4\n"
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The certificate for this system is unknown, and was issued for another name "
-"or address. Do you wish to continue?"
 msgstr ""
 
 # Security: in English until a native speaker reviews its translation
@@ -4210,208 +4592,6 @@ msgstr ""
 msgctxt "@action:button"
 msgid "Send Anyway"
 msgstr ""
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The VNC server refused this login. Please try again."
-msgstr "VNC сервер је одбио ову пријаву. Покушајте поново."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The connection was lost during the login. Please try again."
-msgstr "Веза је изгубљена током пријављивања. Покушајте поново."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The VNC server requires an account and a password."
-msgstr "VNC сервер захтева налог и лозинку."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The VNC server requires a password."
-msgstr "VNC сервер захтева лозинку."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If the certificate comes from a private authority, choose the file of this "
-"authority in the security settings for this host."
-msgstr "Ако сертификат потиче од приватног тела, изаберите фајл тог тела у безбедносним поставкама овог домаћина."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@title connection error"
-msgid "Client certificate not usable"
-msgstr "Клијентски сертификат није употребљив"
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgid "VNC authentication failed because of too many authentication tries."
-msgstr "VNC аутентификација није успела због превише покушаја."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Wait a few minutes. The server blocks logins for a while after several "
-"failed attempts."
-msgstr "Сачекајте неколико минута. Сервер после више неуспелих покушаја привремено блокира пријаве."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Then connect again and enter the password carefully."
-msgstr "Затим се повежите поново и пажљиво унесите лозинку."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The server requires an authentication method that Remora does not support."
-msgstr "Сервер захтева метод аутентификације који Remora не подржава."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Configure the VNC server to use VNC password authentication."
-msgstr "Подесите VNC сервер да користи аутентификацију VNC лозинком."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"This host requires encryption with certificates, which the server does not "
-"offer."
-msgstr "Овај домаћин захтева шифровање сертификатима, које сервер не нуди."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Turn on encryption with certificates on the server. The security types to "
-"allow start with X509."
-msgstr "Укључите шифровање сертификатима на серверу. Дозвољени типови безбедности почињу са X509."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If you trust the network, stop requiring encryption in the security settings "
-"for this host."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The server chose an encryption without a certificate, so nothing proves who "
-"it is."
-msgstr ""
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"On the server, put the security types that start with X509 before those that "
-"start with TLS, or only allow the former."
-msgstr ""
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The encryption could not be set up with the server."
-msgstr "Шифровање са сервером није могло да се успостави."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"If the server requires a client certificate, check the one in the security "
-"settings for this host."
-msgstr "Ако сервер захтева клијентски сертификат, проверите онај у безбедносним поставкама овог домаћина."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Check the log of the server for why it refused the connection."
-msgstr "Проверите у дневнику сервера зашто је одбио везу."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The file of the certificate authority cannot be used."
-msgstr "Фајл сертификационог тела не може да се користи."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Choose another file in the security settings for this host. It must be in "
-"PEM format."
-msgstr "Изаберите други фајл у безбедносним поставкама овог домаћина. Мора бити у PEM формату."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Install the certificate authorities of the system, from the package ca-"
-"certificates."
-msgstr "Инсталирајте сертификациона тела система, из пакета ca-certificates."
-
-# Security: in English until a native speaker reviews its translation
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The certificate was not issued by a trusted authority."
-msgstr ""
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The file of the client certificate cannot be read, or has no certificate."
-msgstr "Фајл клијентског сертификата не може да се прочита или не садржи сертификат."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The file of the client key cannot be read, or has no private key."
-msgstr "Фајл клијентског кључа не може да се прочита или не садржи приватни кључ."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr "Клијентски кључ је заштићен приступном фразом, што Remora не подржава за VNC."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr "Користите копију кључа без приступне фразе, у фајлу који само ви можете да читате."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@label"
-msgid "The client key does not belong to the client certificate."
-msgstr "Клијентски кључ не припада клијентском сертификату."
-
-#: thirdparty/krdc/vnc/vncview.cpp
-#, kde-format
-msgctxt "@info"
-msgid "Choose the key that was made with this certificate."
-msgstr "Изаберите кључ који је направљен уз овај сертификат."
 
 #: src/ui/remoraui.rc
 msgctxt "@title:menu"
@@ -4442,11 +4622,11 @@ msgstr "Тунел преко повратне адресе"
 msgid "Display"
 msgstr "Приказ"
 
-#: thirdparty/krdc/rdp/rdppreferences.ui
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Display:"
 msgstr "Приказ:"
 
-#: thirdparty/krdc/rdp/rdppreferences.ui
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Resize remote desktop to fit window"
 msgstr "Прилагоди удаљену радну површину прозору"
 
@@ -4493,7 +4673,8 @@ msgstr "Ширина у пикселима"
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid ""
 "This is the width of the remote desktop when Custom resolution is selected."
-msgstr "Ово је ширина удаљене радне површине када је изабрана прилагођена резолуција."
+msgstr ""
+"Ово је ширина удаљене радне површине када је изабрана прилагођена резолуција."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "×"
@@ -4510,13 +4691,16 @@ msgstr "Висина у пикселима"
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid ""
 "This is the height of the remote desktop when Custom resolution is selected."
-msgstr "Ово је висина удаљене радне површине када је изабрана прилагођена резолуција."
+msgstr ""
+"Ово је висина удаљене радне површине када је изабрана прилагођена резолуција."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid ""
 "Scale the remote desktop image locally to fit inside the Remora window "
 "instead of showing scrollbars."
-msgstr "Локално скалирај слику удаљене радне површине тако да стане у прозор програма Remora, уместо приказивања клизача."
+msgstr ""
+"Локално скалирај слику удаљене радне површине тако да стане у прозор "
+"програма Remora, уместо приказивања клизача."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Scale to fit window"
@@ -4630,7 +4814,11 @@ msgid ""
 "Use this to specify your keyboard layout. This layout setting is used to "
 "send the correct keyboard codes to the server. If your layout is not listed, "
 "choose Other (Send as Text) to send the characters you type instead."
-msgstr "Овим задајете распоред своје тастатуре. Поставка распореда служи за слање исправних кодова тастера серверу. Ако вашег распореда нема на списку, изаберите „Друго (слање као текст)“ да би се уместо тога слали знакови које куцате."
+msgstr ""
+"Овим задајете распоред своје тастатуре. Поставка распореда служи за слање "
+"исправних кодова тастера серверу. Ако вашег распореда нема на списку, "
+"изаберите „Друго (слање као текст)“ да би се уместо тога слали знакови које "
+"куцате."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Shared folder:"
@@ -4644,6 +4832,20 @@ msgstr "Фасцикла на овом рачунару коју удаљени 
 msgctxt "@label:listbox"
 msgid "Shared smartcard:"
 msgstr "Дељена паметна картица:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Printers:"
+msgstr "Штампачи:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Share with the remote computer"
+msgstr "Дели са удаљеним рачунаром"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Programs on the remote computer can print on the printers of this computer."
+msgstr ""
+"Програми на удаљеном рачунару могу да штампају на штампачима овог рачунара."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Connection"
@@ -4661,7 +4863,9 @@ msgstr "Повежи се на конзолну (администраторск�
 msgid ""
 "Connect to the session an administrator uses to manage the remote computer, "
 "instead of a new user session."
-msgstr "Повежи се на сесију којом администратор управља удаљеним рачунаром, уместо на нову корисничку сесију."
+msgstr ""
+"Повежи се на сесију којом администратор управља удаљеним рачунаром, уместо "
+"на нову корисничку сесију."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Keep the remote session from locking"
@@ -4671,7 +4875,9 @@ msgstr "Спречи закључавање удаљене сесије"
 msgid ""
 "Move the remote mouse pointer every few minutes so that the remote computer "
 "does not lock the session while it is idle."
-msgstr "Померај удаљени показивач миша сваких неколико минута, да удаљени рачунар не би закључао сесију док је неактивна."
+msgstr ""
+"Померај удаљени показивач миша сваких неколико минута, да удаљени рачунар не "
+"би закључао сесију док је неактивна."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Connect through a Remote Desktop Gateway"
@@ -4757,7 +4963,9 @@ msgstr "Ext"
 msgid ""
 "Extended Network Level Authentication, which also checks that the account "
 "may sign in before the session starts."
-msgstr "Проширена аутентификација на нивоу мреже, која пре почетка сесије проверава и да ли налог сме да се пријави."
+msgstr ""
+"Проширена аутентификација на нивоу мреже, која пре почетка сесије проверава "
+"и да ли налог сме да се пријави."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "TLS security level:"
@@ -4767,7 +4975,9 @@ msgstr "Ниво TLS безбедности:"
 msgid ""
 "The weakest TLS encryption to accept. A higher level may refuse to connect "
 "to older servers."
-msgstr "Најслабије TLS шифровање које се прихвата. Виши ниво може да одбије повезивање са старијим серверима."
+msgstr ""
+"Најслабије TLS шифровање које се прихвата. Виши ниво може да одбије "
+"повезивање са старијим серверима."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Any"
@@ -4802,7 +5012,10 @@ msgid ""
 "Checked packages may be used during CredSSP/NLA negotiation; unchecked "
 "packages are explicitly forbidden. For Kerberos-only authentication (e.g. "
 "Active Directory Protected Users accounts), uncheck NTLM."
-msgstr "Означени пакети могу да се користе током CredSSP/NLA преговарања; неозначени су изричито забрањени. За аутентификацију само преко Kerberos-а (нпр. налози из групе Protected Users у Active Directory-ју), поништите NTLM."
+msgstr ""
+"Означени пакети могу да се користе током CredSSP/NLA преговарања; неозначени "
+"су изричито забрањени. За аутентификацију само преко Kerberos-а (нпр. налози "
+"из групе Protected Users у Active Directory-ју), поништите NTLM."
 
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid "Kerberos"
@@ -4826,11 +5039,11 @@ msgid ""
 "your Kerberos configuration. The desktop and gateway login names may be sent "
 "to that realm. Leave this unchecked if the default realm is unrelated to "
 "this connection."
-msgstr "Омогућите ово за алтернативни суфикс пријаве који користи подразумевани реалм из Kerberos подешавања. Имена за пријаву на радну површину и мрежни пролаз могу бити послата том реалму. Оставите неозначено ако подразумевани реалм нема везе с овом везом."
-
-#: thirdparty/krdc/vnc/vncpreferences.ui
-msgid "Scaling:"
-msgstr "Скалирање:"
+msgstr ""
+"Омогућите ово за алтернативни суфикс пријаве који користи подразумевани "
+"реалм из Kerberos подешавања. Имена за пријаву на радну површину и мрежни "
+"пролаз могу бити послата том реалму. Оставите неозначено ако подразумевани "
+"реалм нема везе с овом везом."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "&Original size (no scaling)"
@@ -4842,9 +5055,21 @@ msgstr "&Скалирај тако да стане у прозор"
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
+"Keep the remote desktop the size of the window, for everyone who uses it. If "
+"the server does not allow this, the image is scaled to fit the window, but "
+"not in full screen mode."
+msgstr ""
+"Одржавај удаљену радну површину у величини прозора, за све који је користе. "
+"Ако сервер то не дозволи, слика се скалира тако да стане у прозор, али не у "
+"режиму целог екрана."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
 "Color depth requested from the VNC server. Automatic uses 24-bit color for "
 "High, Medium, and Custom quality, and 8-bit color for Low quality."
-msgstr "Дубина боје која се тражи од VNC сервера. Аутоматска користи 24-битну боју за висок, средњи и прилагођен квалитет, а 8-битну за низак квалитет."
+msgstr ""
+"Дубина боје која се тражи од VNC сервера. Аутоматска користи 24-битну боју "
+"за висок, средњи и прилагођен квалитет, а 8-битну за низак квалитет."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Automatic (Match Quality)"
@@ -4873,14 +5098,19 @@ msgstr "&Множилац клизања:"
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
 "Number of scroll events sent to the remote desktop for each mouse wheel step."
-msgstr "Број догађаја клизања који се шаљу удаљеној радној површини за сваки корак точкића миша."
+msgstr ""
+"Број догађаја клизања који се шаљу удаљеној радној површини за сваки корак "
+"точкића миша."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""
 "Number of scroll events sent to the remote desktop for each mouse wheel "
 "step. Increase this if scrolling is too slow, for example with macOS Screen "
 "Sharing."
-msgstr "Број догађаја клизања који се шаљу удаљеној радној површини за сваки корак точкића миша. Повећајте га ако је клизање преспоро, на пример с дељењем екрана у macOS-у."
+msgstr ""
+"Број догађаја клизања који се шаљу удаљеној радној површини за сваки корак "
+"точкића миша. Повећајте га ако је клизање преспоро, на пример с дељењем "
+"екрана у macOS-у."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Clipboard:"
@@ -4895,7 +5125,10 @@ msgid ""
 "Supported password managers (like KeePassXC) mark copied passwords with the "
 "MIME type \"x-kde-passwordManagerHint\", which Remora uses to avoid sending "
 "them to the remote clipboard."
-msgstr "Подржани менаџери лозинки (попут KeePassXC) означавају копиране лозинке MIME типом „x-kde-passwordManagerHint“, по коме Remora зна да их не шаље у удаљени клипборд."
+msgstr ""
+"Подржани менаџери лозинки (попут KeePassXC) означавају копиране лозинке MIME "
+"типом „x-kde-passwordManagerHint“, по коме Remora зна да их не шаље у "
+"удаљени клипборд."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "&Quality:"
@@ -4905,7 +5138,9 @@ msgstr "&Квалитет:"
 msgid ""
 "Select a preset for compression and JPEG settings, or adjust the individual "
 "controls below for a custom configuration."
-msgstr "Изаберите унапред припремљене поставке компресије и JPEG-а, или подесите поједине контроле испод за прилагођено подешавање."
+msgstr ""
+"Изаберите унапред припремљене поставке компресије и JPEG-а, или подесите "
+"поједине контроле испод за прилагођено подешавање."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "High (Lossless)"
@@ -4940,7 +5175,9 @@ msgstr "&Дозволи JPEG компресију"
 msgid ""
 "Use lossy JPEG sub-encoding to reduce bandwidth on 16-bit and 24-bit "
 "connections."
-msgstr "Користи JPEG подкодирање с губицима да се смањи проток на 16-битним и 24-битним везама."
+msgstr ""
+"Користи JPEG подкодирање с губицима да се смањи проток на 16-битним и 24-"
+"битним везама."
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid "&JPEG quality:"
@@ -4950,4 +5187,6 @@ msgstr "&JPEG квалитет:"
 msgid ""
 "JPEG image quality when JPEG compression is enabled (0 = lowest quality, 9 = "
 "highest quality)."
-msgstr "Квалитет JPEG слике када је JPEG компресија укључена (0 = најнижи квалитет, 9 = највиши квалитет)."
+msgstr ""
+"Квалитет JPEG слике када је JPEG компресија укључена (0 = најнижи квалитет, "
+"9 = највиши квалитет)."
