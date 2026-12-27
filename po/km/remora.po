@@ -1,0 +1,4941 @@
+# Khmer translation of Remora, not reviewed by a native speaker.
+# The texts about security stay in English until someone reviews them.
+# SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Remora\n"
+"Report-Msgid-Bugs-To: tnemeth@free.fr\n"
+"PO-Revision-Date: 2026-12-27 12:00+0100\n"
+"Last-Translator: Thomas Nemeth <tnemeth@free.fr>\n"
+"Language-Team: Khmer\n"
+"Language: km\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"© 2026, Thomas Nemeth\n"
+"\n"
+"Connection engine from KRDC:\n"
+"© 2007-2016, Urs Wolfer\n"
+"© 2001-2003, Tim Jansen\n"
+"© 2002-2003, Arend van Beelen jr.\n"
+"© 2000-2002, Const Kaplinsky\n"
+"© 2000, Tridia Corporation\n"
+"© 1999, AT&T Laboratories Boston\n"
+"© 1999-2003, Matthew Chapman\n"
+"© 2009, Collabora Ltd"
+msgstr ""
+"© 2026, Thomas Nemeth\n"
+"\n"
+"ម៉ាស៊ីន​ភ្ជាប់​ពី KRDC៖\n"
+"© 2007-2016, Urs Wolfer\n"
+"© 2001-2003, Tim Jansen\n"
+"© 2002-2003, Arend van Beelen jr.\n"
+"© 2000-2002, Const Kaplinsky\n"
+"© 2000, Tridia Corporation\n"
+"© 1999, AT&T Laboratories Boston\n"
+"© 1999-2003, Matthew Chapman\n"
+"© 2009, Collabora Ltd"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"The connection engine comes from KRDC, the KDE remote desktop client. All "
+"credit for it goes to the KRDC authors. Remora is an independent project, "
+"not published or endorsed by KDE."
+msgstr "ម៉ាស៊ីន​ភ្ជាប់​នេះ​បាន​មក​ពី KRDC ដែល​ជា​កម្មវិធី​អតិថិជន​ផ្ទៃតុ​ពី​ចម្ងាយ​របស់ KDE ។ កិត្តិយស​ទាំងអស់​សម្រាប់​វា​ជា​របស់​អ្នកនិពន្ធ KRDC ។ Remora គឺជា​គម្រោង​ឯករាជ្យ ដែល KDE មិនបាន​ចេញផ្សាយ ឬ​គាំទ្រ​ឡើយ។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC"
+msgstr "KRDC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "RDP and VNC connection engine"
+msgstr "ម៉ាស៊ីន​ភ្ជាប់ RDP និង VNC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: developer, maintainer"
+msgstr "KRDC៖ អ្នក​អភិវឌ្ឍន៍ អ្នកថែទាំ"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: developer"
+msgstr "KRDC៖ អ្នក​អភិវឌ្ឍន៍"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: former developer"
+msgstr "KRDC៖ អតីត​អ្នក​អភិវឌ្ឍន៍"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: initial RDP backend"
+msgstr "KRDC៖ កម្មវិធី​ខាងក្រោយ RDP ដំបូង"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: Google Summer of Code 2007 project mentor"
+msgstr "KRDC៖ អ្នកណែនាំ​គម្រោង Google Summer of Code 2007"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: contributor"
+msgstr "KRDC៖ អ្នក​រួមចំណែក"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "All other KRDC contributors"
+msgstr "អ្នក​រួមចំណែក KRDC ផ្សេងទៀត​ទាំងអស់"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Listed in UPSTREAM.md and in the KRDC history"
+msgstr "មានរាយ​ឈ្មោះ​ក្នុង UPSTREAM.md និង​ក្នុង​ប្រវត្តិ​របស់ KRDC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "LibVNCServer / LibVNCClient developers"
+msgstr "អ្នក​អភិវឌ្ឍន៍ LibVNCServer / LibVNCClient"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "VNC client library"
+msgstr "បណ្ណាល័យ​អតិថិជន VNC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Could not delete %1"
+msgstr "មិន​អាច​លុប %1 បានទេ"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "%1 certificate forgotten."
+msgid_plural "%1 certificates forgotten."
+msgstr[0] "បាន​បំភ្លេច​វិញ្ញាបនបត្រ %1 ។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "%1 password forgotten."
+msgid_plural "%1 passwords forgotten."
+msgstr[0] "បាន​បំភ្លេច​ពាក្យសម្ងាត់ %1 ។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Server “%1” deleted."
+msgstr "បាន​លុប​ម៉ាស៊ីន​បម្រើ «%1» ។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Remora"
+msgstr "Remora"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Remote desktop manager for RDP and VNC"
+msgstr "កម្មវិធី​គ្រប់គ្រង​ផ្ទៃតុ​ពី​ចម្ងាយ​សម្រាប់ RDP និង VNC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Delete all passwords saved by Remora, then exit."
+msgstr "លុប​ពាក្យសម្ងាត់​ទាំងអស់​ដែល Remora បាន​រក្សាទុក រួចចាក​ចេញ។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Delete all server certificates remembered by Remora, then exit."
+msgstr "លុប​វិញ្ញាបនបត្រ​ម៉ាស៊ីន​បម្រើ​ទាំងអស់​ដែល Remora បាន​ចងចាំ រួចចាក​ចេញ។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"Connect to the server with this name or address, without showing the main "
+"window."
+msgstr "ភ្ជាប់​ទៅ​ម៉ាស៊ីន​បម្រើ​ដែល​មានឈ្មោះ ឬ​អាសយដ្ឋាន​នេះ ដោយ​មិន​បង្ហាញ​បង្អួច​មេ។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "server"
+msgstr "server"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"Delete the server with this name from the list, without asking, then exit."
+msgstr "លុប​ម៉ាស៊ីន​បម្រើ​ដែល​មានឈ្មោះ​នេះ​ចេញពី​បញ្ជី​ដោយ​មិន​សួរ រួចចាក​ចេញ។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "A .remora file. Its servers are added to the list."
+msgstr "ឯកសារ .remora ។ ម៉ាស៊ីន​បម្រើ​ក្នុង​ឯកសារ​នេះ​ត្រូវ​បាន​បន្ថែម​ទៅ​ក្នុង​បញ្ជី។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "--delete cannot be used with a file or another option."
+msgstr "មិន​អាច​ប្រើ --delete ជាមួយ​ឯកសារ ឬ​ជម្រើស​ផ្សេង​បានទេ។"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Only one file can be loaded."
+msgstr "អាច​ផ្ទុក​បានតែ​ឯកសារ​មួយ​ប៉ុណ្ណោះ។"
+
+#: src/ui/advancedform.cpp src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Reconnect automatically"
+msgstr "ភ្ជាប់​ឡើងវិញ​ដោយ​ស្វ័យប្រវត្តិ"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Record the connection history"
+msgstr "កត់ត្រា​ប្រវត្តិ​ការ​ភ្ជាប់"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Keeps the date, the duration and the end of each connection, only on this "
+"computer."
+msgstr "រក្សាទុក​កាលបរិច្ឆេទ រយៈពេល និង​ការ​បញ្ចប់​នៃ​ការ​ភ្ជាប់​នីមួយៗ តែ​នៅ​លើ​កុំព្យូទ័រ​នេះ​ប៉ុណ្ណោះ។"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Connect to the console (administration) session"
+msgstr "ភ្ជាប់​ទៅ​សម័យ​កុងសូល (ការគ្រប់គ្រង)"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The session used to manage a Windows server, instead of a new user session."
+msgstr "សម័យ​ដែល​ប្រើ​សម្រាប់​គ្រប់គ្រង​ម៉ាស៊ីន​បម្រើ Windows ជំនួស​ឲ្យ​សម័យ​អ្នកប្រើ​ថ្មី។"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Keep the remote session from locking"
+msgstr "ការពារ​កុំ​ឲ្យ​សម័យ​ពី​ចម្ងាយ​ចាក់សោ"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Moves the remote pointer every few minutes, so that the session does not "
+"look idle."
+msgstr "ផ្លាស់ទី​ទស្សន៍ទ្រនិច​ពី​ចម្ងាយ​រៀងរាល់​ពីរបី​នាទី ដើម្បីកុំឲ្យ​សម័យ​មើលទៅដូចជា​ទំនេរ។"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connect through a Remote Desktop Gateway"
+msgstr "ភ្ជាប់​តាមរយៈ​ច្រក​ផ្លូវ​ផ្ទៃតុ​ពី​ចម្ងាយ"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "server[:port]"
+msgstr "server[:port]"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Same as for the remote desktop"
+msgstr "ដូចគ្នានឹង​ផ្ទៃតុ​ពី​ចម្ងាយ"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox gateway transport"
+msgid "Automatic"
+msgstr "ស្វ័យប្រវត្តិ"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox gateway transport"
+msgid "HTTP"
+msgstr "HTTP"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox gateway transport"
+msgid "RPC"
+msgstr "RPC"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Server:"
+msgstr "ម៉ាស៊ីន​បម្រើ៖"
+
+#: src/ui/advancedform.cpp src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Account:"
+msgstr "គណនី៖"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Domain:"
+msgstr "ដែន៖"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Transport:"
+msgstr "ការ​ដឹកជញ្ជូន៖"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connect through a proxy server"
+msgstr "ភ្ជាប់​តាមរយៈ​ម៉ាស៊ីន​បម្រើ​ប្រូកស៊ី"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "None"
+msgstr "គ្មាន"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Remora does not support the proxy servers that ask for a password."
+msgstr "Remora មិន​គាំទ្រ​ម៉ាស៊ីន​បម្រើ​ប្រូកស៊ី​ដែល​សួរ​ពាក្យសម្ងាត់​ទេ។"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox proxy type"
+msgid "HTTP"
+msgstr "HTTP"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox proxy type"
+msgid "SOCKS"
+msgstr "SOCKS"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Type:"
+msgstr "ប្រភេទ៖"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connect through an SSH tunnel"
+msgstr "ភ្ជាប់​តាមរយៈ​ផ្លូវ​រូង SSH"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Encrypts the connection with the SSH server of the remote computer. The SSH "
+"server uses the host given on the General page."
+msgstr "អ៊ិនគ្រីប​ការ​ភ្ជាប់​ដោយ​ប្រើ​ម៉ាស៊ីន​បម្រើ SSH របស់​កុំព្យូទ័រ​ពី​ចម្ងាយ។ ម៉ាស៊ីន​បម្រើ SSH ប្រើ​ម៉ាស៊ីន​ម្ចាស់​ដែល​បាន​ផ្ដល់​នៅ​លើ​ទំព័រ ទូទៅ ។"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Same name as on this computer"
+msgstr "ឈ្មោះ​ដូចគ្នានឹង​នៅ​លើ​កុំព្យូទ័រ​នេះ"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The port of the SSH server, usually 22. The port of the remote desktop is on "
+"the General page."
+msgstr "ច្រក​របស់​ម៉ាស៊ីន​បម្រើ SSH ជា​ធម្មតា​គឺ 22 ។ ច្រក​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ​ស្ថិតនៅ​លើ​ទំព័រ ទូទៅ ។"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "The remote desktop only accepts local connections"
+msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​ទទួល​តែ​ការ​ភ្ជាប់​មូលដ្ឋាន​ប៉ុណ្ណោះ"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"At the end of the tunnel, connects to 127.0.0.1 instead of the host given on "
+"the General page."
+msgstr "នៅ​ចុង​ផ្លូវ​រូង ភ្ជាប់​ទៅ 127.0.0.1 ជំនួស​ឲ្យ​ម៉ាស៊ីន​ម្ចាស់​ដែល​បាន​ផ្ដល់​នៅ​លើ​ទំព័រ ទូទៅ ។"
+
+#: src/ui/advancedform.cpp src/ui/filesaccountdialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "SSH account:"
+msgstr "គណនី SSH៖"
+
+#: src/ui/advancedform.cpp src/ui/filesaccountdialog.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "SSH port:"
+msgstr "ច្រក SSH៖"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info a server that the user did not enter"
+msgid "Not given"
+msgstr "មិនបាន​ផ្ដល់"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Enter the address of the gateway, such as gateway.example.org or "
+"gateway.example.org:443."
+msgstr "បញ្ចូល​អាសយដ្ឋាន​របស់​ច្រក​ផ្លូវ ដូចជា gateway.example.org ឬ gateway.example.org:443 ។"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Enter the address of the proxy server, such as proxy.example.org or "
+"proxy.example.org:8080."
+msgstr "បញ្ចូល​អាសយដ្ឋាន​របស់​ម៉ាស៊ីន​បម្រើ​ប្រូកស៊ី ដូចជា proxy.example.org ឬ proxy.example.org:8080 ។"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The SSH tunnel cannot be used together with a gateway or a proxy server."
+msgstr "មិន​អាច​ប្រើ​ផ្លូវ​រូង SSH ជាមួយ​ច្រក​ផ្លូវ ឬ​ម៉ាស៊ីន​បម្រើ​ប្រូកស៊ី​បានទេ។"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is an address"
+msgid "Server: %1"
+msgstr "ម៉ាស៊ីន​បម្រើ៖ %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is what Remora was doing"
+msgid "Step: %1"
+msgstr "ជំហាន៖ %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is the kind of error"
+msgid "Error: %1"
+msgstr "កំហុស៖ %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is a technical text"
+msgid "Technical details: %1"
+msgstr "ព័ត៌មាន​លម្អិត​បច្ចេកទេស៖ %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info before a list"
+msgid "What you can try:"
+msgstr "អ្វី​ដែល​អ្នក​អាច​សាកល្បង៖"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Stop Reconnecting"
+msgstr "ឈប់​ភ្ជាប់​ឡើងវិញ"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Close"
+msgstr "បិទ"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Copy Details"
+msgstr "ចម្លង​ព័ត៌មាន​លម្អិត"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is a time"
+msgid "Last attempt at %1"
+msgstr "ការ​ព្យាយាម​ចុងក្រោយ​នៅ %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Hide Details"
+msgstr "លាក់​ព័ត៌មាន​លម្អិត"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Show Details"
+msgstr "បង្ហាញ​ព័ត៌មាន​លម្អិត"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Waiting for the server, to reconnect as soon as it answers…"
+msgstr "កំពុង​រង់ចាំ​ម៉ាស៊ីន​បម្រើ ដើម្បី​ភ្ជាប់​ឡើង​វិញ​ភ្លាមៗ​នៅពេល​វា​ឆ្លើយតប…"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Reconnecting in %1 second…"
+msgid_plural "Reconnecting in %1 seconds…"
+msgstr[0] "ភ្ជាប់​ឡើងវិញ​ក្នុងរយៈពេល %1 វិនាទី…"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Reconnect Now"
+msgstr "ភ្ជាប់​ឡើងវិញ​ឥឡូវនេះ"
+
+#: src/ui/disconnectedpage.cpp src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Reconnect"
+msgstr "ភ្ជាប់​ឡើងវិញ"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Connects again when the session is lost. VNC does not tell whether you "
+"logged out: Remora can then open a new desktop. To leave without closing the "
+"desktop, use Disconnect."
+msgstr "ភ្ជាប់​ម្ដងទៀត​នៅពេល​បាត់​សម័យ។ VNC មិន​ប្រាប់​ថា​តើ​អ្នក​បាន​ចេញពី​ប្រព័ន្ធ​ឬ​អត់ទេ៖ ដូច្នេះ Remora អាច​បើក​ផ្ទៃតុ​ថ្មី។ ដើម្បី​ចាកចេញ​ដោយ​មិន​បិទ​ផ្ទៃតុ ចូរ​ប្រើ «ផ្ដាច់» ។"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Connects again when the session is lost, but not after you log out."
+msgstr "ភ្ជាប់​ម្ដងទៀត​នៅពេល​បាត់​សម័យ ប៉ុន្តែ​មិន​ភ្ជាប់​ក្រោយពេល​អ្នក​ចេញពី​ប្រព័ន្ធ​ទេ។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Follow the size of the window"
+msgstr "តាម​ទំហំ​របស់​បង្អួច"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Size of the window when connecting"
+msgstr "ទំហំ​របស់​បង្អួច​នៅពេល​ភ្ជាប់"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Size of the screen of this computer"
+msgstr "ទំហំ​អេក្រង់​របស់​កុំព្យូទ័រ​នេះ"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "1280 × 720"
+msgstr "1280 × 720"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "1600 × 900"
+msgstr "1600 × 900"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "1920 × 1080"
+msgstr "1920 × 1080"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Custom"
+msgstr "ផ្ទាល់ខ្លួន"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox accessible name"
+msgid "Width in pixels"
+msgstr "ទទឹង​គិតជា​ភីកសែល"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox accessible name"
+msgid "Height in pixels"
+msgstr "កម្ពស់​គិតជា​ភីកសែល"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label between a width and a height"
+msgid "×"
+msgstr "×"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Scale the image to fit the window"
+msgstr "ធ្វើ​មាត្រដ្ឋាន​រូបភាព​ឲ្យ​សមនឹង​បង្អួច"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Otherwise, scroll bars appear when the remote desktop is larger than the "
+"window."
+msgstr "បើមិនដូច្នោះទេ របារ​រមូរ​នឹង​លេចឡើង​នៅពេល​ផ្ទៃតុ​ពី​ចម្ងាយ​ធំជាង​បង្អួច។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Actual size"
+msgstr "ទំហំ​ពិត"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Scroll bars appear when the remote desktop is larger than the window."
+msgstr "របារ​រមូរ​លេចឡើង​នៅពេល​ផ្ទៃតុ​ពី​ចម្ងាយ​ធំជាង​បង្អួច។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Chosen with the zoom menu during a session. Any other choice here forgets it."
+msgstr "បាន​ជ្រើស​ដោយ​ប្រើ​ម៉ឺនុយ​ពង្រីក​ក្នុង​អំឡុង​សម័យ។ ការ​ជ្រើស​ជម្រើស​ផ្សេង​នៅ​ទីនេះ​នឹង​បំភ្លេច​វា។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Image scaled to the window"
+msgstr "រូបភាព​បាន​ធ្វើ​មាត្រដ្ឋាន​តាម​បង្អួច"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The remote desktop keeps its size. Only its image is enlarged or reduced."
+msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​រក្សា​ទំហំ​ដដែល។ មានតែ​រូបភាព​របស់​វា​ប៉ុណ្ណោះ​ដែល​ត្រូវ​បាន​ពង្រីក ឬ​បង្រួម។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Remote desktop resized to the window"
+msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​បាន​ប្ដូរ​ទំហំ​តាម​បង្អួច"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The size also changes for the other users of this desktop, and stays after "
+"the session. Some servers do not allow it: scroll bars then appear if needed."
+msgstr "ទំហំ​ក៏​ផ្លាស់ប្ដូរ​សម្រាប់​អ្នកប្រើ​ផ្សេងទៀត​នៃ​ផ្ទៃតុ​នេះ ហើយ​នៅ​ដដែល​ក្រោយ​ចប់​សម័យ។ ម៉ាស៊ីន​បម្រើ​ខ្លះ​មិន​អនុញ្ញាត​ទេ៖ ពេលនោះ​របារ​រមូរ​នឹង​លេចឡើង​បើ​ចាំបាច់។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "High (lossless)"
+msgstr "ខ្ពស់ (គ្មាន​ការបាត់បង់)"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "Medium"
+msgstr "មធ្យម"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "Low (slow connection)"
+msgstr "ទាប (ការ​ភ្ជាប់​យឺត)"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "Custom"
+msgstr "ផ្ទាល់ខ្លួន"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:slider"
+msgid "Compression level:"
+msgstr "កម្រិត​បង្ហាប់៖"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "From 0 (none) to 9 (smallest data, but more work for both computers)."
+msgstr "ពី 0 (គ្មាន) ដល់ 9 (ទិន្នន័យ​តូចបំផុត ប៉ុន្តែ​កុំព្យូទ័រ​ទាំងពីរ​ធ្វើការ​ច្រើនជាង)។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Allow JPEG compression, which loses details"
+msgstr "អនុញ្ញាត​ការ​បង្ហាប់ JPEG ដែល​បាត់បង់​ព័ត៌មាន​លម្អិត"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:slider"
+msgid "JPEG quality:"
+msgstr "គុណភាព JPEG៖"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "From 0 (worst image) to 9 (best image)."
+msgstr "ពី 0 (រូបភាព​អន់​បំផុត) ដល់ 9 (រូបភាព​ល្អ​បំផុត)។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "Best available"
+msgstr "ល្អ​បំផុត​ដែល​មាន"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "24 bits, without acceleration"
+msgstr "24 ប៊ីត ដោយ​គ្មាន​ការ​បង្កើន​ល្បឿន"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "16 bits, without acceleration"
+msgstr "16 ប៊ីត ដោយ​គ្មាន​ការ​បង្កើន​ល្បឿន"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "8 bits, without acceleration"
+msgstr "8 ប៊ីត ដោយ​គ្មាន​ការ​បង្កើន​ល្បឿន"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "Depends on the quality"
+msgstr "អាស្រ័យ​លើ​គុណភាព"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "24 bits"
+msgstr "24 ប៊ីត"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "16 bits"
+msgstr "16 ប៊ីត"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "8 bits"
+msgstr "8 ប៊ីត"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox scale of the remote desktop"
+msgid "Automatic"
+msgstr "ស្វ័យប្រវត្តិ"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox scale of the remote desktop"
+msgid "Normal (100 %)"
+msgstr "ធម្មតា (100 %)"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox scale of the remote desktop"
+msgid "Custom"
+msgstr "ផ្ទាល់ខ្លួន"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Enlarges the texts and windows of the remote desktop. Automatic uses the "
+"scale set in Plasma for the screen of this computer. Some servers ignore it."
+msgstr "ពង្រីក​អត្ថបទ និង​បង្អួច​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ។ ស្វ័យប្រវត្តិ ប្រើ​មាត្រដ្ឋាន​ដែល​បាន​កំណត់​ក្នុង Plasma សម្រាប់​អេក្រង់​របស់​កុំព្យូទ័រ​នេះ។ ម៉ាស៊ីន​បម្រើ​ខ្លះ​មិន​អើពើ​វា​ទេ។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox accessible name"
+msgid "Scale of the remote desktop in percent"
+msgstr "មាត្រដ្ឋាន​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ​គិតជា​ភាគរយ"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:valuesuffix percent"
+msgid " %"
+msgstr " %"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Resolution:"
+msgstr "គុណភាព​បង្ហាញ៖"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Custom size:"
+msgstr "ទំហំ​ផ្ទាល់ខ្លួន៖"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label size of the remote desktop"
+msgid "Size:"
+msgstr "ទំហំ៖"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Quality:"
+msgstr "គុណភាព៖"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Colors:"
+msgstr "ពណ៌៖"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Size of texts and windows:"
+msgstr "ទំហំ​អត្ថបទ និង​បង្អួច៖"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Image fitted to the width of the window"
+msgstr "រូបភាព​សមនឹង​ទទឹង​បង្អួច"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Image fitted to the height of the window"
+msgstr "រូបភាព​សមនឹង​កម្ពស់​បង្អួច"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop, %1 is a number"
+msgid "Zoom of %1 %"
+msgstr "ពង្រីក %1 %"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a width and %2 a height, in pixels"
+msgid "%1 × %2"
+msgstr "%1 × %2"
+
+#: src/ui/filesaccountdialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Open Files"
+msgstr "បើក​ឯកសារ"
+
+#: src/ui/filesaccountdialog.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"Your file manager will connect to the SSH server of <resource>%1</resource>."
+"<nl/>This account is remembered. You can change it in the settings of the "
+"server."
+msgstr "កម្មវិធី​គ្រប់គ្រង​ឯកសារ​របស់​អ្នក​នឹង​ភ្ជាប់​ទៅ​ម៉ាស៊ីន​បម្រើ SSH របស់ <resource>%1</resource> ។<nl/>គណនី​នេះ​ត្រូវ​បាន​ចងចាំ។ អ្នក​អាច​ប្ដូរ​វា​ក្នុង​ការកំណត់​របស់​ម៉ាស៊ីន​បម្រើ។"
+
+#: src/ui/forgetdialog.cpp src/ui/restoredialog.cpp
+#, kde-format
+msgctxt ""
+"@item:inlistbox %1 is a server and its port, %2 a protocol such as RDP"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+#: src/ui/forgetdialog.cpp src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Forget Passwords and Certificates"
+msgstr "បំភ្លេច​ពាក្យសម្ងាត់ និង​វិញ្ញាបនបត្រ"
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora will ask again for what it forgets, at the next connection. All the "
+"accounts of a server share its certificate."
+msgstr "Remora នឹង​សួរ​ម្ដងទៀត​នូវ​អ្វី​ដែល​វា​បំភ្លេច នៅពេល​ភ្ជាប់​លើកក្រោយ។ គណនី​ទាំងអស់​របស់​ម៉ាស៊ីន​បម្រើ​មួយ​ប្រើ​វិញ្ញាបនបត្រ​រួមគ្នា។"
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Select all"
+msgstr "ជ្រើស​ទាំងអស់"
+
+#: src/ui/forgetdialog.cpp src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Certificate"
+msgstr "វិញ្ញាបនបត្រ"
+
+#: src/ui/forgetdialog.cpp src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:intext separator of a list of names"
+msgid ", "
+msgstr ","
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 the names that the user gave to it"
+msgid "%1: %2"
+msgstr "%1៖ %2"
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Forget"
+msgstr "បំភ្លេច"
+
+#: src/ui/formsummary.cpp
+#, kde-format
+msgctxt "@label %1 is an option that is on or off"
+msgid "%1:"
+msgstr "%1៖"
+
+#: src/ui/formsummary.cpp
+#, kde-format
+msgctxt "@info the option is on"
+msgid "Yes"
+msgstr "បាទ/ចាស"
+
+#: src/ui/formsummary.cpp
+#, kde-format
+msgctxt "@info the option is off"
+msgid "No"
+msgstr "ទេ"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable end of a session"
+msgid "In progress"
+msgstr "កំពុង​ដំណើរការ"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable end of a session"
+msgid "Unknown"
+msgstr "មិន​ស្គាល់"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable why a session ended"
+msgid "Remora or this computer stopped during the session"
+msgstr "Remora ឬ​កុំព្យូទ័រ​នេះ​បាន​ឈប់​ក្នុង​អំឡុង​សម័យ"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable why a session ended"
+msgid "You disconnected or logged out"
+msgstr "អ្នក​បាន​ផ្ដាច់ ឬ​ចេញពី​ប្រព័ន្ធ"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable %1 is why, such as: Server not found"
+msgid "Could not connect: %1"
+msgstr "មិន​អាច​ភ្ជាប់​បានទេ៖ %1"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:window %1 is the name of a server"
+msgid "Connection History of %1"
+msgstr "ប្រវត្តិ​ការ​ភ្ជាប់​របស់ %1"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info %1 is a number"
+msgid ""
+"Remora keeps the last %1 connections of this server, for one year at most."
+msgstr "Remora រក្សាទុក​ការ​ភ្ជាប់ %1 ចុងក្រោយ​របស់​ម៉ាស៊ីន​បម្រើ​នេះ យ៉ាង​យូរ​មួយឆ្នាំ។"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"New connections are not added: the history is turned off in the settings of "
+"this server."
+msgstr "ការ​ភ្ជាប់​ថ្មី​មិន​ត្រូវ​បាន​បន្ថែម​ទេ៖ ប្រវត្តិ​ត្រូវ​បាន​បិទ​ក្នុង​ការកំណត់​របស់​ម៉ាស៊ីន​បម្រើ​នេះ។"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column of a session"
+msgid "Start"
+msgstr "ចាប់ផ្ដើម"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column of a session"
+msgid "End"
+msgstr "បញ្ចប់"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column of a session"
+msgid "Duration"
+msgstr "រយៈពេល"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column why a session ended"
+msgid "Reason"
+msgstr "មូលហេតុ"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Clear History…"
+msgstr "ជម្រះ​ប្រវត្តិ…"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info last connection of a server"
+msgid "None in the history"
+msgstr "គ្មាន​ក្នុង​ប្រវត្តិ"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info last connection of a server, %1 is a date and time"
+msgid "In progress, since %1"
+msgstr "កំពុង​ដំណើរការ ចាប់ពី %1"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt ""
+"@info last connection of a server, %1 is a date and time, %2 a duration"
+msgid "%1, for %2"
+msgstr "%1 រយៈពេល %2"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The keyboard layout that the remote desktop uses to read the keys you press."
+msgstr "ប្លង់​ក្ដារចុច​ដែល​ផ្ទៃតុ​ពី​ចម្ងាយ​ប្រើ​ដើម្បី​អាន​គ្រាប់ចុច​ដែល​អ្នក​ចុច។"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@item:valuesuffix the wheel is this many times faster"
+msgid " ×"
+msgstr " ×"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Increase it if the mouse wheel scrolls too slowly in the remote desktop."
+msgstr "បង្កើន​វា​បើ​កង់​កណ្ដុរ​រមូរ​យឺត​ពេក​ក្នុង​ផ្ទៃតុ​ពី​ចម្ងាយ។"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "View only"
+msgstr "មើលតែ​ប៉ុណ្ណោះ"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The remote desktop gets neither the keyboard nor the mouse. The clipboard is "
+"not shared either."
+msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​មិន​ទទួល​ក្ដារចុច ឬ​កណ្ដុរ​ទេ។ ក្ដារតម្បៀតខ្ទាស់​ក៏​មិន​ត្រូវ​បាន​ចែករំលែក​ដែរ។"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Keyboard layout:"
+msgstr "ប្លង់​ក្ដារចុច៖"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Mouse wheel speed:"
+msgstr "ល្បឿន​កង់​កណ្ដុរ៖"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "General"
+msgstr "ទូទៅ"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Display"
+msgstr "ការ​បង្ហាញ"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Keyboard and Mouse"
+msgstr "ក្ដារចុច និង​កណ្ដុរ"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Shares"
+msgstr "ការចែក​រំលែក"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connection"
+msgstr "ការ​ភ្ជាប់"
+
+#: src/ui/machinedetails.cpp src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Security"
+msgstr "សុវត្ថិភាព"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Preview"
+msgstr "មើល​ជាមុន"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Group:"
+msgstr "ក្រុម៖"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@info group of a server"
+msgid "None"
+msgstr "គ្មាន"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Protocol:"
+msgstr "ពិធីការ៖"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Host:"
+msgstr "ម៉ាស៊ីន​ម្ចាស់៖"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Port:"
+msgstr "ច្រក៖"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Account:"
+msgstr "គណនី៖"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@info account of a server"
+msgid "Asked when connecting"
+msgstr "សួរ​នៅពេល​ភ្ជាប់"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Last connection:"
+msgstr "ការ​ភ្ជាប់​ចុងក្រោយ៖"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Shown while connected"
+msgstr "បង្ហាញ​ពេល​កំពុង​ភ្ជាប់"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "General"
+msgstr "ទូទៅ"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Display"
+msgstr "ការ​បង្ហាញ"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Keyboard and Mouse"
+msgstr "ក្ដារចុច និង​កណ្ដុរ"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Shares"
+msgstr "ការចែក​រំលែក"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Connection"
+msgstr "ការ​ភ្ជាប់"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Security"
+msgstr "សុវត្ថិភាព"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "New Server"
+msgstr "ម៉ាស៊ីន​បម្រើ​ថ្មី"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:window %1 is a server"
+msgid "Configure %1"
+msgstr "កំណត់​រចនាសម្ព័ន្ធ %1"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Apply and Reconnect"
+msgstr "អនុវត្ត ហើយ​ភ្ជាប់​ឡើងវិញ"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Replace the current session with a new one, which uses these settings. This "
+"window stays open."
+msgstr "ជំនួស​សម័យ​បច្ចុប្បន្ន​ដោយ​សម័យថ្មី ដែល​ប្រើការ​កំណត់​ទាំងនេះ។ បង្អួច​នេះ​នៅតែ​បើក។"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Apply and Connect"
+msgstr "អនុវត្ត ហើយ​ភ្ជាប់"
+
+#: src/ui/machinedialog.cpp src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Connect"
+msgstr "ភ្ជាប់"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Connect with these settings. This window stays open."
+msgstr "ភ្ជាប់​ដោយ​ប្រើការ​កំណត់​ទាំងនេះ។ បង្អួច​នេះ​នៅតែ​បើក។"
+
+#: src/ui/machinedialog.cpp src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "protocol://[user@]server[:port]"
+msgstr "protocol://[user@]server[:port]"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "None, or the name of a group"
+msgstr "គ្មាន ឬ​ឈ្មោះ​ក្រុម"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Host name or IP address"
+msgstr "ឈ្មោះ​ម៉ាស៊ីន​ម្ចាស់ ឬ​អាសយដ្ឋាន IP"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Asked when connecting"
+msgstr "សួរ​នៅពេល​ភ្ជាប់"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Fill from an address:"
+msgstr "បំពេញ​ពី​អាសយដ្ឋាន៖"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name:"
+msgstr "ឈ្មោះ៖"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Group:"
+msgstr "ក្រុម៖"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Protocol:"
+msgstr "ពិធីការ៖"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Host:"
+msgstr "ម៉ាស៊ីន​ម្ចាស់៖"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Port:"
+msgstr "ច្រក៖"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info %1 is a list such as rdp, vnc"
+msgid ""
+"The address must have the form protocol://[user@]server[:port]. Supported "
+"protocols: %1"
+msgstr "អាសយដ្ឋាន​ត្រូវតែ​មាន​ទម្រង់ protocol://[user@]server[:port] ។ ពិធីការ​ដែល​គាំទ្រ៖ %1"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Give this server a name."
+msgstr "ដាក់ឈ្មោះ​ឲ្យ​ម៉ាស៊ីន​បម្រើ​នេះ។"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Another server already has this name."
+msgstr "ម៉ាស៊ីន​បម្រើ​ផ្សេង​មានឈ្មោះ​នេះ​រួចហើយ។"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Enter the host name or IP address of the server."
+msgstr "បញ្ចូល​ឈ្មោះ​ម៉ាស៊ីន​ម្ចាស់ ឬ​អាសយដ្ឋាន IP របស់​ម៉ាស៊ីន​បម្រើ។"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The host must only be a name or an IP address. The port and the account have "
+"their own fields."
+msgstr "ម៉ាស៊ីន​ម្ចាស់​ត្រូវតែ​ជា​ឈ្មោះ ឬ​អាសយដ្ឋាន IP ប៉ុណ្ណោះ។ ច្រក និង​គណនី​មាន​វាល​ផ្ទាល់​របស់​វា។"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The port must be between 1 and 65535."
+msgstr "ច្រក​ត្រូវតែ​នៅចន្លោះ 1 និង 65535 ។"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder %1 is a port number"
+msgid "Default (%1)"
+msgstr "លំនាំដើម (%1)"
+
+#: src/ui/machinelist.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search"
+msgstr "ស្វែងរក"
+
+#: src/ui/machinelist.cpp
+#, kde-format
+msgctxt "@label accessible name of the list"
+msgid "Servers"
+msgstr "ម៉ាស៊ីន​បម្រើ"
+
+#: src/ui/machinemodel.cpp
+#, kde-format
+msgctxt "@info accessible text: name, protocol and status of a server"
+msgid "%1, %2, %3"
+msgstr "%1, %2, %3"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> cannot be read."
+msgstr "មិន​អាច​អាន​ឯកសារ <filename>%1</filename> បានទេ។"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> is not a valid file of Remora."
+msgstr "ឯកសារ <filename>%1</filename> មិនមែន​ជាឯក​សារ​ត្រឹមត្រូវ​របស់ Remora ទេ។"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> comes from a newer version of Remora."
+msgstr "ឯកសារ <filename>%1</filename> បាន​មក​ពី Remora កំណែ​ថ្មី​ជាង។"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> does not contain any server."
+msgstr "ឯកសារ <filename>%1</filename> មិន​មាន​ម៉ាស៊ីន​បម្រើ​ណាមួយ​ទេ។"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Nothing was loaded from <filename>%1</filename>.</para><para>Check the "
+"name, protocol, host and port of the server <resource>%2</resource>.</para>"
+msgstr "<para>គ្មានអ្វី​ត្រូវ​បាន​ផ្ទុក​ពី <filename>%1</filename> ទេ។</para><para>ពិនិត្យ​ឈ្មោះ ពិធីការ ម៉ាស៊ីន​ម្ចាស់ និង​ច្រក​របស់​ម៉ាស៊ីន​បម្រើ <resource>%2</resource> ។</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Nothing was loaded from <filename>%1</filename>.</para><para>It has "
+"several servers with the name <resource>%2</resource>.</para>"
+msgstr "<para>គ្មានអ្វី​ត្រូវ​បាន​ផ្ទុក​ពី <filename>%1</filename> ទេ។</para><para>វា​មាន​ម៉ាស៊ីន​បម្រើ​ជាច្រើន​ដែល​មានឈ្មោះ <resource>%2</resource> ។</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Remora servers (*.remora)"
+msgstr "ម៉ាស៊ីន​បម្រើ Remora (*.remora)"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora could not save the list of servers. Check the free space and the "
+"permissions of your settings folder."
+msgstr "Remora មិន​អាច​រក្សាទុក​បញ្ជី​ម៉ាស៊ីន​បម្រើ​បានទេ។ ពិនិត្យ​ទំហំ​ទំនេរ និង​សិទ្ធិ​របស់​ថត​ការកំណត់​របស់​អ្នក។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "New Server…"
+msgstr "ម៉ាស៊ីន​បម្រើ​ថ្មី…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Quick Connect…"
+msgstr "ភ្ជាប់​រហ័ស…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Load Servers…"
+msgstr "ផ្ទុក​ម៉ាស៊ីន​បម្រើ…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Save All Servers…"
+msgstr "រក្សាទុក​ម៉ាស៊ីន​បម្រើ​ទាំងអស់…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Save to a File…"
+msgstr "រក្សាទុក​ទៅ​ឯកសារ…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Configure…"
+msgstr "កំណត់​រចនាសម្ព័ន្ធ…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Configure"
+msgstr "កំណត់​រចនាសម្ព័ន្ធ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Show History"
+msgstr "បង្ហាញ​ប្រវត្តិ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Duplicate"
+msgstr "ស្ទួន"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Delete…"
+msgstr "លុប…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Delete"
+msgstr "លុប"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Move Up"
+msgstr "ផ្លាស់ទី​ឡើងលើ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Move Down"
+msgstr "ផ្លាស់ទី​ចុះក្រោម"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Rename Group…"
+msgstr "ប្ដូរ​ឈ្មោះ​ក្រុម…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Connect"
+msgstr "ភ្ជាប់"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Disconnect"
+msgstr "ផ្ដាច់"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Forget Passwords and Certificates…"
+msgstr "បំភ្លេច​ពាក្យសម្ងាត់ និង​វិញ្ញាបនបត្រ…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Clear All Connection History…"
+msgstr "ជម្រះ​ប្រវត្តិ​ការ​ភ្ជាប់​ទាំងអស់…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Restore Hidden Questions and Warnings…"
+msgstr "ស្ដារ​សំណួរ និង​ការព្រមាន​ដែល​បាន​លាក់…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Show Previews"
+msgstr "បង្ហាញ​ការ​មើល​ជាមុន"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Show Status Bar in Sessions"
+msgstr "បង្ហាញ​របារ​ស្ថានភាព​ក្នុង​សម័យ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The RDP and VNC plugins were not found. Check that Remora is correctly "
+"installed."
+msgstr "រក​មិនឃើញ​កម្មវិធី​ជំនួយ RDP និង VNC ទេ។ ពិនិត្យ​ថា Remora ត្រូវ​បាន​ដំឡើង​ត្រឹមត្រូវ។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Welcome to Remora. Add a first server to connect to it."
+msgstr "សូមស្វាគមន៍​មកកាន់ Remora ។ បន្ថែម​ម៉ាស៊ីន​បម្រើ​ដំបូង​ដើម្បី​ភ្ជាប់​ទៅ​វា។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "New Server…"
+msgstr "ម៉ាស៊ីន​បម្រើ​ថ្មី…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Load Servers…"
+msgstr "ផ្ទុក​ម៉ាស៊ីន​បម្រើ…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Quick Connect…"
+msgstr "ភ្ជាប់​រហ័ស…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Select a server to see its details."
+msgstr "ជ្រើស​ម៉ាស៊ីន​បម្រើ​ដើម្បី​មើល​ព័ត៌មាន​លម្អិត​របស់​វា។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "%1 server"
+msgid_plural "%1 servers"
+msgstr[0] "ម៉ាស៊ីន​បម្រើ %1"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "%1 connected"
+msgid_plural "%1 connected"
+msgstr[0] "បាន​ភ្ជាប់ %1"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status %1 is the number of servers, %2 how many are connected"
+msgid "%1, %2"
+msgstr "%1, %2"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Load Servers"
+msgstr "ផ្ទុក​ម៉ាស៊ីន​បម្រើ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 a folder"
+msgid "%1: %2"
+msgstr "%1៖ %2"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server"
+msgid "%1: microphone"
+msgstr "%1៖ មីក្រូហ្វូន"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server"
+msgid "%1: printers"
+msgstr "%1៖ ម៉ាស៊ីនបោះពុម្ព"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"These servers are already in the list, with other settings. Replace them?"
+msgstr "ម៉ាស៊ីន​បម្រើ​ទាំងនេះ​មាន​ក្នុង​បញ្ជី​រួចហើយ ដោយមាន​ការកំណត់​ផ្សេង។ ជំនួស​ពួកវា​ឬ?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Replace"
+msgstr "ជំនួស"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Keep Both"
+msgstr "រក្សាទុក​ទាំងពីរ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Nothing was loaded. Disconnect from these servers before replacing them:"
+msgstr "គ្មានអ្វី​ត្រូវ​បាន​ផ្ទុក​ទេ។ ផ្ដាច់​ពី​ម៉ាស៊ីន​បម្រើ​ទាំងនេះ​មុន​ពេល​ជំនួស​ពួកវា៖"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"These servers can be used without a secure connection. Others on the network "
+"could then see or change the session. Load them?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"When connected, these servers will have access to a part of this computer. "
+"Load them?"
+msgstr ""
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Load"
+msgstr "ផ្ទុក"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "No server has the name <resource>%1</resource>."
+msgstr "គ្មាន​ម៉ាស៊ីន​បម្រើ​ណា​មានឈ្មោះ <resource>%1</resource> ទេ។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid "No server has the name “%1”."
+msgstr "គ្មាន​ម៉ាស៊ីន​បម្រើ​ណា​មានឈ្មោះ «%1» ទេ។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid "Several servers have the name “%1”. None was deleted."
+msgstr "ម៉ាស៊ីន​បម្រើ​ជាច្រើន​មានឈ្មោះ «%1» ។ គ្មាន​មួយ​ណា​ត្រូវ​បាន​លុប​ទេ។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid "The server “%1” has an open session. Disconnect it before deleting it."
+msgstr "ម៉ាស៊ីន​បម្រើ «%1» មាន​សម័យ​បើក​នៅ។ ផ្ដាច់​វា​មុន​ពេល​លុប។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid ""
+"Remora could not save the list of servers. Check the free space and the "
+"permissions of your settings folder."
+msgstr "Remora មិន​អាច​រក្សាទុក​បញ្ជី​ម៉ាស៊ីន​បម្រើ​បានទេ។ ពិនិត្យ​ទំហំ​ទំនេរ និង​សិទ្ធិ​របស់​ថត​ការកំណត់​របស់​អ្នក។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item suggested file name"
+msgid "servers"
+msgstr "servers"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Save Servers"
+msgstr "រក្សាទុក​ម៉ាស៊ីន​បម្រើ"
+
+#: src/ui/managerwindow.cpp src/ui/sessionwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> cannot be written."
+msgstr "មិន​អាច​សរសេរ​ឯកសារ <filename>%1</filename> បានទេ។"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Delete the server <resource>%1</resource> and its settings?</para>"
+msgstr "<para>លុប​ម៉ាស៊ីន​បម្រើ <resource>%1</resource> និង​ការកំណត់​របស់​វា​ឬ?</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Delete the server <resource>%1</resource> and its settings?</"
+"para><para>Remora also remembers for this server:</para>"
+msgstr "<para>លុប​ម៉ាស៊ីន​បម្រើ <resource>%1</resource> និង​ការកំណត់​របស់​វា​ឬ?</para><para>Remora ក៏​ចងចាំ​អ្វី​ទាំងនេះ​សម្រាប់​ម៉ាស៊ីន​បម្រើ​នេះ​ដែរ៖</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Delete Server"
+msgstr "លុប​ម៉ាស៊ីន​បម្រើ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also forget its saved passwords"
+msgstr "បំភ្លេច​ពាក្យសម្ងាត់​ដែល​បាន​រក្សាទុក​របស់​វា​ផង​ដែរ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also forget its certificate"
+msgstr "បំភ្លេច​វិញ្ញាបនបត្រ​របស់​វា​ផង​ដែរ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also forget its saved passwords and its certificate"
+msgstr "បំភ្លេច​ពាក្យសម្ងាត់​ដែល​បាន​រក្សាទុក និង​វិញ្ញាបនបត្រ​របស់​វា​ផង​ដែរ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Rename Group"
+msgstr "ប្ដូរ​ឈ្មោះ​ក្រុម"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name of the group:"
+msgstr "ឈ្មោះ​ក្រុម៖"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item name of a duplicated server"
+msgid "%1 (copy)"
+msgstr "%1 (ច្បាប់​ចម្លង)"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item name of a duplicated server, %2 is a number from 2"
+msgid "%1 (copy %2)"
+msgstr "%1 (ច្បាប់​ចម្លង %2)"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Quit Remora and disconnect from these servers?"
+msgstr "ចាកចេញ​ពី Remora ហើយ​ផ្ដាច់​ពី​ម៉ាស៊ីន​បម្រើ​ទាំងនេះ​ឬ?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Quit Remora"
+msgstr "ចាកចេញ​ពី Remora"
+
+#: src/ui/managerwindow.cpp src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Do not ask again"
+msgstr "កុំ​សួរ​ម្ដងទៀត"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "The chosen questions and warnings are restored."
+msgstr "បាន​ស្ដារ​សំណួរ និង​ការព្រមាន​ដែល​បាន​ជ្រើស។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Remora has no saved passwords or remembered certificates."
+msgstr "Remora មិន​មាន​ពាក្យសម្ងាត់​ដែល​បាន​រក្សាទុក ឬ​វិញ្ញាបនបត្រ​ដែល​បាន​ចងចាំ​ទេ។"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "Clear the connection history of <resource>%1</resource>?"
+msgstr "ជម្រះ​ប្រវត្តិ​ការ​ភ្ជាប់​របស់ <resource>%1</resource> ឬ?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Clear the connection history of all the servers?"
+msgstr "ជម្រះ​ប្រវត្តិ​ការ​ភ្ជាប់​របស់​ម៉ាស៊ីន​បម្រើ​ទាំងអស់​ឬ?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Clear History"
+msgstr "ជម្រះ​ប្រវត្តិ"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora could not erase the history from the disk. Check the free space and "
+"the permissions of your state folder."
+msgstr "Remora មិន​អាច​លុប​ប្រវត្តិ​ចេញពី​ថាស​បានទេ។ ពិនិត្យ​ទំហំ​ទំនេរ និង​សិទ្ធិ​របស់​ថត​ស្ថានភាព​របស់​អ្នក។"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora could not forget everything. Check the keychain and the permissions "
+"of these files:"
+msgstr "Remora មិន​អាច​បំភ្លេច​អ្វីៗ​ទាំងអស់​បានទេ។ ពិនិត្យ​បន្ដោង​សោ និង​សិទ្ធិ​របស់​ឯកសារ​ទាំងនេះ៖"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Quick Connect"
+msgstr "ភ្ជាប់​រហ័ស"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Address:"
+msgstr "អាសយដ្ឋាន៖"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info %1 is a list such as rdp, vnc"
+msgid "Supported protocols: %1"
+msgstr "ពិធីការ​ដែល​គាំទ្រ៖ %1"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This address is not valid. Use the form protocol://[user@]server[:port], for "
+"example rdp://alice@192.168.1.10:3389."
+msgstr "អាសយដ្ឋាន​នេះ​មិន​ត្រឹមត្រូវ​ទេ។ ប្រើ​ទម្រង់ protocol://[user@]server[:port] ឧទាហរណ៍ rdp://alice@192.168.1.10:3389 ។"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Remora does not support the “%1” protocol. Supported protocols: %2"
+msgstr "Remora មិន​គាំទ្រ​ពិធីការ «%1» ទេ។ ពិធីការ​ដែល​គាំទ្រ៖ %2"
+
+#: src/ui/remotefiles.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"This computer cannot open the files of a server. Install the package "
+"<resource>kio-extras</resource>."
+msgstr "កុំព្យូទ័រ​នេះ​មិន​អាច​បើក​ឯកសារ​របស់​ម៉ាស៊ីន​បម្រើ​បានទេ។ ដំឡើង​កញ្ចប់ <resource>kio-extras</resource> ។"
+
+#: src/ui/remotefiles.cpp
+#, kde-format
+msgctxt "@info"
+msgid "There is no file manager on this computer."
+msgstr "គ្មាន​កម្មវិធី​គ្រប់គ្រង​ឯកសារ​នៅ​លើ​កុំព្យូទ័រ​នេះ​ទេ។"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a question"
+msgid "Confirm before closing a session"
+msgstr "បញ្ជាក់​មុន​ពេល​បិទ​សម័យ"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a question"
+msgid "Confirm before quitting"
+msgstr "បញ្ជាក់​មុន​ពេល​ចាកចេញ"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:intext %1 is VNC or RDP"
+msgid "all %1 servers"
+msgstr "ម៉ាស៊ីន​បម្រើ %1 ទាំងអស់"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a warning, %1 is one or more servers"
+msgid "Session not secure: %1"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a warning, %1 is one or more servers"
+msgid "Server not verified: %1"
+msgstr ""
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Restore Hidden Questions and Warnings"
+msgstr "ស្ដារ​សំណួរ និង​ការព្រមាន​ដែល​បាន​លាក់"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Remora will show again what is checked. The rest stays hidden."
+msgstr "Remora នឹង​បង្ហាញ​ម្ដងទៀត​នូវ​អ្វី​ដែល​បាន​គូស​ធីក។ អ្វី​ផ្សេងទៀត​នៅតែ​លាក់។"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Restore"
+msgstr "ស្ដារ"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Encrypted connection with certificates"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "When this is off, the connection may not be encrypted."
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Certificates (*.pem *.crt *.cer);;All files (*)"
+msgstr "វិញ្ញាបនបត្រ (*.pem *.crt *.cer);;ឯកសារ​ទាំងអស់ (*)"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Certificate file (PEM)"
+msgstr "ឯកសារ​វិញ្ញាបនបត្រ (PEM)"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Certificate Authority"
+msgstr "ជ្រើស​អាជ្ញាធរ​ផ្ដល់​វិញ្ញាបនបត្រ"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "None, or a certificate file (PEM)"
+msgstr "គ្មាន ឬ​ឯកសារ​វិញ្ញាបនបត្រ (PEM)"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Client Certificate"
+msgstr "ជ្រើស​វិញ្ញាបនបត្រ​អតិថិជន"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "In the file of the certificate"
+msgstr "ក្នុង​ឯកសារ​របស់​វិញ្ញាបនបត្រ"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Private Key"
+msgstr "ជ្រើស​សោ​ឯកជន"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Private keys (*.pem *.key);;All files (*)"
+msgstr "សោ​ឯកជន (*.pem *.key);;ឯកសារ​ទាំងអស់ (*)"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Unknown certificate:"
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Authority:"
+msgstr "អាជ្ញាធរ៖"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Client certificate:"
+msgstr "វិញ្ញាបនបត្រ​អតិថិជន៖"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Client key:"
+msgstr "សោ​អតិថិជន៖"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose…"
+msgstr "ជ្រើស…"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info a file that the user did not choose"
+msgid "Not given"
+msgstr "មិនបាន​ផ្ដល់"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info client certificate"
+msgid "None"
+msgstr "គ្មាន"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox unknown certificate"
+msgid "Ask"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox unknown certificate"
+msgid "Refuse"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Only accept the authority below"
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the file of the certificate authority."
+msgstr "ជ្រើស​ឯកសារ​របស់​អាជ្ញាធរ​ផ្ដល់​វិញ្ញាបនបត្រ។"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The file of the authority cannot be read, or has no certificate in PEM "
+"format."
+msgstr "មិន​អាច​អាន​ឯកសារ​របស់​អាជ្ញាធរ​បានទេ ឬ​វា​គ្មាន​វិញ្ញាបនបត្រ​ក្នុង​ទម្រង់ PEM ។"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the client certificate that goes with the key."
+msgstr "ជ្រើស​វិញ្ញាបនបត្រ​អតិថិជន​ដែល​ត្រូវ​នឹង​សោ។"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The file of the client certificate cannot be read, or has no certificate in "
+"PEM format."
+msgstr "មិន​អាច​អាន​ឯកសារ​របស់​វិញ្ញាបនបត្រ​អតិថិជន​បានទេ ឬ​វា​គ្មាន​វិញ្ញាបនបត្រ​ក្នុង​ទម្រង់ PEM ។"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The file of the client key cannot be read, or has no private key in PEM "
+"format."
+msgstr "មិន​អាច​អាន​ឯកសារ​របស់​សោ​អតិថិជន​បានទេ ឬ​វា​គ្មាន​សោ​ឯកជន​ក្នុង​ទម្រង់ PEM ។"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The client key is protected by a passphrase, which Remora does not support. "
+"Use a copy without a passphrase, that only you can read."
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The client key does not belong to the client certificate."
+msgstr "សោ​អតិថិជន​មិនមែន​ជា​របស់​វិញ្ញាបនបត្រ​អតិថិជន​ទេ។"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Other users of this computer can read the client key. Change the permissions "
+"of its file so that only you can."
+msgstr ""
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server"
+msgid "Password of the gateway %1"
+msgstr "ពាក្យសម្ងាត់​របស់​ច្រក​ផ្លូវ %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the gateway %1, for %2"
+msgstr "ពាក្យសម្ងាត់​របស់​ច្រក​ផ្លូវ %1 សម្រាប់ %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Password of the SSH tunnel"
+msgstr "ពាក្យសម្ងាត់​របស់​ផ្លូវ​រូង SSH"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is an account"
+msgid "Password of the SSH tunnel, for %1"
+msgstr "ពាក្យសម្ងាត់​របស់​ផ្លូវ​រូង SSH សម្រាប់ %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Password"
+msgstr "ពាក្យសម្ងាត់"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is an account"
+msgid "Password of %1"
+msgstr "ពាក្យសម្ងាត់​របស់ %1"
+
+#: src/ui/sessionbar.cpp
+#, kde-format
+msgctxt "@action:button keep a bar visible"
+msgid "Pin"
+msgstr "ខ្ទាស់"
+
+#: src/ui/sessionbar.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Keep this bar visible in full screen"
+msgstr "ទុក​របារ​នេះ​ឲ្យ​មើលឃើញ​ក្នុង​របៀប​ពេញ​អេក្រង់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Typing the text of the clipboard…"
+msgstr "កំពុង​វាយ​អត្ថបទ​ពី​ក្ដារតម្បៀតខ្ទាស់…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Show Servers"
+msgstr "បង្ហាញ​ម៉ាស៊ីន​បម្រើ"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Open the main window of Remora"
+msgstr "បើក​បង្អួច​មេ​របស់ Remora"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button %1 is a number"
+msgid "Zoom: %1 %"
+msgstr "ពង្រីក៖ %1 %"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is a number"
+msgid "Enlarge or reduce the image of the remote desktop, now at %1 %"
+msgstr "ពង្រីក ឬ​បង្រួម​រូបភាព​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ ឥឡូវ​នៅ %1 %"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Send Keys"
+msgstr "ផ្ញើ​គ្រាប់ចុច"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Send special keys or the text of the clipboard to the remote desktop"
+msgstr "ផ្ញើ​គ្រាប់ចុច​ពិសេស ឬ​អត្ថបទ​ពី​ក្ដារតម្បៀតខ្ទាស់​ទៅ​ផ្ទៃតុ​ពី​ចម្ងាយ"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Save Screenshot…"
+msgstr "រក្សាទុក​រូបថត​អេក្រង់…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Save an image of the remote desktop to a file"
+msgstr "រក្សាទុក​រូបភាព​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ​ទៅ​ឯកសារ"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Share Folder…"
+msgstr "ចែករំលែក​ថត…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Choose the folder of this computer that the remote desktop can use"
+msgstr "ជ្រើស​ថត​របស់​កុំព្យូទ័រ​នេះ​ដែល​ផ្ទៃតុ​ពី​ចម្ងាយ​អាច​ប្រើ​បាន"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Open Files"
+msgstr "បើក​ឯកសារ"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Open the files of the server in your file manager, with SSH"
+msgstr "បើក​ឯកសារ​របស់​ម៉ាស៊ីន​បម្រើ​ក្នុង​កម្មវិធី​គ្រប់គ្រង​ឯកសារ​របស់​អ្នក ដោយ​ប្រើ SSH"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Status Bar"
+msgstr "របារ​ស្ថានភាព"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Show the status bar in all the sessions"
+msgstr "បង្ហាញ​របារ​ស្ថានភាព​ក្នុង​សម័យ​ទាំងអស់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Minimize"
+msgstr "បង្រួម​អប្បបរមា"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Minimize this window"
+msgstr "បង្រួម​បង្អួច​នេះ"
+
+#: src/ui/sessionwindow.cpp thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Disconnect"
+msgstr "ផ្ដាច់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "End the session and close this window"
+msgstr "បញ្ចប់​សម័យ ហើយ​បិទ​បង្អួច​នេះ"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Keyboard captured"
+msgstr "បាន​ចាប់​យក​ក្ដារចុច"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"All the keys go to the remote desktop, even the shortcuts of this computer."
+msgstr "គ្រាប់ចុច​ទាំងអស់​ទៅ​ផ្ទៃតុ​ពី​ចម្ងាយ សូម្បីតែ​ផ្លូវកាត់​របស់​កុំព្យូទ័រ​នេះ។"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is the previous sentence, %2 a key"
+msgid "%1 To use them here, press %2 alone."
+msgstr "%1 ដើម្បី​ប្រើ​ពួកវា​នៅ​ទីនេះ ចុច %2 តែឯង។"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Resolution of the remote desktop"
+msgstr "គុណភាព​បង្ហាញ​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu keys to send"
+msgid "Ctrl+Alt+Del"
+msgstr "Ctrl+Alt+Del"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu key to send"
+msgid "Meta (Windows Key)"
+msgstr "Meta (គ្រាប់ចុច Windows)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu key to send"
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:menu the text consoles of Linux"
+msgid "Virtual Terminals"
+msgstr "ស្ថានីយ​និម្មិត"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu keys to send, %1 is the number of the key"
+msgid "Ctrl+Alt+F%1"
+msgstr "Ctrl+Alt+F%1"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Type Clipboard Text"
+msgstr "វាយ​អត្ថបទ​ពី​ក្ដារតម្បៀតខ្ទាស់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Stop Typing"
+msgstr "ឈប់​វាយ"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "%1 character of the clipboard could not be typed on the remote desktop."
+msgid_plural ""
+"%1 characters of the clipboard could not be typed on the remote desktop."
+msgstr[0] "មិន​អាច​វាយ​តួអក្សរ %1 ពី​ក្ដារតម្បៀតខ្ទាស់​នៅ​លើ​ផ្ទៃតុ​ពី​ចម្ងាយ​បានទេ។"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Type Clipboard Text"
+msgstr "វាយ​អត្ថបទ​ពី​ក្ដារតម្បៀតខ្ទាស់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Save Screenshot"
+msgstr "រក្សាទុក​រូបថត​អេក្រង់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "PNG images (*.png)"
+msgstr "រូបភាព PNG (*.png)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Screenshot saved."
+msgstr "បាន​រក្សាទុក​រូបថត​អេក្រង់។"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "No folder is shared any more."
+msgstr "លែង​មាន​ថត​ណា​ត្រូវ​បាន​ចែករំលែក​ទៀតហើយ។"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Shared folder changed."
+msgstr "បាន​ប្ដូរ​ថត​ចែករំលែក។"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status width and height in pixels"
+msgid "%1 × %2"
+msgstr "%1 × %2"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Connecting…"
+msgstr "កំពុង​ភ្ជាប់…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Authenticating…"
+msgstr "កំពុង​ផ្ទៀងផ្ទាត់​ភាព​ត្រឹមត្រូវ…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Preparing the session…"
+msgstr "កំពុង​រៀបចំ​សម័យ…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Connected"
+msgstr "បាន​ភ្ជាប់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Disconnecting…"
+msgstr "កំពុង​ផ្ដាច់…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Disconnected"
+msgstr "បាន​ផ្ដាច់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Leave Full Screen"
+msgstr "ចាកចេញ​ពី​ពេញ​អេក្រង់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is a shortcut"
+msgid "Go back to a window (%1)"
+msgstr "ត្រឡប់ទៅ​បង្អួច​វិញ (%1)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Full Screen"
+msgstr "ពេញ​អេក្រង់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is a shortcut"
+msgid "Show the remote desktop on the whole screen (%1)"
+msgstr "បង្ហាញ​ផ្ទៃតុ​ពី​ចម្ងាយ​ពេញ​អេក្រង់ (%1)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "Disconnect from <resource>%1</resource>?"
+msgstr "ផ្ដាច់​ពី <resource>%1</resource> ឬ?"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Disconnect"
+msgstr "ផ្ដាច់"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This session is not secure. Others on the network could see the remote "
+"desktop and what you type, or change them."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This session is encrypted, but nothing proves that this is the right server. "
+"Someone could be intercepting the connection."
+msgstr ""
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info followed by the message"
+msgid "Message from the gateway:"
+msgstr "សារ​ពី​ច្រក​ផ្លូវ៖"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu Do not show this warning again"
+msgid "For This Server"
+msgstr "សម្រាប់​ម៉ាស៊ីន​បម្រើ​នេះ"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu Do not show this warning again. %1 is VNC or RDP"
+msgid "For All %1 Servers"
+msgstr "សម្រាប់​ម៉ាស៊ីន​បម្រើ %1 ទាំងអស់"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Do Not Show Again…"
+msgstr "កុំ​បង្ហាញ​ម្ដងទៀត…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Details copied."
+msgstr "បាន​ចម្លង​ព័ត៌មាន​លម្អិត។"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Share Folder"
+msgstr "ចែករំលែក​ថត"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Remember for this server"
+msgstr "ចងចាំ​សម្រាប់​ម៉ាស៊ីន​បម្រើ​នេះ"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Otherwise, this choice only lasts until the end of the session."
+msgstr "បើមិនដូច្នោះទេ ជម្រើស​នេះ​មាន​សុពលភាព​ត្រឹមតែ​ដល់​ចប់​សម័យ​ប៉ុណ្ណោះ។"
+
+#: src/ui/sharedfolderdialog.cpp src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Shared folder:"
+msgstr "ថត​ចែករំលែក៖"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The remote desktop cannot see the files of this computer."
+msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​មិន​អាច​មើលឃើញ​ឯកសារ​របស់​កុំព្យូទ័រ​នេះ​ទេ។"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The remote desktop can read and change the files of these drives."
+msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​អាច​អាន និង​ផ្លាស់ប្ដូរ​ឯកសារ​របស់​ដ្រាយ​ទាំងនេះ។"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The remote desktop can read and change the files of this folder."
+msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​អាច​អាន និង​ផ្លាស់ប្ដូរ​ឯកសារ​របស់​ថត​នេះ។"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Share the clipboard"
+msgstr "ចែករំលែក​ក្ដារតម្បៀតខ្ទាស់"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"What you copy on one side can be pasted on the other. View only sessions "
+"never share it."
+msgstr "អ្វី​ដែល​អ្នកចម្លង​នៅ​ម្ខាង អាច​បិទភ្ជាប់​នៅ​ម្ខាងទៀត​បាន។ សម័យ​មើលតែ​ប៉ុណ្ណោះ​មិន​ចែករំលែក​វា​ទេ។"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also share the selected text (middle button)"
+msgstr "ចែករំលែក​អត្ថបទ​ដែល​បាន​ជ្រើស​ផង​ដែរ (ប៊ូតុង​កណ្ដាល)"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Selecting text on this computer replaces the clipboard of the remote "
+"desktop. What the remote desktop copies can be pasted here with the middle "
+"button."
+msgstr "ការ​ជ្រើស​អត្ថបទ​នៅ​លើ​កុំព្យូទ័រ​នេះ ជំនួស​ក្ដារតម្បៀតខ្ទាស់​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ។ អ្វី​ដែល​ផ្ទៃតុ​ពី​ចម្ងាយ​ចម្លង អាច​បិទភ្ជាប់​នៅ​ទីនេះ​ដោយ​ប្រើ​ប៊ូតុង​កណ្ដាល។"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Except passwords from password managers"
+msgstr "លើកលែង​ពាក្យសម្ងាត់​ពី​កម្មវិធី​គ្រប់គ្រង​ពាក្យសម្ងាត់"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Only works with the password managers that mark what they copy, such as "
+"KeePassXC."
+msgstr "ដំណើរការ​តែ​ជាមួយ​កម្មវិធី​គ្រប់គ្រង​ពាក្យសម្ងាត់​ដែល​សម្គាល់​អ្វី​ដែល​វា​ចម្លង ដូចជា KeePassXC ។"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@item:inlistbox sound"
+msgid "On this computer"
+msgstr "នៅ​លើ​កុំព្យូទ័រ​នេះ"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@item:inlistbox sound"
+msgid "On the remote computer"
+msgstr "នៅ​លើ​កុំព្យូទ័រ​ពី​ចម្ងាយ"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@item:inlistbox sound"
+msgid "None"
+msgstr "គ្មាន"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Where the sound of the remote desktop is played."
+msgstr "កន្លែង​ដែល​ចាក់​សំឡេង​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ។"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Let the remote desktop use the microphone"
+msgstr "អនុញ្ញាត​ឲ្យ​ផ្ទៃតុ​ពី​ចម្ងាយ​ប្រើ​មីក្រូហ្វូន"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The programs of the remote desktop can then listen to you, for example for a "
+"call."
+msgstr "បន្ទាប់មក កម្មវិធី​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ​អាច​ស្ដាប់​អ្នក​បាន ឧទាហរណ៍​សម្រាប់​ការ​ហៅ។"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Let the remote desktop use the printers"
+msgstr "អនុញ្ញាត​ឲ្យ​ផ្ទៃតុ​ពី​ចម្ងាយ​ប្រើ​ម៉ាស៊ីនបោះពុម្ព"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The remote desktop sees all the printers of this computer and can print on "
+"them, if the server allows it."
+msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​មើលឃើញ​ម៉ាស៊ីនបោះពុម្ព​ទាំងអស់​របស់​កុំព្យូទ័រ​នេះ ហើយ​អាច​បោះពុម្ព​លើ​ពួកវា បើ​ម៉ាស៊ីន​បម្រើ​អនុញ្ញាត។"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Asked the first time"
+msgstr "សួរ​នៅ​លើកដំបូង"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The “Open Files” button of a session opens the files of the server with SSH. "
+"With an SSH tunnel, it uses the account and the port of the tunnel."
+msgstr "ប៊ូតុង «បើក​ឯកសារ» របស់​សម័យ បើក​ឯកសារ​របស់​ម៉ាស៊ីន​បម្រើ​ដោយ​ប្រើ SSH ។ បើ​មានផ្លូវ​រូង SSH វា​ប្រើ​គណនី និង​ច្រក​របស់​ផ្លូវ​រូង។"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Clipboard:"
+msgstr "ក្ដារតម្បៀតខ្ទាស់៖"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Sound:"
+msgstr "សំឡេង៖"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Printers:"
+msgstr "ម៉ាស៊ីនបោះពុម្ព៖"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "SSH account for files:"
+msgstr "គណនី SSH សម្រាប់​ឯកសារ៖"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "SSH port for files:"
+msgstr "ច្រក SSH សម្រាប់​ឯកសារ៖"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@info zoom, %1 is a number"
+msgid "%1 %"
+msgstr "%1 %"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Zoom In"
+msgstr "ពង្រីក"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Zoom Out"
+msgstr "បង្រួម"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Actual Size"
+msgstr "ទំហំ​ពិត"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Fit to Window"
+msgstr "សមនឹង​បង្អួច"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Fit to Width"
+msgstr "សមនឹង​ទទឹង"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Fit to Height"
+msgstr "សមនឹង​កម្ពស់"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@label:slider accessible name"
+msgid "Zoom in percent"
+msgstr "ពង្រីក​គិតជា​ភាគរយ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Setting up the SSH tunnel"
+msgstr "កំពុង​រៀបចំ​ផ្លូវ​រូង SSH"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Looking up the host name"
+msgstr "កំពុង​រក​ឈ្មោះ​ម៉ាស៊ីន​ម្ចាស់"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Connecting to the server"
+msgstr "កំពុង​ភ្ជាប់​ទៅ​ម៉ាស៊ីន​បម្រើ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Securing the connection"
+msgstr "កំពុង​ធ្វើឲ្យ​ការ​ភ្ជាប់​មាន​សុវត្ថិភាព"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Logging in"
+msgstr "កំពុង​ចូល​ប្រព័ន្ធ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Starting the remote session"
+msgstr "កំពុង​ចាប់ផ្ដើម​សម័យ​ពី​ចម្ងាយ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Connection interrupted"
+msgstr "ការ​ភ្ជាប់​ត្រូវ​បាន​រំខាន"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Session ended remotely"
+msgstr "សម័យ​ត្រូវ​បាន​បញ្ចប់​ពី​ចម្ងាយ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Unknown"
+msgstr "មិន​ស្គាល់"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH tunnel failed"
+msgstr "ផ្លូវ​រូង SSH បរាជ័យ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the SSH tunnel user name and port in the host settings."
+msgstr "ពិនិត្យ​ឈ្មោះ​អ្នកប្រើ និង​ច្រក​របស់​ផ្លូវ​រូង SSH ក្នុង​ការកំណត់​ម៉ាស៊ីន​ម្ចាស់។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Log in with an SSH client in a terminal to confirm that the server is "
+"reachable and your credentials work."
+msgstr "ចូល​ប្រព័ន្ធ​ដោយ​ប្រើ​អតិថិជន SSH ក្នុង​ស្ថានីយ ដើម្បី​បញ្ជាក់​ថា​អាច​ទៅដល់​ម៉ាស៊ីន​បម្រើ ហើយ​ព័ត៌មាន​សម្ងាត់​របស់​អ្នក​ដំណើរការ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you use key authentication, add the key to your SSH agent with ssh-add."
+msgstr "បើ​អ្នកប្រើ​ការ​ផ្ទៀងផ្ទាត់​ដោយ​សោ ចូរ​បន្ថែម​សោ​ទៅ​ភ្នាក់ងារ SSH របស់​អ្នក​ដោយ​ប្រើ ssh-add ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Make sure the SSH server allows port forwarding."
+msgstr "ប្រាកដ​ថា​ម៉ាស៊ីន​បម្រើ SSH អនុញ្ញាត​ការ​បញ្ជូន​បន្ត​ច្រក។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server not found"
+msgstr "រក​មិនឃើញ​ម៉ាស៊ីន​បម្រើ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the spelling of the address."
+msgstr "ពិនិត្យ​អក្ខរាវិរុទ្ធ​របស់​អាសយដ្ឋាន។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN the computer is on."
+msgstr "ភ្ជាប់​ទៅ​បណ្ដាញ ឬ VPN ដែល​កុំព្យូទ័រ​នោះ​ស្ថិតនៅ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Try the IP address of the computer instead of its name."
+msgstr "សាកល្បង​អាសយដ្ឋាន IP របស់​កុំព្យូទ័រ​ជំនួស​ឈ្មោះ​របស់​វា។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server not reachable"
+msgstr "មិន​អាច​ទៅដល់​ម៉ាស៊ីន​បម្រើ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make sure the remote computer is turned on, awake and connected to the "
+"network."
+msgstr "ប្រាកដ​ថា​កុំព្យូទ័រ​ពី​ចម្ងាយ​បាន​បើក មិន​កំពុង​ដេក ហើយ​បាន​ភ្ជាប់​ទៅ​បណ្ដាញ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that remote desktop sharing is enabled on the remote computer."
+msgstr "ពិនិត្យ​ថា​ការចែក​រំលែក​ផ្ទៃតុ​ពី​ចម្ងាយ​ត្រូវ​បាន​បើក​នៅ​លើ​កុំព្យូទ័រ​ពី​ចម្ងាយ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the port in the address. The defaults are 3389 for RDP and 5900 for "
+"VNC and SPICE."
+msgstr "ពិនិត្យ​ច្រក​ក្នុង​អាសយដ្ឋាន។ លំនាំដើម​គឺ 3389 សម្រាប់ RDP និង 5900 សម្រាប់ VNC និង SPICE ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall blocks the connection."
+msgstr "ពិនិត្យ​ថា​គ្មាន​ជញ្ជាំងភ្លើង​រារាំង​ការ​ភ្ជាប់។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Secure connection failed"
+msgstr "ការ​ភ្ជាប់​សុវត្ថិភាព​បរាជ័យ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Review the security settings for this host, or reset them to their defaults."
+msgstr "ពិនិត្យ​ការកំណត់​សុវត្ថិភាព​សម្រាប់​ម៉ាស៊ីន​ម្ចាស់​នេះ ឬ​កំណត់​វា​ឡើងវិញ​ទៅ​លំនាំដើម។"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the server certificate changed unexpectedly, confirm the change with the "
+"server administrator before accepting it."
+msgstr ""
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Authentication failed"
+msgstr "ការ​ផ្ទៀងផ្ទាត់​ភាព​ត្រឹមត្រូវ​បរាជ័យ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the user name, password and domain, and that Caps Lock is off."
+msgstr "ពិនិត្យ​ឈ្មោះ​អ្នកប្រើ ពាក្យសម្ងាត់ និង​ដែន ហើយ​ពិនិត្យ​ថា Caps Lock បាន​បិទ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "If you use a saved password, enter it again. It may be out of date."
+msgstr "បើ​អ្នកប្រើ​ពាក្យសម្ងាត់​ដែល​បាន​រក្សាទុក ចូរ​បញ្ចូល​វា​ម្ដងទៀត។ វា​អាច​ហួសសម័យ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the account is locked or expired, contact the administrator of the remote "
+"computer."
+msgstr "បើ​គណនី​ត្រូវ​បាន​ចាក់សោ ឬ​ផុតកំណត់ ចូរ​ទាក់ទង​អ្នកគ្រប់គ្រង​របស់​កុំព្យូទ័រ​ពី​ចម្ងាយ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Session setup failed"
+msgstr "ការរៀបចំ​សម័យ​បរាជ័យ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Reset advanced options in the host settings, such as graphics acceleration "
+"or color depth, to their defaults."
+msgstr "កំណត់​ជម្រើស​កម្រិតខ្ពស់​ក្នុង​ការកំណត់​ម៉ាស៊ីន​ម្ចាស់ ដូចជា​ការ​បង្កើន​ល្បឿន​ក្រាហ្វិក ឬ​ជម្រៅ​ពណ៌ ទៅ​លំនាំដើម​វិញ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the remote computer whether new sessions are "
+"allowed. The number of users may be limited."
+msgstr "សួរ​អ្នកគ្រប់គ្រង​របស់​កុំព្យូទ័រ​ពី​ចម្ងាយ​ថា​តើ​អនុញ្ញាត​សម័យថ្មី​ឬ​អត់។ ចំនួន​អ្នកប្រើ​អាច​មានកំណត់។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Network connection interrupted"
+msgstr "ការ​ភ្ជាប់​បណ្ដាញ​ត្រូវ​បាន​រំខាន"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check your network connection, then reconnect."
+msgstr "ពិនិត្យ​ការ​ភ្ជាប់​បណ្ដាញ​របស់​អ្នក រួច​ភ្ជាប់​ឡើងវិញ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the remote computer restarted or went to sleep, wait until it is back, "
+"then reconnect."
+msgstr "បើ​កុំព្យូទ័រ​ពី​ចម្ងាយ​បាន​ចាប់ផ្ដើម​ឡើងវិញ ឬ​ចូល​ដេក ចូរ​រង់ចាំ​រហូត​វា​ត្រឡប់មកវិញ រួច​ភ្ជាប់​ឡើងវិញ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Closed by the server"
+msgstr "បាន​បិទ​ដោយ​ម៉ាស៊ីន​បម្រើ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Unexpected error"
+msgstr "កំហុស​មិនបាន​រំពឹង​ទុក"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server closed the connection before the session started."
+msgstr "ម៉ាស៊ីន​បម្រើ​បាន​បិទ​ការ​ភ្ជាប់​មុន​ពេល​សម័យ​ចាប់ផ្ដើម។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server closed the connection"
+msgstr "ម៉ាស៊ីន​បម្រើ​បាន​បិទ​ការ​ភ្ជាប់"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If another viewer is connected, close it. Some servers allow only one at a "
+"time."
+msgstr "បើ​កម្មវិធី​មើល​ផ្សេង​បាន​ភ្ជាប់ ចូរ​បិទ​វា។ ម៉ាស៊ីន​បម្រើ​ខ្លះ​អនុញ្ញាត​តែមួយ​ប៉ុណ្ណោះ​ក្នុង​ពេល​តែមួយ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that this port belongs to the remote desktop service you expect."
+msgstr "ពិនិត្យ​ថា​ច្រក​នេះ​ជា​របស់​សេវា​ផ្ទៃតុ​ពី​ចម្ងាយ​ដែល​អ្នក​រំពឹង​ទុក។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the access and security settings of the server, or its log, for why it "
+"closed the connection."
+msgstr "ពិនិត្យ​ការកំណត់​ការ​ចូល​ប្រើ និង​សុវត្ថិភាព​របស់​ម៉ាស៊ីន​បម្រើ ឬ​កំណត់ហេតុ​របស់​វា ដើម្បី​ដឹង​មូលហេតុ​ដែល​វា​បិទ​ការ​ភ្ជាប់។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Connection refused"
+msgstr "ការ​ភ្ជាប់​ត្រូវ​បាន​បដិសេធ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall on the remote computer rejects the connection."
+msgstr "ពិនិត្យ​ថា​គ្មាន​ជញ្ជាំងភ្លើង​នៅ​លើ​កុំព្យូទ័រ​ពី​ចម្ងាយ​បដិសេធ​ការ​ភ្ជាប់។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server not responding"
+msgstr "ម៉ាស៊ីន​បម្រើ​មិន​ឆ្លើយតប"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that the address is right."
+msgstr "ពិនិត្យ​ថា​អាសយដ្ឋាន​ត្រឹមត្រូវ។"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "No route to the server"
+msgstr "គ្មាន​ផ្លូវ​ទៅ​ម៉ាស៊ីន​បម្រើ"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN the remote computer is on."
+msgstr "ភ្ជាប់​ទៅ​បណ្ដាញ ឬ VPN ដែល​កុំព្យូទ័រ​ពី​ចម្ងាយ​ស្ថិតនៅ។"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@title:window %1 is a host name"
+msgid "Connect to %1"
+msgstr "ភ្ជាប់​ទៅ %1"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgid "Host Configuration"
+msgstr "ការកំណត់​រចនាសម្ព័ន្ធ​ម៉ាស៊ីន​ម្ចាស់"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Some changes will only take effect after you reconnect to this host."
+msgstr "ការផ្លាស់ប្ដូរ​ខ្លះ​នឹង​មានប្រសិទ្ធភាព​តែ​ក្រោយពេល​អ្នក​ភ្ជាប់​ឡើងវិញ​ទៅ​ម៉ាស៊ីន​ម្ចាស់​នេះ​ប៉ុណ្ណោះ។"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Co&nnect"
+msgstr "ភ្ជាប់(&N)"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@label:textbox Name of a remote connection"
+msgid "Na&me:"
+msgstr "ឈ្មោះ(&M)៖"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@label:textbox URL of a remote connection"
+msgid "&URL:"
+msgstr "&URL៖"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "&Reconnect automatically when the connection is lost"
+msgstr "ភ្ជាប់​ឡើងវិញ​ដោយ​ស្វ័យប្រវត្តិ​នៅពេល​បាត់​ការ​ភ្ជាប់(&R)"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"When the connection to this host is lost or the remote computer restarts, "
+"keep trying to connect again until it is back. Without a change here, this "
+"follows the global setting."
+msgstr "នៅពេល​បាត់​ការ​ភ្ជាប់​ទៅ​ម៉ាស៊ីន​ម្ចាស់​នេះ ឬ​កុំព្យូទ័រ​ពី​ចម្ងាយ​ចាប់ផ្ដើម​ឡើងវិញ ចូរ​បន្ត​ព្យាយាម​ភ្ជាប់​ម្ដងទៀត​រហូត​វា​ត្រឡប់មកវិញ។ បើ​មិន​ផ្លាស់ប្ដូរ​នៅ​ទីនេះ វា​តាម​ការ​កំណត់​សកល។"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgid "Sho&w this dialog again for this host"
+msgstr "បង្ហាញ​ប្រអប់​នេះ​ម្ដងទៀត​សម្រាប់​ម៉ាស៊ីន​ម្ចាស់​នេះ(&W)"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "&All Settings…"
+msgstr "ការកំណត់​ទាំងអស់(&A)…"
+
+#: thirdparty/krdc/core/remoteview.cpp
+msgid "Right Ctrl"
+msgstr "Ctrl ស្ដាំ"
+
+#: thirdparty/krdc/core/remoteview.cpp
+msgid "Right Alt"
+msgstr "Alt ស្ដាំ"
+
+#: thirdparty/krdc/core/remoteview.cpp
+msgid "Right Meta"
+msgstr "Meta ស្ដាំ"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Verify SSH Host Key"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The SSH server %1 on port %2 presented an unknown host key.\n"
+"\n"
+"Fingerprint: %3"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Compare the fingerprint with one obtained from your server administrator "
+"through a trusted channel. If it matches, save the key and continue "
+"connecting."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Trust and Connect"
+msgstr ""
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Enter your password on the SSH server %1."
+msgstr "បញ្ចូល​ពាក្យសម្ងាត់​របស់​អ្នក​នៅ​លើ​ម៉ាស៊ីន​បម្រើ SSH %1 ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of %1 on the SSH server %2."
+msgstr "បញ្ចូល​ពាក្យសម្ងាត់​របស់ %1 នៅ​លើ​ម៉ាស៊ីន​បម្រើ SSH %2 ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH tunnel on port %1 could not be set up."
+msgstr "មិន​អាច​រៀបចំ​ផ្លូវ​រូង SSH នៅ​លើ​ច្រក %1 បានទេ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH server not reachable"
+msgstr "មិន​អាច​ទៅដល់​ម៉ាស៊ីន​បម្រើ SSH"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept a connection on port %1."
+msgstr "ម៉ាស៊ីន​បម្រើ SSH មិន​ទទួលការ​ភ្ជាប់​នៅ​លើ​ច្រក %1 ទេ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Make sure the SSH server is running and listens on port %1."
+msgstr "ប្រាកដ​ថា​ម៉ាស៊ីន​បម្រើ SSH កំពុង​ដំណើរការ ហើយ​ស្ដាប់​នៅ​លើ​ច្រក %1 ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the host name, and that the computer is reachable from this network."
+msgstr "ពិនិត្យ​ឈ្មោះ​ម៉ាស៊ីន​ម្ចាស់ ហើយ​ពិនិត្យ​ថា​អាច​ទៅដល់​កុំព្យូទ័រ​ពី​បណ្ដាញ​នេះ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall blocks SSH connections."
+msgstr "ពិនិត្យ​ថា​គ្មាន​ជញ្ជាំងភ្លើង​រារាំង​ការ​ភ្ជាប់ SSH ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH login failed"
+msgstr "ការ​ចូល​ប្រព័ន្ធ SSH បរាជ័យ"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login."
+msgstr "ម៉ាស៊ីន​បម្រើ SSH មិន​ទទួលការ​ចូល​ប្រព័ន្ធ​ទេ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login for “%1”."
+msgstr "ម៉ាស៊ីន​បម្រើ SSH មិន​ទទួលការ​ចូល​ប្រព័ន្ធ​សម្រាប់ «%1» ទេ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the SSH user name in the host settings, and the password."
+msgstr "ពិនិត្យ​ឈ្មោះ​អ្នកប្រើ SSH ក្នុង​ការកំណត់​ម៉ាស៊ីន​ម្ចាស់ និង​ពាក្យសម្ងាត់។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you use key authentication, add the key to your SSH agent with ssh-add, "
+"and make sure it is authorized on the server."
+msgstr "បើ​អ្នកប្រើ​ការ​ផ្ទៀងផ្ទាត់​ដោយ​សោ ចូរ​បន្ថែម​សោ​ទៅ​ភ្នាក់ងារ SSH របស់​អ្នក​ដោយ​ប្រើ ssh-add ហើយ​ប្រាកដ​ថា​វា​ត្រូវ​បាន​អនុញ្ញាត​នៅ​លើ​ម៉ាស៊ីន​បម្រើ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the SSH server does not allow password logins, set up key authentication."
+msgstr "បើ​ម៉ាស៊ីន​បម្រើ SSH មិន​អនុញ្ញាត​ការ​ចូល​ដោយ​ពាក្យសម្ងាត់ ចូរ​រៀបចំ​ការ​ផ្ទៀងផ្ទាត់​ដោយ​សោ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No free local port could be opened for the tunnel on this computer."
+msgstr "មិន​អាច​បើក​ច្រក​មូលដ្ឋាន​ទំនេរ​សម្រាប់​ផ្លូវ​រូង​នៅ​លើ​កុំព្យូទ័រ​នេះ​បានទេ។"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Close other applications that open many network connections, then connect "
+"again."
+msgstr "បិទ​កម្មវិធី​ផ្សេង​ដែល​បើក​ការ​ភ្ជាប់​បណ្ដាញ​ច្រើន រួច​ភ្ជាប់​ម្ដងទៀត។"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH host key verification failed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Confirm the SSH host key fingerprint with the server administrator before "
+"connecting again."
+msgstr ""
+
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Error connecting to %1: %2"
+msgstr "កំហុស​ក្នុង​ការ​ភ្ជាប់​ទៅ %1៖ %2"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Could not read the SSH server's host key fingerprint."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid ""
+"The SSH server presented a different host key after confirmation. Verify the "
+"change with the server administrator."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Could not save the SSH host key to the known hosts file: %1"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid ""
+"The SSH server presented a different host key than the one on record. Verify "
+"the change with the server administrator."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Could not check the SSH host key: %1"
+msgstr ""
+
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Error authenticating with password: %1"
+msgstr "កំហុស​ក្នុង​ការ​ផ្ទៀងផ្ទាត់​ដោយ​ពាក្យសម្ងាត់៖ %1"
+
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Error creating tunnel socket"
+msgstr "កំហុស​ក្នុង​ការបង្កើត​រន្ធ​ផ្លូវ​រូង"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Arabic (ar)"
+msgstr "អារ៉ាប់ (ar)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Czech (cs)"
+msgstr "ឆែក (cs)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Danish (da)"
+msgstr "ដាណឺម៉ាក (da)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "German (de)"
+msgstr "អាល្លឺម៉ង់ (de)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Swiss German (de-ch)"
+msgstr "អាល្លឺម៉ង់​ស្វីស (de-ch)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "American Dvorak (en-dv)"
+msgstr "ឌ្វូរ៉ាក់​អាមេរិក (en-dv)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "British English (en-gb)"
+msgstr "អង់គ្លេស​បែប​អង់គ្លេស (en-gb)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "US English (en-us)"
+msgstr "អង់គ្លេស​បែប​អាមេរិក (en-us)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Spanish (es)"
+msgstr "អេស្ប៉ាញ (es)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Estonian (et)"
+msgstr "អេស្តូនី (et)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Finnish (fi)"
+msgstr "ហ្វាំងឡង់ (fi)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Faroese (fo)"
+msgstr "ហ្វារូ (fo)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "French (fr)"
+msgstr "បារាំង (fr)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Belgian (fr-be)"
+msgstr "បែលហ្ស៊ិក (fr-be)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "French Canadian (fr-ca)"
+msgstr "បារាំង​កាណាដា (fr-ca)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Swiss French (fr-ch)"
+msgstr "បារាំង​ស្វីស (fr-ch)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Hebrew (he)"
+msgstr "ហេប្រ៊ូ (he)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Croatian (hr)"
+msgstr "ក្រូអាត (hr)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Hungarian (hu)"
+msgstr "ហុងគ្រី (hu)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Icelandic (is)"
+msgstr "អ៊ីស្លង់ (is)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Italian (it)"
+msgstr "អ៊ីតាលី (it)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Japanese (ja)"
+msgstr "ជប៉ុន (ja)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Korean (ko)"
+msgstr "កូរ៉េ (ko)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Lithuanian (lt)"
+msgstr "លីទុយអានី (lt)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Latvian (lv)"
+msgstr "ឡាតវី (lv)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Macedonian (mk)"
+msgstr "ម៉ាសេដូនី (mk)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Dutch (nl)"
+msgstr "ហូឡង់ (nl)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Belgian Dutch (nl-be)"
+msgstr "ហូឡង់​បែលហ្ស៊ិក (nl-be)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Norwegian (no)"
+msgstr "ន័រវែស (no)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Polish (pl)"
+msgstr "ប៉ូឡូញ (pl)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Portuguese (pt)"
+msgstr "ព័រទុយហ្គាល់ (pt)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Brazilian (pt-br)"
+msgstr "ប្រេស៊ីល (pt-br)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Russian (ru)"
+msgstr "រុស្ស៊ី (ru)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Slovenian (sl)"
+msgstr "ស្លូវេនី (sl)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Swedish (sv)"
+msgstr "ស៊ុយអែត (sv)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Thai (th)"
+msgstr "ថៃ (th)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Turkish (tr)"
+msgstr "ទួរគី (tr)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Latin American Spanish (es-419)"
+msgstr "អេស្ប៉ាញ​អាមេរិកឡាទីន (es-419)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+#, kde-format
+msgid "Same as This Computer"
+msgstr "ដូច​កុំព្យូទ័រ​នេះ"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+#, kde-format
+msgctxt "@item:inlistbox a keyboard layout that is not listed"
+msgid "Other (Send as Text)"
+msgstr "ផ្សេងទៀត (ផ្ញើ​ជា​អត្ថបទ)"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is not the one accepted before."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/rdp/rdpview.cpp
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Previous certificate:\n"
+"%1\n"
+"New Certificate:\n"
+"%2"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is unknown, and this host only accepts known ones."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate authority chosen for this host cannot be read."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was not issued by the authority chosen for this host."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was issued for another name or address."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate has expired."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is not valid yet."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is not valid."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Host: %1:%2\n"
+"Common Name: %3\n"
+"Subject: %4\n"
+"Issuer: %5\n"
+"Fingerprint: %6\n"
+msgstr ""
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The gateway address “%1” is not valid."
+msgstr "អាសយដ្ឋាន​ច្រក​ផ្លូវ «%1» មិន​ត្រឹមត្រូវ​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy address “%1” is not valid."
+msgstr "អាសយដ្ឋាន​ប្រូកស៊ី «%1» មិន​ត្រឹមត្រូវ​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Invalid address"
+msgstr "អាសយដ្ឋាន​មិន​ត្រឹមត្រូវ"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Correct the address in the host settings."
+msgstr "កែ​អាសយដ្ឋាន​ក្នុង​ការកំណត់​ម៉ាស៊ីន​ម្ចាស់។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to the gateway and this system requires a username and password."
+msgstr "ការ​ចូល​ប្រើ​ច្រក​ផ្លូវ និង​ប្រព័ន្ធ​នេះ ត្រូវការ​ឈ្មោះ​អ្នកប្រើ និង​ពាក្យសម្ងាត់។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to this system requires a username and password."
+msgstr "ការ​ចូល​ប្រើ​ប្រព័ន្ធ​នេះ ត្រូវការ​ឈ្មោះ​អ្នកប្រើ និង​ពាក្យសម្ងាត់។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The password was not accepted."
+msgstr "ពាក្យសម្ងាត់​មិន​ត្រូវ​បាន​ទទួលយក​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The saved password was not accepted."
+msgstr "ពាក្យសម្ងាត់​ដែល​បាន​រក្សាទុក​មិន​ត្រូវ​បាន​ទទួលយក​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Access to the gateway %1 requires a username and password."
+msgstr "ការ​ចូល​ប្រើ​ច្រក​ផ្លូវ %1 ត្រូវការ​ឈ្មោះ​អ្នកប្រើ និង​ពាក្យសម្ងាត់។"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Verify Certificate"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Certificate has Changed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Remember this certificate"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Gateway certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the server which certificate it uses. Someone may "
+"be intercepting the connection."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that the address is the one the certificate was issued for."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Review how the server certificate is checked in the security settings for "
+"this host."
+msgstr ""
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Message From the Gateway"
+msgstr "សារ​ពី​ច្រក​ផ្លូវ"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "To connect, accept this message from the gateway %1:"
+msgstr "ដើម្បី​ភ្ជាប់ ចូរ​ទទួលយក​សារ​នេះ​ពី​ច្រក​ផ្លូវ %1៖"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Accept"
+msgstr "ទទួលយក"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The credentials for “%1” were not accepted."
+msgstr "ព័ត៌មាន​សម្ងាត់​សម្រាប់ «%1» មិន​ត្រូវ​បាន​ទទួលយក​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the RD Gateway credentials in the host settings."
+msgstr "ពិនិត្យ​ព័ត៌មាន​សម្ងាត់​របស់​ច្រក​ផ្លូវ​ផ្ទៃតុ​ពី​ចម្ងាយ​ក្នុង​ការកំណត់​ម៉ាស៊ីន​ម្ចាស់។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "This account may not log in remotely."
+msgstr "គណនី​នេះ​មិន​ត្រូវ​បាន​អនុញ្ញាត​ឲ្យ​ចូល​ពី​ចម្ងាយ​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "“%1” may not log in remotely."
+msgstr "«%1» មិន​ត្រូវ​បាន​អនុញ្ញាត​ឲ្យ​ចូល​ពី​ចម្ងាយ​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Access denied"
+msgstr "ការ​ចូល​ប្រើ​ត្រូវ​បាន​បដិសេធ"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway or the remote computer refused this login."
+msgstr "ច្រក​ផ្លូវ ឬ​កុំព្យូទ័រ​ពី​ចម្ងាយ​បាន​បដិសេធ​ការ​ចូល​នេះ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check whether the account is locked, disabled or expired."
+msgstr "ពិនិត្យ​ថា​តើ​គណនី​ត្រូវ​បាន​ចាក់សោ បិទ ឬ​ផុតកំណត់។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the remote computer to add the account to the "
+"Remote Desktop Users group, or log in with a different account."
+msgstr "សុំ​អ្នកគ្រប់គ្រង​របស់​កុំព្យូទ័រ​ពី​ចម្ងាយ​បន្ថែម​គណនី​ទៅ​ក្រុម​អ្នកប្រើ​ផ្ទៃតុ​ពី​ចម្ងាយ ឬ​ចូល​ដោយ​ប្រើ​គណនី​ផ្សេង។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The password must be changed before it can be used to log in remotely."
+msgstr "ត្រូវតែ​ប្ដូរ​ពាក្យសម្ងាត់​មុន​ពេល​អាច​ប្រើ​វា​ចូល​ពី​ចម្ងាយ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Password expired"
+msgstr "ពាក្យសម្ងាត់​ផុតកំណត់"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Change the password by logging in locally on the remote computer, or ask its "
+"administrator to reset it."
+msgstr "ប្ដូរ​ពាក្យសម្ងាត់​ដោយ​ចូល​ផ្ទាល់​នៅ​លើ​កុំព្យូទ័រ​ពី​ចម្ងាយ ឬ​សុំ​អ្នកគ្រប់គ្រង​របស់​វា​កំណត់​ឡើងវិញ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The Kerberos domain controller could not be reached."
+msgstr "មិន​អាច​ទៅដល់​ឧបករណ៍​បញ្ជា​ដែន Kerberos បានទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the domain you entered when logging in."
+msgstr "ពិនិត្យ​ដែន​ដែល​អ្នក​បាន​បញ្ចូល​នៅពេល​ចូល​ប្រព័ន្ធ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN of the domain."
+msgstr "ភ្ជាប់​ទៅ​បណ្ដាញ ឬ VPN របស់​ដែន។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No IP address was found for this name."
+msgstr "រក​មិនឃើញ​អាសយដ្ឋាន IP សម្រាប់​ឈ្មោះ​នេះ​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server and Remora could not agree on a security protocol."
+msgstr "ម៉ាស៊ីន​បម្រើ និង Remora មិន​អាច​ព្រមព្រៀង​គ្នា​លើ​ពិធីការ​សុវត្ថិភាព​បានទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Logging in to the gateway failed, or the server and Remora could not agree "
+"on a security protocol."
+msgstr "ការ​ចូល​ទៅ​ច្រក​ផ្លូវ​បរាជ័យ ឬ​ម៉ាស៊ីន​បម្រើ និង Remora មិន​អាច​ព្រមព្រៀង​គ្នា​លើ​ពិធីការ​សុវត្ថិភាព​បានទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"seem to offer."
+msgstr "ម៉ាស៊ីន​ម្ចាស់​នេះ​ទាមទារ​ការ​អ៊ិនគ្រីប​ដោយ​វិញ្ញាបនបត្រ ដែល​ហាក់ដូចជា​ម៉ាស៊ីន​បម្រើ​មិន​ផ្ដល់​ជូន​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"NTLM is turned off for this host. Turn it on in the host settings unless the "
+"domain controller can be reached."
+msgstr "NTLM ត្រូវ​បាន​បិទ​សម្រាប់​ម៉ាស៊ីន​ម្ចាស់​នេះ។ បើក​វា​ក្នុង​ការកំណត់​ម៉ាស៊ីន​ម្ចាស់ លុះត្រាតែ​អាច​ទៅដល់​ឧបករណ៍​បញ្ជា​ដែន។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Set the TLS security level in the host settings to “Any”. The server may not "
+"support the level selected."
+msgstr "កំណត់​កម្រិត​សុវត្ថិភាព TLS ក្នុង​ការកំណត់​ម៉ាស៊ីន​ម្ចាស់​ទៅ «ណាមួយ» ។ ម៉ាស៊ីន​បម្រើ​អាច​មិន​គាំទ្រ​កម្រិត​ដែល​បាន​ជ្រើស។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server requires Network Level Authentication (NLA)."
+msgstr "ម៉ាស៊ីន​បម្រើ​ទាមទារ​ការ​ផ្ទៀងផ្ទាត់​កម្រិត​បណ្ដាញ (NLA)។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Enable NLA in the security settings for this host."
+msgstr "បើក NLA ក្នុង​ការកំណត់​សុវត្ថិភាព​សម្រាប់​ម៉ាស៊ីន​ម្ចាស់​នេះ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the RD Gateway settings for this host. The gateway “%1” may be "
+"unreachable or reject the connection."
+msgstr "ពិនិត្យ​ការកំណត់​ច្រក​ផ្លូវ​ផ្ទៃតុ​ពី​ចម្ងាយ​សម្រាប់​ម៉ាស៊ីន​ម្ចាស់​នេះ។ ច្រក​ផ្លូវ «%1» អាច​ទៅ​មិនដល់ ឬ​បដិសេធ​ការ​ភ្ជាប់។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer did not finish starting the session in time."
+msgstr "កុំព្យូទ័រ​ពី​ចម្ងាយ​មិនបាន​បញ្ចប់​ការ​ចាប់ផ្ដើម​សម័យ​ទាន់ពេល​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The remote computer may still be starting up or be under heavy load. Wait a "
+"minute, then connect again."
+msgstr "កុំព្យូទ័រ​ពី​ចម្ងាយ​ប្រហែល​កំពុង​ចាប់ផ្ដើម ឬ​មាន​បន្ទុក​ធ្ងន់។ រង់ចាំ​មួយ​នាទី រួច​ភ្ជាប់​ម្ដងទៀត។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this account to connect to “%1”."
+msgstr "ច្រក​ផ្លូវ​មិន​អនុញ្ញាត​ឲ្យ​គណនី​នេះ​ភ្ជាប់​ទៅ «%1» ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Try the full name of the computer. The gateway may only know it by that name."
+msgstr "សាកល្បង​ឈ្មោះ​ពេញ​របស់​កុំព្យូទ័រ។ ច្រក​ផ្លូវ​ប្រហែល​ស្គាល់​វា​តែ​តាម​ឈ្មោះ​នោះ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to allow this account and computer in "
+"its resource authorization policy."
+msgstr "សុំ​អ្នកគ្រប់គ្រង​របស់​ច្រក​ផ្លូវ​អនុញ្ញាត​គណនី និង​កុំព្យូទ័រ​នេះ​ក្នុង​គោលការណ៍​ផ្ដល់​សិទ្ធិ​ធនធាន​របស់​វា។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this device to connect."
+msgstr "ច្រក​ផ្លូវ​មិន​អនុញ្ញាត​ឲ្យ​ឧបករណ៍​នេះ​ភ្ជាប់​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to check its connection authorization "
+"policy."
+msgstr "សុំ​អ្នកគ្រប់គ្រង​របស់​ច្រក​ផ្លូវ​ពិនិត្យ​គោលការណ៍​ផ្ដល់​សិទ្ធិ​ការ​ភ្ជាប់​របស់​វា។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway could not reach “%1”."
+msgstr "ច្រក​ផ្លូវ​មិន​អាច​ទៅដល់ «%1» បានទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make sure the remote computer is running, and that the gateway can reach it "
+"by this name."
+msgstr "ប្រាកដ​ថា​កុំព្យូទ័រ​ពី​ចម្ងាយ​កំពុង​ដំណើរការ ហើយ​ច្រក​ផ្លូវ​អាច​ទៅដល់​វា​តាម​ឈ្មោះ​នេះ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server refused to start a session."
+msgstr "ម៉ាស៊ីន​បម្រើ​បាន​បដិសេធ​មិន​ចាប់ផ្ដើម​សម័យ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Session refused"
+msgstr "សម័យ​ត្រូវ​បាន​បដិសេធ"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server did not accept the options selected for this host."
+msgstr "ម៉ាស៊ីន​បម្រើ​មិន​ទទួលយក​ជម្រើស​ដែល​បាន​ជ្រើស​សម្រាប់​ម៉ាស៊ីន​ម្ចាស់​នេះ​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator or another program disconnected this session."
+msgstr "អ្នកគ្រប់គ្រង ឬ​កម្មវិធី​ផ្សេង​បាន​ផ្ដាច់​សម័យនេះ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator signed this session out."
+msgstr "អ្នកគ្រប់គ្រង​បាន​ចេញ​សម័យនេះ​ពី​ប្រព័ន្ធ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was disconnected from the remote computer."
+msgstr "សម័យ​ត្រូវ​បាន​ផ្ដាច់​ពី​កុំព្យូទ័រ​ពី​ចម្ងាយ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Disconnected because someone else connected to this session."
+msgstr "បាន​ផ្ដាច់ ព្រោះ​អ្នក​ផ្សេង​បាន​ភ្ជាប់​ទៅ​សម័យនេះ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Reconnect to take the session back. This disconnects the other user."
+msgstr "ភ្ជាប់​ឡើងវិញ​ដើម្បី​យក​សម័យ​មកវិញ។ វា​នឹង​ផ្ដាច់​អ្នកប្រើ​ម្នាក់ទៀត។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was closed after being idle for too long."
+msgstr "សម័យ​ត្រូវ​បាន​បិទ​ក្រោយពេល​ទំនេរ​យូរ​ពេក។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Reconnect to continue. The idle time limit is set by the administrator of "
+"the server."
+msgstr "ភ្ជាប់​ឡើងវិញ​ដើម្បី​បន្ត។ ដែន​កំណត់ពេល​ទំនេរ​ត្រូវ​បាន​កំណត់​ដោយ​អ្នកគ្រប់គ្រង​របស់​ម៉ាស៊ីន​បម្រើ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer reported a problem while logging in."
+msgstr "កុំព្យូទ័រ​ពី​ចម្ងាយ​បាន​រាយការណ៍​បញ្ហា​ពេល​កំពុង​ចូល​ប្រព័ន្ធ។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check that this user may log in to the remote computer, and that the session "
+"is not busy."
+msgstr "ពិនិត្យ​ថា​អ្នកប្រើ​នេះ​អាច​ចូល​ទៅ​កុំព្យូទ័រ​ពី​ចម្ងាយ​បាន ហើយ​សម័យ​មិន​កំពុង​ជាប់រវល់។"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Remora – Screen %1"
+msgstr "Remora – អេក្រង់ %1"
+
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@info %1 is a server address"
+msgid "This file requires a gateway, but its address “%1” is not valid."
+msgstr "ឯកសារ​នេះ​ទាមទារ​ច្រក​ផ្លូវ ប៉ុន្តែ​អាសយដ្ឋាន​របស់​វា «%1» មិន​ត្រឹមត្រូវ​ទេ។"
+
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Invalid Gateway"
+msgstr "ច្រក​ផ្លូវ​មិន​ត្រឹមត្រូវ"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@info %1 is a server address"
+msgid ""
+"This file connects through the gateway “%1”, which could capture your login "
+"details. Continue only if you trust this file."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Use Gateway from File?"
+msgstr ""
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Not shared"
+msgstr "មិន​ចែករំលែក"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Removable drives"
+msgstr "ដ្រាយ​ចល័ត"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"USB drives and memory cards, including ones plugged in during the session. "
+"Network shares are not included."
+msgstr "ដ្រាយ USB និង​កាត​អង្គ​ចងចាំ រួម​ទាំង​អ្វី​ដែល​ដោត​ក្នុង​អំឡុង​សម័យ។ មិនរាប់​បញ្ចូល​ការចែក​រំលែក​លើ​បណ្ដាញ​ទេ។"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Downloads"
+msgstr "ការ​ទាញ​យក"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Documents"
+msgstr "ឯកសារ"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Other Folder…"
+msgstr "ថត​ផ្សេង…"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder, %1 a stored value"
+msgid "%1 (not supported)"
+msgstr "%1 (មិន​គាំទ្រ)"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder, %1 its name, %2 its path"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose Shared Folder"
+msgstr "ជ្រើស​ថត​ចែករំលែក"
+
+#: thirdparty/krdc/rdp/smartcardreaderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox smartcard reader, %1 is its saved name"
+msgid "%1 (not detected)"
+msgstr "%1 (រក​មិនឃើញ)"
+
+#: thirdparty/krdc/rdp/smartcardreaderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox smartcard reader"
+msgid "Not shared"
+msgstr "មិន​ចែករំលែក"
+
+#: thirdparty/krdc/rdp/smartcardreaderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox smartcard reader"
+msgid "All readers"
+msgstr "ឧបករណ៍​អាន​ទាំងអស់"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncservercertificate.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Issued for: %1\n"
+"Subject: %2\n"
+"Issuer: %3\n"
+"Fingerprint: %4\n"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The certificate for this system is unknown, and was issued for another name "
+"or address. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>The server <resource>%1</resource> asks for your user name and "
+"password without protecting them.</para><para>Anyone who can watch the "
+"network could read them.</para>"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Unprotected Password"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Send Anyway"
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server refused this login. Please try again."
+msgstr "ម៉ាស៊ីន​បម្រើ VNC បាន​បដិសេធ​ការ​ចូល​នេះ។ សូម​ព្យាយាម​ម្ដងទៀត។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The connection was lost during the login. Please try again."
+msgstr "បាត់​ការ​ភ្ជាប់​ក្នុងអំឡុងពេល​ចូល​ប្រព័ន្ធ។ សូម​ព្យាយាម​ម្ដងទៀត។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires an account and a password."
+msgstr "ម៉ាស៊ីន​បម្រើ VNC ទាមទារ​គណនី និង​ពាក្យសម្ងាត់។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires a password."
+msgstr "ម៉ាស៊ីន​បម្រើ VNC ទាមទារ​ពាក្យសម្ងាត់។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the certificate comes from a private authority, choose the file of this "
+"authority in the security settings for this host."
+msgstr "បើ​វិញ្ញាបនបត្រ​បាន​មក​ពី​អាជ្ញាធរ​ឯកជន ចូរ​ជ្រើស​ឯកសារ​របស់​អាជ្ញាធរ​នេះ​ក្នុង​ការកំណត់​សុវត្ថិភាព​សម្រាប់​ម៉ាស៊ីន​ម្ចាស់​នេះ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Client certificate not usable"
+msgstr "មិន​អាច​ប្រើ​វិញ្ញាបនបត្រ​អតិថិជន​បានទេ"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgid "VNC authentication failed because of too many authentication tries."
+msgstr "ការ​ផ្ទៀងផ្ទាត់ VNC បរាជ័យ ព្រោះ​មានការ​ព្យាយាម​ផ្ទៀងផ្ទាត់​ច្រើនដង​ពេក។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Wait a few minutes. The server blocks logins for a while after several "
+"failed attempts."
+msgstr "រង់ចាំ​ពីរបី​នាទី។ ម៉ាស៊ីន​បម្រើ​រារាំង​ការ​ចូល​មួយ​រយៈ ក្រោយ​ការ​ព្យាយាម​បរាជ័យ​ច្រើនដង។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Then connect again and enter the password carefully."
+msgstr "បន្ទាប់មក​ភ្ជាប់​ម្ដងទៀត ហើយ​បញ្ចូល​ពាក្យសម្ងាត់​ដោយ​ប្រុងប្រយ័ត្ន។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server requires an authentication method that Remora does not support."
+msgstr "ម៉ាស៊ីន​បម្រើ​ទាមទារ​វិធី​ផ្ទៀងផ្ទាត់​ដែល Remora មិន​គាំទ្រ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Configure the VNC server to use VNC password authentication."
+msgstr "កំណត់​រចនាសម្ព័ន្ធ​ម៉ាស៊ីន​បម្រើ VNC ឲ្យ​ប្រើការ​ផ្ទៀងផ្ទាត់​ដោយ​ពាក្យសម្ងាត់ VNC ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"offer."
+msgstr "ម៉ាស៊ីន​ម្ចាស់​នេះ​ទាមទារ​ការ​អ៊ិនគ្រីប​ដោយ​វិញ្ញាបនបត្រ ដែល​ម៉ាស៊ីន​បម្រើ​មិន​ផ្ដល់​ជូន​ទេ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Turn on encryption with certificates on the server. The security types to "
+"allow start with X509."
+msgstr "បើក​ការ​អ៊ិនគ្រីប​ដោយ​វិញ្ញាបនបត្រ​នៅ​លើ​ម៉ាស៊ីន​បម្រើ។ ប្រភេទ​សុវត្ថិភាព​ដែល​ត្រូវ​អនុញ្ញាត​ចាប់ផ្ដើម​ដោយ X509 ។"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you trust the network, stop requiring encryption in the security settings "
+"for this host."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server chose an encryption without a certificate, so nothing proves who "
+"it is."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"On the server, put the security types that start with X509 before those that "
+"start with TLS, or only allow the former."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The encryption could not be set up with the server."
+msgstr "មិន​អាច​រៀបចំ​ការ​អ៊ិនគ្រីប​ជាមួយ​ម៉ាស៊ីន​បម្រើ​បានទេ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the server requires a client certificate, check the one in the security "
+"settings for this host."
+msgstr "បើ​ម៉ាស៊ីន​បម្រើ​ទាមទារ​វិញ្ញាបនបត្រ​អតិថិជន ចូរ​ពិនិត្យ​វិញ្ញាបនបត្រ​ក្នុង​ការកំណត់​សុវត្ថិភាព​សម្រាប់​ម៉ាស៊ីន​ម្ចាស់​នេះ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the log of the server for why it refused the connection."
+msgstr "ពិនិត្យ​កំណត់ហេតុ​របស់​ម៉ាស៊ីន​បម្រើ ដើម្បី​ដឹង​មូលហេតុ​ដែល​វា​បដិសេធ​ការ​ភ្ជាប់។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the certificate authority cannot be used."
+msgstr "មិន​អាច​ប្រើ​ឯកសារ​របស់​អាជ្ញាធរ​ផ្ដល់​វិញ្ញាបនបត្រ​បានទេ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Choose another file in the security settings for this host. It must be in "
+"PEM format."
+msgstr "ជ្រើស​ឯកសារ​ផ្សេង​ក្នុង​ការកំណត់​សុវត្ថិភាព​សម្រាប់​ម៉ាស៊ីន​ម្ចាស់​នេះ។ វា​ត្រូវតែ​មាន​ទម្រង់ PEM ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Install the certificate authorities of the system, from the package ca-"
+"certificates."
+msgstr "ដំឡើង​អាជ្ញាធរ​ផ្ដល់​វិញ្ញាបនបត្រ​របស់​ប្រព័ន្ធ ពី​កញ្ចប់ ca-certificates ។"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was not issued by a trusted authority."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The file of the client certificate cannot be read, or has no certificate."
+msgstr "មិន​អាច​អាន​ឯកសារ​របស់​វិញ្ញាបនបត្រ​អតិថិជន​បានទេ ឬ​វា​គ្មាន​វិញ្ញាបនបត្រ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the client key cannot be read, or has no private key."
+msgstr "មិន​អាច​អាន​ឯកសារ​របស់​សោ​អតិថិជន​បានទេ ឬ​វា​គ្មាន​សោ​ឯកជន។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The client key is protected by a passphrase, which Remora does not support "
+"for VNC."
+msgstr "សោ​អតិថិជន​ត្រូវ​បាន​ការពារ​ដោយ​ឃ្លា​សម្ងាត់ ដែល Remora មិន​គាំទ្រ​សម្រាប់ VNC ទេ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Use a copy of the key without a passphrase, in a file that only you can read."
+msgstr "ប្រើ​ច្បាប់​ចម្លង​សោ​ដែល​គ្មាន​ឃ្លា​សម្ងាត់ ក្នុង​ឯកសារ​ដែល​មានតែ​អ្នក​អាច​អាន​បាន។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The client key does not belong to the client certificate."
+msgstr "សោ​អតិថិជន​មិនមែន​ជា​របស់​វិញ្ញាបនបត្រ​អតិថិជន​ទេ។"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the key that was made with this certificate."
+msgstr "ជ្រើស​សោ​ដែល​បាន​បង្កើត​ជាមួយ​វិញ្ញាបនបត្រ​នេះ។"
+
+#: src/ui/remoraui.rc
+msgctxt "@title:menu"
+msgid "&Server"
+msgstr "ម៉ាស៊ីន​បម្រើ(&S)"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "SSH tunnel"
+msgstr "ផ្លូវ​រូង SSH"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "Connect via SSH tunnel"
+msgstr "ភ្ជាប់​តាមរយៈ​ផ្លូវ​រូង SSH"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "User name:"
+msgstr "ឈ្មោះ​អ្នកប្រើ៖"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "Port:"
+msgstr "ច្រក៖"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "Tunnel via loopback address"
+msgstr "ធ្វើ​ផ្លូវ​រូង​តាម​អាសយដ្ឋាន loopback"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Display"
+msgstr "ការ​បង្ហាញ"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Display:"
+msgstr "ការ​បង្ហាញ៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Resize remote desktop to fit window"
+msgstr "ប្ដូរ​ទំហំ​ផ្ទៃតុ​ពី​ចម្ងាយ​ឲ្យ​សមនឹង​បង្អួច"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Fixed resolution"
+msgstr "គុណភាព​បង្ហាញ​ថេរ"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "The fixed resolution requested from the remote desktop."
+msgstr "គុណភាព​បង្ហាញ​ថេរ​ដែល​ស្នើ​ពី​ផ្ទៃតុ​ពី​ចម្ងាយ។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Small (1280×720)"
+msgstr "តូច (1280×720)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Medium (1600×900)"
+msgstr "មធ្យម (1600×900)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Large (1920×1080)"
+msgstr "ធំ (1920×1080)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Current Window Size"
+msgstr "ទំហំ​បង្អួច​បច្ចុប្បន្ន"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Current Screen"
+msgstr "អេក្រង់​បច្ចុប្បន្ន"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Custom"
+msgstr "ផ្ទាល់ខ្លួន"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Width"
+msgstr "ទទឹង"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Width in pixels"
+msgstr "ទទឹង​គិតជា​ភីកសែល"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"This is the width of the remote desktop when Custom resolution is selected."
+msgstr "នេះ​ជា​ទទឹង​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ នៅពេល​ជ្រើស​គុណភាព​បង្ហាញ​ផ្ទាល់ខ្លួន។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "×"
+msgstr "×"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Height"
+msgstr "កម្ពស់"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Height in pixels"
+msgstr "កម្ពស់​គិតជា​ភីកសែល"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"This is the height of the remote desktop when Custom resolution is selected."
+msgstr "នេះ​ជា​កម្ពស់​របស់​ផ្ទៃតុ​ពី​ចម្ងាយ នៅពេល​ជ្រើស​គុណភាព​បង្ហាញ​ផ្ទាល់ខ្លួន។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Scale the remote desktop image locally to fit inside the Remora window "
+"instead of showing scrollbars."
+msgstr "ធ្វើ​មាត្រដ្ឋាន​រូបភាព​ផ្ទៃតុ​ពី​ចម្ងាយ​ក្នុង​មូលដ្ឋាន​ឲ្យ​សម​ក្នុង​បង្អួច Remora ជំនួស​ការ​បង្ហាញ​របារ​រមូរ។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Scale to fit window"
+msgstr "ធ្វើ​មាត្រដ្ឋាន​ឲ្យ​សមនឹង​បង្អួច"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Use all screens (multi-monitor)"
+msgstr "ប្រើ​អេក្រង់​ទាំងអស់ (ច្រើន​ម៉ូនីទ័រ)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Desktop scale factor:"
+msgstr "កត្តា​មាត្រដ្ឋាន​ផ្ទៃតុ៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Auto"
+msgstr "ស្វ័យប្រវត្តិ"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Do not scale"
+msgstr "កុំ​ធ្វើ​មាត្រដ្ឋាន"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Device scale factor:"
+msgstr "កត្តា​មាត្រដ្ឋាន​ឧបករណ៍៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "100"
+msgstr "100"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "140"
+msgstr "140"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "180"
+msgstr "180"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Acceleration:"
+msgstr "ការ​បង្កើន​ល្បឿន៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "Use best acceleration supported by both the server and krdc"
+msgid "Use Best Available"
+msgstr "ប្រើ​ល្អ​បំផុត​ដែល​មាន"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Force H.264"
+msgstr "បង្ខំឲ្យ​ប្រើ H.264"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Force RemoteFX"
+msgstr "បង្ខំឲ្យ​ប្រើ RemoteFX"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Disable All Acceleration"
+msgstr "បិទ​ការ​បង្កើន​ល្បឿន​ទាំងអស់"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Color &depth:"
+msgstr "ជម្រៅ​ពណ៌(&D)៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "Use best color depth supported by both the server and krdc"
+msgid "Use Best Available"
+msgstr "ប្រើ​ល្អ​បំផុត​ដែល​មាន"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "True Color with Alpha (32 Bit)"
+msgstr "ពណ៌​ពិតជា​មួយ​អាល់ហ្វា (32 ប៊ីត)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "True Color (24 Bit)"
+msgstr "ពណ៌​ពិត (24 ប៊ីត)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "High Color (16 Bit)"
+msgstr "ពណ៌​ខ្ពស់ (16 ប៊ីត)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Low Color (8 Bit)"
+msgstr "ពណ៌​ទាប (8 ប៊ីត)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Local Resources"
+msgstr "ធនធាន​មូលដ្ឋាន"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "label for soundsettings in preferences dialog"
+msgid "Sound:"
+msgstr "សំឡេង៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "On This Computer"
+msgstr "នៅ​លើ​កុំព្យូទ័រ​នេះ"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "On Remote Computer"
+msgstr "នៅ​លើ​កុំព្យូទ័រ​ពី​ចម្ងាយ"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Disable Sound"
+msgstr "បិទ​សំឡេង"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "&Keyboard layout:"
+msgstr "ប្លង់​ក្ដារចុច(&K)៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Use this to specify your keyboard layout. This layout setting is used to "
+"send the correct keyboard codes to the server. If your layout is not listed, "
+"choose Other (Send as Text) to send the characters you type instead."
+msgstr "ប្រើ​វា​ដើម្បី​បញ្ជាក់​ប្លង់​ក្ដារចុច​របស់​អ្នក។ ការកំណត់​ប្លង់​នេះ​ត្រូវ​បាន​ប្រើ​ដើម្បី​ផ្ញើ​កូដ​ក្ដារចុច​ត្រឹមត្រូវ​ទៅ​ម៉ាស៊ីន​បម្រើ។ បើ​ប្លង់​របស់​អ្នក​មិន​មាន​ក្នុង​បញ្ជី ចូរ​ជ្រើស ផ្សេងទៀត (ផ្ញើ​ជា​អត្ថបទ) ដើម្បី​ផ្ញើ​តួអក្សរ​ដែល​អ្នក​វាយ​ជំនួស​វិញ។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Shared folder:"
+msgstr "ថត​ចែករំលែក៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "A folder on this computer that the remote computer can read and write."
+msgstr "ថត​នៅ​លើ​កុំព្យូទ័រ​នេះ ដែល​កុំព្យូទ័រ​ពី​ចម្ងាយ​អាច​អាន និង​សរសេរ​បាន។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "@label:listbox"
+msgid "Shared smartcard:"
+msgstr "ស្មាតកាត​ចែករំលែក៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Connection"
+msgstr "ការ​ភ្ជាប់"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Session:"
+msgstr "សម័យ៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Connect to the console (admin) session"
+msgstr "ភ្ជាប់​ទៅ​សម័យ​កុងសូល (អ្នកគ្រប់គ្រង)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Connect to the session an administrator uses to manage the remote computer, "
+"instead of a new user session."
+msgstr "ភ្ជាប់​ទៅ​សម័យ​ដែល​អ្នកគ្រប់គ្រង​ប្រើ​ដើម្បី​គ្រប់គ្រង​កុំព្យូទ័រ​ពី​ចម្ងាយ ជំនួស​ឲ្យ​សម័យ​អ្នកប្រើ​ថ្មី។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Keep the remote session from locking"
+msgstr "ការពារ​កុំ​ឲ្យ​សម័យ​ពី​ចម្ងាយ​ចាក់សោ"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Move the remote mouse pointer every few minutes so that the remote computer "
+"does not lock the session while it is idle."
+msgstr "ផ្លាស់ទី​ទស្សន៍ទ្រនិច​កណ្ដុរ​ពី​ចម្ងាយ​រៀងរាល់​ពីរបី​នាទី ដើម្បីកុំឲ្យ​កុំព្យូទ័រ​ពី​ចម្ងាយ​ចាក់សោ​សម័យ​ពេល​វា​ទំនេរ។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Connect through a Remote Desktop Gateway"
+msgstr "ភ្ជាប់​តាមរយៈ​ច្រក​ផ្លូវ​ផ្ទៃតុ​ពី​ចម្ងាយ"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Server:"
+msgstr "ម៉ាស៊ីន​បម្រើ៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "host:port"
+msgstr "host:port"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Username:"
+msgstr "ឈ្មោះ​អ្នកប្រើ៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Domain:"
+msgstr "ដែន៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Transport type:"
+msgstr "ប្រភេទ​ការ​ដឹកជញ្ជូន៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "HTTP"
+msgstr "HTTP"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "RPC"
+msgstr "RPC"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Connect through a proxy server"
+msgstr "ភ្ជាប់​តាមរយៈ​ម៉ាស៊ីន​បម្រើ​ប្រូកស៊ី"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Protocol:"
+msgstr "ពិធីការ៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "SOCKS"
+msgstr "SOCKS"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Security"
+msgstr "សុវត្ថិភាព"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Protocols:"
+msgstr "ពិធីការ៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "NLA"
+msgstr "NLA"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Network Level Authentication: sign in before the remote session starts."
+msgstr "ការ​ផ្ទៀងផ្ទាត់​កម្រិត​បណ្ដាញ៖ ចូល​មុន​ពេល​សម័យ​ពី​ចម្ងាយ​ចាប់ផ្ដើម។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "TLS"
+msgstr "TLS"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "TLS encryption, signing in on the login screen of the remote computer."
+msgstr "ការ​អ៊ិនគ្រីប TLS ដោយ​ចូល​នៅ​លើ​អេក្រង់​ចូល​ប្រព័ន្ធ​របស់​កុំព្យូទ័រ​ពី​ចម្ងាយ។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "RDP"
+msgstr "RDP"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Standard RDP security, the older encryption built into the protocol."
+msgstr "សុវត្ថិភាព RDP ស្តង់ដារ ជា​ការ​អ៊ិនគ្រីប​ចាស់​ដែល​មានស្រាប់​ក្នុង​ពិធីការ។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Ext"
+msgstr "Ext"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Extended Network Level Authentication, which also checks that the account "
+"may sign in before the session starts."
+msgstr "ការ​ផ្ទៀងផ្ទាត់​កម្រិត​បណ្ដាញ​បន្ថែម ដែល​ពិនិត្យ​ផង​ដែរ​ថា​គណនី​អាច​ចូល​បាន​មុន​ពេល​សម័យ​ចាប់ផ្ដើម។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "TLS security level:"
+msgstr "កម្រិត​សុវត្ថិភាព TLS៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"The weakest TLS encryption to accept. A higher level may refuse to connect "
+"to older servers."
+msgstr "ការ​អ៊ិនគ្រីប TLS ខ្សោយ​បំផុត​ដែល​ទទួលយក។ កម្រិតខ្ពស់​ជាង​អាច​បដិសេធ​មិន​ភ្ជាប់​ទៅ​ម៉ាស៊ីន​បម្រើ​ចាស់ៗ។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Any"
+msgstr "ណាមួយ"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "80 bit"
+msgstr "80 ប៊ីត"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "112 bit"
+msgstr "112 ប៊ីត"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "128 bit"
+msgstr "128 ប៊ីត"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "192 bit"
+msgstr "192 ប៊ីត"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "256 bit"
+msgstr "256 ប៊ីត"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Authentication packages:"
+msgstr "កញ្ចប់​ផ្ទៀងផ្ទាត់​ភាព​ត្រឹមត្រូវ៖"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Checked packages may be used during CredSSP/NLA negotiation; unchecked "
+"packages are explicitly forbidden. For Kerberos-only authentication (e.g. "
+"Active Directory Protected Users accounts), uncheck NTLM."
+msgstr "កញ្ចប់​ដែល​បាន​គូស​ធីក​អាច​ត្រូវ​បាន​ប្រើ​ក្នុង​អំឡុង​ការចរចា CredSSP/NLA ។ កញ្ចប់​ដែល​មិនបាន​គូស​ធីក​ត្រូវ​បាន​ហាមឃាត់​យ៉ាង​ច្បាស់លាស់។ សម្រាប់​ការ​ផ្ទៀងផ្ទាត់​តែ Kerberos (ឧ. គណនី Protected Users របស់ Active Directory) ចូរ​ដោះ​ធីក NTLM ។"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Kerberos"
+msgstr "Kerberos"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "NTLM"
+msgstr "NTLM"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "U2U"
+msgstr "U2U"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Use the default Kerberos realm for unmapped domains"
+msgstr "ប្រើ realm Kerberos លំនាំដើម​សម្រាប់​ដែន​ដែល​មិនបាន​ផ្គូផ្គង"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Enable this for an alternate sign-in suffix that uses the default realm in "
+"your Kerberos configuration. The desktop and gateway login names may be sent "
+"to that realm. Leave this unchecked if the default realm is unrelated to "
+"this connection."
+msgstr "បើក​វា​សម្រាប់​បច្ច័យ​ចូល​ប្រព័ន្ធ​ជំនួស ដែល​ប្រើ realm លំនាំដើម​ក្នុង​ការកំណត់​រចនាសម្ព័ន្ធ Kerberos របស់​អ្នក។ ឈ្មោះ​ចូល​ផ្ទៃតុ និង​ច្រក​ផ្លូវ​អាច​ត្រូវ​បាន​ផ្ញើ​ទៅ realm នោះ។ ទុក​វា​មិន​គូស​ធីក បើ realm លំនាំដើម​មិន​ពាក់ព័ន្ធ​នឹង​ការ​ភ្ជាប់​នេះ។"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Scaling:"
+msgstr "ការ​ធ្វើ​មាត្រដ្ឋាន៖"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Original size (no scaling)"
+msgstr "ទំហំ​ដើម (គ្មាន​ការ​ធ្វើ​មាត្រដ្ឋាន)(&O)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Scale to fit window"
+msgstr "ធ្វើ​មាត្រដ្ឋាន​ឲ្យ​សមនឹង​បង្អួច(&S)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Color depth requested from the VNC server. Automatic uses 24-bit color for "
+"High, Medium, and Custom quality, and 8-bit color for Low quality."
+msgstr "ជម្រៅ​ពណ៌​ដែល​ស្នើ​ពី​ម៉ាស៊ីន​បម្រើ VNC ។ ស្វ័យប្រវត្តិ ប្រើ​ពណ៌ 24 ប៊ីត​សម្រាប់​គុណភាព​ខ្ពស់ មធ្យម និង​ផ្ទាល់ខ្លួន ហើយ​ប្រើ​ពណ៌ 8 ប៊ីត​សម្រាប់​គុណភាព​ទាប។"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Automatic (Match Quality)"
+msgstr "ស្វ័យប្រវត្តិ (តាម​គុណភាព)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "True Color (24-bit)"
+msgstr "ពណ៌​ពិត (24-ប៊ីត)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "High Color (16-bit)"
+msgstr "ពណ៌​ខ្ពស់ (16-ប៊ីត)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Low Color (8-bit, 256 colors)"
+msgstr "ពណ៌​ទាប (8-ប៊ីត, 256 ពណ៌)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Input"
+msgstr "ការ​បញ្ចូល"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Scroll m&ultiplier:"
+msgstr "មេគុណ​រមូរ(&U)៖"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Number of scroll events sent to the remote desktop for each mouse wheel step."
+msgstr "ចំនួន​ព្រឹត្តិការណ៍​រមូរ​ដែល​ផ្ញើ​ទៅ​ផ្ទៃតុ​ពី​ចម្ងាយ សម្រាប់​ជំហាន​នីមួយៗ​របស់​កង់​កណ្ដុរ។"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Number of scroll events sent to the remote desktop for each mouse wheel "
+"step. Increase this if scrolling is too slow, for example with macOS Screen "
+"Sharing."
+msgstr "ចំនួន​ព្រឹត្តិការណ៍​រមូរ​ដែល​ផ្ញើ​ទៅ​ផ្ទៃតុ​ពី​ចម្ងាយ សម្រាប់​ជំហាន​នីមួយៗ​របស់​កង់​កណ្ដុរ។ បង្កើន​វា​បើ​ការ​រមូរ​យឺត​ពេក ឧទាហរណ៍​ជាមួយ​ការចែក​រំលែក​អេក្រង់​របស់ macOS ។"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Clipboard:"
+msgstr "ក្ដារតម្បៀតខ្ទាស់៖"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Block passwords from password managers"
+msgstr "រារាំង​ពាក្យសម្ងាត់​ពី​កម្មវិធី​គ្រប់គ្រង​ពាក្យសម្ងាត់(&B)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Supported password managers (like KeePassXC) mark copied passwords with the "
+"MIME type \"x-kde-passwordManagerHint\", which Remora uses to avoid sending "
+"them to the remote clipboard."
+msgstr "កម្មវិធី​គ្រប់គ្រង​ពាក្យសម្ងាត់​ដែល​គាំទ្រ (ដូចជា KeePassXC) សម្គាល់​ពាក្យសម្ងាត់​ដែល​បាន​ចម្លង​ដោយ​ប្រភេទ MIME \"x-kde-passwordManagerHint\" ដែល Remora ប្រើ​ដើម្បី​ជៀសវាង​ការ​ផ្ញើ​ពួកវា​ទៅ​ក្ដារតម្បៀតខ្ទាស់​ពី​ចម្ងាយ។"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Quality:"
+msgstr "គុណភាព(&Q)៖"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Select a preset for compression and JPEG settings, or adjust the individual "
+"controls below for a custom configuration."
+msgstr "ជ្រើស​ការកំណត់​ជាមុន​សម្រាប់​ការ​បង្ហាប់ និង JPEG ឬ​កែតម្រូវ​វត្ថុ​បញ្ជា​នីមួយៗ​ខាងក្រោម​សម្រាប់​ការកំណត់​ផ្ទាល់ខ្លួន។"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "High (Lossless)"
+msgstr "ខ្ពស់ (គ្មាន​ការបាត់បង់)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Medium (Balanced)"
+msgstr "មធ្យម (មាន​តុល្យភាព)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Low (Slow Connection)"
+msgstr "ទាប (ការ​ភ្ជាប់​យឺត)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Com&pression:"
+msgstr "ការ​បង្ហាប់(&P)៖"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Compression level for image updates (0 = fastest, 9 = smallest bandwidth)."
+msgstr "កម្រិត​បង្ហាប់​សម្រាប់​ការ​ធ្វើ​បច្ចុប្បន្នភាព​រូបភាព (0 = លឿន​បំផុត, 9 = ប្រើ​កម្រិត​បញ្ជូន​តិច​បំផុត)។"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "JPEG:"
+msgstr "JPEG៖"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Allow JPEG compression"
+msgstr "អនុញ្ញាត​ការ​បង្ហាប់ JPEG(&A)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Use lossy JPEG sub-encoding to reduce bandwidth on 16-bit and 24-bit "
+"connections."
+msgstr "ប្រើការ​អ៊ិនកូដ​រង JPEG ដែល​បាត់បង់​ទិន្នន័យ ដើម្បី​កាត់បន្ថយ​កម្រិត​បញ្ជូន​លើ​ការ​ភ្ជាប់ 16 ប៊ីត និង 24 ប៊ីត។"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&JPEG quality:"
+msgstr "គុណភាព JPEG(&J)៖"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"JPEG image quality when JPEG compression is enabled (0 = lowest quality, 9 = "
+"highest quality)."
+msgstr "គុណភាព​រូបភាព JPEG នៅពេល​បើក​ការ​បង្ហាប់ JPEG (0 = គុណភាព​ទាប​បំផុត, 9 = គុណភាព​ខ្ពស់​បំផុត)។"
