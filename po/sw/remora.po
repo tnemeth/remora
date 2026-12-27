@@ -1,0 +1,4947 @@
+# Swahili translation of Remora, not reviewed by a native speaker.
+# The texts about security stay in English until someone reviews them.
+# SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Remora\n"
+"Report-Msgid-Bugs-To: tnemeth@free.fr\n"
+"PO-Revision-Date: 2026-12-27 12:00+0100\n"
+"Last-Translator: Thomas Nemeth <tnemeth@free.fr>\n"
+"Language-Team: Swahili\n"
+"Language: sw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"© 2026, Thomas Nemeth\n"
+"\n"
+"Connection engine from KRDC:\n"
+"© 2007-2016, Urs Wolfer\n"
+"© 2001-2003, Tim Jansen\n"
+"© 2002-2003, Arend van Beelen jr.\n"
+"© 2000-2002, Const Kaplinsky\n"
+"© 2000, Tridia Corporation\n"
+"© 1999, AT&T Laboratories Boston\n"
+"© 1999-2003, Matthew Chapman\n"
+"© 2009, Collabora Ltd"
+msgstr ""
+"© 2026, Thomas Nemeth\n"
+"\n"
+"Injini ya muunganisho kutoka KRDC:\n"
+"© 2007-2016, Urs Wolfer\n"
+"© 2001-2003, Tim Jansen\n"
+"© 2002-2003, Arend van Beelen jr.\n"
+"© 2000-2002, Const Kaplinsky\n"
+"© 2000, Tridia Corporation\n"
+"© 1999, AT&T Laboratories Boston\n"
+"© 1999-2003, Matthew Chapman\n"
+"© 2009, Collabora Ltd"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"The connection engine comes from KRDC, the KDE remote desktop client. All "
+"credit for it goes to the KRDC authors. Remora is an independent project, "
+"not published or endorsed by KDE."
+msgstr "Injini ya muunganisho inatoka KRDC, kiteja cha eneo-kazi la mbali cha KDE. Sifa zote kwa injini hiyo ni za waandishi wa KRDC. Remora ni mradi huru, haukuchapishwa wala kuidhinishwa na KDE."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC"
+msgstr "KRDC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "RDP and VNC connection engine"
+msgstr "Injini ya muunganisho wa RDP na VNC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: developer, maintainer"
+msgstr "KRDC: msanidi programu, mtunzaji"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: developer"
+msgstr "KRDC: msanidi programu"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: former developer"
+msgstr "KRDC: msanidi programu wa zamani"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: initial RDP backend"
+msgstr "KRDC: mandharinyuma ya awali ya RDP"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: Google Summer of Code 2007 project mentor"
+msgstr "KRDC: mshauri wa mradi wa Google Summer of Code 2007"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "KRDC: contributor"
+msgstr "KRDC: mchangiaji"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "All other KRDC contributors"
+msgstr "Wachangiaji wengine wote wa KRDC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Listed in UPSTREAM.md and in the KRDC history"
+msgstr "Wameorodheshwa katika UPSTREAM.md na katika historia ya KRDC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "LibVNCServer / LibVNCClient developers"
+msgstr "Wasanidi wa LibVNCServer / LibVNCClient"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "VNC client library"
+msgstr "Maktaba ya kiteja cha VNC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Could not delete %1"
+msgstr "Imeshindwa kufuta %1"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "%1 certificate forgotten."
+msgid_plural "%1 certificates forgotten."
+msgstr[0] "Cheti %1 kimesahauliwa."
+msgstr[1] "Vyeti %1 vimesahauliwa."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "%1 password forgotten."
+msgid_plural "%1 passwords forgotten."
+msgstr[0] "Nenosiri %1 limesahauliwa."
+msgstr[1] "Manenosiri %1 yamesahauliwa."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Server “%1” deleted."
+msgstr "Seva “%1” imefutwa."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Remora"
+msgstr "Remora"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Remote desktop manager for RDP and VNC"
+msgstr "Kidhibiti cha maeneo-kazi ya mbali kwa RDP na VNC"
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Delete all passwords saved by Remora, then exit."
+msgstr "Futa manenosiri yote yaliyohifadhiwa na Remora, kisha uondoke."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Delete all server certificates remembered by Remora, then exit."
+msgstr "Futa vyeti vyote vya seva vilivyokumbukwa na Remora, kisha uondoke."
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"Connect to the server with this name or address, without showing the main "
+"window."
+msgstr "Unganisha kwenye seva yenye jina au anwani hii, bila kuonyesha dirisha kuu."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "server"
+msgstr "seva"
+
+#: src/app/main.cpp
+#, kde-format
+msgid ""
+"Delete the server with this name from the list, without asking, then exit."
+msgstr "Futa seva yenye jina hili kutoka kwenye orodha, bila kuuliza, kisha uondoke."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "A .remora file. Its servers are added to the list."
+msgstr "Faili ya .remora. Seva zake zinaongezwa kwenye orodha."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "--delete cannot be used with a file or another option."
+msgstr "--delete haiwezi kutumiwa pamoja na faili au chaguo jingine."
+
+#: src/app/main.cpp
+#, kde-format
+msgid "Only one file can be loaded."
+msgstr "Ni faili moja tu inayoweza kupakiwa."
+
+#: src/ui/advancedform.cpp src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Reconnect automatically"
+msgstr "Unganisha tena kiotomatiki"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Record the connection history"
+msgstr "Rekodi historia ya miunganisho"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Keeps the date, the duration and the end of each connection, only on this "
+"computer."
+msgstr "Huhifadhi tarehe, muda na mwisho wa kila muunganisho, kwenye kompyuta hii tu."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Connect to the console (administration) session"
+msgstr "Unganisha kwenye kipindi cha kiweko (cha usimamizi)"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The session used to manage a Windows server, instead of a new user session."
+msgstr "Kipindi kinachotumiwa kusimamia seva ya Windows, badala ya kipindi kipya cha mtumiaji."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Keep the remote session from locking"
+msgstr "Zuia kipindi cha mbali kisijifunge"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Moves the remote pointer every few minutes, so that the session does not "
+"look idle."
+msgstr "Husogeza kielekezi cha mbali kila baada ya dakika chache, ili kipindi kisionekane kimekaa bila kazi."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connect through a Remote Desktop Gateway"
+msgstr "Unganisha kupitia Lango la Eneo-kazi la Mbali"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "server[:port]"
+msgstr "seva[:poti]"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Same as for the remote desktop"
+msgstr "Sawa na ya eneo-kazi la mbali"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox gateway transport"
+msgid "Automatic"
+msgstr "Kiotomatiki"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox gateway transport"
+msgid "HTTP"
+msgstr "HTTP"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox gateway transport"
+msgid "RPC"
+msgstr "RPC"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Server:"
+msgstr "Seva:"
+
+#: src/ui/advancedform.cpp src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Account:"
+msgstr "Akaunti:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Domain:"
+msgstr "Kikoa:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Transport:"
+msgstr "Usafirishaji:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connect through a proxy server"
+msgstr "Unganisha kupitia seva ya proksi"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "None"
+msgstr "Hakuna"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Remora does not support the proxy servers that ask for a password."
+msgstr "Remora haiauni seva za proksi zinazoomba nenosiri."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox proxy type"
+msgid "HTTP"
+msgstr "HTTP"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@item:inlistbox proxy type"
+msgid "SOCKS"
+msgstr "SOCKS"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Type:"
+msgstr "Aina:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connect through an SSH tunnel"
+msgstr "Unganisha kupitia handaki la SSH"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Encrypts the connection with the SSH server of the remote computer. The SSH "
+"server uses the host given on the General page."
+msgstr "Husimba muunganisho kwa kutumia seva ya SSH ya kompyuta ya mbali. Seva ya SSH hutumia mwenyeji aliyetajwa kwenye ukurasa wa Jumla."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Same name as on this computer"
+msgstr "Jina lile lile kama kwenye kompyuta hii"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The port of the SSH server, usually 22. The port of the remote desktop is on "
+"the General page."
+msgstr "Poti ya seva ya SSH, kwa kawaida 22. Poti ya eneo-kazi la mbali iko kwenye ukurasa wa Jumla."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "The remote desktop only accepts local connections"
+msgstr "Eneo-kazi la mbali linakubali miunganisho ya ndani tu"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"At the end of the tunnel, connects to 127.0.0.1 instead of the host given on "
+"the General page."
+msgstr "Mwishoni mwa handaki, huunganisha kwa 127.0.0.1 badala ya mwenyeji aliyetajwa kwenye ukurasa wa Jumla."
+
+#: src/ui/advancedform.cpp src/ui/filesaccountdialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "SSH account:"
+msgstr "Akaunti ya SSH:"
+
+#: src/ui/advancedform.cpp src/ui/filesaccountdialog.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "SSH port:"
+msgstr "Poti ya SSH:"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info a server that the user did not enter"
+msgid "Not given"
+msgstr "Haijatolewa"
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Enter the address of the gateway, such as gateway.example.org or "
+"gateway.example.org:443."
+msgstr "Weka anwani ya lango, kama vile gateway.example.org au gateway.example.org:443."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Enter the address of the proxy server, such as proxy.example.org or "
+"proxy.example.org:8080."
+msgstr "Weka anwani ya seva ya proksi, kama vile proxy.example.org au proxy.example.org:8080."
+
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The SSH tunnel cannot be used together with a gateway or a proxy server."
+msgstr "Handaki la SSH haliwezi kutumiwa pamoja na lango au seva ya proksi."
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is an address"
+msgid "Server: %1"
+msgstr "Seva: %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is what Remora was doing"
+msgid "Step: %1"
+msgstr "Hatua: %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is the kind of error"
+msgid "Error: %1"
+msgstr "Hitilafu: %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is a technical text"
+msgid "Technical details: %1"
+msgstr "Maelezo ya kiufundi: %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info before a list"
+msgid "What you can try:"
+msgstr "Unachoweza kujaribu:"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Stop Reconnecting"
+msgstr "Acha Kuunganisha Tena"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Close"
+msgstr "Funga"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Copy Details"
+msgstr "Nakili Maelezo"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info %1 is a time"
+msgid "Last attempt at %1"
+msgstr "Jaribio la mwisho saa %1"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Hide Details"
+msgstr "Ficha Maelezo"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Show Details"
+msgstr "Onyesha Maelezo"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Waiting for the server, to reconnect as soon as it answers…"
+msgstr "Inasubiri seva, ili kuunganisha tena mara tu itakapojibu…"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Reconnecting in %1 second…"
+msgid_plural "Reconnecting in %1 seconds…"
+msgstr[0] "Inaunganisha tena baada ya sekunde %1…"
+msgstr[1] "Inaunganisha tena baada ya sekunde %1…"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Reconnect Now"
+msgstr "Unganisha Tena Sasa"
+
+#: src/ui/disconnectedpage.cpp src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Reconnect"
+msgstr "Unganisha Tena"
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Connects again when the session is lost. VNC does not tell whether you "
+"logged out: Remora can then open a new desktop. To leave without closing the "
+"desktop, use Disconnect."
+msgstr "Huunganisha tena kipindi kikipotea. VNC haisemi ikiwa uliondoka kwenye akaunti: Remora inaweza kisha kufungua eneo-kazi jipya. Ili kuondoka bila kufunga eneo-kazi, tumia Tenganisha."
+
+#: src/ui/disconnectedpage.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Connects again when the session is lost, but not after you log out."
+msgstr "Huunganisha tena kipindi kikipotea, lakini si baada ya wewe kuondoka kwenye akaunti."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Follow the size of the window"
+msgstr "Fuata ukubwa wa dirisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Size of the window when connecting"
+msgstr "Ukubwa wa dirisha wakati wa kuunganisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Size of the screen of this computer"
+msgstr "Ukubwa wa skrini ya kompyuta hii"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "1280 × 720"
+msgstr "1280 × 720"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "1600 × 900"
+msgstr "1600 × 900"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "1920 × 1080"
+msgstr "1920 × 1080"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox resolution"
+msgid "Custom"
+msgstr "Maalum"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox accessible name"
+msgid "Width in pixels"
+msgstr "Upana kwa pikseli"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox accessible name"
+msgid "Height in pixels"
+msgstr "Urefu kwa pikseli"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label between a width and a height"
+msgid "×"
+msgstr "×"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Scale the image to fit the window"
+msgstr "Rekebisha picha itoshee kwenye dirisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Otherwise, scroll bars appear when the remote desktop is larger than the "
+"window."
+msgstr "La sivyo, pau za kusogeza huonekana eneo-kazi la mbali linapokuwa kubwa kuliko dirisha."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Actual size"
+msgstr "Ukubwa halisi"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Scroll bars appear when the remote desktop is larger than the window."
+msgstr "Pau za kusogeza huonekana eneo-kazi la mbali linapokuwa kubwa kuliko dirisha."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Chosen with the zoom menu during a session. Any other choice here forgets it."
+msgstr "Ilichaguliwa kwa menyu ya kukuza wakati wa kipindi. Chaguo jingine lolote hapa litaisahau."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Image scaled to the window"
+msgstr "Picha iliyorekebishwa kulingana na dirisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The remote desktop keeps its size. Only its image is enlarged or reduced."
+msgstr "Eneo-kazi la mbali linabaki na ukubwa wake. Picha yake tu ndiyo inayokuzwa au kupunguzwa."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Remote desktop resized to the window"
+msgstr "Eneo-kazi la mbali lililobadilishwa ukubwa kulingana na dirisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The size also changes for the other users of this desktop, and stays after "
+"the session. Some servers do not allow it: scroll bars then appear if needed."
+msgstr "Ukubwa hubadilika pia kwa watumiaji wengine wa eneo-kazi hili, na hubaki baada ya kipindi. Baadhi ya seva haziruhusu: pau za kusogeza huonekana ikihitajika."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "High (lossless)"
+msgstr "Juu (bila kupoteza)"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "Medium"
+msgstr "Wastani"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "Low (slow connection)"
+msgstr "Chini (muunganisho wa polepole)"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox quality"
+msgid "Custom"
+msgstr "Maalum"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:slider"
+msgid "Compression level:"
+msgstr "Kiwango cha ubanaji:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "From 0 (none) to 9 (smallest data, but more work for both computers)."
+msgstr "Kuanzia 0 (hakuna) hadi 9 (data ndogo zaidi, lakini kazi zaidi kwa kompyuta zote mbili)."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Allow JPEG compression, which loses details"
+msgstr "Ruhusu ubanaji wa JPEG, unaopoteza maelezo"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:slider"
+msgid "JPEG quality:"
+msgstr "Ubora wa JPEG:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "From 0 (worst image) to 9 (best image)."
+msgstr "Kuanzia 0 (picha mbaya zaidi) hadi 9 (picha bora zaidi)."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "Best available"
+msgstr "Bora zaidi zinazopatikana"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "24 bits, without acceleration"
+msgstr "Biti 24, bila kuongeza kasi"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "16 bits, without acceleration"
+msgstr "Biti 16, bila kuongeza kasi"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "8 bits, without acceleration"
+msgstr "Biti 8, bila kuongeza kasi"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "Depends on the quality"
+msgstr "Inategemea ubora"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "24 bits"
+msgstr "Biti 24"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "16 bits"
+msgstr "Biti 16"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox colors"
+msgid "8 bits"
+msgstr "Biti 8"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox scale of the remote desktop"
+msgid "Automatic"
+msgstr "Kiotomatiki"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox scale of the remote desktop"
+msgid "Normal (100 %)"
+msgstr "Kawaida (100 %)"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:inlistbox scale of the remote desktop"
+msgid "Custom"
+msgstr "Maalum"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Enlarges the texts and windows of the remote desktop. Automatic uses the "
+"scale set in Plasma for the screen of this computer. Some servers ignore it."
+msgstr "Hukuza maandishi na madirisha ya eneo-kazi la mbali. Kiotomatiki hutumia kipimo kilichowekwa kwenye Plasma kwa skrini ya kompyuta hii. Baadhi ya seva hukipuuza."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox accessible name"
+msgid "Scale of the remote desktop in percent"
+msgstr "Kipimo cha eneo-kazi la mbali kwa asilimia"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@item:valuesuffix percent"
+msgid " %"
+msgstr " %"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Resolution:"
+msgstr "Msongo:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Custom size:"
+msgstr "Ukubwa maalum:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label size of the remote desktop"
+msgid "Size:"
+msgstr "Ukubwa:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Quality:"
+msgstr "Ubora:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Colors:"
+msgstr "Rangi:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Size of texts and windows:"
+msgstr "Ukubwa wa maandishi na madirisha:"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Image fitted to the width of the window"
+msgstr "Picha iliyotoshezwa kwenye upana wa dirisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop"
+msgid "Image fitted to the height of the window"
+msgstr "Picha iliyotoshezwa kwenye urefu wa dirisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio size of the remote desktop, %1 is a number"
+msgid "Zoom of %1 %"
+msgstr "Kikuzo cha %1 %"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a width and %2 a height, in pixels"
+msgid "%1 × %2"
+msgstr "%1 × %2"
+
+#: src/ui/filesaccountdialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Open Files"
+msgstr "Fungua Faili"
+
+#: src/ui/filesaccountdialog.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"Your file manager will connect to the SSH server of <resource>%1</resource>."
+"<nl/>This account is remembered. You can change it in the settings of the "
+"server."
+msgstr "Kidhibiti chako cha faili kitaunganisha kwenye seva ya SSH ya <resource>%1</resource>.<nl/>Akaunti hii inakumbukwa. Unaweza kuibadilisha kwenye mipangilio ya seva."
+
+#: src/ui/forgetdialog.cpp src/ui/restoredialog.cpp
+#, kde-format
+msgctxt ""
+"@item:inlistbox %1 is a server and its port, %2 a protocol such as RDP"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+#: src/ui/forgetdialog.cpp src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Forget Passwords and Certificates"
+msgstr "Sahau Manenosiri na Vyeti"
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora will ask again for what it forgets, at the next connection. All the "
+"accounts of a server share its certificate."
+msgstr "Remora itaomba tena kile inachosahau, wakati wa muunganisho unaofuata. Akaunti zote za seva hushiriki cheti chake."
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Select all"
+msgstr "Chagua zote"
+
+#: src/ui/forgetdialog.cpp src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Certificate"
+msgstr "Cheti"
+
+#: src/ui/forgetdialog.cpp src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:intext separator of a list of names"
+msgid ", "
+msgstr ","
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 the names that the user gave to it"
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: src/ui/forgetdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Forget"
+msgstr "Sahau"
+
+#: src/ui/formsummary.cpp
+#, kde-format
+msgctxt "@label %1 is an option that is on or off"
+msgid "%1:"
+msgstr "%1:"
+
+#: src/ui/formsummary.cpp
+#, kde-format
+msgctxt "@info the option is on"
+msgid "Yes"
+msgstr "Ndiyo"
+
+#: src/ui/formsummary.cpp
+#, kde-format
+msgctxt "@info the option is off"
+msgid "No"
+msgstr "Hapana"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable end of a session"
+msgid "In progress"
+msgstr "Inaendelea"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable end of a session"
+msgid "Unknown"
+msgstr "Haijulikani"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable why a session ended"
+msgid "Remora or this computer stopped during the session"
+msgstr "Remora au kompyuta hii ilisimama wakati wa kipindi"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable why a session ended"
+msgid "You disconnected or logged out"
+msgstr "Ulitenganisha au uliondoka kwenye akaunti"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@item:intable %1 is why, such as: Server not found"
+msgid "Could not connect: %1"
+msgstr "Imeshindwa kuunganisha: %1"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:window %1 is the name of a server"
+msgid "Connection History of %1"
+msgstr "Historia ya Miunganisho ya %1"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info %1 is a number"
+msgid ""
+"Remora keeps the last %1 connections of this server, for one year at most."
+msgstr "Remora huhifadhi miunganisho %1 ya mwisho ya seva hii, kwa mwaka mmoja zaidi."
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"New connections are not added: the history is turned off in the settings of "
+"this server."
+msgstr "Miunganisho mipya haiongezwi: historia imezimwa kwenye mipangilio ya seva hii."
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column of a session"
+msgid "Start"
+msgstr "Mwanzo"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column of a session"
+msgid "End"
+msgstr "Mwisho"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column of a session"
+msgid "Duration"
+msgstr "Muda"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@title:column why a session ended"
+msgid "Reason"
+msgstr "Sababu"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Clear History…"
+msgstr "Futa Historia…"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info last connection of a server"
+msgid "None in the history"
+msgstr "Hakuna katika historia"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt "@info last connection of a server, %1 is a date and time"
+msgid "In progress, since %1"
+msgstr "Inaendelea, tangu %1"
+
+#: src/ui/historydialog.cpp
+#, kde-format
+msgctxt ""
+"@info last connection of a server, %1 is a date and time, %2 a duration"
+msgid "%1, for %2"
+msgstr "%1, kwa %2"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The keyboard layout that the remote desktop uses to read the keys you press."
+msgstr "Mpangilio wa kibodi ambao eneo-kazi la mbali hutumia kusoma vitufe unavyobonyeza."
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@item:valuesuffix the wheel is this many times faster"
+msgid " ×"
+msgstr " ×"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Increase it if the mouse wheel scrolls too slowly in the remote desktop."
+msgstr "Iongeze ikiwa gurudumu la kipanya linasogeza polepole mno kwenye eneo-kazi la mbali."
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "View only"
+msgstr "Tazama tu"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The remote desktop gets neither the keyboard nor the mouse. The clipboard is "
+"not shared either."
+msgstr "Eneo-kazi la mbali halipokei kibodi wala kipanya. Ubao wa kunakili pia haushirikiwi."
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Keyboard layout:"
+msgstr "Mpangilio wa kibodi:"
+
+#: src/ui/inputform.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Mouse wheel speed:"
+msgstr "Kasi ya gurudumu la kipanya:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "General"
+msgstr "Jumla"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Display"
+msgstr "Onyesho"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Keyboard and Mouse"
+msgstr "Kibodi na Kipanya"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Shares"
+msgstr "Vinavyoshirikiwa"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Connection"
+msgstr "Muunganisho"
+
+#: src/ui/machinedetails.cpp src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Security"
+msgstr "Usalama"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@title:group"
+msgid "Preview"
+msgstr "Onyesho la Awali"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Group:"
+msgstr "Kikundi:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@info group of a server"
+msgid "None"
+msgstr "Hakuna"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Protocol:"
+msgstr "Itifaki:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Host:"
+msgstr "Mwenyeji:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Port:"
+msgstr "Poti:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Account:"
+msgstr "Akaunti:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@info account of a server"
+msgid "Asked when connecting"
+msgstr "Inaulizwa wakati wa kuunganisha"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Last connection:"
+msgstr "Muunganisho wa mwisho:"
+
+#: src/ui/machinedetails.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Shown while connected"
+msgstr "Huonyeshwa ukiwa umeunganishwa"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "General"
+msgstr "Jumla"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Display"
+msgstr "Onyesho"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Keyboard and Mouse"
+msgstr "Kibodi na Kipanya"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Shares"
+msgstr "Vinavyoshirikiwa"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Connection"
+msgstr "Muunganisho"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:tab"
+msgid "Security"
+msgstr "Usalama"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "New Server"
+msgstr "Seva Mpya"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@title:window %1 is a server"
+msgid "Configure %1"
+msgstr "Sanidi %1"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Apply and Reconnect"
+msgstr "Tekeleza na Uunganishe Tena"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Replace the current session with a new one, which uses these settings. This "
+"window stays open."
+msgstr "Badilisha kipindi cha sasa kwa kipya, kinachotumia mipangilio hii. Dirisha hili linabaki wazi."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Apply and Connect"
+msgstr "Tekeleza na Uunganishe"
+
+#: src/ui/machinedialog.cpp src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Connect"
+msgstr "Unganisha"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Connect with these settings. This window stays open."
+msgstr "Unganisha kwa mipangilio hii. Dirisha hili linabaki wazi."
+
+#: src/ui/machinedialog.cpp src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "protocol://[user@]server[:port]"
+msgstr "protocol://[mtumiaji@]seva[:poti]"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "None, or the name of a group"
+msgstr "Hakuna, au jina la kikundi"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Host name or IP address"
+msgstr "Jina la mwenyeji au anwani ya IP"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Asked when connecting"
+msgstr "Inaulizwa wakati wa kuunganisha"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Fill from an address:"
+msgstr "Jaza kutoka kwenye anwani:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name:"
+msgstr "Jina:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Group:"
+msgstr "Kikundi:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Protocol:"
+msgstr "Itifaki:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Host:"
+msgstr "Mwenyeji:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Port:"
+msgstr "Poti:"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info %1 is a list such as rdp, vnc"
+msgid ""
+"The address must have the form protocol://[user@]server[:port]. Supported "
+"protocols: %1"
+msgstr "Anwani lazima iwe na muundo protocol://[mtumiaji@]seva[:poti]. Itifaki zinazoauniwa: %1"
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Give this server a name."
+msgstr "Ipe seva hii jina."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Another server already has this name."
+msgstr "Seva nyingine tayari ina jina hili."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Enter the host name or IP address of the server."
+msgstr "Weka jina la mwenyeji au anwani ya IP ya seva."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The host must only be a name or an IP address. The port and the account have "
+"their own fields."
+msgstr "Mwenyeji lazima awe jina au anwani ya IP tu. Poti na akaunti zina sehemu zake."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The port must be between 1 and 65535."
+msgstr "Poti lazima iwe kati ya 1 na 65535."
+
+#: src/ui/machinedialog.cpp
+#, kde-format
+msgctxt "@info:placeholder %1 is a port number"
+msgid "Default (%1)"
+msgstr "Chaguo-msingi (%1)"
+
+#: src/ui/machinelist.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search"
+msgstr "Tafuta"
+
+#: src/ui/machinelist.cpp
+#, kde-format
+msgctxt "@label accessible name of the list"
+msgid "Servers"
+msgstr "Seva"
+
+#: src/ui/machinemodel.cpp
+#, kde-format
+msgctxt "@info accessible text: name, protocol and status of a server"
+msgid "%1, %2, %3"
+msgstr "%1, %2, %3"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> cannot be read."
+msgstr "Faili <filename>%1</filename> haiwezi kusomwa."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> is not a valid file of Remora."
+msgstr "Faili <filename>%1</filename> si faili halali ya Remora."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> comes from a newer version of Remora."
+msgstr "Faili <filename>%1</filename> inatoka kwenye toleo jipya zaidi la Remora."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> does not contain any server."
+msgstr "Faili <filename>%1</filename> haina seva yoyote."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Nothing was loaded from <filename>%1</filename>.</para><para>Check the "
+"name, protocol, host and port of the server <resource>%2</resource>.</para>"
+msgstr "<para>Hakuna kilichopakiwa kutoka <filename>%1</filename>.</para><para>Kagua jina, itifaki, mwenyeji na poti ya seva <resource>%2</resource>.</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Nothing was loaded from <filename>%1</filename>.</para><para>It has "
+"several servers with the name <resource>%2</resource>.</para>"
+msgstr "<para>Hakuna kilichopakiwa kutoka <filename>%1</filename>.</para><para>Ina seva kadhaa zenye jina <resource>%2</resource>.</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Remora servers (*.remora)"
+msgstr "Seva za Remora (*.remora)"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora could not save the list of servers. Check the free space and the "
+"permissions of your settings folder."
+msgstr "Remora imeshindwa kuhifadhi orodha ya seva. Kagua nafasi iliyobaki na ruhusa za folda yako ya mipangilio."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "New Server…"
+msgstr "Seva Mpya…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Quick Connect…"
+msgstr "Unganisha Haraka…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Load Servers…"
+msgstr "Pakia Seva…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Save All Servers…"
+msgstr "Hifadhi Seva Zote…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Save to a File…"
+msgstr "Hifadhi kwenye Faili…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Configure…"
+msgstr "Sanidi…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Configure"
+msgstr "Sanidi"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Show History"
+msgstr "Onyesha Historia"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Duplicate"
+msgstr "Rudufisha"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Delete…"
+msgstr "Futa…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Delete"
+msgstr "Futa"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Move Up"
+msgstr "Sogeza Juu"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Move Down"
+msgstr "Sogeza Chini"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Rename Group…"
+msgstr "Badilisha Jina la Kikundi…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Connect"
+msgstr "Unganisha"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Disconnect"
+msgstr "Tenganisha"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Forget Passwords and Certificates…"
+msgstr "Sahau Manenosiri na Vyeti…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Clear All Connection History…"
+msgstr "Futa Historia Yote ya Miunganisho…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Restore Hidden Questions and Warnings…"
+msgstr "Rejesha Maswali na Maonyo Yaliyofichwa…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Show Previews"
+msgstr "Onyesha Maonyesho ya Awali"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Show Status Bar in Sessions"
+msgstr "Onyesha Upau wa Hali katika Vipindi"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The RDP and VNC plugins were not found. Check that Remora is correctly "
+"installed."
+msgstr "Programu-jalizi za RDP na VNC hazikupatikana. Hakikisha Remora imesakinishwa vizuri."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Welcome to Remora. Add a first server to connect to it."
+msgstr "Karibu kwenye Remora. Ongeza seva ya kwanza ili uunganishe nayo."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "New Server…"
+msgstr "Seva Mpya…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Load Servers…"
+msgstr "Pakia Seva…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Quick Connect…"
+msgstr "Unganisha Haraka…"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Select a server to see its details."
+msgstr "Chagua seva ili uone maelezo yake."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "%1 server"
+msgid_plural "%1 servers"
+msgstr[0] "Seva %1"
+msgstr[1] "Seva %1"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "%1 connected"
+msgid_plural "%1 connected"
+msgstr[0] "%1 imeunganishwa"
+msgstr[1] "%1 zimeunganishwa"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status %1 is the number of servers, %2 how many are connected"
+msgid "%1, %2"
+msgstr "%1, %2"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Load Servers"
+msgstr "Pakia Seva"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 a folder"
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server"
+msgid "%1: microphone"
+msgstr "%1: maikrofoni"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server"
+msgid "%1: printers"
+msgstr "%1: printa"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"These servers are already in the list, with other settings. Replace them?"
+msgstr "Seva hizi tayari zimo kwenye orodha, zikiwa na mipangilio mingine. Zibadilishwe?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Replace"
+msgstr "Badilisha"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Keep Both"
+msgstr "Weka Zote Mbili"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Nothing was loaded. Disconnect from these servers before replacing them:"
+msgstr "Hakuna kilichopakiwa. Tenganisha kutoka kwenye seva hizi kabla ya kuzibadilisha:"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"These servers can be used without a secure connection. Others on the network "
+"could then see or change the session. Load them?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"When connected, these servers will have access to a part of this computer. "
+"Load them?"
+msgstr ""
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Load"
+msgstr "Pakia"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "No server has the name <resource>%1</resource>."
+msgstr "Hakuna seva yenye jina <resource>%1</resource>."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid "No server has the name “%1”."
+msgstr "Hakuna seva yenye jina “%1”."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid "Several servers have the name “%1”. None was deleted."
+msgstr "Seva kadhaa zina jina “%1”. Hakuna iliyofutwa."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid "The server “%1” has an open session. Disconnect it before deleting it."
+msgstr "Seva “%1” ina kipindi kilicho wazi. Kitenganishe kabla ya kuifuta."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgid ""
+"Remora could not save the list of servers. Check the free space and the "
+"permissions of your settings folder."
+msgstr "Remora imeshindwa kuhifadhi orodha ya seva. Kagua nafasi iliyobaki na ruhusa za folda yako ya mipangilio."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item suggested file name"
+msgid "servers"
+msgstr "seva"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Save Servers"
+msgstr "Hifadhi Seva"
+
+#: src/ui/managerwindow.cpp src/ui/sessionwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "The file <filename>%1</filename> cannot be written."
+msgstr "Faili <filename>%1</filename> haiwezi kuandikwa."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Delete the server <resource>%1</resource> and its settings?</para>"
+msgstr "<para>Ufute seva <resource>%1</resource> na mipangilio yake?</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>Delete the server <resource>%1</resource> and its settings?</"
+"para><para>Remora also remembers for this server:</para>"
+msgstr "<para>Ufute seva <resource>%1</resource> na mipangilio yake?</para><para>Kwa seva hii, Remora pia inakumbuka:</para>"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Delete Server"
+msgstr "Futa Seva"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also forget its saved passwords"
+msgstr "Sahau pia manenosiri yake yaliyohifadhiwa"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also forget its certificate"
+msgstr "Sahau pia cheti chake"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also forget its saved passwords and its certificate"
+msgstr "Sahau pia manenosiri yake yaliyohifadhiwa na cheti chake"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Rename Group"
+msgstr "Badilisha Jina la Kikundi"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name of the group:"
+msgstr "Jina la kikundi:"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item name of a duplicated server"
+msgid "%1 (copy)"
+msgstr "%1 (nakala)"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@item name of a duplicated server, %2 is a number from 2"
+msgid "%1 (copy %2)"
+msgstr "%1 (nakala %2)"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Quit Remora and disconnect from these servers?"
+msgstr "Uondoke Remora na utenganishe kutoka kwenye seva hizi?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Quit Remora"
+msgstr "Ondoka Remora"
+
+#: src/ui/managerwindow.cpp src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Do not ask again"
+msgstr "Usiulize tena"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "The chosen questions and warnings are restored."
+msgstr "Maswali na maonyo yaliyochaguliwa yamerejeshwa."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Remora has no saved passwords or remembered certificates."
+msgstr "Remora haina manenosiri yaliyohifadhiwa wala vyeti vilivyokumbukwa."
+
+#: src/ui/managerwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "Clear the connection history of <resource>%1</resource>?"
+msgstr "Ufute historia ya miunganisho ya <resource>%1</resource>?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Clear the connection history of all the servers?"
+msgstr "Ufute historia ya miunganisho ya seva zote?"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Clear History"
+msgstr "Futa Historia"
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora could not erase the history from the disk. Check the free space and "
+"the permissions of your state folder."
+msgstr "Remora imeshindwa kufuta historia kwenye diski. Kagua nafasi iliyobaki na ruhusa za folda yako ya hali."
+
+#: src/ui/managerwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Remora could not forget everything. Check the keychain and the permissions "
+"of these files:"
+msgstr "Remora imeshindwa kusahau kila kitu. Kagua hazina ya funguo na ruhusa za faili hizi:"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Quick Connect"
+msgstr "Unganisha Haraka"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Address:"
+msgstr "Anwani:"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info %1 is a list such as rdp, vnc"
+msgid "Supported protocols: %1"
+msgstr "Itifaki zinazoauniwa: %1"
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This address is not valid. Use the form protocol://[user@]server[:port], for "
+"example rdp://alice@192.168.1.10:3389."
+msgstr "Anwani hii si halali. Tumia muundo protocol://[mtumiaji@]seva[:poti], kwa mfano rdp://alice@192.168.1.10:3389."
+
+#: src/ui/quickconnectdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Remora does not support the “%1” protocol. Supported protocols: %2"
+msgstr "Remora haiauni itifaki ya “%1”. Itifaki zinazoauniwa: %2"
+
+#: src/ui/remotefiles.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"This computer cannot open the files of a server. Install the package "
+"<resource>kio-extras</resource>."
+msgstr "Kompyuta hii haiwezi kufungua faili za seva. Sakinisha kifurushi <resource>kio-extras</resource>."
+
+#: src/ui/remotefiles.cpp
+#, kde-format
+msgctxt "@info"
+msgid "There is no file manager on this computer."
+msgstr "Hakuna kidhibiti cha faili kwenye kompyuta hii."
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a question"
+msgid "Confirm before closing a session"
+msgstr "Thibitisha kabla ya kufunga kipindi"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a question"
+msgid "Confirm before quitting"
+msgstr "Thibitisha kabla ya kuondoka"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:intext %1 is VNC or RDP"
+msgid "all %1 servers"
+msgstr "seva zote za %1"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a warning, %1 is one or more servers"
+msgid "Session not secure: %1"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@item:inlistbox a warning, %1 is one or more servers"
+msgid "Server not verified: %1"
+msgstr ""
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Restore Hidden Questions and Warnings"
+msgstr "Rejesha Maswali na Maonyo Yaliyofichwa"
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Remora will show again what is checked. The rest stays hidden."
+msgstr "Remora itaonyesha tena vilivyotiwa alama. Vingine vinabaki vimefichwa."
+
+#: src/ui/restoredialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Restore"
+msgstr "Rejesha"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Encrypted connection with certificates"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "When this is off, the connection may not be encrypted."
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Certificates (*.pem *.crt *.cer);;All files (*)"
+msgstr "Vyeti (*.pem *.crt *.cer);;Faili zote (*)"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Certificate file (PEM)"
+msgstr "Faili ya cheti (PEM)"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Certificate Authority"
+msgstr "Chagua Mamlaka ya Vyeti"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "None, or a certificate file (PEM)"
+msgstr "Hakuna, au faili ya cheti (PEM)"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Client Certificate"
+msgstr "Chagua Cheti cha Kiteja"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "In the file of the certificate"
+msgstr "Katika faili ya cheti"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Private Key"
+msgstr "Chagua Ufunguo wa Faragha"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Private keys (*.pem *.key);;All files (*)"
+msgstr "Funguo za faragha (*.pem *.key);;Faili zote (*)"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Unknown certificate:"
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Authority:"
+msgstr "Mamlaka:"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Client certificate:"
+msgstr "Cheti cha kiteja:"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Client key:"
+msgstr "Ufunguo wa kiteja:"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose…"
+msgstr "Chagua…"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info a file that the user did not choose"
+msgid "Not given"
+msgstr "Haijatolewa"
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info client certificate"
+msgid "None"
+msgstr "Hakuna"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox unknown certificate"
+msgid "Ask"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox unknown certificate"
+msgid "Refuse"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Only accept the authority below"
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the file of the certificate authority."
+msgstr "Chagua faili ya mamlaka ya vyeti."
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The file of the authority cannot be read, or has no certificate in PEM "
+"format."
+msgstr "Faili ya mamlaka haiwezi kusomwa, au haina cheti katika muundo wa PEM."
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the client certificate that goes with the key."
+msgstr "Chagua cheti cha kiteja kinachoendana na ufunguo."
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The file of the client certificate cannot be read, or has no certificate in "
+"PEM format."
+msgstr "Faili ya cheti cha kiteja haiwezi kusomwa, au haina cheti katika muundo wa PEM."
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The file of the client key cannot be read, or has no private key in PEM "
+"format."
+msgstr "Faili ya ufunguo wa kiteja haiwezi kusomwa, au haina ufunguo wa faragha katika muundo wa PEM."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The client key is protected by a passphrase, which Remora does not support. "
+"Use a copy without a passphrase, that only you can read."
+msgstr ""
+
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The client key does not belong to the client certificate."
+msgstr "Ufunguo wa kiteja si wa cheti cha kiteja."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/securityform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Other users of this computer can read the client key. Change the permissions "
+"of its file so that only you can."
+msgstr ""
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server"
+msgid "Password of the gateway %1"
+msgstr "Nenosiri la lango %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the gateway %1, for %2"
+msgstr "Nenosiri la lango %1, kwa %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Password of the SSH tunnel"
+msgstr "Nenosiri la handaki la SSH"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is an account"
+msgid "Password of the SSH tunnel, for %1"
+msgstr "Nenosiri la handaki la SSH, kwa %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Password"
+msgstr "Nenosiri"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox %1 is an account"
+msgid "Password of %1"
+msgstr "Nenosiri la %1"
+
+#: src/ui/sessionbar.cpp
+#, kde-format
+msgctxt "@action:button keep a bar visible"
+msgid "Pin"
+msgstr "Bandika"
+
+#: src/ui/sessionbar.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Keep this bar visible in full screen"
+msgstr "Weka upau huu uonekane katika skrini nzima"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Typing the text of the clipboard…"
+msgstr "Inaandika maandishi ya ubao wa kunakili…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Show Servers"
+msgstr "Onyesha Seva"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Open the main window of Remora"
+msgstr "Fungua dirisha kuu la Remora"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button %1 is a number"
+msgid "Zoom: %1 %"
+msgstr "Kikuzo: %1 %"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is a number"
+msgid "Enlarge or reduce the image of the remote desktop, now at %1 %"
+msgstr "Kuza au punguza picha ya eneo-kazi la mbali, sasa ni %1 %"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Send Keys"
+msgstr "Tuma Vitufe"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Send special keys or the text of the clipboard to the remote desktop"
+msgstr "Tuma vitufe maalum au maandishi ya ubao wa kunakili kwa eneo-kazi la mbali"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Save Screenshot…"
+msgstr "Hifadhi Picha ya Skrini…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Save an image of the remote desktop to a file"
+msgstr "Hifadhi picha ya eneo-kazi la mbali kwenye faili"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Share Folder…"
+msgstr "Shiriki Folda…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Choose the folder of this computer that the remote desktop can use"
+msgstr "Chagua folda ya kompyuta hii ambayo eneo-kazi la mbali linaweza kutumia"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Open Files"
+msgstr "Fungua Faili"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Open the files of the server in your file manager, with SSH"
+msgstr "Fungua faili za seva katika kidhibiti chako cha faili, kwa SSH"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Status Bar"
+msgstr "Upau wa Hali"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Show the status bar in all the sessions"
+msgstr "Onyesha upau wa hali katika vipindi vyote"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Minimize"
+msgstr "Punguza"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Minimize this window"
+msgstr "Punguza dirisha hili"
+
+#: src/ui/sessionwindow.cpp thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Disconnect"
+msgstr "Tenganisha"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "End the session and close this window"
+msgstr "Maliza kipindi na ufunge dirisha hili"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Keyboard captured"
+msgstr "Kibodi imekamatwa"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"All the keys go to the remote desktop, even the shortcuts of this computer."
+msgstr "Vitufe vyote vinaenda kwa eneo-kazi la mbali, hata njia za mkato za kompyuta hii."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is the previous sentence, %2 a key"
+msgid "%1 To use them here, press %2 alone."
+msgstr "%1 Ili kuzitumia hapa, bonyeza %2 peke yake."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Resolution of the remote desktop"
+msgstr "Msongo wa eneo-kazi la mbali"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu keys to send"
+msgid "Ctrl+Alt+Del"
+msgstr "Ctrl+Alt+Del"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu key to send"
+msgid "Meta (Windows Key)"
+msgstr "Meta (Kitufe cha Windows)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu key to send"
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:menu the text consoles of Linux"
+msgid "Virtual Terminals"
+msgstr "Vituo Pepe vya Amri"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu keys to send, %1 is the number of the key"
+msgid "Ctrl+Alt+F%1"
+msgstr "Ctrl+Alt+F%1"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Type Clipboard Text"
+msgstr "Andika Maandishi ya Ubao wa Kunakili"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Stop Typing"
+msgstr "Acha Kuandika"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid "%1 character of the clipboard could not be typed on the remote desktop."
+msgid_plural ""
+"%1 characters of the clipboard could not be typed on the remote desktop."
+msgstr[0] "Herufi %1 ya ubao wa kunakili haikuweza kuandikwa kwenye eneo-kazi la mbali."
+msgstr[1] "Herufi %1 za ubao wa kunakili hazikuweza kuandikwa kwenye eneo-kazi la mbali."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Type Clipboard Text"
+msgstr "Andika Maandishi ya Ubao wa Kunakili"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Save Screenshot"
+msgstr "Hifadhi Picha ya Skrini"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "PNG images (*.png)"
+msgstr "Picha za PNG (*.png)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Screenshot saved."
+msgstr "Picha ya skrini imehifadhiwa."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "No folder is shared any more."
+msgstr "Hakuna folda inayoshirikiwa tena."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Shared folder changed."
+msgstr "Folda inayoshirikiwa imebadilishwa."
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status width and height in pixels"
+msgid "%1 × %2"
+msgstr "%1 × %2"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Connecting…"
+msgstr "Inaunganisha…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Authenticating…"
+msgstr "Inathibitisha utambulisho…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Preparing the session…"
+msgstr "Inaandaa kipindi…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Connected"
+msgstr "Imeunganishwa"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Disconnecting…"
+msgstr "Inatenganisha…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Disconnected"
+msgstr "Imetenganishwa"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Leave Full Screen"
+msgstr "Ondoka Skrini Nzima"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is a shortcut"
+msgid "Go back to a window (%1)"
+msgstr "Rudi kwenye dirisha (%1)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Full Screen"
+msgstr "Skrini Nzima"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:tooltip %1 is a shortcut"
+msgid "Show the remote desktop on the whole screen (%1)"
+msgstr "Onyesha eneo-kazi la mbali kwenye skrini nzima (%1)"
+
+#: src/ui/sessionwindow.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid "Disconnect from <resource>%1</resource>?"
+msgstr "Utenganishe kutoka <resource>%1</resource>?"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Disconnect"
+msgstr "Tenganisha"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This session is not secure. Others on the network could see the remote "
+"desktop and what you type, or change them."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This session is encrypted, but nothing proves that this is the right server. "
+"Someone could be intercepting the connection."
+msgstr ""
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info followed by the message"
+msgid "Message from the gateway:"
+msgstr "Ujumbe kutoka kwa lango:"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu Do not show this warning again"
+msgid "For This Server"
+msgstr "Kwa Seva Hii"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:inmenu Do not show this warning again. %1 is VNC or RDP"
+msgid "For All %1 Servers"
+msgstr "Kwa Seva Zote za %1"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Do Not Show Again…"
+msgstr "Usionyeshe Tena…"
+
+#: src/ui/sessionwindow.cpp
+#, kde-format
+msgctxt "@info:status"
+msgid "Details copied."
+msgstr "Maelezo yamenakiliwa."
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Share Folder"
+msgstr "Shiriki Folda"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Remember for this server"
+msgstr "Kumbuka kwa seva hii"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Otherwise, this choice only lasts until the end of the session."
+msgstr "La sivyo, chaguo hili hudumu hadi mwisho wa kipindi tu."
+
+#: src/ui/sharedfolderdialog.cpp src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Shared folder:"
+msgstr "Folda inayoshirikiwa:"
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The remote desktop cannot see the files of this computer."
+msgstr "Eneo-kazi la mbali haliwezi kuona faili za kompyuta hii."
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The remote desktop can read and change the files of these drives."
+msgstr "Eneo-kazi la mbali linaweza kusoma na kubadilisha faili za hifadhi hizi."
+
+#: src/ui/sharedfolderdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The remote desktop can read and change the files of this folder."
+msgstr "Eneo-kazi la mbali linaweza kusoma na kubadilisha faili za folda hii."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Share the clipboard"
+msgstr "Shiriki ubao wa kunakili"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"What you copy on one side can be pasted on the other. View only sessions "
+"never share it."
+msgstr "Unachonakili upande mmoja kinaweza kubandikwa upande mwingine. Vipindi vya kutazama tu havishiriki kamwe."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Also share the selected text (middle button)"
+msgstr "Shiriki pia maandishi yaliyochaguliwa (kitufe cha kati)"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Selecting text on this computer replaces the clipboard of the remote "
+"desktop. What the remote desktop copies can be pasted here with the middle "
+"button."
+msgstr "Kuchagua maandishi kwenye kompyuta hii hubadilisha ubao wa kunakili wa eneo-kazi la mbali. Kile eneo-kazi la mbali linachonakili kinaweza kubandikwa hapa kwa kitufe cha kati."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Except passwords from password managers"
+msgstr "Isipokuwa manenosiri kutoka kwa vidhibiti vya manenosiri"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Only works with the password managers that mark what they copy, such as "
+"KeePassXC."
+msgstr "Hufanya kazi tu na vidhibiti vya manenosiri vinavyotia alama kile vinachonakili, kama vile KeePassXC."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@item:inlistbox sound"
+msgid "On this computer"
+msgstr "Kwenye kompyuta hii"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@item:inlistbox sound"
+msgid "On the remote computer"
+msgstr "Kwenye kompyuta ya mbali"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@item:inlistbox sound"
+msgid "None"
+msgstr "Hakuna"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Where the sound of the remote desktop is played."
+msgstr "Mahali sauti ya eneo-kazi la mbali inapochezwa."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Let the remote desktop use the microphone"
+msgstr "Ruhusu eneo-kazi la mbali litumie maikrofoni"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The programs of the remote desktop can then listen to you, for example for a "
+"call."
+msgstr "Programu za eneo-kazi la mbali zinaweza kisha kukusikiliza, kwa mfano kwa ajili ya simu."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Let the remote desktop use the printers"
+msgstr "Ruhusu eneo-kazi la mbali litumie printa"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The remote desktop sees all the printers of this computer and can print on "
+"them, if the server allows it."
+msgstr "Eneo-kazi la mbali linaona printa zote za kompyuta hii na linaweza kuchapisha nazo, ikiwa seva inaruhusu."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Asked the first time"
+msgstr "Inaulizwa mara ya kwanza"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The “Open Files” button of a session opens the files of the server with SSH. "
+"With an SSH tunnel, it uses the account and the port of the tunnel."
+msgstr "Kitufe cha “Fungua Faili” cha kipindi hufungua faili za seva kwa SSH. Ukiwa na handaki la SSH, hutumia akaunti na poti ya handaki."
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Clipboard:"
+msgstr "Ubao wa kunakili:"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Sound:"
+msgstr "Sauti:"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Printers:"
+msgstr "Printa:"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:textbox"
+msgid "SSH account for files:"
+msgstr "Akaunti ya SSH kwa faili:"
+
+#: src/ui/sharesform.cpp
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "SSH port for files:"
+msgstr "Poti ya SSH kwa faili:"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@info zoom, %1 is a number"
+msgid "%1 %"
+msgstr "%1 %"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Zoom In"
+msgstr "Kuza"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Zoom Out"
+msgstr "Punguza Ukuzaji"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Actual Size"
+msgstr "Ukubwa Halisi"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Fit to Window"
+msgstr "Toshea Dirishani"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Fit to Width"
+msgstr "Toshea Upana"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@action:inmenu zoom"
+msgid "Fit to Height"
+msgstr "Toshea Urefu"
+
+#: src/ui/zoommenu.cpp
+#, kde-format
+msgctxt "@label:slider accessible name"
+msgid "Zoom in percent"
+msgstr "Kikuzo kwa asilimia"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Setting up the SSH tunnel"
+msgstr "Inaandaa handaki la SSH"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Looking up the host name"
+msgstr "Inatafuta jina la mwenyeji"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Connecting to the server"
+msgstr "Inaunganisha kwenye seva"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Securing the connection"
+msgstr "Inalinda muunganisho"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Logging in"
+msgstr "Inaingia kwenye akaunti"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Starting the remote session"
+msgstr "Inaanzisha kipindi cha mbali"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Connection interrupted"
+msgstr "Muunganisho umekatizwa"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Session ended remotely"
+msgstr "Kipindi kimemalizwa kutoka mbali"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info connection stage"
+msgid "Unknown"
+msgstr "Haijulikani"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH tunnel failed"
+msgstr "Handaki la SSH limeshindwa"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the SSH tunnel user name and port in the host settings."
+msgstr "Kagua jina la mtumiaji na poti ya handaki la SSH katika mipangilio ya mwenyeji."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Log in with an SSH client in a terminal to confirm that the server is "
+"reachable and your credentials work."
+msgstr "Ingia kwa kiteja cha SSH kwenye kituo cha amri ili kuthibitisha kuwa seva inafikika na vitambulisho vyako vinafanya kazi."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you use key authentication, add the key to your SSH agent with ssh-add."
+msgstr "Ikiwa unatumia uthibitishaji kwa ufunguo, ongeza ufunguo kwa wakala wako wa SSH kwa ssh-add."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Make sure the SSH server allows port forwarding."
+msgstr "Hakikisha seva ya SSH inaruhusu usambazaji wa poti."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server not found"
+msgstr "Seva haikupatikana"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the spelling of the address."
+msgstr "Kagua tahajia ya anwani."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN the computer is on."
+msgstr "Unganisha kwenye mtandao au VPN ambayo kompyuta iko."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Try the IP address of the computer instead of its name."
+msgstr "Jaribu anwani ya IP ya kompyuta badala ya jina lake."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server not reachable"
+msgstr "Seva haifikiki"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make sure the remote computer is turned on, awake and connected to the "
+"network."
+msgstr "Hakikisha kompyuta ya mbali imewashwa, haijalala na imeunganishwa kwenye mtandao."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that remote desktop sharing is enabled on the remote computer."
+msgstr "Kagua kwamba ushiriki wa eneo-kazi la mbali umewashwa kwenye kompyuta ya mbali."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the port in the address. The defaults are 3389 for RDP and 5900 for "
+"VNC and SPICE."
+msgstr "Kagua poti katika anwani. Chaguo-msingi ni 3389 kwa RDP na 5900 kwa VNC na SPICE."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall blocks the connection."
+msgstr "Kagua kwamba hakuna ngome inayozuia muunganisho."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Secure connection failed"
+msgstr "Muunganisho salama umeshindwa"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Review the security settings for this host, or reset them to their defaults."
+msgstr "Kagua mipangilio ya usalama ya mwenyeji huyu, au irejeshe kwa chaguo-msingi."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the server certificate changed unexpectedly, confirm the change with the "
+"server administrator before accepting it."
+msgstr ""
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Authentication failed"
+msgstr "Uthibitishaji umeshindwa"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the user name, password and domain, and that Caps Lock is off."
+msgstr "Kagua jina la mtumiaji, nenosiri na kikoa, na kwamba Caps Lock imezimwa."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "If you use a saved password, enter it again. It may be out of date."
+msgstr "Ikiwa unatumia nenosiri lililohifadhiwa, liweke tena. Huenda limepitwa na wakati."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the account is locked or expired, contact the administrator of the remote "
+"computer."
+msgstr "Ikiwa akaunti imefungwa au muda wake umeisha, wasiliana na msimamizi wa kompyuta ya mbali."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Session setup failed"
+msgstr "Uandaaji wa kipindi umeshindwa"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Reset advanced options in the host settings, such as graphics acceleration "
+"or color depth, to their defaults."
+msgstr "Rejesha chaguo za kina katika mipangilio ya mwenyeji, kama vile kuongeza kasi ya michoro au kina cha rangi, kwa chaguo-msingi."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the remote computer whether new sessions are "
+"allowed. The number of users may be limited."
+msgstr "Muulize msimamizi wa kompyuta ya mbali ikiwa vipindi vipya vinaruhusiwa. Huenda idadi ya watumiaji ina kikomo."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Network connection interrupted"
+msgstr "Muunganisho wa mtandao umekatizwa"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check your network connection, then reconnect."
+msgstr "Kagua muunganisho wako wa mtandao, kisha uunganishe tena."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the remote computer restarted or went to sleep, wait until it is back, "
+"then reconnect."
+msgstr "Ikiwa kompyuta ya mbali ilizima na kuwaka tena au ililala, subiri hadi irudi, kisha uunganishe tena."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Closed by the server"
+msgstr "Imefungwa na seva"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Unexpected error"
+msgstr "Hitilafu isiyotarajiwa"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server closed the connection before the session started."
+msgstr "Seva ilifunga muunganisho kabla ya kipindi kuanza."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server closed the connection"
+msgstr "Seva ilifunga muunganisho"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If another viewer is connected, close it. Some servers allow only one at a "
+"time."
+msgstr "Ikiwa kitazamaji kingine kimeunganishwa, kifunge. Baadhi ya seva huruhusu kimoja tu kwa wakati mmoja."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that this port belongs to the remote desktop service you expect."
+msgstr "Kagua kwamba poti hii ni ya huduma ya eneo-kazi la mbali unayoitarajia."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the access and security settings of the server, or its log, for why it "
+"closed the connection."
+msgstr "Kagua mipangilio ya ufikiaji na usalama ya seva, au kumbukumbu yake, ili ujue kwa nini ilifunga muunganisho."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Connection refused"
+msgstr "Muunganisho umekataliwa"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall on the remote computer rejects the connection."
+msgstr "Kagua kwamba hakuna ngome kwenye kompyuta ya mbali inayokataa muunganisho."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server not responding"
+msgstr "Seva haijibu"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that the address is right."
+msgstr "Kagua kwamba anwani ni sahihi."
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "No route to the server"
+msgstr "Hakuna njia ya kufikia seva"
+
+#: thirdparty/krdc/core/connectionerror.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN the remote computer is on."
+msgstr "Unganisha kwenye mtandao au VPN ambayo kompyuta ya mbali iko."
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@title:window %1 is a host name"
+msgid "Connect to %1"
+msgstr "Unganisha kwa %1"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgid "Host Configuration"
+msgstr "Usanidi wa Mwenyeji"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Some changes will only take effect after you reconnect to this host."
+msgstr "Baadhi ya mabadiliko yataanza kutumika tu baada ya kuunganisha tena kwa mwenyeji huyu."
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Co&nnect"
+msgstr "&Unganisha"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@label:textbox Name of a remote connection"
+msgid "Na&me:"
+msgstr "&Jina:"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@label:textbox URL of a remote connection"
+msgid "&URL:"
+msgstr "&URL:"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "&Reconnect automatically when the connection is lost"
+msgstr "Unganisha tena &kiotomatiki muunganisho ukipotea"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"When the connection to this host is lost or the remote computer restarts, "
+"keep trying to connect again until it is back. Without a change here, this "
+"follows the global setting."
+msgstr "Muunganisho kwa mwenyeji huyu ukipotea au kompyuta ya mbali ikiwashwa upya, endelea kujaribu kuunganisha hadi irudi. Bila badiliko hapa, hii hufuata mpangilio wa jumla."
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgid "Sho&w this dialog again for this host"
+msgstr "Onyesha kisanduku &hiki tena kwa mwenyeji huyu"
+
+#: thirdparty/krdc/core/hostsettingsdialog.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "&All Settings…"
+msgstr "Mipangilio &Yote…"
+
+#: thirdparty/krdc/core/remoteview.cpp
+msgid "Right Ctrl"
+msgstr "Ctrl ya Kulia"
+
+#: thirdparty/krdc/core/remoteview.cpp
+msgid "Right Alt"
+msgstr "Alt ya Kulia"
+
+#: thirdparty/krdc/core/remoteview.cpp
+msgid "Right Meta"
+msgstr "Meta ya Kulia"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Verify SSH Host Key"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The SSH server %1 on port %2 presented an unknown host key.\n"
+"\n"
+"Fingerprint: %3"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Compare the fingerprint with one obtained from your server administrator "
+"through a trusted channel. If it matches, save the key and continue "
+"connecting."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Trust and Connect"
+msgstr ""
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Enter your password on the SSH server %1."
+msgstr "Weka nenosiri lako kwenye seva ya SSH %1."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of %1 on the SSH server %2."
+msgstr "Weka nenosiri la %1 kwenye seva ya SSH %2."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH tunnel on port %1 could not be set up."
+msgstr "Handaki la SSH kwenye poti %1 halikuweza kuandaliwa."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH server not reachable"
+msgstr "Seva ya SSH haifikiki"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept a connection on port %1."
+msgstr "Seva ya SSH haikukubali muunganisho kwenye poti %1."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Make sure the SSH server is running and listens on port %1."
+msgstr "Hakikisha seva ya SSH inaendeshwa na inasikiliza kwenye poti %1."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the host name, and that the computer is reachable from this network."
+msgstr "Kagua jina la mwenyeji, na kwamba kompyuta inafikika kutoka mtandao huu."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that no firewall blocks SSH connections."
+msgstr "Kagua kwamba hakuna ngome inayozuia miunganisho ya SSH."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH login failed"
+msgstr "Kuingia kwa SSH kumeshindwa"
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login."
+msgstr "Seva ya SSH haikukubali kuingia."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The SSH server did not accept the login for “%1”."
+msgstr "Seva ya SSH haikukubali kuingia kwa “%1”."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the SSH user name in the host settings, and the password."
+msgstr "Kagua jina la mtumiaji la SSH katika mipangilio ya mwenyeji, na nenosiri."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you use key authentication, add the key to your SSH agent with ssh-add, "
+"and make sure it is authorized on the server."
+msgstr "Ikiwa unatumia uthibitishaji kwa ufunguo, ongeza ufunguo kwa wakala wako wa SSH kwa ssh-add, na uhakikishe umeidhinishwa kwenye seva."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the SSH server does not allow password logins, set up key authentication."
+msgstr "Ikiwa seva ya SSH hairuhusu kuingia kwa nenosiri, sanidi uthibitishaji kwa ufunguo."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No free local port could be opened for the tunnel on this computer."
+msgstr "Hakuna poti huru ya ndani iliyoweza kufunguliwa kwa handaki kwenye kompyuta hii."
+
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Close other applications that open many network connections, then connect "
+"again."
+msgstr "Funga programu nyingine zinazofungua miunganisho mingi ya mtandao, kisha uunganishe tena."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "SSH host key verification failed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/remoteview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Confirm the SSH host key fingerprint with the server administrator before "
+"connecting again."
+msgstr ""
+
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Error connecting to %1: %2"
+msgstr "Hitilafu wakati wa kuunganisha kwa %1: %2"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Could not read the SSH server's host key fingerprint."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid ""
+"The SSH server presented a different host key after confirmation. Verify the "
+"change with the server administrator."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Could not save the SSH host key to the known hosts file: %1"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid ""
+"The SSH server presented a different host key than the one on record. Verify "
+"the change with the server administrator."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Could not check the SSH host key: %1"
+msgstr ""
+
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Error authenticating with password: %1"
+msgstr "Hitilafu wakati wa kuthibitisha kwa nenosiri: %1"
+
+#: thirdparty/krdc/core/sshtunnelthread.cpp
+#, kde-format
+msgid "Error creating tunnel socket"
+msgstr "Hitilafu wakati wa kuunda soketi ya handaki"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Arabic (ar)"
+msgstr "Kiarabu (ar)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Czech (cs)"
+msgstr "Kicheki (cs)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Danish (da)"
+msgstr "Kideni (da)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "German (de)"
+msgstr "Kijerumani (de)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Swiss German (de-ch)"
+msgstr "Kijerumani cha Uswisi (de-ch)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "American Dvorak (en-dv)"
+msgstr "Dvorak ya Marekani (en-dv)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "British English (en-gb)"
+msgstr "Kiingereza cha Uingereza (en-gb)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "US English (en-us)"
+msgstr "Kiingereza cha Marekani (en-us)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Spanish (es)"
+msgstr "Kihispania (es)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Estonian (et)"
+msgstr "Kiestonia (et)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Finnish (fi)"
+msgstr "Kifini (fi)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Faroese (fo)"
+msgstr "Kifaroe (fo)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "French (fr)"
+msgstr "Kifaransa (fr)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Belgian (fr-be)"
+msgstr "Kibelgiji (fr-be)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "French Canadian (fr-ca)"
+msgstr "Kifaransa cha Kanada (fr-ca)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Swiss French (fr-ch)"
+msgstr "Kifaransa cha Uswisi (fr-ch)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Hebrew (he)"
+msgstr "Kiebrania (he)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Croatian (hr)"
+msgstr "Kikroeshia (hr)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Hungarian (hu)"
+msgstr "Kihungaria (hu)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Icelandic (is)"
+msgstr "Kiaisilandi (is)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Italian (it)"
+msgstr "Kiitaliano (it)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Japanese (ja)"
+msgstr "Kijapani (ja)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Korean (ko)"
+msgstr "Kikorea (ko)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Lithuanian (lt)"
+msgstr "Kilithuania (lt)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Latvian (lv)"
+msgstr "Kilatvia (lv)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Macedonian (mk)"
+msgstr "Kimasedonia (mk)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Dutch (nl)"
+msgstr "Kiholanzi (nl)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Belgian Dutch (nl-be)"
+msgstr "Kiholanzi cha Ubelgiji (nl-be)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Norwegian (no)"
+msgstr "Kinorwe (no)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Polish (pl)"
+msgstr "Kipolandi (pl)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Portuguese (pt)"
+msgstr "Kireno (pt)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Brazilian (pt-br)"
+msgstr "Kibrazili (pt-br)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Russian (ru)"
+msgstr "Kirusi (ru)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Slovenian (sl)"
+msgstr "Kislovenia (sl)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Swedish (sv)"
+msgstr "Kiswidi (sv)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Thai (th)"
+msgstr "Kithai (th)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Turkish (tr)"
+msgstr "Kituruki (tr)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+msgid "Latin American Spanish (es-419)"
+msgstr "Kihispania cha Amerika ya Kusini (es-419)"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+#, kde-format
+msgid "Same as This Computer"
+msgstr "Sawa na Kompyuta Hii"
+
+#: thirdparty/krdc/rdp/rdpkeyboard.cpp
+#, kde-format
+msgctxt "@item:inlistbox a keyboard layout that is not listed"
+msgid "Other (Send as Text)"
+msgstr "Nyingine (Tuma kama Maandishi)"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is not the one accepted before."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/rdp/rdpview.cpp
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Previous certificate:\n"
+"%1\n"
+"New Certificate:\n"
+"%2"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is unknown, and this host only accepts known ones."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate authority chosen for this host cannot be read."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was not issued by the authority chosen for this host."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was issued for another name or address."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate has expired."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is not valid yet."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate is not valid."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpsession.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Host: %1:%2\n"
+"Common Name: %3\n"
+"Subject: %4\n"
+"Issuer: %5\n"
+"Fingerprint: %6\n"
+msgstr ""
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The gateway address “%1” is not valid."
+msgstr "Anwani ya lango “%1” si halali."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy address “%1” is not valid."
+msgstr "Anwani ya proksi “%1” si halali."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Invalid address"
+msgstr "Anwani si halali"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Correct the address in the host settings."
+msgstr "Sahihisha anwani katika mipangilio ya mwenyeji."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to the gateway and this system requires a username and password."
+msgstr "Kufikia lango na mfumo huu kunahitaji jina la mtumiaji na nenosiri."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Access to this system requires a username and password."
+msgstr "Kufikia mfumo huu kunahitaji jina la mtumiaji na nenosiri."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The password was not accepted."
+msgstr "Nenosiri halikukubaliwa."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "The saved password was not accepted."
+msgstr "Nenosiri lililohifadhiwa halikukubaliwa."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "Access to the gateway %1 requires a username and password."
+msgstr "Kufikia lango %1 kunahitaji jina la mtumiaji na nenosiri."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Verify Certificate"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system is unknown. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title:dialog"
+msgid "Certificate has Changed"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this gateway has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate for this system has changed. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Remember this certificate"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Gateway certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Server certificate refused"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the server which certificate it uses. Someone may "
+"be intercepting the connection."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check that the address is the one the certificate was issued for."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Review how the server certificate is checked in the security settings for "
+"this host."
+msgstr ""
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Message From the Gateway"
+msgstr "Ujumbe Kutoka kwa Lango"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "To connect, accept this message from the gateway %1:"
+msgstr "Ili kuunganisha, kubali ujumbe huu kutoka kwa lango %1:"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Accept"
+msgstr "Kubali"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The credentials for “%1” were not accepted."
+msgstr "Vitambulisho vya “%1” havikukubaliwa."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the RD Gateway credentials in the host settings."
+msgstr "Kagua vitambulisho vya RD Gateway katika mipangilio ya mwenyeji."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "This account may not log in remotely."
+msgstr "Akaunti hii hairuhusiwi kuingia kutoka mbali."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "“%1” may not log in remotely."
+msgstr "“%1” hairuhusiwi kuingia kutoka mbali."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Access denied"
+msgstr "Ufikiaji umekataliwa"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway or the remote computer refused this login."
+msgstr "Lango au kompyuta ya mbali ilikataa kuingia huku."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check whether the account is locked, disabled or expired."
+msgstr "Kagua ikiwa akaunti imefungwa, imezimwa au muda wake umeisha."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the remote computer to add the account to the "
+"Remote Desktop Users group, or log in with a different account."
+msgstr "Mwombe msimamizi wa kompyuta ya mbali aongeze akaunti kwenye kikundi cha Remote Desktop Users, au ingia kwa akaunti tofauti."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The password must be changed before it can be used to log in remotely."
+msgstr "Nenosiri lazima libadilishwe kabla ya kutumiwa kuingia kutoka mbali."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Password expired"
+msgstr "Muda wa nenosiri umeisha"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Change the password by logging in locally on the remote computer, or ask its "
+"administrator to reset it."
+msgstr "Badilisha nenosiri kwa kuingia moja kwa moja kwenye kompyuta ya mbali, au mwombe msimamizi wake aliweke upya."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The Kerberos domain controller could not be reached."
+msgstr "Kidhibiti cha kikoa cha Kerberos hakikuweza kufikiwa."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the domain you entered when logging in."
+msgstr "Kagua kikoa ulichoweka wakati wa kuingia."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Connect to the network or VPN of the domain."
+msgstr "Unganisha kwenye mtandao au VPN ya kikoa."
+
+#: thirdparty/krdc/rdp/rdpview.cpp thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "No IP address was found for this name."
+msgstr "Hakuna anwani ya IP iliyopatikana kwa jina hili."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server and Remora could not agree on a security protocol."
+msgstr "Seva na Remora havikuweza kukubaliana kuhusu itifaki ya usalama."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Logging in to the gateway failed, or the server and Remora could not agree "
+"on a security protocol."
+msgstr "Kuingia kwenye lango kumeshindwa, au seva na Remora havikuweza kukubaliana kuhusu itifaki ya usalama."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"seem to offer."
+msgstr "Mwenyeji huyu anahitaji usimbaji fiche kwa vyeti, ambao seva inaonekana haitoi."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"NTLM is turned off for this host. Turn it on in the host settings unless the "
+"domain controller can be reached."
+msgstr "NTLM imezimwa kwa mwenyeji huyu. Iwashe katika mipangilio ya mwenyeji, isipokuwa kidhibiti cha kikoa kinaweza kufikiwa."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Set the TLS security level in the host settings to “Any”. The server may not "
+"support the level selected."
+msgstr "Weka kiwango cha usalama cha TLS katika mipangilio ya mwenyeji kuwa “Chochote”. Huenda seva haiauni kiwango kilichochaguliwa."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server requires Network Level Authentication (NLA)."
+msgstr "Seva inahitaji Uthibitishaji wa Ngazi ya Mtandao (NLA)."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Enable NLA in the security settings for this host."
+msgstr "Washa NLA katika mipangilio ya usalama ya mwenyeji huyu."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check the RD Gateway settings for this host. The gateway “%1” may be "
+"unreachable or reject the connection."
+msgstr "Kagua mipangilio ya RD Gateway ya mwenyeji huyu. Huenda lango “%1” halifikiki au linakataa muunganisho."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer did not finish starting the session in time."
+msgstr "Kompyuta ya mbali haikumaliza kuanzisha kipindi kwa wakati."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The remote computer may still be starting up or be under heavy load. Wait a "
+"minute, then connect again."
+msgstr "Huenda kompyuta ya mbali bado inawaka au ina mzigo mzito. Subiri dakika moja, kisha uunganishe tena."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this account to connect to “%1”."
+msgstr "Lango haliruhusu akaunti hii kuunganisha kwa “%1”."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Try the full name of the computer. The gateway may only know it by that name."
+msgstr "Jaribu jina kamili la kompyuta. Huenda lango linaijua kwa jina hilo tu."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to allow this account and computer in "
+"its resource authorization policy."
+msgstr "Mwombe msimamizi wa lango aruhusu akaunti na kompyuta hii katika sera yake ya idhini ya rasilimali."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway does not allow this device to connect."
+msgstr "Lango haliruhusu kifaa hiki kuunganisha."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Ask the administrator of the gateway to check its connection authorization "
+"policy."
+msgstr "Mwombe msimamizi wa lango akague sera yake ya idhini ya muunganisho."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The gateway could not reach “%1”."
+msgstr "Lango halikuweza kufikia “%1”."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Make sure the remote computer is running, and that the gateway can reach it "
+"by this name."
+msgstr "Hakikisha kompyuta ya mbali inafanya kazi, na lango linaweza kuifikia kwa jina hili."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server refused to start a session."
+msgstr "Seva ilikataa kuanzisha kipindi."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Session refused"
+msgstr "Kipindi kimekataliwa"
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The server did not accept the options selected for this host."
+msgstr "Seva haikukubali chaguo zilizochaguliwa kwa mwenyeji huyu."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator or another program disconnected this session."
+msgstr "Msimamizi au programu nyingine ilitenganisha kipindi hiki."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "An administrator signed this session out."
+msgstr "Msimamizi alikiondoa kipindi hiki kwenye akaunti."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was disconnected from the remote computer."
+msgstr "Kipindi kilitenganishwa kutoka kompyuta ya mbali."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "Disconnected because someone else connected to this session."
+msgstr "Imetenganishwa kwa sababu mtu mwingine aliunganisha kwenye kipindi hiki."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Reconnect to take the session back. This disconnects the other user."
+msgstr "Unganisha tena ili urudishe kipindi. Hii itamtenganisha mtumiaji mwingine."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The session was closed after being idle for too long."
+msgstr "Kipindi kilifungwa baada ya kukaa bila kazi kwa muda mrefu mno."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Reconnect to continue. The idle time limit is set by the administrator of "
+"the server."
+msgstr "Unganisha tena ili uendelee. Kikomo cha muda wa kukaa bila kazi kinawekwa na msimamizi wa seva."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The remote computer reported a problem while logging in."
+msgstr "Kompyuta ya mbali iliripoti tatizo wakati wa kuingia."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Check that this user may log in to the remote computer, and that the session "
+"is not busy."
+msgstr "Kagua kwamba mtumiaji huyu anaruhusiwa kuingia kwenye kompyuta ya mbali, na kwamba kipindi hakina shughuli nyingine."
+
+#: thirdparty/krdc/rdp/rdpview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Remora – Screen %1"
+msgstr "Remora – Skrini %1"
+
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@info %1 is a server address"
+msgid "This file requires a gateway, but its address “%1” is not valid."
+msgstr "Faili hii inahitaji lango, lakini anwani yake “%1” si halali."
+
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Invalid Gateway"
+msgstr "Lango Batili"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@info %1 is a server address"
+msgid ""
+"This file connects through the gateway “%1”, which could capture your login "
+"details. Continue only if you trust this file."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/rdp/rdpviewfactory.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Use Gateway from File?"
+msgstr ""
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Not shared"
+msgstr "Haishirikiwi"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Removable drives"
+msgstr "Hifadhi zinazotoleka"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"USB drives and memory cards, including ones plugged in during the session. "
+"Network shares are not included."
+msgstr "Hifadhi za USB na kadi za kumbukumbu, zikiwemo zinazochomekwa wakati wa kipindi. Folda za mtandao hazijumuishwi."
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Downloads"
+msgstr "Vipakuliwa"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Documents"
+msgstr "Nyaraka"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder"
+msgid "Other Folder…"
+msgstr "Folda Nyingine…"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder, %1 a stored value"
+msgid "%1 (not supported)"
+msgstr "%1 (haiauniwi)"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox shared folder, %1 its name, %2 its path"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+#: thirdparty/krdc/rdp/sharedfolderfield.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose Shared Folder"
+msgstr "Chagua Folda ya Kushiriki"
+
+#: thirdparty/krdc/rdp/smartcardreaderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox smartcard reader, %1 is its saved name"
+msgid "%1 (not detected)"
+msgstr "%1 (hakijagunduliwa)"
+
+#: thirdparty/krdc/rdp/smartcardreaderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox smartcard reader"
+msgid "Not shared"
+msgstr "Hakishirikiwi"
+
+#: thirdparty/krdc/rdp/smartcardreaderfield.cpp
+#, kde-format
+msgctxt "@item:inlistbox smartcard reader"
+msgid "All readers"
+msgstr "Visomaji vyote"
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncservercertificate.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"Issued for: %1\n"
+"Subject: %2\n"
+"Issuer: %3\n"
+"Fingerprint: %4\n"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The certificate for this system is unknown, and was issued for another name "
+"or address. Do you wish to continue?"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-kuit-format
+msgctxt "@info"
+msgid ""
+"<para>The server <resource>%1</resource> asks for your user name and "
+"password without protecting them.</para><para>Anyone who can watch the "
+"network could read them.</para>"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Unprotected Password"
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@action:button"
+msgid "Send Anyway"
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server refused this login. Please try again."
+msgstr "Seva ya VNC ilikataa kuingia huku. Tafadhali jaribu tena."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The connection was lost during the login. Please try again."
+msgstr "Muunganisho ulipotea wakati wa kuingia. Tafadhali jaribu tena."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires an account and a password."
+msgstr "Seva ya VNC inahitaji akaunti na nenosiri."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The VNC server requires a password."
+msgstr "Seva ya VNC inahitaji nenosiri."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the certificate comes from a private authority, choose the file of this "
+"authority in the security settings for this host."
+msgstr "Ikiwa cheti kinatoka kwa mamlaka ya faragha, chagua faili ya mamlaka hiyo katika mipangilio ya usalama ya mwenyeji huyu."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@title connection error"
+msgid "Client certificate not usable"
+msgstr "Cheti cha kiteja hakitumiki"
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgid "VNC authentication failed because of too many authentication tries."
+msgstr "Uthibitishaji wa VNC umeshindwa kwa sababu ya majaribio mengi mno ya uthibitishaji."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Wait a few minutes. The server blocks logins for a while after several "
+"failed attempts."
+msgstr "Subiri dakika chache. Seva huzuia kuingia kwa muda baada ya majaribio kadhaa yaliyoshindwa."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Then connect again and enter the password carefully."
+msgstr "Kisha unganisha tena na uweke nenosiri kwa uangalifu."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server requires an authentication method that Remora does not support."
+msgstr "Seva inahitaji njia ya uthibitishaji ambayo Remora haiauni."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Configure the VNC server to use VNC password authentication."
+msgstr "Sanidi seva ya VNC itumie uthibitishaji kwa nenosiri la VNC."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"This host requires encryption with certificates, which the server does not "
+"offer."
+msgstr "Mwenyeji huyu anahitaji usimbaji fiche kwa vyeti, ambao seva haitoi."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Turn on encryption with certificates on the server. The security types to "
+"allow start with X509."
+msgstr "Washa usimbaji fiche kwa vyeti kwenye seva. Aina za usalama za kuruhusu zinaanza na X509."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you trust the network, stop requiring encryption in the security settings "
+"for this host."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The server chose an encryption without a certificate, so nothing proves who "
+"it is."
+msgstr ""
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"On the server, put the security types that start with X509 before those that "
+"start with TLS, or only allow the former."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The encryption could not be set up with the server."
+msgstr "Usimbaji fiche haukuweza kuandaliwa na seva."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If the server requires a client certificate, check the one in the security "
+"settings for this host."
+msgstr "Ikiwa seva inahitaji cheti cha kiteja, kagua kilicho katika mipangilio ya usalama ya mwenyeji huyu."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the log of the server for why it refused the connection."
+msgstr "Kagua kumbukumbu ya seva ili ujue kwa nini ilikataa muunganisho."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the certificate authority cannot be used."
+msgstr "Faili ya mamlaka ya vyeti haiwezi kutumiwa."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Choose another file in the security settings for this host. It must be in "
+"PEM format."
+msgstr "Chagua faili nyingine katika mipangilio ya usalama ya mwenyeji huyu. Lazima iwe katika muundo wa PEM."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Install the certificate authorities of the system, from the package ca-"
+"certificates."
+msgstr "Sakinisha mamlaka za vyeti za mfumo, kutoka kwenye kifurushi ca-certificates."
+
+# Security: in English until a native speaker reviews its translation
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The certificate was not issued by a trusted authority."
+msgstr ""
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The file of the client certificate cannot be read, or has no certificate."
+msgstr "Faili ya cheti cha kiteja haiwezi kusomwa, au haina cheti."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The file of the client key cannot be read, or has no private key."
+msgstr "Faili ya ufunguo wa kiteja haiwezi kusomwa, au haina ufunguo wa faragha."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid ""
+"The client key is protected by a passphrase, which Remora does not support "
+"for VNC."
+msgstr "Ufunguo wa kiteja unalindwa na kirai cha siri, ambacho Remora haiauni kwa VNC."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Use a copy of the key without a passphrase, in a file that only you can read."
+msgstr "Tumia nakala ya ufunguo isiyo na kirai cha siri, katika faili ambayo ni wewe tu unayeweza kuisoma."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@label"
+msgid "The client key does not belong to the client certificate."
+msgstr "Ufunguo wa kiteja si wa cheti cha kiteja."
+
+#: thirdparty/krdc/vnc/vncview.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Choose the key that was made with this certificate."
+msgstr "Chagua ufunguo uliotengenezwa pamoja na cheti hiki."
+
+#: src/ui/remoraui.rc
+msgctxt "@title:menu"
+msgid "&Server"
+msgstr "&Seva"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "SSH tunnel"
+msgstr "Handaki la SSH"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "Connect via SSH tunnel"
+msgstr "Unganisha kupitia handaki la SSH"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "User name:"
+msgstr "Jina la mtumiaji:"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "Port:"
+msgstr "Poti:"
+
+#: thirdparty/krdc/core/sshtunnelwidget.ui
+msgid "Tunnel via loopback address"
+msgstr "Handaki kupitia anwani ya loopback"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Display"
+msgstr "Onyesho"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Display:"
+msgstr "Onyesho:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Resize remote desktop to fit window"
+msgstr "Badilisha ukubwa wa eneo-kazi la mbali litoshee dirishani"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Fixed resolution"
+msgstr "Msongo usiobadilika"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "The fixed resolution requested from the remote desktop."
+msgstr "Msongo usiobadilika unaoombwa kutoka kwa eneo-kazi la mbali."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Small (1280×720)"
+msgstr "Ndogo (1280×720)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Medium (1600×900)"
+msgstr "Wastani (1600×900)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Large (1920×1080)"
+msgstr "Kubwa (1920×1080)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Current Window Size"
+msgstr "Ukubwa wa Dirisha la Sasa"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Current Screen"
+msgstr "Skrini ya Sasa"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Custom"
+msgstr "Maalum"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Width"
+msgstr "Upana"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Width in pixels"
+msgstr "Upana kwa pikseli"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"This is the width of the remote desktop when Custom resolution is selected."
+msgstr "Huu ni upana wa eneo-kazi la mbali wakati msongo Maalum umechaguliwa."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "×"
+msgstr "×"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Height"
+msgstr "Urefu"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Height in pixels"
+msgstr "Urefu kwa pikseli"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"This is the height of the remote desktop when Custom resolution is selected."
+msgstr "Huu ni urefu wa eneo-kazi la mbali wakati msongo Maalum umechaguliwa."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Scale the remote desktop image locally to fit inside the Remora window "
+"instead of showing scrollbars."
+msgstr "Rekebisha picha ya eneo-kazi la mbali kwenye kompyuta hii itoshee ndani ya dirisha la Remora badala ya kuonyesha pau za kusogeza."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Scale to fit window"
+msgstr "Rekebisha itoshee dirishani"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Use all screens (multi-monitor)"
+msgstr "Tumia skrini zote (vichunguzi vingi)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Desktop scale factor:"
+msgstr "Kipimo cha eneo-kazi:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Auto"
+msgstr "Kiotomatiki"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Do not scale"
+msgstr "Usirekebishe kipimo"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Device scale factor:"
+msgstr "Kipimo cha kifaa:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "100"
+msgstr "100"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "140"
+msgstr "140"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "180"
+msgstr "180"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Acceleration:"
+msgstr "Kuongeza kasi:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "Use best acceleration supported by both the server and krdc"
+msgid "Use Best Available"
+msgstr "Tumia Bora Zaidi Inayopatikana"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Force H.264"
+msgstr "Lazimisha H.264"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Force RemoteFX"
+msgstr "Lazimisha RemoteFX"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Disable All Acceleration"
+msgstr "Zima Uongezaji Kasi Wote"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Color &depth:"
+msgstr "&Kina cha rangi:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "Use best color depth supported by both the server and krdc"
+msgid "Use Best Available"
+msgstr "Tumia Bora Zaidi Kinachopatikana"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "True Color with Alpha (32 Bit)"
+msgstr "Rangi Halisi na Alpha (Biti 32)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "True Color (24 Bit)"
+msgstr "Rangi Halisi (Biti 24)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "High Color (16 Bit)"
+msgstr "Rangi Nyingi (Biti 16)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Low Color (8 Bit)"
+msgstr "Rangi Chache (Biti 8)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Local Resources"
+msgstr "Rasilimali za Ndani"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "label for soundsettings in preferences dialog"
+msgid "Sound:"
+msgstr "Sauti:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "On This Computer"
+msgstr "Kwenye Kompyuta Hii"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "On Remote Computer"
+msgstr "Kwenye Kompyuta ya Mbali"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Disable Sound"
+msgstr "Zima Sauti"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "&Keyboard layout:"
+msgstr "Mpangilio wa &kibodi:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Use this to specify your keyboard layout. This layout setting is used to "
+"send the correct keyboard codes to the server. If your layout is not listed, "
+"choose Other (Send as Text) to send the characters you type instead."
+msgstr "Tumia hii kubainisha mpangilio wa kibodi yako. Mpangilio huu unatumiwa kutuma misimbo sahihi ya kibodi kwa seva. Ikiwa mpangilio wako haumo kwenye orodha, chagua Nyingine (Tuma kama Maandishi) ili utume herufi unazoandika badala yake."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Shared folder:"
+msgstr "Folda inayoshirikiwa:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "A folder on this computer that the remote computer can read and write."
+msgstr "Folda kwenye kompyuta hii ambayo kompyuta ya mbali inaweza kusoma na kuandika."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgctxt "@label:listbox"
+msgid "Shared smartcard:"
+msgstr "Smartcard inayoshirikiwa:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Connection"
+msgstr "Muunganisho"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Session:"
+msgstr "Kipindi:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Connect to the console (admin) session"
+msgstr "Unganisha kwenye kipindi cha kiweko (cha msimamizi)"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Connect to the session an administrator uses to manage the remote computer, "
+"instead of a new user session."
+msgstr "Unganisha kwenye kipindi ambacho msimamizi hutumia kusimamia kompyuta ya mbali, badala ya kipindi kipya cha mtumiaji."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Keep the remote session from locking"
+msgstr "Zuia kipindi cha mbali kisijifunge"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Move the remote mouse pointer every few minutes so that the remote computer "
+"does not lock the session while it is idle."
+msgstr "Sogeza kielekezi cha kipanya cha mbali kila baada ya dakika chache ili kompyuta ya mbali isifunge kipindi kikiwa hakina kazi."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Connect through a Remote Desktop Gateway"
+msgstr "Unganisha kupitia Lango la Eneo-kazi la Mbali"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Server:"
+msgstr "Seva:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "host:port"
+msgstr "mwenyeji:poti"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Username:"
+msgstr "Jina la mtumiaji:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Domain:"
+msgstr "Kikoa:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Transport type:"
+msgstr "Aina ya usafirishaji:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "HTTP"
+msgstr "HTTP"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "RPC"
+msgstr "RPC"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Connect through a proxy server"
+msgstr "Unganisha kupitia seva ya proksi"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Protocol:"
+msgstr "Itifaki:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "SOCKS"
+msgstr "SOCKS"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Security"
+msgstr "Usalama"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Protocols:"
+msgstr "Itifaki:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "NLA"
+msgstr "NLA"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Network Level Authentication: sign in before the remote session starts."
+msgstr "Uthibitishaji wa Ngazi ya Mtandao: ingia kabla ya kipindi cha mbali kuanza."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "TLS"
+msgstr "TLS"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "TLS encryption, signing in on the login screen of the remote computer."
+msgstr "Usimbaji fiche wa TLS, ukiingia kwenye skrini ya kuingia ya kompyuta ya mbali."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "RDP"
+msgstr "RDP"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Standard RDP security, the older encryption built into the protocol."
+msgstr "Usalama wa kawaida wa RDP, usimbaji fiche wa zamani uliojengwa ndani ya itifaki."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Ext"
+msgstr "Ext"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Extended Network Level Authentication, which also checks that the account "
+"may sign in before the session starts."
+msgstr "Uthibitishaji Uliopanuliwa wa Ngazi ya Mtandao, ambao pia hukagua kwamba akaunti inaruhusiwa kuingia kabla ya kipindi kuanza."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "TLS security level:"
+msgstr "Kiwango cha usalama cha TLS:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"The weakest TLS encryption to accept. A higher level may refuse to connect "
+"to older servers."
+msgstr "Usimbaji fiche dhaifu zaidi wa TLS unaokubaliwa. Kiwango cha juu zaidi kinaweza kukataa kuunganisha na seva za zamani."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Any"
+msgstr "Chochote"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "80 bit"
+msgstr "Biti 80"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "112 bit"
+msgstr "Biti 112"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "128 bit"
+msgstr "Biti 128"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "192 bit"
+msgstr "Biti 192"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "256 bit"
+msgstr "Biti 256"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Authentication packages:"
+msgstr "Vifurushi vya uthibitishaji:"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Checked packages may be used during CredSSP/NLA negotiation; unchecked "
+"packages are explicitly forbidden. For Kerberos-only authentication (e.g. "
+"Active Directory Protected Users accounts), uncheck NTLM."
+msgstr "Vifurushi vilivyotiwa alama vinaweza kutumiwa wakati wa majadiliano ya CredSSP/NLA; vifurushi visivyotiwa alama vimepigwa marufuku waziwazi. Kwa uthibitishaji wa Kerberos pekee (k.m. akaunti za Protected Users za Active Directory), ondoa alama kwenye NTLM."
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Kerberos"
+msgstr "Kerberos"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "NTLM"
+msgstr "NTLM"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "U2U"
+msgstr "U2U"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid "Use the default Kerberos realm for unmapped domains"
+msgstr "Tumia eneo chaguo-msingi la Kerberos kwa vikoa visivyooanishwa"
+
+#: thirdparty/krdc/rdp/rdppreferences.ui
+msgid ""
+"Enable this for an alternate sign-in suffix that uses the default realm in "
+"your Kerberos configuration. The desktop and gateway login names may be sent "
+"to that realm. Leave this unchecked if the default realm is unrelated to "
+"this connection."
+msgstr "Washa hii kwa kiambishi mbadala cha kuingia kinachotumia eneo chaguo-msingi katika usanidi wako wa Kerberos. Majina ya kuingia ya eneo-kazi na lango yanaweza kutumwa kwa eneo hilo. Acha bila alama ikiwa eneo chaguo-msingi halihusiani na muunganisho huu."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Scaling:"
+msgstr "Urekebishaji kipimo:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Original size (no scaling)"
+msgstr "Ukubwa &asili (bila kurekebisha)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Scale to fit window"
+msgstr "&Rekebisha itoshee dirishani"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Color depth requested from the VNC server. Automatic uses 24-bit color for "
+"High, Medium, and Custom quality, and 8-bit color for Low quality."
+msgstr "Kina cha rangi kinachoombwa kutoka kwa seva ya VNC. Kiotomatiki hutumia rangi ya biti 24 kwa ubora wa Juu, Wastani na Maalum, na rangi ya biti 8 kwa ubora wa Chini."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Automatic (Match Quality)"
+msgstr "Kiotomatiki (Linganisha na Ubora)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "True Color (24-bit)"
+msgstr "Rangi Halisi (biti 24)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "High Color (16-bit)"
+msgstr "Rangi Nyingi (biti 16)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Low Color (8-bit, 256 colors)"
+msgstr "Rangi Chache (biti 8, rangi 256)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Input"
+msgstr "Ingizo"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Scroll m&ultiplier:"
+msgstr "Kizidishi cha &usogezaji:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Number of scroll events sent to the remote desktop for each mouse wheel step."
+msgstr "Idadi ya matukio ya kusogeza yanayotumwa kwa eneo-kazi la mbali kwa kila hatua ya gurudumu la kipanya."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Number of scroll events sent to the remote desktop for each mouse wheel "
+"step. Increase this if scrolling is too slow, for example with macOS Screen "
+"Sharing."
+msgstr "Idadi ya matukio ya kusogeza yanayotumwa kwa eneo-kazi la mbali kwa kila hatua ya gurudumu la kipanya. Iongeze ikiwa usogezaji ni wa polepole mno, kwa mfano kwa Screen Sharing ya macOS."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Clipboard:"
+msgstr "Ubao wa kunakili:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Block passwords from password managers"
+msgstr "&Zuia manenosiri kutoka kwa vidhibiti vya manenosiri"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Supported password managers (like KeePassXC) mark copied passwords with the "
+"MIME type \"x-kde-passwordManagerHint\", which Remora uses to avoid sending "
+"them to the remote clipboard."
+msgstr "Vidhibiti vya manenosiri vinavyoauniwa (kama KeePassXC) hutia alama manenosiri yaliyonakiliwa kwa aina ya MIME \"x-kde-passwordManagerHint\", ambayo Remora hutumia ili kuepuka kuyatuma kwenye ubao wa kunakili wa mbali."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Quality:"
+msgstr "U&bora:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Select a preset for compression and JPEG settings, or adjust the individual "
+"controls below for a custom configuration."
+msgstr "Chagua usanidi uliotayarishwa wa ubanaji na mipangilio ya JPEG, au rekebisha vidhibiti vilivyo hapa chini kimoja kimoja kwa usanidi maalum."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "High (Lossless)"
+msgstr "Juu (Bila Kupoteza)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Medium (Balanced)"
+msgstr "Wastani (Uwiano)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Low (Slow Connection)"
+msgstr "Chini (Muunganisho wa Polepole)"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "Com&pression:"
+msgstr "&Ubanaji:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Compression level for image updates (0 = fastest, 9 = smallest bandwidth)."
+msgstr "Kiwango cha ubanaji kwa masasisho ya picha (0 = haraka zaidi, 9 = kipimo data kidogo zaidi)."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "JPEG:"
+msgstr "JPEG:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&Allow JPEG compression"
+msgstr "&Ruhusu ubanaji wa JPEG"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"Use lossy JPEG sub-encoding to reduce bandwidth on 16-bit and 24-bit "
+"connections."
+msgstr "Tumia usimbaji mdogo wa JPEG unaopoteza ili kupunguza kipimo data kwenye miunganisho ya biti 16 na biti 24."
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid "&JPEG quality:"
+msgstr "Ubora wa &JPEG:"
+
+#: thirdparty/krdc/vnc/vncpreferences.ui
+msgid ""
+"JPEG image quality when JPEG compression is enabled (0 = lowest quality, 9 = "
+"highest quality)."
+msgstr "Ubora wa picha ya JPEG wakati ubanaji wa JPEG umewashwa (0 = ubora wa chini zaidi, 9 = ubora wa juu zaidi)."
