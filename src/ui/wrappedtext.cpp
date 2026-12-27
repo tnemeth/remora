@@ -42,6 +42,12 @@ public:
             break;
         }
         case QEvent::Show:
+            // The layout of a KMessageWidget was computed just before, without its text, which was still hidden
+            if (QLayout *layout = static_cast<QWidget *>(watched)->layout()) {
+                layout->invalidate();
+            }
+            reserveHeight(static_cast<QWidget *>(watched));
+            break;
         case QEvent::FontChange:
         case QEvent::LayoutRequest: // The text of a KMessageWidget changed
             reserveHeight(static_cast<QWidget *>(watched));
