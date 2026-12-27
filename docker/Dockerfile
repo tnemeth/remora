@@ -51,7 +51,9 @@ RUN apt-get update \
 ENV CCACHE_DIR=/src/.cache/ccache
 WORKDIR /src
 
-# Runs the packaged application. The build context is dist/.
+# Runs the packaged application. The build context is dist/. Without
+# libkf6iconthemes-bin and qt6-svg-plugins, which are only recommended by other
+# packages, most icons are missing.
 FROM ${BASE_IMAGE} AS run
 COPY remora_*.deb /tmp/
 RUN apt-get update \
@@ -59,6 +61,8 @@ RUN apt-get update \
         breeze-icon-theme \
         fonts-noto-core \
         kde-style-breeze \
+        libkf6iconthemes-bin \
+        qt6-svg-plugins \
         qt6-wayland \
         /tmp/remora_*.deb \
     && rm -rf /var/lib/apt/lists/* /tmp/remora_*.deb
