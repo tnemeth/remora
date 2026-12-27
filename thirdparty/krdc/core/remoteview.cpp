@@ -537,6 +537,10 @@ bool RemoteView::start()
             if (!m_sshTunnelThread) {
                 return; // quit after the tunnel's thread queued this
             }
+            if (m_sshPasswordTyped) {
+                m_sshPasswordTyped = false;
+                keepPassword(sshPasswordKey(), m_sshTunnelThread->password());
+            }
             if (m_saveSshPassword) {
                 m_saveSshPassword = false;
                 saveWalletSshPassword();
@@ -699,8 +703,39 @@ void RemoteView::deleteWalletPassword(bool fromUserNameOnly)
     deleteWalletPasswordForKey(fromUserNameOnly ? m_url.userName() : m_url.toDisplayString(QUrl::StripTrailingSlash));
 }
 
+QString RemoteView::urlPasswordKey() const
+{
+    return m_url.toDisplayString(QUrl::StripTrailingSlash);
+}
+
+void RemoteView::setKeptPasswords(const std::shared_ptr<KeptPasswords> &passwords)
+{
+    m_keptPasswords = passwords;
+}
+
+void RemoteView::keepPassword(const QString &key, const QString &password)
+{
+    if (m_keptPasswords && !password.isEmpty()) {
+        m_keptPasswords->insert(key, password);
+    }
+}
+
+bool RemoteView::isPasswordKept(const QString &key) const
+{
+    return m_keptPasswords && m_keptPasswords->contains(key);
+}
+
+bool RemoteView::forgetKeptPassword(const QString &key)
+{
+    return m_keptPasswords && m_keptPasswords->remove(key);
+}
+
 void RemoteView::readWalletPasswordForKey(const QString &key, std::function<void(const QString &)> onRead)
 {
+    if (isPasswordKept(key)) {
+        onRead(m_keptPasswords->value(key));
+        return;
+    }
     if (!passwordStorageEnabled()) {
         onRead(QString());
         return;
@@ -1152,6 +1187,12 @@ void RemoteView::setKeyboardGrabbed(bool grab)
 }
 
 #ifdef USE_SSH_TUNNEL
+QString RemoteView::sshPasswordKey()
+{
+    const HostSettings *prefs = hostSettings();
+    return QStringLiteral("SSHTUNNEL%1@%2:%3").arg(prefs->sshTunnelUserName(), m_url.host(), QString::number(prefs->sshTunnelPort()));
+}
+
 void RemoteView::readWalletSshPassword(std::function<void(const QString &)> onRead)
 {
     readWalletPasswordForKey(QStringLiteral("SSHTUNNEL") + m_url.toDisplayString(QUrl::StripTrailingSlash), std::move(onRead));
@@ -1204,9 +1245,16 @@ void RemoteView::sshRequestPassword(SshTunnelThread::PasswordRequestFlags flags)
     }
     qCDebug(KRDC) << "request ssh password";
     m_saveSshPassword = false;
+    m_sshPasswordTyped = false;
 
     if ((flags & SshTunnelThread::IgnoreWallet) == SshTunnelThread::IgnoreWallet) {
-        askForSshPassword(true);
+        const bool wasKept = forgetKeptPassword(sshPasswordKey());
+        askForSshPassword(!wasKept);
+        return;
+    }
+    if (isPasswordKept(sshPasswordKey())) {
+        // Asks the user if the server refuses it, like a saved one
+        m_sshTunnelThread->setPassword(m_keptPasswords->value(sshPasswordKey()), SshTunnelThread::PasswordFromWallet);
         return;
     }
     readWalletSshPassword([this](const QString &walletPassword) {
@@ -1238,6 +1286,7 @@ void RemoteView::askForSshPassword(bool savedPasswordRefused)
         }
         if (result == QDialog::Accepted) {
             m_saveSshPassword = acceptPasswordDialog(*dialog);
+            m_sshPasswordTyped = !m_saveSshPassword;
             tunnel->setPassword(dialog->password(), SshTunnelThread::PasswordFromDialog);
         } else {
             qCDebug(KRDC) << "ssh password dialog not accepted";

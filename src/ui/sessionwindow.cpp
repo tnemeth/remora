@@ -87,6 +87,7 @@ SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const 
     , m_factory(factory)
     , m_settings(settings)
     , m_url(url)
+    , m_keptPasswords(std::make_shared<RemoteView::KeptPasswords>())
 {
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(url.toDisplayString(QUrl::StripTrailingSlash));
@@ -99,6 +100,11 @@ void SessionWindow::createView()
 {
     m_area = new SessionArea(this);
     m_view = m_factory->createView(this, m_url, m_settings);
+    if (HostSettings::autoReconnect(m_settings)) {
+        m_view->setKeptPasswords(m_keptPasswords);
+    } else {
+        m_keptPasswords->clear();
+    }
     m_urlReplaced = false;
     m_protocolLabel->setText(m_url.scheme().toUpper());
     m_serverLabel->setText(Machine::serverOf(m_url).authority());
@@ -321,6 +327,7 @@ void SessionWindow::setAutoReconnect(bool reconnect)
         HostSettings::setAutoReconnect(group, true);
     } else {
         group.deleteEntry("autoReconnect"); // As the settings of the server do
+        m_keptPasswords->clear();
     }
     group.sync();
 }
@@ -882,6 +889,9 @@ void SessionWindow::handleDisconnected()
 void SessionWindow::endWithError(const ConnectionError &error)
 {
     releaseView(error);
+    if (!HostSettings::autoReconnect(m_settings)) {
+        m_keptPasswords->clear(); // The user can have changed this during the session
+    }
 
     if (m_wasConnected) {
         m_recovering = true;

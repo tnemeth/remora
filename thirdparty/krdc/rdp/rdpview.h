@@ -119,6 +119,8 @@ private:
     QString m_domain;
     QString m_password;
     bool m_savePassword = false;
+    bool m_passwordTyped = false; // and not saved
+    bool m_keptPasswordRefused = false; // It was only in memory
     bool m_passwordFromWallet = false;
     bool m_retryLogin = false;
     ConnectionError m_retryLoginError;

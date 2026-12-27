@@ -28,6 +28,7 @@
 #include <KConfigGroup>
 #include <KMessageDialog>
 #include <KMessageWidget>
+#include <KPasswordDialog>
 #include <KPluginFactory>
 #include <KPluginMetaData>
 
@@ -249,6 +250,52 @@ private Q_SLOTS:
         QTest::qWait(2500); // Longer than between two checks
         QVERIFY(!window->view());
         window->close();
+        QTRY_VERIFY(!window);
+    }
+
+    void reconnectsWithTheTypedPassword()
+    {
+        KConfigGroup settings = m_config.group(QStringLiteral("host"));
+        settings.writeEntry("autoReconnect", true);
+        FakeVncServer server(FakeVncServer::Options{.password = QByteArrayLiteral("secret")});
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        typePassword(window, QStringLiteral("secret"));
+
+        loseSession(window);
+        window->reconnect();
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout); // Without asking
+
+        // Forgotten once refused
+        loseSession(window);
+        server.loginAnswer = FakeVncServer::LoginAnswer::Reject;
+        window->reconnect();
+        QTRY_VERIFY_WITH_TIMEOUT(window->view()->findChild<KPasswordDialog *>(), Timeout);
+        QVERIFY(window->view()->findChild<KPasswordDialog *>()->prompt().contains(QStringLiteral("refused")));
+        window->view()->findChild<KPasswordDialog *>()->reject();
+        QTRY_VERIFY(!window);
+    }
+
+    void onlyKeepsThePasswordToReconnectAutomatically()
+    {
+        KConfigGroup settings = m_config.group(QStringLiteral("host"));
+        FakeVncServer server(FakeVncServer::Options{.password = QByteArrayLiteral("secret")});
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        typePassword(window, QStringLiteral("secret"));
+        loseSession(window);
+        window->reconnect();
+        typePassword(window, QStringLiteral("secret")); // Asked again
+
+        // No longer kept once the user changes their mind
+        settings.writeEntry("autoReconnect", true);
+        loseSession(window);
+        window->reconnect();
+        typePassword(window, QStringLiteral("secret"));
+        settings.deleteEntry("autoReconnect");
+        loseSession(window);
+        settings.writeEntry("autoReconnect", true);
+        window->reconnect();
+        typePassword(window, QStringLiteral("secret"));
+        window->endSession();
         QTRY_VERIFY(!window);
     }
 
@@ -1627,6 +1674,16 @@ private:
         auto *window = new SessionWindow(m_factory, url, m_config.group(QStringLiteral("host")));
         window->open();
         return window;
+    }
+
+    /** Waits for the question, then for the session. */
+    static void typePassword(const QPointer<SessionWindow> &window, const QString &password)
+    {
+        QTRY_VERIFY_WITH_TIMEOUT(window->view()->findChild<KPasswordDialog *>(), Timeout);
+        auto *dialog = window->view()->findChild<KPasswordDialog *>();
+        dialog->setPassword(password);
+        dialog->accept();
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->status(), RemoteView::Connected, Timeout);
     }
 
     /** Ends the session as when the network is cut. */

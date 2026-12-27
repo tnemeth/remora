@@ -15,6 +15,7 @@
 #include <QPointer>
 #include <QUrl>
 
+#include <memory>
 #include <optional>
 
 #include "questions.h"
@@ -153,6 +154,8 @@ private:
     RemoteViewFactory *m_factory;
     const KConfigGroup m_settings;
     QUrl m_url;
+    /** Typed but not saved, to reconnect without the user. Empty unless the user has chosen to reconnect automatically. */
+    const std::shared_ptr<RemoteView::KeptPasswords> m_keptPasswords;
     bool m_urlReplaced = false; ///< By setNextUrl(), since the session started
     QPointer<KMessageDialog> m_closeQuestion;
     QPointer<SharedFolderDialog> m_folderDialog;

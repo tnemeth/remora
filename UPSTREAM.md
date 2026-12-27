@@ -134,6 +134,10 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - The box that saves a password is not checked, unless a saved password was refused. KRDC
   remembers the last choice for each host, in the setting `walletSupport`, which is removed.
   This changes `core/hostsettings`, `core/remoteview`, `rdp/rdpview.cpp` and `vnc/vncview`.
+- A password that the user typed without saving it can stay in memory, for the next views of
+  the same window. `setKeptPasswords()` of `core/remoteview` shares it between them. The
+  password of the RDP gateway is not kept. This also changes `rdp/rdpview` and
+  `vnc/vncview.cpp`. In `autotests/`: `rdpconnectiontest.cpp` and `sshtunneltest.cpp`.
 - Files changed: `core/krdc.kcfg`, and in `rdp/`: `rdphostsettings`,
   `rdphostsettingsdialog.cpp`, `rdppreferences.ui`, `rdpsession.cpp`, `rdpsettingsform.h`,
   `rdpview.cpp` and `rdpviewfactory.cpp`.

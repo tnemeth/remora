@@ -335,6 +335,9 @@ void VncView::requestPassword(bool includingUsername, bool readable, bool reject
     qCDebug(KRDC) << "request password";
     m_savePassword = false;
     m_password.clear();
+    if (rejected) {
+        forgetKeptPassword(urlPasswordKey());
+    }
 
     setStatus(Authenticating);
 
@@ -356,8 +359,10 @@ void VncView::requestPassword(bool includingUsername, bool readable, bool reject
             return;
         }
         m_firstPasswordTry = false;
-        m_keepPassword = !walletPassword.isNull();
-        m_walletPassword = walletPassword;
+        if (!isPasswordKept(urlPasswordKey())) {
+            m_keepPassword = !walletPassword.isNull();
+            m_walletPassword = walletPassword;
+        }
         m_username = m_url.userName();
         m_password = password;
         m_vncThread->provideCredentials(m_password, m_username);
@@ -707,6 +712,9 @@ void VncView::updateImage()
         if (sameUser && !m_walletPassword.isNull() && m_password != m_walletPassword && !m_savePassword) {
             // Not when the server rejects it, which can have other reasons, such as a user there declining the connection
             deleteWalletPassword();
+        }
+        if (!m_savePassword && m_password != m_walletPassword) {
+            keepPassword(urlPasswordKey(), m_password);
         }
         m_walletPassword.clear();
         setAttribute(Qt::WA_StaticContents);

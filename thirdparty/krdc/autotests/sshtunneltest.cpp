@@ -157,6 +157,7 @@ private Q_SLOTS:
     void stopsWithoutWaitingForTheServer();
     void viewConnectsThroughTunnel();
     void viewTellsThatTheTunnelIsLost();
+    void viewKeepsTheTypedPassword();
     void cancelViewPrompt_data();
     void cancelViewPrompt();
 
@@ -648,6 +649,39 @@ void SshTunnelTest::viewConnectsThroughTunnel()
     QVERIFY(socket.waitForConnected(std::chrono::milliseconds(Timeout).count()));
     const QList<FakeSshServer::ForwardTarget> expected{{QStringLiteral("127.0.0.1"), TunneledView::RemotePort}};
     QTRY_COMPARE_WITH_TIMEOUT(server.forwardedTargets(), expected, Timeout);
+}
+
+void SshTunnelTest::viewKeepsTheTypedPassword()
+{
+    FakeSshServer server;
+    QVERIFY(trustHostKey(server));
+    const auto passwords = std::make_shared<RemoteView::KeptPasswords>();
+    {
+        TunneledView view(server);
+        view.setKeptPasswords(passwords);
+        QVERIFY(view.start());
+        QTRY_VERIFY_WITH_TIMEOUT(view.findChild<KPasswordDialog *>(), Timeout);
+        QVERIFY(passwords->isEmpty());
+        view.findChild<KPasswordDialog *>()->setPassword(QStringLiteral("secret"));
+        view.findChild<KPasswordDialog *>()->accept();
+        QTRY_VERIFY_WITH_TIMEOUT(view.connecting, Timeout);
+        QCOMPARE(passwords->values(), QStringList{QStringLiteral("secret")});
+    }
+    {
+        TunneledView view(server);
+        view.setKeptPasswords(passwords);
+        QVERIFY(view.start());
+        QTRY_VERIFY_WITH_TIMEOUT(view.connecting || view.findChild<KPasswordDialog *>(), Timeout);
+        QVERIFY(view.connecting); // Without asking
+    }
+
+    // Asks again once the server refuses it
+    passwords->insert(passwords->keys().constFirst(), QStringLiteral("old"));
+    TunneledView view(server);
+    view.setKeptPasswords(passwords);
+    QVERIFY(view.start());
+    QTRY_VERIFY_WITH_TIMEOUT(view.findChild<KPasswordDialog *>(), Timeout);
+    QVERIFY(passwords->isEmpty());
 }
 
 void SshTunnelTest::cancelViewPrompt_data()

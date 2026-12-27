@@ -353,6 +353,14 @@ public:
     /** Known from the Connected status on. The default implementation returns Unknown. */
     virtual Encryption encryption() const;
 
+    /** By what they are for, such as the address of the server. */
+    using KeptPasswords = QHash<QString, QString>;
+    /**
+     * Shares the passwords that the user typed without saving them, to connect again without
+     * asking. They are only in memory. Without this call, the view does not keep them.
+     */
+    void setKeptPasswords(const std::shared_ptr<KeptPasswords> &passwords);
+
     /** Whether an SSH tunnel protects the connection, which encryption() does not take into account. */
     bool usesSshTunnel() const;
 
@@ -604,10 +612,19 @@ protected:
     void deleteWalletPassword(bool fromUserNameOnly = false);
     // Reads asynchronously. onRead gets a null string if there is no saved password, and does not run
     // once the view is quitting. Without password storage it runs before this returns.
+    // A password kept in memory comes first, and also runs onRead before this returns.
     void readWalletPasswordForKey(const QString &key, std::function<void(const QString &)> onRead);
     // Writes asynchronously. onSaved runs only on success while this view still exists.
     void saveWalletPasswordForKey(const QString &key, const QString &password, std::function<void()> onSaved = {});
     void deleteWalletPasswordForKey(const QString &key);
+
+    // The key of the functions without one
+    QString urlPasswordKey() const;
+    // Only once the server has accepted it. Does nothing without setKeptPasswords().
+    void keepPassword(const QString &key, const QString &password);
+    bool isPasswordKept(const QString &key) const;
+    // Returns whether there was one
+    bool forgetKeptPassword(const QString &key);
 
     LocalCursorState m_localCursorState;
 
@@ -645,11 +662,16 @@ private:
     QByteArray m_lastClipboard; // Fingerprint
     bool m_selectionSentLast = false;
 
+    std::shared_ptr<KeptPasswords> m_keptPasswords; // Null if they must not be kept
+
 #ifdef USE_SSH_TUNNEL
 private:
     SshTunnelThread *m_sshTunnelThread;
     bool m_saveSshPassword = false;
+    bool m_sshPasswordTyped = false; // and not saved
 
+    // Not the address of the desktop, which changes when the user types an account
+    QString sshPasswordKey();
     void readWalletSshPassword(std::function<void(const QString &)> onRead);
     void saveWalletSshPassword();
     void askForSshPassword(bool savedPasswordRefused = false);

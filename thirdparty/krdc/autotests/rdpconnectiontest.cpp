@@ -65,6 +65,8 @@ private Q_SLOTS:
     void refuseWithoutTls();
     void connectWithoutTls();
     void wrongPassword();
+    void keepsTheTypedPassword();
+    void forgetsTheRefusedPassword();
     void serverNotRunning();
     void invalidServerAddress_data();
     void invalidServerAddress();
@@ -439,6 +441,53 @@ void RdpConnectionTest::wrongPassword()
 
     QCOMPARE(error.stage, ConnectionError::Stage::Authentication);
     QVERIFY(!error.transient);
+}
+
+void RdpConnectionTest::keepsTheTypedPassword()
+{
+    const auto passwords = std::make_shared<RemoteView::KeptPasswords>();
+    QUrl url(QStringLiteral("rdp://alice@localhost:%1").arg(m_server->serverPort()));
+    m_view.reset(m_factory->createView(nullptr, url, m_config.group(QStringLiteral("host"))));
+    m_view->setKeptPasswords(passwords);
+    QVERIFY(m_view->start());
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->findChild<KPasswordDialog *>(), Timeout);
+    auto *login = m_view->findChild<KPasswordDialog *>();
+    login->setUsername(QStringLiteral("bob")); // The next view gets this account in its address
+    login->setPassword(QStringLiteral("secret"));
+    login->accept();
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout);
+    QCOMPARE(passwords->values(), QStringList{QStringLiteral("secret")});
+
+    url = m_view->url();
+    m_view->startQuitting();
+    QVERIFY(waitForStopped());
+    m_server->password.clear();
+    m_view.reset(m_factory->createView(nullptr, url, m_config.group(QStringLiteral("host"))));
+    m_view->setKeptPasswords(passwords);
+    QVERIFY(m_view->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->status(), RemoteView::Connected, Timeout); // Without asking
+    QCOMPARE(m_server->userName, QStringLiteral("bob"));
+    QCOMPARE(m_server->password, QStringLiteral("secret"));
+}
+
+void RdpConnectionTest::forgetsTheRefusedPassword()
+{
+    BYTE hash[WINPR_MD4_DIGEST_LENGTH];
+    if (!winpr_Digest(WINPR_MD_MD4, "", 0, hash, sizeof(hash))) {
+        QSKIP("Network Level Authentication needs MD4, which this OpenSSL does not have");
+    }
+
+    m_server->rejectLogins = true;
+    m_config.group(QStringLiteral("host")).writeEntry("securityNLA", true);
+    const QUrl url(QStringLiteral("rdp://alice@localhost:%1").arg(m_server->serverPort()));
+    const auto passwords = std::make_shared<RemoteView::KeptPasswords>();
+    passwords->insert(url.toDisplayString(QUrl::StripTrailingSlash), QStringLiteral("old"));
+    m_view.reset(m_factory->createView(nullptr, url, m_config.group(QStringLiteral("host"))));
+    m_view->setKeptPasswords(passwords);
+    QVERIFY(m_view->start());
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->findChild<KPasswordDialog *>(), Timeout);
+    QVERIFY(passwords->isEmpty());
+    QVERIFY(!m_view->findChild<KPasswordDialog *>()->keepPassword()); // It was never saved
 }
 
 void RdpConnectionTest::serverNotRunning()

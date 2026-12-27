@@ -243,6 +243,10 @@ bool RdpView::startConnection()
                 m_savePassword = false;
                 saveWalletPasswordForKey(passwordKey(), m_password);
             }
+            if (m_passwordTyped) {
+                m_passwordTyped = false;
+                keepPassword(passwordKey(), m_password);
+            }
             if (m_hostSettings->resolution() == RdpHostSettings::Resolution::AllScreens) {
                 QScreen *primaryScreen = nullptr;
                 const auto screens = QGuiApplication::screens();
@@ -274,6 +278,7 @@ bool RdpView::startConnection()
             break;
         case RdpSession::State::Closed:
             m_savePassword = false;
+            m_passwordTyped = false;
             m_saveGatewayPassword = false;
             m_enteredGatewayLogin = {};
             if (m_retryLogin) {
@@ -418,6 +423,7 @@ void RdpView::onAuthRequested()
 void RdpView::askForLogin(bool savedPasswordRejected)
 {
     m_savePassword = false;
+    m_passwordTyped = false;
     setStatus(Authenticating);
 
     auto *dialog = new KPasswordDialog(this,
@@ -425,7 +431,7 @@ void RdpView::askForLogin(bool savedPasswordRejected)
                                            | (passwordStorageEnabled() ? KPasswordDialog::ShowKeepPassword : KPasswordDialog::NoFlags));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     m_prompt = dialog;
-    initializePasswordDialog(*dialog, savedPasswordRejected);
+    initializePasswordDialog(*dialog, savedPasswordRejected && !m_keptPasswordRefused);
     // Without its own user name, the gateway uses this login too.
     const bool sharedWithGateway = m_hostSettings->useGateway() && m_hostSettings->gatewayUsername().isEmpty();
     dialog->setPrompt(sharedWithGateway ? i18nc("@label", "Access to the gateway and this system requires a username and password.")
@@ -434,7 +440,9 @@ void RdpView::askForLogin(bool savedPasswordRejected)
     dialog->setDomain(m_domain);
     dialog->setPassword(m_password);
     if (savedPasswordRejected) {
-        dialog->showErrorMessage(i18nc("@info", "The saved password was not accepted."), KPasswordDialog::PasswordError);
+        dialog->showErrorMessage(m_keptPasswordRefused ? i18nc("@info", "The password was not accepted.")
+                                                       : i18nc("@info", "The saved password was not accepted."),
+                                 KPasswordDialog::PasswordError);
     }
 
     connect(dialog, &QDialog::finished, this, [this, dialog, savedPasswordRejected](int result) {
@@ -460,6 +468,7 @@ void RdpView::askForLogin(bool savedPasswordRejected)
         m_url = urlWithLogin(m_url, m_user, m_domain);
 
         m_savePassword = acceptPasswordDialog(*dialog);
+        m_passwordTyped = !m_savePassword;
 
         if (savedPasswordRejected) {
             RdpSession::stopInBackground(m_session);
@@ -616,7 +625,10 @@ void RdpView::handleError(const unsigned int error)
         }
         if (m_passwordFromWallet) {
             m_passwordFromWallet = false;
-            deleteWalletPasswordForKey(passwordKey());
+            m_keptPasswordRefused = forgetKeptPassword(passwordKey());
+            if (!m_keptPasswordRefused) {
+                deleteWalletPasswordForKey(passwordKey());
+            }
             // Ask for the new password once the session has closed.
             m_retryLogin = true;
             m_retryLoginError = report;

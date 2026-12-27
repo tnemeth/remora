@@ -340,7 +340,9 @@ If the server cannot be reached any more, Remora checks every few seconds whethe
 then reconnects at once. This also works with an SSH tunnel, but not with an RDP gateway or a
 proxy.
 
-- Remora asks again for a password that is not saved, then waits for your answer.
+- Remora remembers a password that you typed without saving it, to reconnect without you. It
+  only stays in memory. Remora forgets it when the window closes, or if the server refuses it.
+- It asks again for the password of an RDP gateway with its own account, unless it is saved.
 - It does not try again when this cannot help, such as after a refused password.
 - **Disconnect** always closes the window.
 
