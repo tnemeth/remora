@@ -9,6 +9,7 @@
 
 #include <QDeadlineTimer>
 #include <QUrl>
+#include <QtEndian>
 #include <cerrno>
 #include <csignal>
 #include <cstddef>
@@ -56,7 +57,7 @@ void VncClientThread::updatefbStaticPartial(rfbClient *cl, int x, int y, int w, 
     VncClientThread *t = static_cast<VncClientThread *>(rfbClientGetClientData(cl, nullptr));
     Q_ASSERT(t);
 
-    return t->updatefbPartial(x, y, w, h);
+    t->updatefbPartial(x, y, w, h);
 }
 
 // Dispatch from this static callback context to the member context.
@@ -65,7 +66,7 @@ void VncClientThread::updateFbStaticFinished(rfbClient *cl)
     VncClientThread *t = static_cast<VncClientThread *>(rfbClientGetClientData(cl, nullptr));
     Q_ASSERT(t);
 
-    return t->updatefbFinished();
+    t->updatefbFinished();
 }
 
 // Dispatch from this static callback context to the member context.
@@ -127,26 +128,13 @@ void VncClientThread::cursorShapeHandlerStatic(rfbClient *cl, int xhot, int yhot
         return;
     }
 
-    // Set stride explicitly: VNC cursor rows are not necessarily 32-bit aligned.
-    QImage cursorImg;
-    switch (bpp) {
-    case 4:
-        cursorImg = QImage(cl->rcSource, width, height, bpp * width, QImage::Format_RGB32);
-        break;
-    case 2:
-        cursorImg = QImage(cl->rcSource, width, height, bpp * width, QImage::Format_RGB16);
-        break;
-    case 1:
-        cursorImg = QImage(cl->rcSource, width, height, bpp * width, QImage::Format_Indexed8);
-        cursorImg.setColorTable(t->m_colorTable);
-        break;
-    default:
+    if (bpp != 4) {
         qCWarning(KRDC) << "Unsupported bpp value for cursor shape:" << bpp;
         return;
     }
 
     // Build an owning ARGB32 image so QPixmap/QCursor are constructed only on the GUI thread.
-    QImage argb = cursorImg.convertToFormat(QImage::Format_ARGB32);
+    QImage argb = QImage(cl->rcSource, width, height, QImage::Format_RGB32).convertToFormat(QImage::Format_ARGB32);
     for (int y = 0; y < height; ++y) {
         QRgb *line = reinterpret_cast<QRgb *>(argb.scanLine(y));
         const uint8_t *maskLine = cl->rcMask + static_cast<std::size_t>(y) * width;
@@ -160,18 +148,26 @@ void VncClientThread::cursorShapeHandlerStatic(rfbClient *cl, int xhot, int yhot
     Q_EMIT t->gotCursor(argb, QPoint(xhot, yhot));
 }
 
+rfbBool VncClientThread::cursorPositionHandlerStatic(rfbClient *cl, int x, int y)
+{
+    VncClientThread *t = static_cast<VncClientThread *>(rfbClientGetClientData(cl, nullptr));
+    Q_ASSERT(t);
+
+    Q_EMIT t->cursorMoved(QPoint(x, y));
+    return true;
+}
+
 void VncClientThread::setClientColorDepth(rfbClient *cl, VncClientThread::ColorDepth cd)
 {
     switch (cd) {
     case bpp8:
         if (m_colorTable.isEmpty()) {
             m_colorTable.resize(256);
-            int r, g, b;
             for (int i = 0; i < 256; ++i) {
                 // Scale the 3-bit red, 3-bit green and 2-bit blue fields to the full 0-255 range.
-                r = (i & 0x07) * 255 / 7;
-                g = ((i >> 3) & 0x07) * 255 / 7;
-                b = ((i >> 6) & 0x03) * 255 / 3;
+                const int r = (i & 0x07) * 255 / 7;
+                const int g = ((i >> 3) & 0x07) * 255 / 7;
+                const int b = ((i >> 6) & 0x03) * 255 / 3;
                 m_colorTable[i] = qRgb(r, g, b);
             }
         }
@@ -222,6 +218,12 @@ static void applyQualityToClient(rfbClient *cl, const VncQualitySettings &settin
     cl->appData.enableJPEG = !is8Bit && settings.enableJpeg;
 }
 
+// QEMU sends too little data for a cursor shape in other formats, and the rest of the session is misread
+static bool canUseCursorShapes(const rfbClient *cl)
+{
+    return cl->format.bitsPerPixel == 32;
+}
+
 rfbBool VncClientThread::newclient()
 {
     // 8bit color hack for Intel(r) AMT KVM "classic vnc" = vnc server built in in Intel Vpro chipsets.
@@ -248,6 +250,10 @@ rfbBool VncClientThread::newclient()
         qualitySettings = m_qualitySettings;
     }
     applyQualityToClient(cl, qualitySettings, colorDepth() == bpp8);
+    if (!canUseCursorShapes(cl)) {
+        cl->appData.useRemoteCursor = false;
+        Q_EMIT localCursorNeeded(); // QEMU doesn't draw its cursor either
+    }
 
     SetFormatAndEncodings(cl);
     qCDebug(KRDC) << "Client created: bpp=" << cl->format.bitsPerPixel << "encodings=" << cl->appData.encodingsString
@@ -388,7 +394,7 @@ bool VncClientThread::waitForCredentials(bool includingUsername, QString &passwo
     m_credentialState = CredentialState::Waiting;
     locker.unlock();
 
-    Q_EMIT passwordRequest(includingUsername);
+    Q_EMIT passwordRequest(includingUsername, std::exchange(m_passwordRejected, false));
 
     locker.lock();
     m_credentialCondition.wait(locker, [this]() {
@@ -469,8 +475,15 @@ void VncClientThread::outputHandler(const char *format, va_list args)
         setPendingFailure(FailureReason::AuthenticationFailed, message);
     }
     if ((message.contains(QLatin1String("VNC connection failed: Authentication failed, too many tries")))
-        || (message.contains(QLatin1String("VNC connection failed: Too many authentication failures")))) {
+        || (message.contains(QLatin1String("VNC connection failed: Too many authentication failures")))
+        || (message.contains(QLatin1String("VNC authentication failed - too many tries")))) {
         setPendingFailure(FailureReason::TooManyAuthenticationTries, message);
+    }
+
+    // With the server's reason, or without one in older protocol versions
+    if (message.startsWith(QLatin1String("VNC connection failed: ")) || message == QLatin1String("VNC authentication failed")) {
+        std::scoped_lock locker(m_failureMutex);
+        m_passwordRejected = m_passwordError; // Before a password was sent, the server refused the connection itself
     }
 
     // Also matches "Unknown VeNCrypt authentication scheme from VNC server".
@@ -488,7 +501,7 @@ void VncClientThread::outputHandler(const char *format, va_list args)
 
     // internal messages, not displayed to user
     if (message.contains(QLatin1String("VNC server supports protocol version 3.889"))) { // see https://bugs.kde.org/162640
-        Q_EMIT outputErrorMessage(FailureReason::AppleCompatibility, QString());
+        Q_EMIT localCursorNeeded();
     }
 }
 
@@ -496,12 +509,20 @@ VncClientThread::VncClientThread(QObject *parent)
     : QThread(parent)
     , cl(nullptr)
 {
+    if (pipe2(m_wakePipe, O_CLOEXEC | O_NONBLOCK) != 0) {
+        qCCritical(KRDC) << "Unable to create the wake pipe" << strerror(errno);
+    }
     connect(this, &QThread::finished, this, &VncClientThread::checkOutputErrorMessage);
 }
 
 VncClientThread::~VncClientThread()
 {
     clientDestroy();
+    for (const int fd : m_wakePipe) {
+        if (fd >= 0) {
+            close(fd);
+        }
+    }
 }
 
 void VncClientThread::setPendingFailure(FailureReason reason, const QString &details)
@@ -546,12 +567,15 @@ void VncClientThread::setPort(int port)
     m_port = port;
 }
 
-void VncClientThread::setShowLocalCursor(bool show)
+void VncClientThread::setServerDrawsCursor(bool serverDraws)
 {
     std::scoped_lock locker(m_mutex);
-    m_showLocalCursor = show;
+    if (m_serverDrawsCursor == serverDraws) {
+        return;
+    }
+    m_serverDrawsCursor = serverDraws;
     if (isRunning()) {
-        m_eventQueue.push_back(std::make_unique<ShowLocalCursorEvent>(show));
+        queueEvent(ServerDrawsCursorEvent{serverDraws});
     }
 }
 
@@ -584,7 +608,7 @@ void VncClientThread::updateQualitySettings(const VncQualitySettings &settings)
     }
     m_qualitySettings = settings;
     if (isRunning()) {
-        m_eventQueue.push_back(std::make_unique<UpdateQualityEvent>(settings));
+        queueEvent(UpdateQualityEvent{settings});
     }
 }
 
@@ -672,7 +696,7 @@ bool VncClientThread::clientCreateWithRetries()
         {
             std::scoped_lock failureLocker(m_failureMutex);
             if (m_passwordError && !isInterruptionRequested() && m_pendingFailure != FailureReason::TooManyAuthenticationTries) {
-                // Try again. Drop this attempt's failure, or it would quit the view while the next password dialog is open.
+                // Try again. Drop this attempt's failure, or it would end the connection while the next password dialog is open.
                 m_pendingFailure.reset();
                 m_pendingFailureDetails.clear();
                 continue;
@@ -687,14 +711,25 @@ bool VncClientThread::clientCreateWithRetries()
     return true;
 }
 
+void VncClientThread::queueEvent(ClientEvent event)
+{
+    m_eventQueue.push_back(std::move(event));
+    // A full pipe is fine, as it already wakes the thread.
+    [[maybe_unused]] const ssize_t written = write(m_wakePipe[1], "", 1);
+}
+
 bool VncClientThread::sendQueuedEvents()
 {
     std::unique_lock locker(m_mutex);
     while (!m_eventQueue.empty() && !isInterruptionRequested()) {
-        std::unique_ptr<ClientEvent> clientEvent = std::move(m_eventQueue.front());
+        const ClientEvent clientEvent = std::move(m_eventQueue.front());
         m_eventQueue.pop_front();
         locker.unlock();
-        const bool ok = clientEvent->fire(cl);
+        const bool ok = std::visit(
+            [this](const auto &event) {
+                return event.fire(cl);
+            },
+            clientEvent);
         locker.lock();
         if (!ok) {
             qCritical(KRDC) << "Failed to send VNC client event";
@@ -709,16 +744,17 @@ void VncClientThread::flushKeyReleases()
     pollfd writable = {cl->sock, POLLOUT, 0};
     std::unique_lock locker(m_mutex);
     while (!m_eventQueue.empty()) {
-        std::unique_ptr<ClientEvent> clientEvent = std::move(m_eventQueue.front());
+        const ClientEvent clientEvent = std::move(m_eventQueue.front());
         m_eventQueue.pop_front();
-        if (!clientEvent->flushOnStop()) {
+        const auto *key = std::get_if<KeyClientEvent>(&clientEvent);
+        if (!key || key->pressed) {
             continue;
         }
         locker.unlock();
         if (poll(&writable, 1, 0) <= 0 || !(writable.revents & POLLOUT) || (writable.revents & (POLLERR | POLLHUP))) {
             break;
         }
-        if (!clientEvent->fire(cl)) {
+        if (!key->fire(cl)) {
             break;
         }
         locker.lock();
@@ -745,17 +781,33 @@ void VncClientThread::run()
         m_failureSet = false;
     }
     bool writeFailed = false;
+#if SUPPORT_DESKTOP_RESIZE
+    bool resizable = false;
+#endif
     while (!isInterruptionRequested()) {
-        // WaitForMessage only checks the socket, which may be idle while libvncclient has buffered input.
-        const int i = cl->buffered > 0 ? 1 : WaitForMessage(cl, 500);
-        if (isInterruptionRequested() || i < 0) {
+        // The socket may be idle while libvncclient has buffered input.
+        const bool buffered = cl->buffered > 0;
+        pollfd fds[] = {{cl->sock, POLLIN, 0}, {m_wakePipe[0], POLLIN, 0}};
+        const int ready = poll(fds, std::size(fds), buffered ? 0 : -1);
+        if (isInterruptionRequested() || (ready < 0 && errno != EINTR)) {
             break;
         }
-        if (i && !HandleRFBServerMessage(cl)) {
+        if (fds[1].revents) {
+            char wakeups[256];
+            [[maybe_unused]] const ssize_t drained = read(m_wakePipe[0], wakeups, sizeof(wakeups));
+        }
+        if ((buffered || fds[0].revents) && !HandleRFBServerMessage(cl)) {
             qCritical(KRDC) << "HandleRFBServerMessage failed";
             writeFailed = true;
             break;
         }
+#if SUPPORT_DESKTOP_RESIZE
+        // Sent with the ExtendedDesktopSize extension; libvncclient up to 0.9.15 ignores screen id 0 (QEMU, wayvnc)
+        if (!resizable && cl->screen.width) {
+            resizable = true;
+            Q_EMIT desktopResizable();
+        }
+#endif
         if (!sendQueuedEvents()) {
             writeFailed = true;
             break;
@@ -811,13 +863,14 @@ bool VncClientThread::clientCreate()
     cl->GotXCutTextUTF8 = cuttextUtf8Static;
 #endif
     cl->GotCursorShape = cursorShapeHandlerStatic;
+    cl->HandleCursorPos = cursorPositionHandlerStatic;
     rfbClientSetClientData(cl, nullptr, this);
 
     QString host;
     int port = 0;
     {
         std::scoped_lock locker(m_mutex);
-        cl->appData.useRemoteCursor = m_showLocalCursor;
+        cl->appData.useRemoteCursor = !m_serverDrawsCursor;
         host = m_host;
         port = m_port;
     }
@@ -1102,45 +1155,52 @@ void VncClientThread::clientSetKeepalive()
     qCDebug(KRDC) << "TCP keepalive set";
 }
 
-ClientEvent::~ClientEvent()
+bool ServerDrawsCursorEvent::fire(rfbClient *cl) const
 {
+    const bool useShapes = !serverDraws && canUseCursorShapes(cl);
+    if (useShapes == bool(cl->appData.useRemoteCursor)) {
+        return true;
+    }
+    // libvncclient's "remote cursor" is the cursor shape sent for the client to draw
+    cl->appData.useRemoteCursor = useShapes;
+    if (useShapes) {
+        return SetFormatAndEncodings(cl);
+    }
+
+    // TigerVNC disconnects if the pixel format, which SetFormatAndEncodings() repeats, comes before the end of cursor shapes
+    static constexpr char rawOnly[] = {rfbSetEncodings, 0, 0, 1, 0, 0, 0, rfbEncodingRaw}; // padding, count and encoding
+    // The full update makes TigerVNC keep track of the cursor it draws, or it never erases the first one
+    return WriteToRFBServer(cl, rawOnly, sizeof(rawOnly)) && SetFormatAndEncodings(cl) && SendFramebufferUpdateRequest(cl, 0, 0, cl->width, cl->height, FALSE);
 }
 
-bool ShowLocalCursorEvent::fire(rfbClient *cl)
+bool UpdateQualityEvent::fire(rfbClient *cl) const
 {
-    // From the server's point of view, "remote" cursor is the one local to the client.
-    cl->appData.useRemoteCursor = m_show;
-    return SetFormatAndEncodings(cl);
-}
-
-bool UpdateQualityEvent::fire(rfbClient *cl)
-{
-    applyQualityToClient(cl, m_settings, cl->format.bitsPerPixel == 8);
+    applyQualityToClient(cl, settings, cl->format.bitsPerPixel == 8);
     qCDebug(KRDC) << "Updated VNC quality live: bpp=" << cl->format.bitsPerPixel << "encodings=" << cl->appData.encodingsString
                   << "compress=" << cl->appData.compressLevel << "jpeg=" << bool(cl->appData.enableJPEG) << "quality=" << cl->appData.qualityLevel;
     return SetFormatAndEncodings(cl);
 }
 
-bool PointerClientEvent::fire(rfbClient *cl)
+bool PointerClientEvent::fire(rfbClient *cl) const
 {
-    return SendPointerEvent(cl, m_x, m_y, m_buttonMask);
+    return SendPointerEvent(cl, x, y, buttonMask);
 }
 
-bool KeyClientEvent::fire(rfbClient *cl)
+bool KeyClientEvent::fire(rfbClient *cl) const
 {
     // The server maps the scan code with its own layout, so keys need not exist on its keymap
-    if (m_keycode && SupportsClient2Server(cl, rfbQemuEvent)) {
-        return SendExtendedKeyEvent(cl, m_key, m_keycode, m_pressed);
+    if (keycode && SupportsClient2Server(cl, rfbQemuEvent)) {
+        return SendExtendedKeyEvent(cl, key, keycode, pressed);
     }
-    return SendKeyEvent(cl, m_key, m_pressed);
+    return SendKeyEvent(cl, key, pressed);
 }
 
-bool ClientCutEvent::fire(rfbClient *cl)
+bool ClientCutEvent::fire(rfbClient *cl) const
 {
     QByteArray latin1Bytes = text.toLatin1();
-    QByteArray utf8Bytes = text.toUtf8();
 
 #if SUPPORT_UTF8_CLIPBOARD
+    QByteArray utf8Bytes = text.toUtf8();
     rfbBool sendUtf8Result = SendClientCutTextUTF8(cl, utf8Bytes.data(), utf8Bytes.length());
     if (!sendUtf8Result) {
         // Some VNC servers may not support UTF-8 cut text, fallback to Latin1 if needed.
@@ -1162,6 +1222,29 @@ bool ClientCutEvent::fire(rfbClient *cl)
 #endif
 }
 
+bool ResizeDesktopEvent::fire(rfbClient *cl) const
+{
+    qCDebug(KRDC) << "Requesting desktop size" << size;
+#if SUPPORT_DESKTOP_RESIZE
+    // libvncclient's SendExtDesktopSize() sends uninitialized screen data up to 0.9.15, which servers can refuse
+    struct {
+        rfbSetDesktopSizeMsg header;
+        rfbExtDesktopScreen screen;
+    } message{};
+    static_assert(sizeof(message) == sz_rfbSetDesktopSizeMsg + sz_rfbExtDesktopScreen);
+    message.header.type = rfbSetDesktopSize;
+    message.header.width = message.screen.width = qToBigEndian<quint16>(size.width());
+    message.header.height = message.screen.height = qToBigEndian<quint16>(size.height());
+    message.header.numberOfScreens = 1;
+    message.screen.id = cl->screen.id;
+    message.screen.flags = cl->screen.flags;
+    return WriteToRFBServer(cl, reinterpret_cast<const char *>(&message), sizeof(message));
+#else
+    Q_UNUSED(cl)
+    return true;
+#endif
+}
+
 void VncClientThread::mouseEvent(int x, int y, int buttonMask)
 {
     if (!isRunning()) {
@@ -1169,7 +1252,7 @@ void VncClientThread::mouseEvent(int x, int y, int buttonMask)
     }
 
     std::scoped_lock lock(m_mutex);
-    m_eventQueue.push_back(std::make_unique<PointerClientEvent>(x, y, buttonMask));
+    queueEvent(PointerClientEvent{x, y, buttonMask});
 }
 
 void VncClientThread::keyEvent(int key, quint32 keycode, bool pressed)
@@ -1179,7 +1262,7 @@ void VncClientThread::keyEvent(int key, quint32 keycode, bool pressed)
     }
 
     std::scoped_lock lock(m_mutex);
-    m_eventQueue.push_back(std::make_unique<KeyClientEvent>(key, keycode, pressed));
+    queueEvent(KeyClientEvent{key, keycode, pressed});
 }
 
 void VncClientThread::clientCut(const QString &text)
@@ -1189,5 +1272,15 @@ void VncClientThread::clientCut(const QString &text)
     }
 
     std::scoped_lock lock(m_mutex);
-    m_eventQueue.push_back(std::make_unique<ClientCutEvent>(text));
+    queueEvent(ClientCutEvent{text});
+}
+
+void VncClientThread::resizeDesktop(const QSize &size)
+{
+    if (!isRunning()) {
+        return;
+    }
+
+    std::scoped_lock lock(m_mutex);
+    queueEvent(ResizeDesktopEvent{size});
 }

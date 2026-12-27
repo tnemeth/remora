@@ -18,6 +18,8 @@
 #include <freerdp/version.h>
 #include <winpr/image.h>
 
+#include <utility>
+
 #include "krdc_debug.h"
 
 static void cliprdr_format_free(CLIPRDR_FORMAT *formats, size_t count)
@@ -36,6 +38,11 @@ static void cliprdr_format_free(CLIPRDR_FORMAT *formats, size_t count)
 RdpClipboard *RdpClipboard::from(CliprdrClientContext *cliprdr)
 {
     return reinterpret_cast<RdpClipboard *>(cliprdr_file_context_get_context(reinterpret_cast<CliprdrFileContext *>(cliprdr->custom)));
+}
+
+bool RdpClipboard::exchangeAllowed() const
+{
+    return m_krdp->session->clipboardExchangeAllowed();
 }
 
 namespace
@@ -69,8 +76,9 @@ QImage toOpaqueRgb32(const QImage &image)
     }
     for (int y = 0; y < converted.height(); ++y) {
         uchar *line = converted.scanLine(y);
-        for (int x = 0; x < converted.width(); ++x)
+        for (int x = 0; x < converted.width(); ++x) {
             line[x * 4 + 3] = 0xFF;
+        }
     }
     return converted;
 }
@@ -98,18 +106,18 @@ QImage dibToQImage(const BYTE *data, UINT32 size)
     bmpHeader.bfType[1] = 'M';
 
     UINT32 pixelDataSize = bmi->biSizeImage;
-    if (pixelDataSize == 0 && bmi->biCompression == BI_RGB) {
+    if (pixelDataSize == 0 && (bmi->biCompression == BI_RGB || bmi->biCompression == BI_BITFIELDS)) {
         UINT32 rowSize = ((bmi->biWidth * bmi->biBitCount + 31) / 32) * 4;
         pixelDataSize = rowSize * abs(static_cast<INT32>(bmi->biHeight));
     }
 
     UINT32 colorTableSize = 0;
-    if (bmi->biBitCount == 1) {
-        colorTableSize = 2 * sizeof(UINT32);
-    } else if (bmi->biBitCount == 4) {
-        colorTableSize = 16 * sizeof(UINT32);
-    } else if (bmi->biBitCount == 8) {
-        colorTableSize = 256 * sizeof(UINT32);
+    if (bmi->biCompression == BI_BITFIELDS && bmi->biSize == sizeof(WINPR_BITMAP_INFO_HEADER)) {
+        colorTableSize = 3 * sizeof(UINT32); // color masks, which larger headers include
+    } else if (bmi->biBitCount == 1 || bmi->biBitCount == 4 || bmi->biBitCount == 8) {
+        const UINT32 maxColors = 1U << bmi->biBitCount;
+        const UINT32 colors = bmi->biClrUsed == 0 ? maxColors : std::min(bmi->biClrUsed, maxColors);
+        colorTableSize = colors * sizeof(UINT32);
     }
 
     bmpHeader.bfOffBits = sizeof(WINPR_BITMAP_FILE_HEADER) + bmi->biSize + colorTableSize;
@@ -216,7 +224,7 @@ QByteArray encodeHtmlClipboardFormat(const QString &html)
     const char *suffix = "<!--EndFragment-->\n</body></html>";
 
     char header[256];
-    snprintf(header, sizeof(header), headerFmt, 0, 0, 0, 0, 0, 0);
+    snprintf(header, sizeof(header), headerFmt, 0U, 0U, 0U, 0U, 0U, 0U);
     UINT32 headerLen = strlen(header);
 
     UINT32 startHtml = headerLen;
@@ -245,7 +253,8 @@ QString decodeHtmlClipboardFormat(const BYTE *data, UINT32 size)
     int startFragment = -1;
     int endFragment = -1;
 
-    for (const auto &line : buf.split('\n')) {
+    const QList<QByteArray> lines = buf.split('\n');
+    for (const QByteArray &line : lines) {
         if (line.startsWith("StartFragment:")) {
             startFragment = line.mid(14).trimmed().toInt();
         } else if (line.startsWith("EndFragment:")) {
@@ -327,12 +336,12 @@ void *synthesizePngFromDibV5(wClipboard * /*clipboard*/, UINT32 /*formatId*/, co
 
 UINT RdpClipboard::onSendClientFormatList(CliprdrClientContext *cliprdr)
 {
-    auto kclip = from(cliprdr);
-    WINPR_ASSERT(kclip);
-
     if (!cliprdr) {
         return ERROR_INVALID_PARAMETER;
     }
+
+    auto kclip = from(cliprdr);
+    WINPR_ASSERT(kclip);
 
     ClipboardLocker lock(kclip->m_clipboard);
     UINT32 *pFormatIds = nullptr;
@@ -420,6 +429,9 @@ UINT RdpClipboard::onSendClientFormatDataRequest(CliprdrClientContext *cliprdr, 
     if (!cliprdr->ClientFormatDataRequest) {
         return ERROR_INVALID_PARAMETER;
     }
+    if (!kclip->exchangeAllowed()) {
+        return CHANNEL_RC_OK;
+    }
 
     CLIPRDR_FORMAT_DATA_REQUEST formatDataRequest = {};
     formatDataRequest.common.msgType = CB_FORMAT_DATA_REQUEST;
@@ -467,18 +479,18 @@ UINT RdpClipboard::onMonitorReady(CliprdrClientContext *cliprdr, const CLIPRDR_M
 
 UINT RdpClipboard::onServerCapabilities(CliprdrClientContext *cliprdr, const CLIPRDR_CAPABILITIES *capabilities)
 {
-    auto kclip = from(cliprdr);
-    WINPR_ASSERT(kclip);
-
     if (!cliprdr || !capabilities) {
         return ERROR_INVALID_PARAMETER;
     }
 
+    auto kclip = from(cliprdr);
+    WINPR_ASSERT(kclip);
+
     for (UINT32 index = 0; index < capabilities->cCapabilitiesSets; index++) {
-        CLIPRDR_CAPABILITY_SET *capabilitySet = &(capabilities->capabilitySets[index]);
+        const CLIPRDR_CAPABILITY_SET *capabilitySet = &(capabilities->capabilitySets[index]);
 
         if ((capabilitySet->capabilitySetType == CB_CAPSTYPE_GENERAL) && (capabilitySet->capabilitySetLength >= CB_CAPSTYPE_GENERAL_LEN)) {
-            CLIPRDR_GENERAL_CAPABILITY_SET *generalCapabilitySet = reinterpret_cast<CLIPRDR_GENERAL_CAPABILITY_SET *>(capabilitySet);
+            const auto *generalCapabilitySet = reinterpret_cast<const CLIPRDR_GENERAL_CAPABILITY_SET *>(capabilitySet);
             kclip->m_clipboardCapabilities = generalCapabilitySet->generalFlags;
             break;
         }
@@ -489,12 +501,12 @@ UINT RdpClipboard::onServerCapabilities(CliprdrClientContext *cliprdr, const CLI
 
 UINT RdpClipboard::onServerFormatList(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_LIST *formatList)
 {
-    auto kclip = from(cliprdr);
-    WINPR_ASSERT(kclip);
-
     if (!cliprdr || !formatList) {
         return ERROR_INVALID_PARAMETER;
     }
+
+    auto kclip = from(cliprdr);
+    WINPR_ASSERT(kclip);
 
     std::lock_guard lock(kclip->m_formatDataMutex);
     kclip->m_formatDataRetryDeadline = QDeadlineTimer::Forever;
@@ -533,19 +545,19 @@ UINT RdpClipboard::onServerFormatList(CliprdrClientContext *cliprdr, const CLIPR
 
     // Prefer files over text: they are rarely advertised together, and when copying files
     // the server also offers a textual rendering of the path we do not want.
-    for (auto format : kclip->m_serverFormats) {
+    for (const auto *format : std::as_const(kclip->m_serverFormats)) {
         if (format->formatName && qstrcmp(format->formatName, "FileGroupDescriptorW") == 0) {
             return onSendClientFormatDataRequest(cliprdr, format->formatId);
         }
     }
 
-    for (auto format : kclip->m_serverFormats) {
+    for (const auto *format : std::as_const(kclip->m_serverFormats)) {
         if (format->formatId == CF_UNICODETEXT) {
             return onSendClientFormatDataRequest(cliprdr, CF_UNICODETEXT);
         }
     }
 
-    for (auto format : kclip->m_serverFormats) {
+    for (const auto *format : std::as_const(kclip->m_serverFormats)) {
         if (format->formatId == CF_TEXT) {
             return onSendClientFormatDataRequest(cliprdr, CF_TEXT);
         }
@@ -554,7 +566,7 @@ UINT RdpClipboard::onServerFormatList(CliprdrClientContext *cliprdr, const CLIPR
     // No files or text advertised: request an image (or rich HTML) format.
     // Windows applications announce a subset of CF_DIBV5/CF_DIB/"PNG"/HTML
     // depending on the source, so walk the candidates.
-    for (auto format : kclip->m_serverFormats) {
+    for (const auto *format : std::as_const(kclip->m_serverFormats)) {
         if (format->formatId == CF_DIBV5 || format->formatId == CF_DIB) {
             if ((rc = onSendClientFormatDataRequest(cliprdr, format->formatId)) != CHANNEL_RC_OK) {
                 return rc;
@@ -562,7 +574,7 @@ UINT RdpClipboard::onServerFormatList(CliprdrClientContext *cliprdr, const CLIPR
             return CHANNEL_RC_OK;
         }
     }
-    for (auto format : kclip->m_serverFormats) {
+    for (const auto *format : std::as_const(kclip->m_serverFormats)) {
         if (format->formatName && qstrcmp(format->formatName, "PNG") == 0) {
             if ((rc = onSendClientFormatDataRequest(cliprdr, format->formatId)) != CHANNEL_RC_OK) {
                 return rc;
@@ -570,7 +582,7 @@ UINT RdpClipboard::onServerFormatList(CliprdrClientContext *cliprdr, const CLIPR
             return CHANNEL_RC_OK;
         }
     }
-    for (auto format : kclip->m_serverFormats) {
+    for (const auto *format : std::as_const(kclip->m_serverFormats)) {
         if (format->formatName && qstrcmp(format->formatName, "HTML Format") == 0) {
             if ((rc = onSendClientFormatDataRequest(cliprdr, format->formatId)) != CHANNEL_RC_OK) {
                 return rc;
@@ -593,16 +605,19 @@ UINT RdpClipboard::onServerFormatListResponse(CliprdrClientContext *cliprdr, con
 
 UINT RdpClipboard::onServerFormatDataRequest(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_DATA_REQUEST *formatDataRequest)
 {
-    auto kclip = from(cliprdr);
-    WINPR_ASSERT(kclip);
-
     if (!cliprdr || !formatDataRequest || !cliprdr->ClientFormatDataResponse) {
         return ERROR_INVALID_PARAMETER;
     }
 
+    auto kclip = from(cliprdr);
+    WINPR_ASSERT(kclip);
+
     ClipboardLocker lock(kclip->m_clipboard);
-    UINT32 size;
-    auto data = reinterpret_cast<BYTE *>(ClipboardGetData(kclip->m_clipboard, formatDataRequest->requestedFormatId, &size));
+    UINT32 size = 0;
+    BYTE *data = nullptr;
+    if (kclip->exchangeAllowed()) {
+        data = reinterpret_cast<BYTE *>(ClipboardGetData(kclip->m_clipboard, formatDataRequest->requestedFormatId, &size));
+    }
 
     // WinPR hands back a raw FILEDESCRIPTORW array; the wire format needs a cItems prefix.
     if (data && formatDataRequest->requestedFormatId == ClipboardGetFormatId(kclip->m_clipboard, "FileGroupDescriptorW")) {
@@ -632,12 +647,12 @@ UINT RdpClipboard::onServerFormatDataRequest(CliprdrClientContext *cliprdr, cons
 
 UINT RdpClipboard::onServerFormatDataResponse(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_DATA_RESPONSE *formatDataResponse)
 {
-    auto kclip = from(cliprdr);
-    WINPR_ASSERT(kclip);
-
     if (!cliprdr || !formatDataResponse) {
         return ERROR_INVALID_PARAMETER;
     }
+
+    auto kclip = from(cliprdr);
+    WINPR_ASSERT(kclip);
 
     UINT32 requestedFormatId;
     {
@@ -653,7 +668,7 @@ UINT RdpClipboard::onServerFormatDataResponse(CliprdrClientContext *cliprdr, con
     }
 
     CLIPRDR_FORMAT *format = nullptr;
-    for (auto tmpFormat : kclip->m_serverFormats) {
+    for (auto *tmpFormat : std::as_const(kclip->m_serverFormats)) {
         if (requestedFormatId == tmpFormat->formatId) {
             format = tmpFormat;
         }
@@ -775,11 +790,15 @@ UINT RdpClipboard::onDelegateFileRangeFailure(wClipboardDelegate *delegate, cons
 
 UINT RdpClipboard::onServerFileContentsRequest(CliprdrClientContext *cliprdr, const CLIPRDR_FILE_CONTENTS_REQUEST *fileContentsRequest)
 {
+    if (!cliprdr || !fileContentsRequest || !cliprdr->ClientFileContentsResponse) {
+        return ERROR_INVALID_PARAMETER;
+    }
+
     auto kclip = from(cliprdr);
     WINPR_ASSERT(kclip);
 
-    if (!cliprdr || !fileContentsRequest || !cliprdr->ClientFileContentsResponse) {
-        return ERROR_INVALID_PARAMETER;
+    if (!kclip->exchangeAllowed()) {
+        return kclip->sendFileContentsResponse(fileContentsRequest->streamId, {}, false);
     }
 
     ClipboardLocker lock(kclip->m_clipboard);
@@ -807,6 +826,19 @@ UINT RdpClipboard::onServerFileContentsRequest(CliprdrClientContext *cliprdr, co
         return kclip->sendFileContentsResponse(fileContentsRequest->streamId, {}, false);
     }
     return kclip->sendFileContentsResponse(fileContentsRequest->streamId, {}, false);
+}
+
+// Called on the FUSE thread when a local application reads a file copied on the server.
+UINT RdpClipboard::onClientFileContentsRequest(CliprdrClientContext *cliprdr, const CLIPRDR_FILE_CONTENTS_REQUEST *fileContentsRequest)
+{
+    const auto kclip = from(cliprdr);
+    WINPR_ASSERT(kclip);
+
+    // The application gets a read error
+    if (!kclip->exchangeAllowed()) {
+        return ERROR_ACCESS_DENIED;
+    }
+    return kclip->m_sendFileContentsRequest(cliprdr, fileContentsRequest);
 }
 
 void RdpClipboard::scheduleFormatDataRetry(UINT32 formatId)
@@ -841,7 +873,8 @@ void RdpClipboard::publishReceivedFiles()
 
     QDir dir(QString::fromUtf8(basePath));
     QList<QUrl> urls;
-    for (const QString &name : dir.entryList(QDir::AllEntries | QDir::NoDotAndDotDot)) {
+    const QStringList names = dir.entryList(QDir::AllEntries | QDir::NoDotAndDotDot);
+    for (const QString &name : names) {
         urls << QUrl::fromLocalFile(dir.filePath(name));
     }
     if (urls.isEmpty()) {
@@ -883,6 +916,7 @@ RdpClipboard::RdpClipboard(RdpContext *krdp, CliprdrClientContext *cliprdr)
     cliprdr->ServerFormatListResponse = onServerFormatListResponse;
     cliprdr->ServerFormatDataRequest = onServerFormatDataRequest;
     cliprdr->ServerFormatDataResponse = onServerFormatDataResponse;
+    m_sendFileContentsRequest = std::exchange(cliprdr->ClientFileContentsRequest, onClientFileContentsRequest);
 
     m_fileContext = cliprdr_file_context_new(this);
     cliprdr_file_context_init(m_fileContext, cliprdr);
@@ -904,6 +938,7 @@ RdpClipboard::~RdpClipboard()
     cliprdr_file_context_uninit(m_fileContext, m_cliprdr);
     cliprdr_file_context_free(m_fileContext);
 
+    m_cliprdr->ClientFileContentsRequest = m_sendFileContentsRequest;
     m_cliprdr->custom = nullptr;
     m_cliprdr = nullptr;
     ClipboardDestroy(m_clipboard);
@@ -917,7 +952,8 @@ bool RdpClipboard::sendClipboard(const QMimeData *data)
     if (data->hasUrls()) {
         bool haveLocalFiles = false;
         QByteArray uriList;
-        for (const QUrl &url : data->urls()) {
+        const QList<QUrl> urls = data->urls();
+        for (const QUrl &url : urls) {
             if (!url.isLocalFile() || !QFileInfo::exists(url.toLocalFile())) {
                 continue;
             }

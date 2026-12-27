@@ -7,10 +7,13 @@
 #include "fakevncserver.h"
 
 #include <QSocketNotifier>
+#include <QtEndian>
 
 #include <poll.h>
+#include <sys/socket.h>
 
 #include <mutex>
+#include <span>
 #include <utility>
 
 static FakeVncServer *serverOf(rfbClientPtr cl)
@@ -60,12 +63,13 @@ FakeVncServer::FakeVncServer(const Options &options)
     m_screen->kbdAddEvent = onKeyEvent;
     m_screen->ptrAddEvent = onPointerEvent;
     m_screen->setXCutText = onCutText;
+    m_screen->setDesktopSizeHook = onSetDesktopSize;
 #ifdef LIBVNCSERVER_HAVE_LIBZ
     m_screen->setXCutTextUTF8 = onCutTextUtf8;
 #endif
     if (!m_password.isEmpty()) {
         m_screen->authPasswdData = static_cast<void *>(m_passwordList);
-        m_screen->passwordCheck = rfbCheckPasswordByList;
+        m_screen->passwordCheck = checkPassword;
     }
     rfbInitServer(m_screen);
 
@@ -106,6 +110,7 @@ void FakeVncServer::incomingConnection(qintptr socket)
     keyboardEvents.clear();
     pointerEvents.clear();
     cutTexts.clear();
+    desktopSizeRequests.clear();
     ++m_connectionCount;
 
     m_client = rfbNewClient(m_screen, int(socket));
@@ -125,12 +130,14 @@ void FakeVncServer::processReadable()
             break;
         }
         rfbProcessClientMessage(m_client);
+        if (m_client->sock != RFB_INVALID_SOCKET) {
+            sendQemuExtendedKeyAck();
+            rfbUpdateClient(m_client);
+        }
+        // Reading or writing may have found that the client is gone
         if (m_client->sock == RFB_INVALID_SOCKET) {
             closeClient();
-            return;
         }
-        sendQemuExtendedKeyAck();
-        rfbUpdateClient(m_client);
     }
 }
 
@@ -167,6 +174,16 @@ void FakeVncServer::sendServerCutText(const QString &text)
 #endif
 }
 
+void FakeVncServer::moveCursor(const QPoint &position)
+{
+    m_screen->cursorX = position.x();
+    m_screen->cursorY = position.y();
+    if (m_client) {
+        m_client->cursorWasMoved = TRUE;
+        rfbUpdateClient(m_client);
+    }
+}
+
 bool FakeVncServer::hasClient() const
 {
     return m_client != nullptr;
@@ -190,6 +207,7 @@ FakeVncServer::EncodingState FakeVncServer::encodingState() const
     EncodingState state;
     state.bitsPerPixel = m_client->format.bitsPerPixel;
     state.preferredEncoding = m_client->preferredEncoding;
+    state.cursorShapes = m_client->enableCursorShapeUpdates;
 #ifdef LIBVNCSERVER_HAVE_LIBZ
     state.compressLevel = static_cast<int>(m_client->zlibCompressLevel);
 #endif
@@ -197,6 +215,30 @@ FakeVncServer::EncodingState FakeVncServer::encodingState() const
     state.jpegQualityLevel = m_client->tightQualityLevel;
 #endif
     return state;
+}
+
+void FakeVncServer::resetConnection()
+{
+    const linger discard{.l_onoff = 1, .l_linger = 0};
+    setsockopt(m_client->sock, SOL_SOCKET, SO_LINGER, &discard, sizeof(discard));
+    closeClient();
+}
+
+rfbBool FakeVncServer::checkPassword(rfbClientPtr cl, const char *response, int length)
+{
+    const LoginAnswer answer = serverOf(cl)->loginAnswer;
+    if (answer == LoginAnswer::CheckPassword) {
+        return rfbCheckPasswordByList(cl, response, length);
+    }
+    if (answer == LoginAnswer::Reject) {
+        return FALSE;
+    }
+    if (answer == LoginAnswer::TooManyTries) {
+        const quint32 result = qToBigEndian<quint32>(rfbVncAuthTooMany);
+        rfbWriteExact(cl, reinterpret_cast<const char *>(&result), sizeof(result));
+    }
+    shutdown(cl->sock, SHUT_RDWR); // Before libvncserver sends its own answer
+    return FALSE;
 }
 
 void FakeVncServer::onKeyEvent(rfbBool down, rfbKeySym keySym, rfbClientPtr cl)
@@ -211,6 +253,22 @@ void FakeVncServer::onPointerEvent(int buttonMask, int x, int y, rfbClientPtr cl
     if (FakeVncServer *server = serverOf(cl)) {
         server->pointerEvents.append({buttonMask, x, y});
     }
+}
+
+int FakeVncServer::onSetDesktopSize(int width, int height, int numScreens, rfbExtDesktopScreen *screens, rfbClientPtr cl)
+{
+    FakeVncServer *server = serverOf(cl);
+    QString request = QStringLiteral("%1x%2:").arg(width).arg(height);
+    for (const rfbExtDesktopScreen &screen : std::span(screens, numScreens)) {
+        request += QStringLiteral(" %1+%2+%3 %4x%5").arg(screen.id).arg(screen.x).arg(screen.y).arg(screen.width).arg(screen.height);
+    }
+    server->desktopSizeRequests << request;
+
+    height -= height % 8;
+    std::vector<char> framebuffer(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4, 0);
+    rfbNewFramebuffer(server->m_screen, framebuffer.data(), width, height, 8, 3, 4);
+    server->m_framebuffer = std::move(framebuffer);
+    return rfbExtDesktopSize_Success;
 }
 
 void FakeVncServer::onCutText(char *str, int len, rfbClientPtr cl)

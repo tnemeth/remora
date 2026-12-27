@@ -239,7 +239,7 @@ FakeRdpServer::FakeRdpServer()
         || shutdown(sockets[1], SHUT_WR) != 0) {
         qFatal("Cannot create a connection request");
     }
-    incomingConnection(sockets[0]);
+    FakeRdpServer::incomingConnection(sockets[0]);
     m_peer->CheckFileDescriptor(m_peer);
     closeConnection();
     ::close(sockets[1]);
@@ -342,6 +342,15 @@ void FakeRdpServer::incomingConnection(qintptr socket)
         || !freerdp_settings_set_pointer_len(context->settings, FreeRDP_RdpServerRsaKey, freerdp_key_new_from_file(m_certificate.constData()), 1)
         || !m_peer->Initialize(m_peer)) {
         qFatal("Cannot set up an RDP connection");
+    }
+
+    if (rejectLogins) {
+        QFile accounts(m_dir.filePath(QStringLiteral("accounts"))); // Those that may log in: none
+        if (!accounts.open(QFile::WriteOnly)
+            || !freerdp_settings_set_string(context->settings, FreeRDP_NtlmSamFile, QFile::encodeName(accounts.fileName()).constData())
+            || !freerdp_settings_set_bool(context->settings, FreeRDP_NlaSecurity, TRUE)) {
+            qFatal("Cannot set up Network Level Authentication");
+        }
     }
 
     m_notifier = new QSocketNotifier(socket, QSocketNotifier::Read);

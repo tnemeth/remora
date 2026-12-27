@@ -9,6 +9,7 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QPoint>
 #include <QStringList>
 #include <QTcpServer>
 
@@ -45,6 +46,7 @@ public:
         int preferredEncoding = -1;
         int compressLevel = -1;
         int jpegQualityLevel = -1;
+        bool cursorShapes = false;
     };
 
     FakeVncServer();
@@ -52,15 +54,29 @@ public:
     ~FakeVncServer() override;
 
     void sendServerCutText(const QString &text);
+    /** Moves the cursor as a user at the server does. */
+    void moveCursor(const QPoint &position);
+    /** Resets the connection, so that the client can't send anything more. */
+    void resetConnection();
     bool hasClient() const;
     int connectionCount() const;
     int setEncodingsCount() const;
     EncodingState encodingState() const;
 
+    enum class LoginAnswer {
+        CheckPassword,
+        Reject,
+        Disconnect,
+        TooManyTries,
+    };
+    LoginAnswer loginAnswer = LoginAnswer::CheckPassword;
+
     /** Keys received in order: "sym <hex> down/up" or "ext <sym-hex> <xt-hex> down/up". */
     QStringList keyboardEvents;
     QList<PointerEvent> pointerEvents;
     QStringList cutTexts;
+    /** Requested desktop sizes with their screens: "<desktop>: <id>+<x>+<y> <size>". The height is granted in steps of 8. */
+    QStringList desktopSizeRequests;
 
 protected:
     void incomingConnection(qintptr socket) override;
@@ -70,8 +86,10 @@ private:
     void processReadable();
     void sendQemuExtendedKeyAck();
 
+    static rfbBool checkPassword(rfbClientPtr cl, const char *response, int length);
     static void onKeyEvent(rfbBool down, rfbKeySym keySym, rfbClientPtr cl);
     static void onPointerEvent(int buttonMask, int x, int y, rfbClientPtr cl);
+    static int onSetDesktopSize(int width, int height, int numScreens, rfbExtDesktopScreen *screens, rfbClientPtr cl);
     static void onCutText(char *str, int len, rfbClientPtr cl);
 #ifdef LIBVNCSERVER_HAVE_LIBZ
     static void onCutTextUtf8(char *str, int len, rfbClientPtr cl);

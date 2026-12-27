@@ -5,6 +5,7 @@
 */
 
 #include "fakerdpserver.h"
+#include "hostsettings.h"
 #include "remoteviewfactory.h"
 
 #include <KConfig>
@@ -88,6 +89,41 @@ static QByteArray buildTestDib32(const QImage &image)
     return dib;
 }
 
+static QByteArray withoutImageSize(QByteArray dib)
+{
+    qToLittleEndian<quint32>(0, dib.data() + 20); // biSizeImage
+    return dib;
+}
+
+// 8 bits per pixel, with only the colors in use in the table (biClrUsed)
+static QByteArray buildPaletteDib(const QImage &image)
+{
+    const QImage indexed = image.convertToFormat(QImage::Format_Indexed8);
+    QByteArray dib = buildTestDib32(image).first(40);
+    qToLittleEndian<quint16>(8, dib.data() + 14); // biBitCount
+    qToLittleEndian<quint32>(quint32(indexed.sizeInBytes()), dib.data() + 20); // biSizeImage
+    qToLittleEndian<quint32>(quint32(indexed.colorCount()), dib.data() + 32); // biClrUsed
+    const QList<QRgb> colors = indexed.colorTable();
+    for (const QRgb color : colors) {
+        dib.append(char(qBlue(color))).append(char(qGreen(color))).append(char(qRed(color))).append('\0');
+    }
+    for (int y = indexed.height() - 1; y >= 0; --y) {
+        dib.append(reinterpret_cast<const char *>(indexed.constScanLine(y)), indexed.bytesPerLine());
+    }
+    return dib;
+}
+
+static QByteArray withColorMasks(QByteArray dib)
+{
+    // BI_BITFIELDS puts red, green and blue masks between a 40-byte header and the pixels ([MS-WMF] 2.2.2.9)
+    qToLittleEndian<quint32>(3, dib.data() + 16); // biCompression = BI_BITFIELDS
+    QByteArray masks(12, '\0');
+    qToLittleEndian<quint32>(0x00FF0000, masks.data() + 0);
+    qToLittleEndian<quint32>(0x0000FF00, masks.data() + 4);
+    qToLittleEndian<quint32>(0x000000FF, masks.data() + 8);
+    return dib.insert(40, masks);
+}
+
 class RdpClipboardTest : public QObject
 {
     Q_OBJECT
@@ -103,16 +139,18 @@ private Q_SLOTS:
     void serverImageDecoding_data();
     void serverImageDecoding();
     void serverTransientFormatDataFailureRetries();
+    void blockedExchange_data();
+    void blockedExchange();
     void cleanup();
 
 private:
-    bool connectView();
+    bool connectToServer();
     std::optional<FakeRdpServer::ClipboardDataResponse> requestFromClient(quint32 formatId);
 
     RemoteViewFactory *m_factory = nullptr;
     KConfig m_config{QString(), KConfig::SimpleConfig};
     std::unique_ptr<FakeRdpServer> m_server;
-    std::unique_ptr<RemoteView> m_view;
+    std::unique_ptr<RemoteConnection> m_connection;
 };
 
 void RdpClipboardTest::initTestCase()
@@ -124,17 +162,17 @@ void RdpClipboardTest::initTestCase()
 
 void RdpClipboardTest::cleanup()
 {
-    if (m_view) {
-        m_view->startQuitting();
+    if (m_connection) {
+        m_connection->startQuitting();
     }
     m_server.reset();
     QThreadPool::globalInstance()->waitForDone();
-    m_view.reset();
+    m_connection.reset();
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     QApplication::clipboard()->clear();
 }
 
-bool RdpClipboardTest::connectView()
+bool RdpClipboardTest::connectToServer()
 {
     KConfigGroup group = m_config.group(QStringLiteral("host"));
     group.writeEntry("resolution", 0); // Fixed size, whatever the screen
@@ -146,12 +184,13 @@ bool RdpClipboardTest::connectView()
     m_server->enableClipboard = true;
 
     const QUrl url(QStringLiteral("rdp://user:password@localhost:%1").arg(m_server->serverPort()));
-    m_view.reset(m_factory->createView(nullptr, url, group));
-    const QSignalSpy disconnected(m_view.get(), &RemoteView::disconnected);
+    m_connection.reset(m_factory->createConnection(url, group));
+    const QSignalSpy disconnected(m_connection.get(), &RemoteConnection::disconnected);
     const auto ready = [this, &disconnected] {
-        return (m_view->status() == RemoteView::Connected && m_server->clipboardReady && !m_server->clientFormatLists.isEmpty()) || !disconnected.isEmpty();
+        return (m_connection->status() == RemoteConnection::Connected && m_server->clipboardReady && !m_server->clientFormatLists.isEmpty())
+            || !disconnected.isEmpty();
     };
-    return m_view->start() && QTest::qWaitFor(ready, Timeout) && disconnected.isEmpty();
+    return m_connection->start() && QTest::qWaitFor(ready, Timeout) && disconnected.isEmpty();
 }
 
 std::optional<FakeRdpServer::ClipboardDataResponse> RdpClipboardTest::requestFromClient(quint32 formatId)
@@ -172,7 +211,7 @@ std::optional<FakeRdpServer::ClipboardDataResponse> RdpClipboardTest::requestFro
 // Omitting CF_TEXT/CF_OEMTEXT/CF_LOCALE avoids WinPR's \uXXXX ASCII escaping on Windows servers.
 void RdpClipboardTest::clientTextOmitsAnsiAndEncodesUtf16CrLf()
 {
-    QVERIFY(connectView());
+    QVERIFY(connectToServer());
 
     const qsizetype before = m_server->clientFormatLists.size();
     QApplication::clipboard()->setText(QStringLiteral("hello\nworld"));
@@ -199,13 +238,13 @@ void RdpClipboardTest::clientTextOmitsAnsiAndEncodesUtf16CrLf()
 // WinPR reports internal CF_RAW when empty; the protocol expects an empty format list.
 void RdpClipboardTest::clientEmptyClipboardOmitsCfRaw()
 {
-    QVERIFY(connectView());
+    QVERIFY(connectToServer());
     QVERIFY(m_server->clientFormatLists.first().isEmpty());
 }
 
 void RdpClipboardTest::clientPureHtmlEncodesCfHtmlByteOffsets()
 {
-    QVERIFY(connectView());
+    QVERIFY(connectToServer());
 
     // Multi-byte UTF-8 characters catch character-count vs byte-offset mistakes
     const QString html = QStringLiteral("<p>Hello <b>世界</b></p>");
@@ -265,7 +304,7 @@ void RdpClipboardTest::clientPureHtmlEncodesCfHtmlByteOffsets()
 
 void RdpClipboardTest::clientImageEncodesOpaqueDibV5AndSynthesizers()
 {
-    QVERIFY(connectView());
+    QVERIFY(connectToServer());
 
     QImage image(4, 3, QImage::Format_RGB32);
     image.fill(qRgb(0x20, 0x40, 0x60));
@@ -343,7 +382,7 @@ void RdpClipboardTest::clientImageEncodesOpaqueDibV5AndSynthesizers()
 
 void RdpClipboardTest::serverTextPriorityCrLfAndNulTruncation()
 {
-    QVERIFY(connectView());
+    QVERIFY(connectToServer());
 
     m_server->onClientFormatDataRequest = [](quint32 formatId) -> std::optional<QByteArray> {
         if (formatId == CF_UNICODETEXT) {
@@ -365,7 +404,7 @@ void RdpClipboardTest::serverTextPriorityCrLfAndNulTruncation()
 
 void RdpClipboardTest::serverHtmlFragmentDecoding()
 {
-    QVERIFY(connectView());
+    QVERIFY(connectToServer());
 
     constexpr quint32 htmlFormatId = 0xC100;
     const QByteArray cfHtml =
@@ -407,11 +446,12 @@ void RdpClipboardTest::serverImageDecoding_data()
     QTest::addColumn<QString>("formatName");
     QTest::addColumn<QByteArray>("payload");
 
-    QImage expected(2, 2, QImage::Format_RGB32);
-    expected.setPixel(0, 0, qRgb(0x12, 0x34, 0x56));
-    expected.setPixel(1, 0, qRgb(0x65, 0x43, 0x21));
-    expected.setPixel(0, 1, qRgb(0xFE, 0xDC, 0xBA));
-    expected.setPixel(1, 1, qRgb(0xAB, 0xCD, 0xEF));
+    // Large enough that reading from a wrong offset stays within the data
+    QImage expected(64, 64, QImage::Format_RGB32);
+    expected.fill(qRgb(0x12, 0x34, 0x56));
+    expected.setPixel(63, 0, qRgb(0x65, 0x43, 0x21));
+    expected.setPixel(0, 63, qRgb(0xFE, 0xDC, 0xBA));
+    expected.setPixel(63, 63, qRgb(0xAB, 0xCD, 0xEF));
 
     QByteArray png;
     QBuffer buffer(&png);
@@ -419,6 +459,9 @@ void RdpClipboardTest::serverImageDecoding_data()
     QVERIFY(expected.save(&buffer, "PNG"));
 
     QTest::newRow("CF_DIB") << quint32(CF_DIB) << QString() << buildTestDib32(expected);
+    QTest::newRow("CF_DIB with color masks") << quint32(CF_DIB) << QString() << withColorMasks(buildTestDib32(expected));
+    QTest::newRow("CF_DIB with color masks, without image size") << quint32(CF_DIB) << QString() << withColorMasks(withoutImageSize(buildTestDib32(expected)));
+    QTest::newRow("CF_DIB with a short color table") << quint32(CF_DIB) << QString() << buildPaletteDib(expected);
     QTest::newRow("PNG") << quint32(0xC101) << QStringLiteral("PNG") << png;
 }
 
@@ -428,7 +471,7 @@ void RdpClipboardTest::serverImageDecoding()
     QFETCH(QString, formatName);
     QFETCH(QByteArray, payload);
 
-    QVERIFY(connectView());
+    QVERIFY(connectToServer());
 
     m_server->onClientFormatDataRequest = [formatId, payload](quint32 requestedId) -> std::optional<QByteArray> {
         if (requestedId == formatId) {
@@ -446,17 +489,17 @@ void RdpClipboardTest::serverImageDecoding()
         Timeout));
 
     const QImage actual = QApplication::clipboard()->image();
-    QCOMPARE(actual.size(), QSize(2, 2));
+    QCOMPARE(actual.size(), QSize(64, 64));
     QCOMPARE(actual.pixel(0, 0), qRgb(0x12, 0x34, 0x56));
-    QCOMPARE(actual.pixel(1, 0), qRgb(0x65, 0x43, 0x21));
-    QCOMPARE(actual.pixel(0, 1), qRgb(0xFE, 0xDC, 0xBA));
-    QCOMPARE(actual.pixel(1, 1), qRgb(0xAB, 0xCD, 0xEF));
+    QCOMPARE(actual.pixel(63, 0), qRgb(0x65, 0x43, 0x21));
+    QCOMPARE(actual.pixel(0, 63), qRgb(0xFE, 0xDC, 0xBA));
+    QCOMPARE(actual.pixel(63, 63), qRgb(0xAB, 0xCD, 0xEF));
     QCOMPARE(m_server->clientDataRequests, QList<quint32>{formatId});
 }
 
 void RdpClipboardTest::serverTransientFormatDataFailureRetries()
 {
-    QVERIFY(connectView());
+    QVERIFY(connectToServer());
 
     m_server->onClientFormatDataRequest = [attempts = 0](quint32 formatId) mutable -> std::optional<QByteArray> {
         if (formatId != CF_UNICODETEXT) {
@@ -476,6 +519,46 @@ void RdpClipboardTest::serverTransientFormatDataFailureRetries()
         },
         Timeout));
     QCOMPARE(m_server->clientDataRequests, (QList<quint32>{CF_UNICODETEXT, CF_UNICODETEXT}));
+}
+
+void RdpClipboardTest::blockedExchange_data()
+{
+    QTest::addColumn<bool>("clipboardSharing");
+    QTest::addColumn<bool>("viewOnly");
+    QTest::newRow("sharing off") << false << false;
+    QTest::newRow("view only") << true << true;
+}
+
+void RdpClipboardTest::blockedExchange()
+{
+    QFETCH(bool, clipboardSharing);
+    QFETCH(bool, viewOnly);
+
+    QVERIFY(connectToServer());
+    const auto setBlocked = [&](bool blocked) {
+        m_connection->hostSettings()->setClipboardSharing(!blocked || clipboardSharing);
+        m_connection->updateConfiguration();
+        m_connection->setViewOnly(blocked && viewOnly);
+    };
+
+    const qsizetype before = m_server->clientFormatLists.size();
+    QApplication::clipboard()->setText(QStringLiteral("announced"));
+    QVERIFY(QTest::qWaitFor(
+        [this, before] {
+            return m_server->clientFormatLists.size() > before;
+        },
+        Timeout));
+
+    setBlocked(true);
+    QVERIFY(m_server->sendServerFormatList({{CF_UNICODETEXT, {}}}));
+    const auto refused = requestFromClient(CF_UNICODETEXT);
+    QVERIFY(refused && !refused->ok);
+    // The client handles the format list first, so it would have sent a request before the refusal
+    QCOMPARE(m_server->clientDataRequests, QList<quint32>{});
+
+    setBlocked(false);
+    const auto answered = requestFromClient(CF_UNICODETEXT);
+    QVERIFY(answered && answered->ok);
 }
 
 int main(int argc, char *argv[])

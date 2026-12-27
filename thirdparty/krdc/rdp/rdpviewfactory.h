@@ -10,7 +10,6 @@
 #include "remoteviewfactory.h"
 
 #include "rdppreferences.h"
-#include "rdpview.h"
 
 class RdpViewFactory : public RemoteViewFactory
 {
@@ -23,13 +22,15 @@ public:
 
     ConnectionFile loadConnectionFile(const QUrl &url) const override;
 
-    RemoteView *createView(QWidget *parent, const QUrl &url, KConfigGroup configGroup) override;
+    RemoteConnection *createConnection(const QUrl &url, KConfigGroup configGroup) override;
+
+    RemoteView *createView(RemoteConnection *connection, QWidget *parent) const override;
 
     HostSettingsDialog *createHostSettingsDialog(KConfigGroup configGroup, QWidget *parent) override;
 
     QString scheme() const override;
 
-    bool importFileSettings(const QHash<QString, QString> &settings, KConfigGroup configGroup, QWidget *parent, bool previouslyAccepted) const override;
+    bool importFileSettings(const QHash<QString, QString> &entries, KConfigGroup configGroup, QWidget *parent, bool previouslyAccepted) const override;
 };
 
 #endif // RDPVIEWFACTORY_H

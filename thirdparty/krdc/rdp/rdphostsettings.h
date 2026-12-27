@@ -120,6 +120,7 @@ public:
     void setTlsSecLevel(TlsSecLevel value);
 
     // Proxy settings
+    /** Whether connections go through the proxy: it is turned on and has an address. */
     bool useProxy() const;
     void setUseProxy(bool value);
 
@@ -135,7 +136,14 @@ public:
     QString proxyHost() const;
     void setProxyHost(const QString &value);
 
+    /**
+     * Parses the address of a gateway or proxy server. Returns an empty URL if it can't be used, as
+     * FreeRDP connects directly if the host name is missing.
+     */
+    static QUrl parseServerAddress(const QString &address);
+
     // Gateway settings
+    /** Whether connections go through the gateway: it is turned on and has an address. */
     bool useGateway() const;
     void setUseGateway(bool value);
 
@@ -156,6 +164,9 @@ public:
 
     QString smartcardName() const;
     void setSmartcardName(const QString &value);
+
+    bool sharePrinters() const;
+    void setSharePrinters(bool enabled);
 
     bool securityNLA() const;
     void setSecurityNLA(bool enabled);

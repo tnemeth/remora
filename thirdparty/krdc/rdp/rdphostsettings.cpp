@@ -280,7 +280,7 @@ RdpHostSettings::TlsSecLevel RdpHostSettings::tlsSecLevel() const
 // Proxy settings
 bool RdpHostSettings::useProxy() const
 {
-    return m_configGroup.readEntry("useProxy", Settings::useProxy());
+    return m_configGroup.readEntry("useProxy", Settings::useProxy()) && !proxyHost().trimmed().isEmpty();
 }
 void RdpHostSettings::setUseProxy(bool value)
 {
@@ -324,10 +324,16 @@ void RdpHostSettings::setProxyHost(const QString &value)
     m_configGroup.writeEntry("proxyHost", value);
 }
 
+QUrl RdpHostSettings::parseServerAddress(const QString &address)
+{
+    const QUrl url = QUrl::fromUserInput(address);
+    return url.host().isEmpty() || url.port() == 0 ? QUrl() : url;
+}
+
 // Gateway settings
 bool RdpHostSettings::useGateway() const
 {
-    return m_configGroup.readEntry("useGateway", Settings::useGateway());
+    return m_configGroup.readEntry("useGateway", Settings::useGateway()) && !gatewayServer().trimmed().isEmpty();
 }
 void RdpHostSettings::setUseGateway(bool value)
 {
@@ -386,6 +392,15 @@ QString RdpHostSettings::smartcardName() const
 void RdpHostSettings::setSmartcardName(const QString &value)
 {
     m_configGroup.writeEntry("smartcardName", value);
+}
+
+bool RdpHostSettings::sharePrinters() const
+{
+    return m_configGroup.readEntry("sharePrinters", Settings::sharePrinters());
+}
+void RdpHostSettings::setSharePrinters(bool enabled)
+{
+    m_configGroup.writeEntry("sharePrinters", enabled);
 }
 
 bool RdpHostSettings::securityNLA() const

@@ -24,10 +24,11 @@ change.
    libvncclient or spice-glib behavior. No tests of trivial getters and setters, enum
    values, constants, default constructors, "not null" or that a signal exists.
 5. **Test behavior through the public interface, not the code's structure.** Call what the app
-   or another plugin calls (`RemoteViewFactory`, `RemoteView`, a plugin loaded with
-   `KPluginFactory`), never internal helpers, private or protected members, or file-local
-   functions. A test view may subclass `RemoteView`, implementing its virtuals and setting its
-   status as a plugin does, but the test drives it only through public calls. Assert only the
+   or another plugin calls (`RemoteViewFactory`, `RemoteConnection`, `RemoteView`, a plugin
+   loaded with `KPluginFactory`), never internal helpers, private or protected members, or
+   file-local functions. A test may subclass `RemoteConnection`, implementing its virtuals and
+   setting its status as a plugin does, but the test drives it only through public calls. A
+   connection works without a view, so only create one to test the view. Assert only the
    result the code decides: no golden files or snapshots of whole outputs, no checks of call
    order, private state or that a mock was called. Don't mock what can be used for real.
    Moving, renaming, splitting or merging code without changing behavior must not break a
@@ -49,7 +50,9 @@ change.
    - Test what KRDC decides: what the server receives, or what KRDC does with what it sends.
      That a login or a frame gets through at all is the library's job (rule 4).
    - Wait for the event itself, never for a fixed time. A timeout may only fail a test.
-   - Never touch the user's keychain, known hosts, certificates or config.
+   - Never touch the user's keychain, known hosts, certificates or config. A fake KWallet is
+     allowed only on a private bus that the test starts itself and that can't activate services
+     (`savedpasswordtest`).
    - A fake server only gets code that a test in the same change needs. A library that KRDC
      itself doesn't use is an optional dependency: without it, the test isn't built.
    - Fix or delete a test that fails now and then. Don't retry it.

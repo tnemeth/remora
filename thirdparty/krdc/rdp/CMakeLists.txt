@@ -3,7 +3,9 @@ target_compile_definitions(krdc_rdpplugin PRIVATE TRANSLATION_DOMAIN=\"krdc\")
 
 target_sources(krdc_rdpplugin PRIVATE
     rdpcliprdr.cpp
+    rdpconnection.cpp
     rdpdisp.cpp
+    rdperror.cpp
     rdpgraphics.cpp
     rdpmonitorview.cpp
     rdphostsettingsdialog.cpp
@@ -34,6 +36,7 @@ target_link_libraries(krdc_rdpplugin
     KF6::ConfigCore
     KF6::CoreAddons
     KF6::KCMUtils
+    KF6::Notifications
     KF6::WindowSystem
     KF6::XmlGui
     KF6::KIOWidgets

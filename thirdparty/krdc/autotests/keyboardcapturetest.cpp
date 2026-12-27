@@ -4,11 +4,9 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "hostsettings.h"
+#include "fakeconnection.h"
 #include "remoteview.h"
 #include "settings.h"
-
-#include <KConfig>
 
 #include <QAction>
 #include <QCoreApplication>
@@ -36,11 +34,6 @@ static constexpr Key KeyA{Qt::Key_A, 38, 0x61};
 static constexpr Key KeyShiftA{Qt::Key_A, 38, 0x41};
 static constexpr Key KeyC{Qt::Key_C, 54, 0x63};
 static constexpr Key KeyReturn{Qt::Key_Return, 36, 0xff0d};
-
-static QString keyEventString(bool press, int key, quint32 scanCode, quint32 keysym)
-{
-    return QString::asprintf("%s key %#x scan %u keysym %#x", press ? "press" : "release", key, scanCode, keysym);
-}
 
 static QString keyEventString(bool press, Key key)
 {
@@ -80,22 +73,22 @@ static bool sendShortcutOverride(RemoteView &view, Qt::Key key, Qt::KeyboardModi
     return event.isAccepted();
 }
 
-class RecordingView : public RemoteView
+// Records mouse and wheel events too
+class InputConnection : public RecordingConnection
 {
     Q_OBJECT
 
 public:
-    RecordingView()
+    void sendWheelEvent(QWheelEvent *) override
     {
-        setStatus(Connected);
+        events << QStringLiteral("wheel");
     }
-
-    HostSettings *hostSettings() override
+    void sendMouseEvent(QMouseEvent *event) override
     {
-        return &m_settings;
+        if (event->type() == QEvent::MouseButtonPress) {
+            events << QStringLiteral("mouse press");
+        }
     }
-
-    QStringList events;
 
 protected:
     bool startConnection() override
@@ -107,27 +100,6 @@ protected:
     {
         setStatus(Disconnected);
     }
-    void handleKeyEvent(QKeyEvent *event) override
-    {
-        events << keyEventString(event->type() == QEvent::KeyPress, event->key(), event->nativeScanCode(), event->nativeVirtualKey());
-    }
-    void handleWheelEvent(QWheelEvent *) override
-    {
-        events << QStringLiteral("wheel");
-    }
-    void handleMouseEvent(QMouseEvent *event) override
-    {
-        if (event->type() == QEvent::MouseButtonPress) {
-            events << QStringLiteral("mouse press");
-        }
-    }
-    void handleLocalClipboardChanged(const QMimeData *) override
-    {
-    }
-
-private:
-    KConfig m_config{QString(), KConfig::SimpleConfig};
-    HostSettings m_settings{m_config.group(QStringLiteral("host"))};
 };
 
 class KeyboardCaptureTest : public QObject
@@ -179,7 +151,8 @@ void KeyboardCaptureTest::hostKeyTap()
 {
     QFETCH(int, autoRepeats);
 
-    RecordingView view;
+    auto *connection = new InputConnection;
+    RemoteView view(connection);
     sendFocus(view, QEvent::FocusIn);
     QSignalSpy releaseSpy(&view, &RemoteView::keyboardReleaseRequested);
 
@@ -189,17 +162,18 @@ void KeyboardCaptureTest::hostKeyTap()
         sendKey(view, QEvent::KeyRelease, RightCtrl, Qt::ControlModifier, true);
         sendKey(view, QEvent::KeyPress, RightCtrl, Qt::ControlModifier, true);
     }
-    QVERIFY(view.events.isEmpty());
+    QVERIFY(connection->events.isEmpty());
     QCOMPARE(releaseSpy.count(), 0);
 
     sendKey(view, QEvent::KeyRelease, RightCtrl);
-    QVERIFY(view.events.isEmpty());
+    QVERIFY(connection->events.isEmpty());
     QCOMPARE(releaseSpy.count(), 1);
 }
 
 void KeyboardCaptureTest::hostKeyWithAnotherKey()
 {
-    RecordingView view;
+    auto *connection = new InputConnection;
+    RemoteView view(connection);
     sendFocus(view, QEvent::FocusIn);
 
     sendKey(view, QEvent::KeyPress, RightCtrl);
@@ -213,7 +187,7 @@ void KeyboardCaptureTest::hostKeyWithAnotherKey()
         keyEventString(false, KeyC),
         keyEventString(false, RightCtrl),
     };
-    QCOMPARE(view.events, expected);
+    QCOMPARE(connection->events, expected);
 }
 
 void KeyboardCaptureTest::hostKeyWithPointer_data()
@@ -228,7 +202,8 @@ void KeyboardCaptureTest::hostKeyWithPointer()
 {
     QFETCH(bool, wheel);
 
-    RecordingView view;
+    auto *connection = new InputConnection;
+    RemoteView view(connection);
     sendFocus(view, QEvent::FocusIn);
 
     sendKey(view, QEvent::KeyPress, RightCtrl);
@@ -245,12 +220,13 @@ void KeyboardCaptureTest::hostKeyWithPointer()
     sendKey(view, QEvent::KeyRelease, RightCtrl);
     expected << keyEventString(false, RightCtrl);
 
-    QCOMPARE(view.events, expected);
+    QCOMPARE(connection->events, expected);
 }
 
 void KeyboardCaptureTest::hostKeyWhileModifierHeld()
 {
-    RecordingView view;
+    auto *connection = new InputConnection;
+    RemoteView view(connection);
     sendFocus(view, QEvent::FocusIn);
 
     sendKey(view, QEvent::KeyPress, LeftShift);
@@ -264,7 +240,7 @@ void KeyboardCaptureTest::hostKeyWhileModifierHeld()
         keyEventString(false, RightCtrl),
         keyEventString(false, LeftShift),
     };
-    QCOMPARE(view.events, expected);
+    QCOMPARE(connection->events, expected);
 }
 
 enum DropCause {
@@ -272,6 +248,17 @@ enum DropCause {
     ViewOnly,
     Disconnected,
 };
+
+static void dropCapture(RemoteView &view, int cause)
+{
+    if (cause == FocusLost) {
+        sendFocus(view, QEvent::FocusOut);
+    } else if (cause == ViewOnly) {
+        view.connection()->setViewOnly(true);
+    } else {
+        view.connection()->startQuitting();
+    }
+}
 
 void KeyboardCaptureTest::pendingHostKeyDropped_data()
 {
@@ -286,28 +273,23 @@ void KeyboardCaptureTest::pendingHostKeyDropped()
 {
     QFETCH(int, cause);
 
-    RecordingView view;
+    auto *connection = new InputConnection;
+    RemoteView view(connection);
     sendFocus(view, QEvent::FocusIn);
 
     sendKey(view, QEvent::KeyPress, RightCtrl);
 
-    if (cause == FocusLost) {
-        sendFocus(view, QEvent::FocusOut);
-    } else if (cause == ViewOnly) {
-        view.setViewOnly(true);
-    } else {
-        view.startQuitting();
-    }
+    dropCapture(view, cause);
 
-    QVERIFY(view.events.isEmpty());
+    QVERIFY(connection->events.isEmpty());
 
     // Restoring capture and typing another key must not flush the dropped host key
     if (cause == FocusLost) {
         sendFocus(view, QEvent::FocusIn);
     } else if (cause == ViewOnly) {
-        view.setViewOnly(false);
+        connection->setViewOnly(false);
     } else {
-        QVERIFY(view.start());
+        QVERIFY(connection->start());
     }
 
     sendKey(view, QEvent::KeyPress, KeyA);
@@ -317,7 +299,7 @@ void KeyboardCaptureTest::pendingHostKeyDropped()
         keyEventString(true, KeyA),
         keyEventString(false, KeyA),
     };
-    QCOMPARE(view.events, expected);
+    QCOMPARE(connection->events, expected);
 }
 
 void KeyboardCaptureTest::shortcutOverride_data()
@@ -343,7 +325,8 @@ void KeyboardCaptureTest::shortcutOverride()
 
     Settings::setHostKey(hostKey);
 
-    RecordingView view;
+    auto *connection = new InputConnection;
+    RemoteView view(connection);
     QAction focusControls;
     focusControls.setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+G")));
     view.setFocusControlsAction(&focusControls);
@@ -354,44 +337,43 @@ void KeyboardCaptureTest::shortcutOverride()
 
 void KeyboardCaptureTest::orphanKeyReleaseDropped()
 {
-    RecordingView view;
+    auto *connection = new InputConnection;
+    RemoteView view(connection);
     sendFocus(view, QEvent::FocusIn);
 
     sendKey(view, QEvent::KeyRelease, KeyReturn);
 
-    QVERIFY(view.events.isEmpty());
+    QVERIFY(connection->events.isEmpty());
 }
 
 void KeyboardCaptureTest::unpressesKeysAndModifierPairs_data()
 {
-    QTest::addColumn<bool>("viewOnly");
+    QTest::addColumn<int>("cause");
 
-    QTest::newRow("focus lost") << false;
-    QTest::newRow("view only") << true;
+    QTest::newRow("focus lost") << int(FocusLost);
+    QTest::newRow("view only") << int(ViewOnly);
+    QTest::newRow("disconnected") << int(Disconnected);
 }
 
 void KeyboardCaptureTest::unpressesKeysAndModifierPairs()
 {
-    QFETCH(bool, viewOnly);
+    QFETCH(int, cause);
 
     Settings::setHostKey(Settings::EnumHostKey::NoHostKey);
 
-    RecordingView view;
+    auto *connection = new InputConnection;
+    RemoteView view(connection);
     sendFocus(view, QEvent::FocusIn);
 
     sendKey(view, QEvent::KeyPress, LeftCtrl);
     sendKey(view, QEvent::KeyPress, RightCtrl, Qt::ControlModifier);
     sendKey(view, QEvent::KeyPress, KeyA, Qt::ControlModifier);
-    view.events.clear();
+    connection->events.clear();
 
-    if (viewOnly) {
-        view.setViewOnly(true);
-    } else {
-        sendFocus(view, QEvent::FocusOut);
-    }
+    dropCapture(view, cause);
 
     // Both keys of a left/right modifier pair must be released (bug 171924)
-    QStringList actual = view.events;
+    QStringList actual = connection->events;
     QStringList expected{
         keyEventString(false, KeyA),
         keyEventString(false, LeftCtrl),
@@ -401,19 +383,16 @@ void KeyboardCaptureTest::unpressesKeysAndModifierPairs()
     expected.sort();
     QCOMPARE(actual, expected);
 
-    // Repeating focus loss or view-only must not emit duplicate releases
-    view.events.clear();
-    if (viewOnly) {
-        view.setViewOnly(true);
-    } else {
-        sendFocus(view, QEvent::FocusOut);
-    }
-    QVERIFY(view.events.isEmpty());
+    // Repeating it must not emit duplicate releases
+    connection->events.clear();
+    dropCapture(view, cause);
+    QVERIFY(connection->events.isEmpty());
 }
 
 void KeyboardCaptureTest::sendTypedKeySynthesizesShift()
 {
-    RecordingView view;
+    auto *connection = new InputConnection;
+    RemoteView view(connection);
     sendFocus(view, QEvent::FocusIn);
 
     QKeyEvent pressA(QEvent::KeyPress, KeyShiftA.key, Qt::ShiftModifier, KeyShiftA.scanCode, KeyShiftA.keysym, 0, QStringLiteral("A"));
@@ -427,12 +406,12 @@ void KeyboardCaptureTest::sendTypedKeySynthesizesShift()
         keyEventString(false, KeyShiftA),
         keyEventString(false, LeftShift),
     };
-    QCOMPARE(view.events, expected);
+    QCOMPARE(connection->events, expected);
 
     // Synthesized Shift must not remain tracked as stuck
-    view.events.clear();
+    connection->events.clear();
     sendFocus(view, QEvent::FocusOut);
-    QVERIFY(view.events.isEmpty());
+    QVERIFY(connection->events.isEmpty());
 }
 
 QTEST_MAIN(KeyboardCaptureTest)
