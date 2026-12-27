@@ -88,6 +88,13 @@ static const QStringList &knownKeys()
     return keys;
 }
 
+/** Reads @p value as KConfig does. */
+static bool isFalse(const QString &value)
+{
+    static const QStringList words{QStringLiteral("false"), QStringLiteral("no"), QStringLiteral("off"), QStringLiteral("0")};
+    return words.contains(value.trimmed(), Qt::CaseInsensitive);
+}
+
 static bool isPath(const QString &key, const QString &value)
 {
     if (value.isEmpty()) {
@@ -120,6 +127,18 @@ static MachineFile::Content failure(MachineFile::Error error, const QString &nam
 QString MachineFile::Entry::sharedFolder() const
 {
     return settings.value(QLatin1String(SharedFolderKey));
+}
+
+bool MachineFile::Entry::sharesMicrophone() const
+{
+    const QString value = settings.value(QStringLiteral("microphone"));
+    return machine.protocol == QLatin1String("rdp") && !value.isEmpty() && !isFalse(value);
+}
+
+bool MachineFile::Entry::lowersEncryption() const
+{
+    // VNC does not require it by default
+    return machine.protocol == QLatin1String("rdp") && isFalse(settings.value(QStringLiteral("requireEncryption")));
 }
 
 MachineFile::Settings MachineFile::knownSettings(const KConfigGroup &group)

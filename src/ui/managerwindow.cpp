@@ -558,7 +558,8 @@ void ManagerWindow::loadFile(const QString &path, const QString &connectTo)
 
     QStringList existing;
     QStringList active;
-    QStringList sharedFolders;
+    QStringList notSecure;
+    QStringList shares;
     for (const MachineFile::Entry &entry : content.entries) {
         if (isUnchanged(entry)) {
             continue;
@@ -570,7 +571,13 @@ void ManagerWindow::loadFile(const QString &path, const QString &connectTo)
             }
         }
         if (!entry.sharedFolder().isEmpty()) {
-            sharedFolders.append(i18nc("@item:inlistbox %1 is a server, %2 a folder", "%1: %2", entry.machine.name, entry.sharedFolder()));
+            shares.append(i18nc("@item:inlistbox %1 is a server, %2 a folder", "%1: %2", entry.machine.name, entry.sharedFolder()));
+        }
+        if (entry.sharesMicrophone()) {
+            shares.append(i18nc("@item:inlistbox %1 is a server", "%1: microphone", entry.machine.name));
+        }
+        if (entry.lowersEncryption()) {
+            notSecure.append(entry.machine.name);
         }
     }
 
@@ -598,21 +605,28 @@ void ManagerWindow::loadFile(const QString &path, const QString &connectTo)
         openDialog(dialog);
     };
 
-    if (sharedFolders.isEmpty()) {
-        add();
+    // The file can come from someone else
+    askToLoad(i18nc("@info", "These servers can be used without a secure connection. Others on the network could then see or change the session. Load them?"),
+              notSecure,
+              [this, shares, add] {
+                  askToLoad(i18nc("@info", "When connected, these servers will have access to a part of this computer. Load them?"), shares, add);
+              });
+}
+
+void ManagerWindow::askToLoad(const QString &warning, const QStringList &items, const std::function<void()> &load)
+{
+    if (items.isEmpty()) {
+        load();
         return;
     }
-    // The file can come from someone else
-    auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel,
-                                      i18nc("@info", "When connected, these servers will have access to folders of this computer. Load them?"),
-                                      this);
+    auto *dialog = new KMessageDialog(KMessageDialog::WarningContinueCancel, warning, this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setCaption(i18nc("@title:window", "Load Servers"));
-    dialog->setListWidgetItems(sharedFolders);
+    dialog->setListWidgetItems(items);
     dialog->setButtons(KGuiItem(i18nc("@action:button", "Load"), QStringLiteral("document-open")), KGuiItem(), KStandardGuiItem::cancel());
-    connect(dialog, &QDialog::finished, this, [add](int result) {
+    connect(dialog, &QDialog::finished, this, [load](int result) {
         if (result == KMessageDialog::PrimaryAction) {
-            add();
+            load();
         }
     });
     openDialog(dialog);

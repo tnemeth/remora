@@ -875,6 +875,36 @@ private Q_SLOTS:
         QCOMPARE(loadedNames(window), QStringList{QStringLiteral("A")});
     }
 
+    void asksBeforeLoadingWithoutEncryption()
+    {
+        Machine vnc = example(QStringLiteral("B"));
+        vnc.protocol = QStringLiteral("vnc");
+        const MachineFile::Settings settings{{QStringLiteral("requireEncryption"), QStringLiteral("false")}};
+        MachineFile::Settings withMicrophone = settings;
+        withMicrophone.insert(QStringLiteral("microphone"), QStringLiteral("true"));
+        const QString path = m_dir->filePath(QStringLiteral("readable.remora"));
+        QVERIFY(MachineFile::write(path, {{.machine = example(QStringLiteral("A")), .settings = withMicrophone}, {.machine = vnc, .settings = settings}}));
+        ManagerWindow window(openConfig());
+        window.loadFile(path);
+        QPointer<KMessageDialog> dialog = window.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        const auto *list = dialog->findChild<QListWidget *>();
+        QVERIFY(list);
+        QCOMPARE(list->count(), 1); // This is the default of VNC
+        QCOMPARE(list->item(0)->text(), QStringLiteral("A"));
+        dialog->done(KMessageDialog::PrimaryAction);
+        QVERIFY(loadedNames(window).isEmpty()); // One more question
+        QTRY_VERIFY(!dialog);
+
+        dialog = window.findChild<KMessageDialog *>();
+        QVERIFY(dialog);
+        list = dialog->findChild<QListWidget *>();
+        QVERIFY(list);
+        QCOMPARE(list->item(0)->text(), QStringLiteral("A: microphone"));
+        dialog->done(KMessageDialog::PrimaryAction);
+        QCOMPARE(loadedNames(window).size(), 2);
+    }
+
     void connectsByName()
     {
         addMachines({QStringLiteral("A"), QStringLiteral("B")});

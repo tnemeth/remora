@@ -30,6 +30,9 @@ struct Entry {
 
     /** The local folder shared with the machine, or empty. */
     QString sharedFolder() const;
+    bool sharesMicrophone() const;
+    /** Whether the settings give up the encryption that is required by default. */
+    bool lowersEncryption() const;
 };
 
 enum class Error {

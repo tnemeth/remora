@@ -104,6 +104,9 @@ them to another computer:
 - **Server > Save to a File…** saves the selected server;
 - **File > Load Servers…** adds the servers of a file to the list.
 
+Remora warns before it loads servers that can use a folder or the microphone of this
+computer, and RDP servers that do not require encryption.
+
 The file never contains passwords. Certificates and keys are not copied either: the file
 only gives their paths.
 

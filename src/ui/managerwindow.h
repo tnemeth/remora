@@ -135,6 +135,8 @@ private:
     QStringList protocols() const;
     /** Opens a dialog of this window, which must be visible. */
     void openDialog(QDialog *dialog);
+    /** Calls @p load if the user accepts @p warning about these @p items, or if there are none. */
+    void askToLoad(const QString &warning, const QStringList &items, const std::function<void()> &load);
     void checkFinished();
     /** Whether a machine has a session that is not over. */
     bool isActive(const QString &id) const;
