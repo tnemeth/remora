@@ -11,7 +11,26 @@ protocols.
 
 ![Main window: the list of servers in two groups, and the details of the selected one with a preview of its session](doc/screenshots/main-window.png)
 
-The first version, 0.1.0, is still in development.
+The first version, 0.1.0, is a pre-release: only its author has tried it so far.
+
+
+## Install on Debian testing
+
+The package is for Debian testing or unstable, on a 64-bit PC (`amd64`). It needs Qt 6.11.2,
+so it does not install on Debian stable or Ubuntu 24.04.
+
+1. Download the `.deb` file from the
+   [releases page](https://github.com/tnemeth/remora/releases).
+2. Run this command in the folder of the file:
+
+   ```sh
+   sudo apt install ./remora_*.deb
+   ```
+
+Remora then appears in the application menu. `man remora` describes its command line.
+
+Debian testing changes every day. If the package no longer installs, create a new one: see
+[Build and package](#build-and-package).
 
 
 ## Get the code
@@ -19,8 +38,6 @@ The first version, 0.1.0, is still in development.
 ```sh
 git clone https://github.com/tnemeth/remora.git
 ```
-
-There is no package to download yet. The next section explains how to create one.
 
 
 ## Report a bug
@@ -160,17 +177,6 @@ ssh -L 13389:127.0.0.1:13389 -L 15900:127.0.0.1:15900 <build machine>
 ```
 
 Add one `-L` option for each of the other ports you need.
-
-
-## Install on Debian testing
-
-Copy the contents of `dist/` to the machine, then run this command in that folder:
-
-```sh
-sudo apt install ./remora_*.deb
-```
-
-Remora then appears in the application menu. `man remora` describes its command line.
 
 
 ## Save and load servers
@@ -522,8 +528,14 @@ Remora then asks again at the next connection. Both options can be used together
 ## Uninstall
 
 ```sh
-./uninstall.sh          # removes the package
-./uninstall.sh --data   # also removes the passwords, settings and cache
+sudo apt purge --autoremove remora
+```
+
+This keeps your passwords, settings and cache. To delete them too, use the script of the
+[source code](#get-the-code) instead. It asks before it deletes them:
+
+```sh
+scripts/uninstall.sh --data
 ```
 
 
