@@ -34,6 +34,7 @@
 #include <QPixmap>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QStyle>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -151,7 +152,9 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
         for (QAction *action : actionGroups.at(i)) {
             auto *button = new QToolButton(this);
             button->setDefaultAction(action);
-            button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+            button->setToolButtonStyle(Qt::ToolButtonFollowStyle); // As the toolbars, chosen in the settings of KDE
+            const int iconSize = style()->pixelMetric(QStyle::PM_ToolBarIconSize, nullptr, this);
+            button->setIconSize({iconSize, iconSize}); // Otherwise smaller, outside a toolbar
             button->setAutoRaise(true);
             buttons->addWidget(button);
         }
