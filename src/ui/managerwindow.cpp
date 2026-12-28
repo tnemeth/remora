@@ -375,6 +375,17 @@ void ManagerWindow::createActions()
         }
     });
 
+    m_toolbarIconsOnly = new QAction(QIcon::fromTheme(QStringLiteral("view-list-icons")), i18nc("@option:check", "Show Only Icons in the Toolbar"), this);
+    m_toolbarIconsOnly->setCheckable(true);
+    m_toolbarIconsOnly->setChecked(optionsGroup().readEntry("ToolbarIconsOnly", false));
+    actions->addAction(QStringLiteral("toolbar_icons_only"), m_toolbarIconsOnly);
+    connect(m_toolbarIconsOnly, &QAction::toggled, this, [this](bool iconsOnly) {
+        KConfigGroup options = optionsGroup();
+        options.writeEntry("ToolbarIconsOnly", iconsOnly);
+        options.sync();
+        m_details->setIconsOnly(iconsOnly);
+    });
+
     m_barIconsOnly = new QAction(QIcon::fromTheme(QStringLiteral("view-list-icons")), i18nc("@option:check", "Show Only Icons in the Top Bar of Sessions"), this);
     m_barIconsOnly->setCheckable(true);
     m_barIconsOnly->setChecked(optionsGroup().readEntry("SessionBarIconsOnly", false));
@@ -450,6 +461,7 @@ QWidget *ManagerWindow::createContent()
         },
         m_detailPages);
     m_detailPages->addWidget(noSelection);
+    m_details->setIconsOnly(m_toolbarIconsOnly->isChecked());
     m_detailPages->addWidget(m_details);
     m_splitter->addWidget(m_list);
     m_splitter->addWidget(m_detailPages);

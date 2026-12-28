@@ -152,13 +152,14 @@ MachineDetails::MachineDetails(const QList<QList<QAction *>> &actionGroups, QWid
         for (QAction *action : actionGroups.at(i)) {
             auto *button = new QToolButton(this);
             button->setDefaultAction(action);
-            button->setToolButtonStyle(Qt::ToolButtonFollowStyle); // As the toolbars, chosen in the settings of KDE
             const int iconSize = style()->pixelMetric(QStyle::PM_ToolBarIconSize, nullptr, this);
             button->setIconSize({iconSize, iconSize}); // Otherwise smaller, outside a toolbar
             button->setAutoRaise(true);
             buttons->addWidget(button);
+            m_buttons.append(button);
         }
     }
+    setIconsOnly(false);
 
     m_scrollArea = new QScrollArea(this);
     m_scrollArea->setWidgetResizable(true);
@@ -219,6 +220,14 @@ QSize MachineDetails::minimumSizeHint() const
     const QSize size = QWidget::minimumSizeHint();
     const int width = m_scrollArea->widget()->minimumSizeHint().width() + m_scrollArea->verticalScrollBar()->sizeHint().width();
     return {qMax(size.width(), width), size.height()};
+}
+
+
+void MachineDetails::setIconsOnly(bool iconsOnly)
+{
+    for (QToolButton *button : std::as_const(m_buttons)) {
+        button->setToolButtonStyle(iconsOnly ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon);
+    }
 }
 
 

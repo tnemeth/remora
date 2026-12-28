@@ -57,7 +57,6 @@
 #include <QMimeData>
 #include <QPixmap>
 #include <QPointer>
-#include <QProxyStyle>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QScopeGuard>
@@ -88,31 +87,6 @@ static constexpr int FitHeight = 2;     /*!< Image as high as the window.       
 static constexpr int FitWindow = 3;     /*!< Whole image visible.               */
 static constexpr int ResizeDesktop = 4; /*!< Desktop of the size of the window. */
 static constexpr int FitDesktop = 5;    /*!< Window of the size of the desktop. */
-
-
-/**
- *  \brief Style whose toolbars show the icons and texts as asked, like the settings of KDE.
- */
-class ToolbarStyle : public QProxyStyle
-{
-public:
-    /**
-     *  \brief Gives a hint of the style.
-     *
-     * @param hint        hint to give
-     * @param option      state of the widget
-     * @param widget      widget to draw
-     * @param returnData  more details about the hint
-     * @return            the member "shown" for the buttons of toolbars, otherwise the usual hint
-     */
-    int styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *returnData) const override
-    {
-        return hint == SH_ToolButtonStyle ? shown : QProxyStyle::styleHint(hint, option, widget, returnData);
-    }
-
-
-    Qt::ToolButtonStyle shown = Qt::ToolButtonTextBesideIcon; /*!< What the buttons show. */
-};
 
 
 /**
@@ -294,72 +268,59 @@ private Q_SLOTS:
 
 
     /**
-     *  \brief Checks that the buttons follow the style of the toolbars, even when it changes while
-     *         the window is open.
+     *  \brief Checks the option that hides the texts of the buttons, also in the next window.
      */
-    void followsTheStyleOfToolbars()
+    void hidesTheTextsOfTheButtons()
     {
         addMachines({QStringLiteral("A")});
-        ToolbarStyle style; // Used by the buttons until the end
-        ManagerWindow window(openConfig());
-        const auto *details = window.findChild<MachineDetails *>();
-        const auto children = details->findChildren<QToolButton *>();
-        QCOMPARE(children.size(), 5);
-        QPixmap icon(64, 64);
-        icon.fill(Qt::red);
-        const int iconSize = details->style()->pixelMetric(QStyle::PM_ToolBarIconSize, nullptr, details);
-        for (QToolButton *button : children) {
-            QCOMPARE(button->iconSize(), QSize(iconSize, iconSize));
-            button->defaultAction()->setIcon(icon); // The icon theme can be missing
-            button->setStyle(&style);
-        }
-        window.show();
-        QVERIFY(QTest::qWaitForWindowExposed(&window));
-
-        QHash<Qt::ToolButtonStyle, QSize> sizes;
-        for (const Qt::ToolButtonStyle shown :
-             {Qt::ToolButtonTextBesideIcon, Qt::ToolButtonIconOnly, Qt::ToolButtonTextOnly, Qt::ToolButtonTextUnderIcon}) {
-            style.shown = shown;
-            for (QToolButton *button : children) { // As KDE does after a change in its settings
-                QEvent event(QEvent::StyleChange);
-                QCoreApplication::sendEvent(button, &event);
+        int widthWithTexts = 0;
+        for (const bool iconsOnly : {false, true}) {
+            ManagerWindow window(openConfig());
+            QAction *option = window.actionCollection()->action(QStringLiteral("toolbar_icons_only"));
+            QVERIFY(option);
+            QVERIFY(!option->isChecked());
+            const auto *details = window.findChild<MachineDetails *>();
+            const auto children = details->findChildren<QToolButton *>();
+            QCOMPARE(children.size(), 5);
+            QPixmap icon(64, 64);
+            icon.fill(Qt::red);
+            const int iconSize = details->style()->pixelMetric(QStyle::PM_ToolBarIconSize, nullptr, details);
+            for (const QToolButton *button : children) {
+                QCOMPARE(button->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+                QCOMPARE(button->iconSize(), QSize(iconSize, iconSize));
+                button->defaultAction()->setIcon(icon); // The icon theme can be missing
+            }
+            window.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&window));
+            if (iconsOnly) {
+                option->trigger();
             }
             for (int i = 0; i < 5; ++i) { // A layout can ask for another one, and Qt only applies the smallest size when resizing
                 QCoreApplication::processEvents();
                 window.resize(1, 1);
             }
             QCoreApplication::processEvents();
-            sizes.insert(shown, children.first()->size());
-            const auto *name = details->findChild<QLabel *>(QString(), Qt::FindDirectChildrenOnly);
-            const auto *scrollArea = details->findChild<QScrollArea *>();
-            const QString heights = QStringLiteral("style %1, heights and smallest ones: window %2/%3, details %4/%5, name %6/%7/%8, settings %9/%10")
-                                        .arg(int(shown))
-                                        .arg(window.height())
-                                        .arg(window.minimumHeight())
-                                        .arg(details->height())
-                                        .arg(details->minimumSizeHint().height())
-                                        .arg(name->height())
-                                        .arg(name->minimumSizeHint().height())
-                                        .arg(name->heightForWidth(name->width()))
-                                        .arg(scrollArea->height())
-                                        .arg(scrollArea->minimumSizeHint().height());
 
             for (const QToolButton *button : children) {
+                QCOMPARE(button->toolButtonStyle(), iconsOnly ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon);
+                QVERIFY(!button->toolTip().isEmpty());
                 const QRect place(button->mapTo(details, QPoint()), button->size());
                 QVERIFY2(details->rect().contains(place), qPrintable(button->text()));
                 QCOMPARE_GE(button->width(), button->sizeHint().width());
-                QVERIFY2(button->height() >= button->sizeHint().height(),
-                         qPrintable(QStringLiteral("button %1/%2, %3").arg(button->height()).arg(button->sizeHint().height()).arg(heights)));
+                QCOMPARE_GE(button->height(), button->sizeHint().height());
             }
-            const QToolButton *last = children.last();
             const int leftMargin = children.first()->mapTo(details, QPoint()).x();
+            const QToolButton *last = children.last();
             QCOMPARE(details->width() - last->mapTo(details, QPoint()).x() - last->width(), leftMargin);
+            if (iconsOnly) {
+                QCOMPARE_LT(children.first()->width(), widthWithTexts);
+            }
+            widthWithTexts = children.first()->width();
         }
-        const QSize beside = sizes.value(Qt::ToolButtonTextBesideIcon);
-        QCOMPARE_LT(sizes.value(Qt::ToolButtonIconOnly).width(), sizes.value(Qt::ToolButtonTextOnly).width());
-        QCOMPARE_LT(sizes.value(Qt::ToolButtonTextOnly).width(), beside.width());
-        QCOMPARE_LT(sizes.value(Qt::ToolButtonTextUnderIcon).width(), beside.width());
-        QCOMPARE_GT(sizes.value(Qt::ToolButtonTextUnderIcon).height(), beside.height());
+
+        const ManagerWindow next(openConfig());
+        QVERIFY(next.actionCollection()->action(QStringLiteral("toolbar_icons_only"))->isChecked());
+        QCOMPARE(next.findChild<MachineDetails *>()->findChild<QToolButton *>()->toolButtonStyle(), Qt::ToolButtonIconOnly);
     }
 
 

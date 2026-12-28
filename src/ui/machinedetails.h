@@ -25,6 +25,7 @@ class QGroupBox;
 class QLabel;
 class QPixmap;
 class QScrollArea;
+class QToolButton;
 
 
 /**
@@ -40,12 +41,19 @@ public:
      *  \brief Creates the panel, empty.
      *
      *      Shows a button for each action, with a line between the groups. The last group is at
-     *      the right edge. The icons and texts of the buttons follow the style of the toolbars.
+     *      the right edge. The icons have the size of those of the toolbars.
      *
      * @param actionGroups  actions on the machine, by group
      * @param parent        owner of this widget
      */
     explicit MachineDetails(const QList<QList<QAction *>> &actionGroups, QWidget *parent = nullptr);
+
+    /**
+     *  \brief Chooses what the buttons show.
+     *
+     * @param iconsOnly  whether to hide their texts, otherwise beside the icons
+     */
+    void setIconsOnly(bool iconsOnly);
 
     /**
      *  \brief Shows a machine.
@@ -79,6 +87,7 @@ public:
     QSize minimumSizeHint() const override;
 
 private:
+    QList<QToolButton *> m_buttons;      /*!< Actions on the machine.                */
     QLabel *m_name = nullptr;            /*!< Name of the machine.                   */
     QScrollArea *m_scrollArea = nullptr; /*!< Everything below the buttons.          */
     // One for each page of the settings

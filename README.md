@@ -340,6 +340,8 @@ keeps it visible.
 
 The buttons lose their texts when the window is too narrow. To always show only the icons,
 check **Settings > Show Only Icons in the Top Bar of Sessions** in the main window.
+**Show Only Icons in the Toolbar** does the same for the buttons above the settings of a
+server.
 
 The **Zoom** menu has a slider from 25 to 400 %. **Fit to Window** shows the whole remote
 desktop. **Fit to Width** and **Fit to Height** fill one side of the window. Use the
