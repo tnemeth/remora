@@ -430,8 +430,9 @@ QWidget *ManagerWindow::createContent()
     noSelection->setWordWrap(true);
     m_details = new MachineDetails(
         {
-            {actionCollection()->action(QStringLiteral("configure_machine")), actionCollection()->action(QStringLiteral("show_history"))},
+            // The most used first, in the same order as in the menu
             {actionCollection()->action(QStringLiteral("connect_machine")), actionCollection()->action(QStringLiteral("disconnect_machine"))},
+            {actionCollection()->action(QStringLiteral("configure_machine")), actionCollection()->action(QStringLiteral("show_history"))},
             {actionCollection()->action(QStringLiteral("remove_machine"))},
         },
         m_detailPages);
