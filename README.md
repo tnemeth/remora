@@ -1,5 +1,9 @@
 # Remora
 
+[![CI](https://github.com/tnemeth/remora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tnemeth/remora/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/tnemeth/remora?include_prereleases&label=release)](https://github.com/tnemeth/remora/releases)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](COPYING)
+
 Remora is a remote desktop manager for KDE Plasma 6. It supports the RDP and VNC
 protocols.
 
