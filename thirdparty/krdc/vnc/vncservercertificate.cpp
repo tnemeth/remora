@@ -90,13 +90,17 @@ QString VncServerCertificate::describe(const Chain &chain)
     if (gnutls_x509_crt_get_issuer_dn3(certificate.get(), &text, 0) >= 0) {
         issuer = QString::fromUtf8(takeBytes(text));
     }
-    const QByteArray fingerprint = QCryptographicHash::hash(chain.first(), QCryptographicHash::Sha256).toHex(':');
     return i18nc("@label",
                  "Issued for: %1\nSubject: %2\nIssuer: %3\nFingerprint: %4\n",
                  issuedName(chain.first()),
                  subject,
                  issuer,
-                 QString::fromLatin1(fingerprint));
+                 fingerprint(chain.first()));
+}
+
+QString VncServerCertificate::fingerprint(const QByteArray &certificate)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(certificate, QCryptographicHash::Sha256).toHex(':'));
 }
 
 VncServerCertificate::Validity VncServerCertificate::validity(const QByteArray &certificate)

@@ -65,7 +65,7 @@ if(WITH_RDP)
         set_target_properties(rdpconnectiontest PROPERTIES ENABLE_EXPORTS ON)
         target_link_libraries(rdpconnectiontest ${CMAKE_DL_LIBS})
 
-        target_sources(rdpconnectiontest PRIVATE fakerdpgateway.cpp)
+        target_sources(rdpconnectiontest PRIVATE fakerdpgateway.cpp testcertificates.cpp)
 
         find_package(FreeRDP-Server 3.27)
         set_package_properties(FreeRDP-Server PROPERTIES

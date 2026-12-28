@@ -74,6 +74,30 @@ static constexpr auto FirstPreviewDelay = 1s;
 
 
 /**
+ *  \brief Finds how the history names what became of a new certificate.
+ *
+ * @param answer  answer of the user or of the settings
+ * @return        the result for the history
+ */
+static Connection::Result historyResult(RemoteConnection::CertificateChange::Answer answer)
+{
+    using Answer = RemoteConnection::CertificateChange::Answer;
+
+    switch (answer) {
+    case Answer::AcceptedOnce:
+        return Connection::Result::CertificateAccepted;
+    case Answer::Remembered:
+        return Connection::Result::CertificateRemembered;
+    case Answer::RefusedByUser:
+        return Connection::Result::CertificateRefused;
+    case Answer::RefusedBySettings:
+        break;
+    }
+    return Connection::Result::CertificateBlocked;
+}
+
+
+/**
  *  \brief Converts a number of lines to pixels.
  *
  *      The main window opens with a width that follows the font, so that its texts are not
@@ -1021,6 +1045,11 @@ void ManagerWindow::connectTo(const QString &id)
     connect(window, &SessionWindow::connectionFailed, this, [this, id](const QDateTime &start, const QString &reason) {
         if (isRecorded(id)) {
             m_history->fail(id, start, reason);
+        }
+    });
+    connect(window, &SessionWindow::certificateChanged, this, [this, id](const RemoteConnection::CertificateChange &change) {
+        if (isRecorded(id)) {
+            m_history->addCertificateChange(id, historyResult(change.answer), change.fingerprint, change.gateway);
         }
     });
     connect(window, &QObject::destroyed, this, [this, id, window] {

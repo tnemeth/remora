@@ -61,6 +61,7 @@
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -2291,6 +2292,107 @@ private Q_SLOTS:
         QVERIFY2(widget->text().contains(warning), qPrintable(widget->text()));
         window->endSession();
         QTRY_VERIFY(!window);
+    }
+
+
+    /**
+     *  \brief Checks that the history has the changes of certificate, with the answer, but not
+     *         the first certificate, and nothing if it is turned off.
+     */
+    void recordsTheChangesOfCertificate()
+    {
+        const QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("remora")));
+        QVERIFY(QFile::link(QStringLiteral(VNC_PLUGIN_FILE), dir.filePath(QStringLiteral("remora/vncplugin.so"))));
+        QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/vnc/server")).removeRecursively();
+        const QString certificateFile = dir.filePath(QStringLiteral("server.pem"));
+        const auto renewCertificate = [&certificateFile] {
+            const Certificate certificate = createCertificate("server", "IP:127.0.0.1", nullptr);
+            QFile file(certificateFile);
+            return file.open(QFile::WriteOnly) && file.write(certificate.pem() + certificate.keyPem()) > 0;
+        };
+        QVERIFY(renewCertificate());
+        // Stands for the authorities of the system
+        QFile authority(dir.filePath(QStringLiteral("authority.pem")));
+        QVERIFY(authority.open(QFile::WriteOnly));
+        authority.write(createCertificate("Authority", nullptr, nullptr).pem());
+        authority.close();
+        qputenv("SSL_CERT_FILE", QFile::encodeName(authority.fileName()));
+        const auto restoreAuthorities = qScopeGuard([] {
+            qunsetenv("SSL_CERT_FILE");
+        });
+        FakeVeNCryptServer server({.certificateFile = certificateFile});
+        const auto config = KSharedConfig::openConfig(dir.filePath(QStringLiteral("machines")), KConfig::SimpleConfig);
+        QString id;
+        {
+            MachineStore store(config);
+            Machine machine;
+            machine.name = QStringLiteral("Server");
+            machine.protocol = QStringLiteral("vnc");
+            machine.address = QStringLiteral("127.0.0.1");
+            machine.port = server.serverPort();
+            id = store.add(machine);
+        }
+        QApplication::addLibraryPath(dir.path());
+        ManagerWindow manager(config);
+        QApplication::removeLibraryPath(dir.path());
+        manager.present(id);
+        const auto *history = manager.findChild<ConnectionHistory *>();
+        QVERIFY(history);
+
+        QPointer<SessionWindow> window;
+        QPointer<KMessageDialog> question;
+        const auto connectToServer = [&] {
+            manager.actionCollection()->action(QStringLiteral("connect_machine"))->trigger();
+            QCOMPARE(sessionWindows().size(), 1);
+            window = sessionWindows().first();
+            QTRY_VERIFY_WITH_TIMEOUT(window->view()->findChild<KMessageDialog *>(), Timeout);
+            question = window->view()->findChild<KMessageDialog *>();
+        };
+        const auto endSession = [&] {
+            window->endSession();
+            QTRY_VERIFY(!window);
+            QTRY_VERIFY_WITH_TIMEOUT(!server.isServing(), Timeout);
+        };
+
+        connectToServer();
+        QVERIFY(question);
+        question->setDontAskAgainChecked(true);
+        question->done(KMessageDialog::PrimaryAction);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        endSession();
+        QVERIFY(!window);
+        QCOMPARE(history->connections(id).size(), 1); // Only the session
+
+        // Closing the window is a refusal too
+        QVERIFY(renewCertificate());
+        connectToServer();
+        QVERIFY(question);
+        endSession();
+        QVERIFY(!window);
+        QList<Connection> connections = history->connections(id);
+        QCOMPARE(connections.size(), 2);
+        QCOMPARE(connections.first().result, Connection::Result::CertificateRefused);
+        QCOMPARE(connections.first().fingerprint, certificateFingerprint(certificateFile));
+        QVERIFY(!connections.first().gateway);
+
+        connectToServer();
+        QVERIFY(question);
+        question->done(KMessageDialog::PrimaryAction);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        endSession();
+        QVERIFY(!window);
+        connections = history->connections(id);
+        QCOMPARE(connections.size(), 4);
+        QCOMPARE(connections.at(0).result, Connection::Result::EndedByUser);
+        QCOMPARE(connections.at(1).result, Connection::Result::CertificateAccepted);
+
+        manager.findChild<MachineStore *>()->settings(id).writeEntry("recordHistory", false);
+        connectToServer();
+        QVERIFY(question);
+        question->reject();
+        QTRY_VERIFY(!window);
+        QCOMPARE(history->connections(id).size(), 4);
     }
 
 

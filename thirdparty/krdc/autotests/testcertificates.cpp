@@ -6,6 +6,9 @@
 
 #include "testcertificates.h"
 
+#include <QCryptographicHash>
+#include <QFile>
+
 #include <openssl/pem.h>
 #include <openssl/x509v3.h>
 
@@ -76,4 +79,18 @@ Certificate createCertificate(const char *commonName, const char *names, const C
         qFatal("Cannot sign a certificate");
     }
     return result;
+}
+
+QString certificateFingerprint(const QString &fileName)
+{
+    QFile file(fileName);
+    if (!file.open(QFile::ReadOnly)) {
+        qFatal("Cannot read %s", qPrintable(fileName));
+    }
+    static constexpr QByteArrayView Begin("-----BEGIN CERTIFICATE-----");
+    const QByteArray pem = file.readAll();
+    const qsizetype start = pem.indexOf(Begin) + Begin.size();
+    const qsizetype end = pem.indexOf("-----END CERTIFICATE-----", start);
+    const QByteArray certificate = QByteArray::fromBase64(pem.mid(start, end - start));
+    return QString::fromLatin1(QCryptographicHash::hash(certificate, QCryptographicHash::Sha256).toHex(':'));
 }

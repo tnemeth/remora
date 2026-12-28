@@ -8,6 +8,7 @@
 #include "fakerdpgateway.h"
 #include "fakerdpserver.h"
 #include "remoteviewfactory.h"
+#include "testcertificates.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -73,6 +74,17 @@ extern "C" Q_DECL_EXPORT BOOL freerdp_connect(freerdp *instance)
     return realConnect && realConnect(instance);
 }
 
+using Answer = RemoteConnection::CertificateChange::Answer;
+
+static QList<RemoteConnection::CertificateChange> changesOf(const QSignalSpy &spy)
+{
+    QList<RemoteConnection::CertificateChange> changes;
+    for (const QVariantList &arguments : spy) {
+        changes.append(arguments.first().value<RemoteConnection::CertificateChange>());
+    }
+    return changes;
+}
+
 class RdpConnectionTest : public QObject
 {
     Q_OBJECT
@@ -91,6 +103,8 @@ private Q_SLOTS:
     void acceptedCertificatesAreNotShared();
     void refuseUnknownCertificate();
     void refuseChangedCertificate();
+    void changedCertificate_data();
+    void changedCertificate();
     void chosenAuthority();
     void chosenAuthorityOnly_data();
     void chosenAuthorityOnly();
@@ -239,6 +253,7 @@ void RdpConnectionTest::acceptCertificate()
     QFETCH(bool, remember);
 
     createView(UntrustedHost);
+    const QSignalSpy changes(m_view->connection(), &RemoteConnection::certificateChanged);
     QVERIFY(m_view->connection()->start());
     KMessageDialog *dialog = waitForCertificateDialog();
     QVERIFY(dialog);
@@ -247,6 +262,7 @@ void RdpConnectionTest::acceptCertificate()
     QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
     m_view->connection()->startQuitting();
     QVERIFY(waitForStopped());
+    QCOMPARE(changes.size(), 0); // It is the first one
 
     createView(UntrustedHost);
     QVERIFY(m_view->connection()->start());
@@ -384,10 +400,55 @@ void RdpConnectionTest::refuseChangedCertificate()
 
     m_server->renewCertificate();
     createView(UntrustedHost);
+    const QSignalSpy spy(m_view->connection(), &RemoteConnection::certificateChanged);
     const ConnectionError error = failToConnect();
 
     QCOMPARE(error.stage, ConnectionError::Stage::Security);
     QVERIFY(!m_view->findChild<KMessageDialog *>());
+    const auto changes = changesOf(spy);
+    QCOMPARE(changes.size(), 1);
+    QCOMPARE(changes.first().answer, Answer::RefusedBySettings);
+    QCOMPARE(changes.first().fingerprint, certificateFingerprint(m_server->certificateFile()));
+    QVERIFY(!changes.first().gateway);
+}
+
+void RdpConnectionTest::changedCertificate_data()
+{
+    QTest::addColumn<Answer>("answer");
+
+    QTest::newRow("once") << Answer::AcceptedOnce;
+    QTest::newRow("remember") << Answer::Remembered;
+    QTest::newRow("refuse") << Answer::RefusedByUser;
+}
+
+void RdpConnectionTest::changedCertificate()
+{
+    QFETCH(Answer, answer);
+
+    QVERIFY(rememberCertificate());
+    m_server->renewCertificate();
+    createView(UntrustedHost);
+    const QSignalSpy spy(m_view->connection(), &RemoteConnection::certificateChanged);
+    QVERIFY(m_view->connection()->start());
+    KMessageDialog *dialog = waitForCertificateDialog();
+    QVERIFY(dialog);
+    QCOMPARE(spy.size(), 0); // Not before the answer
+
+    dialog->setDontAskAgainChecked(answer == Answer::Remembered);
+    if (answer == Answer::RefusedByUser) {
+        dialog->reject();
+    } else {
+        dialog->done(KMessageDialog::PrimaryAction);
+        QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
+    }
+    m_view->connection()->startQuitting();
+    QVERIFY(waitForStopped());
+
+    const auto changes = changesOf(spy);
+    QCOMPARE(changes.size(), 1);
+    QCOMPARE(changes.first().answer, answer);
+    QCOMPARE(changes.first().fingerprint, certificateFingerprint(m_server->certificateFile()));
+    QVERIFY(!changes.first().gateway);
 }
 
 void RdpConnectionTest::chosenAuthority()

@@ -86,6 +86,41 @@ private Q_SLOTS:
 
 
     /**
+     *  \brief Checks that the changes of certificate are read again from the file, and that they
+     *         leave the session in progress alone.
+     */
+    void recordsCertificateChanges()
+    {
+        const QString fingerprint = QStringLiteral("0a:1b:2c");
+        m_history->start(m_machine);
+        const QSignalSpy changed(m_history.get(), &ConnectionHistory::changed);
+        const QList<Result> results{Result::CertificateAccepted, Result::CertificateRemembered, Result::CertificateRefused, Result::CertificateBlocked};
+        for (const Result result : results) {
+            m_history->addCertificateChange(m_machine, result, fingerprint, result == Result::CertificateRefused);
+        }
+        QCOMPARE(changed.count(), 4);
+        m_history->end(m_machine, QString());
+
+        reopen();
+        const QList<Connection> connections = m_history->connections(m_machine);
+        QCOMPARE(connections.size(), 5);
+        for (int i = 0; i < 4; ++i) {
+            const Connection &change = connections.at(3 - i); // The most recent first
+            QCOMPARE(change.result, results.at(i));
+            QVERIFY(change.isCertificateChange());
+            QVERIFY(change.start.isValid());
+            QVERIFY(!change.end.isValid());
+            QCOMPARE(change.duration(), 0ms);
+            QCOMPARE(change.fingerprint, fingerprint);
+            QCOMPARE(change.gateway, change.result == Result::CertificateRefused);
+        }
+        QCOMPARE(connections.last().result, Result::EndedByUser);
+        QVERIFY(!connections.last().isCertificateChange());
+        QVERIFY(connections.last().fingerprint.isEmpty());
+    }
+
+
+    /**
      *  \brief Checks that a session without end has an unknown result after a restart.
      */
     void doesNotKnowTheEndAfterACrash()

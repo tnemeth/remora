@@ -392,11 +392,15 @@ DWORD RdpSession::verifyChangedCertificateEx(freerdp *rdp,
     if (session->m_refuseUnknownCertificates) {
         session->refuseCertificate(i18nc("@label", "The certificate is not the one accepted before."),
                                    i18nc("@label", "Previous certificate:\n%1\nNew Certificate:\n%2", oldCertificate.toString(), newCertificate.toString()),
-                                   flags);
+                                   flags,
+                                   newCertificate.fingerprint);
         return 0;
     }
 
-    Q_EMIT session->onVerifyChangedCertificate(oldCertificate.toString(), newCertificate.toString(), flags & VERIFY_CERT_FLAG_GATEWAY);
+    Q_EMIT session->onVerifyChangedCertificate(oldCertificate.toString(),
+                                               newCertificate.toString(),
+                                               newCertificate.fingerprint,
+                                               flags & VERIFY_CERT_FLAG_GATEWAY);
     return session->waitForCertificateResult();
 }
 
@@ -470,11 +474,11 @@ int RdpSession::verifyX509Certificate(freerdp *instance, const BYTE *data, size_
     return -1;
 }
 
-void RdpSession::refuseCertificate(const QString &reason, const QString &details, DWORD flags)
+void RdpSession::refuseCertificate(const QString &reason, const QString &details, DWORD flags, const QString &changedFingerprint)
 {
     // FreeRDP also fails with an error, but it does not say why
     if (!m_errorEmitted.exchange(true)) {
-        Q_EMIT certificateRefused(reason, details, flags & VERIFY_CERT_FLAG_GATEWAY);
+        Q_EMIT certificateRefused(reason, details, changedFingerprint, flags & VERIFY_CERT_FLAG_GATEWAY);
     }
 }
 

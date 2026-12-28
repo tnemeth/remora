@@ -418,6 +418,7 @@ void RemoteConnection::startQuitting()
 
     m_onLogin = nullptr;
     m_onLoginRefused = nullptr;
+    answerChangedCertificate(CertificateChange::Answer::RefusedByUser);
     Q_EMIT quitting();
 
     releaseKeys();
@@ -429,6 +430,19 @@ void RemoteConnection::startQuitting()
         tunnel->stopInBackground();
     }
 #endif
+}
+
+void RemoteConnection::setChangedCertificate(const QString &fingerprint, bool gateway)
+{
+    m_changedCertificate = CertificateChange{.fingerprint = fingerprint, .gateway = gateway};
+}
+
+void RemoteConnection::answerChangedCertificate(CertificateChange::Answer answer)
+{
+    if (auto change = std::exchange(m_changedCertificate, std::nullopt)) {
+        change->answer = answer;
+        Q_EMIT certificateChanged(*change);
+    }
 }
 
 void RemoteConnection::cancel()

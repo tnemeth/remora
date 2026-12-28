@@ -65,6 +65,12 @@ VncConnection::VncConnection(const QUrl &url, const KConfigGroup &configGroup)
     connect(m_vncThread, &VncClientThread::keyPassphraseRequest, this, &VncConnection::requestKeyPassphrase);
     connect(m_vncThread, &VncClientThread::keyPassphraseAccepted, this, &VncConnection::storeKeyPassphrase);
     connect(m_vncThread, &VncClientThread::certificateRequest, this, &VncConnection::confirmCertificate);
+    connect(m_vncThread, &VncClientThread::changedCertificateRefused, this, [this](const QByteArrayList &certificate) {
+        if (!isQuitting()) {
+            setChangedCertificate(VncServerCertificate::fingerprint(certificate.value(0)), false);
+            answerChangedCertificate(CertificateChange::Answer::RefusedBySettings);
+        }
+    });
     connect(m_vncThread, &VncClientThread::outputErrorMessage, this, &VncConnection::outputErrorMessage);
     connect(m_vncThread, &VncClientThread::clientConnected, this, [this](Encryption encryption) {
         if (isQuitting()) {
@@ -294,6 +300,7 @@ void VncConnection::confirmCertificate(const QByteArrayList &certificate)
     QString question = i18nc("@label", "The certificate for this system is unknown. Do you wish to continue?");
     QString details = VncServerCertificate::describe(certificate);
     if (!previous.isEmpty()) {
+        setChangedCertificate(VncServerCertificate::fingerprint(certificate.value(0)), false);
         title = i18nc("@title:dialog", "Certificate has Changed");
         question = i18nc("@label", "The certificate for this system has changed. Do you wish to continue?");
         details = i18nc("@label", "Previous certificate:\n%1\nNew Certificate:\n%2", VncServerCertificate::describe(previous), details);
@@ -310,9 +317,11 @@ void VncConnection::acceptCertificate(bool remember)
     }
     const VncServerCertificate::Chain certificate = std::exchange(m_unknownCertificate, {});
     const QString file = VncServerCertificate::rememberedFile(m_url.host(), m_serverPort);
-    if (remember && !VncServerCertificate::write(file, certificate)) {
+    const bool remembered = remember && VncServerCertificate::write(file, certificate);
+    if (remember && !remembered) {
         qCWarning(KRDC) << "Cannot remember the certificate in" << file;
     }
+    answerChangedCertificate(remembered ? CertificateChange::Answer::Remembered : CertificateChange::Answer::AcceptedOnce);
     m_vncThread->provideCertificateAnswer(true);
 }
 

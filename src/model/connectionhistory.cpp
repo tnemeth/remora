@@ -9,7 +9,8 @@
  *
  *           Each machine has a group in the file, named after its id. Each connection is an
  *           entry of this group: its key is a number, its value is a list with the start, the
- *           end, the result and the reason. Dates are in UTC.
+ *           end, the result and the reason. Dates are in UTC. For a change of certificate,
+ *           the fingerprint and "gateway" or "server" follow.
  *
  *  \author  Thomas Nemeth
  *  \date    2026-12-26
@@ -36,7 +37,15 @@ constexpr std::array ResultNames{
     std::pair{Result::EndedByUser, "user"},
     std::pair{Result::Ended, "ended"},
     std::pair{Result::Failed, "failed"},
+    std::pair{Result::CertificateAccepted, "certificate-accepted"},
+    std::pair{Result::CertificateRemembered, "certificate-remembered"},
+    std::pair{Result::CertificateRefused, "certificate-refused"},
+    std::pair{Result::CertificateBlocked, "certificate-blocked"},
 };
+
+
+/*! What the file writes for the certificate of a gateway. */
+constexpr QLatin1String GatewayName("gateway");
 
 
 /**
@@ -104,6 +113,8 @@ Connection read(const KConfigGroup &group, int number)
         .end = QDateTime::fromString(fields.value(1), Qt::ISODate),
         .result = resultNamed(fields.value(2)),
         .reason = fields.value(3),
+        .fingerprint = fields.value(4),
+        .gateway = fields.value(5) == GatewayName,
     };
 }
 
@@ -120,7 +131,11 @@ void write(KConfigGroup &group, int number, const Connection &connection)
     const auto text = [](const QDateTime &time) {
         return time.toUTC().toString(Qt::ISODate); // Empty if not valid
     };
-    group.writeEntry(QString::number(number), QStringList{text(connection.start), text(connection.end), nameOf(connection.result), connection.reason});
+    QStringList fields{text(connection.start), text(connection.end), nameOf(connection.result), connection.reason};
+    if (connection.isCertificateChange()) {
+        fields << connection.fingerprint << (connection.gateway ? GatewayName : QLatin1String("server"));
+    }
+    group.writeEntry(QString::number(number), fields);
 }
 
 
@@ -152,6 +167,25 @@ std::chrono::milliseconds Connection::duration() const
     }
     // The clock can have been set back
     return std::max(std::chrono::milliseconds(start.msecsTo(end)), std::chrono::milliseconds(0));
+}
+
+
+bool Connection::isCertificateChange() const
+{
+    switch (result) {
+    case Result::CertificateAccepted:
+    case Result::CertificateRemembered:
+    case Result::CertificateRefused:
+    case Result::CertificateBlocked:
+        return true;
+    case Result::InProgress:
+    case Result::Unknown:
+    case Result::EndedByUser:
+    case Result::Ended:
+    case Result::Failed:
+        break;
+    }
+    return false;
 }
 
 
@@ -227,6 +261,13 @@ void ConnectionHistory::end(const QString &machine, const QString &reason)
 void ConnectionHistory::fail(const QString &machine, const QDateTime &start, const QString &reason)
 {
     add(machine, {.start = start, .end = QDateTime::currentDateTimeUtc(), .result = Result::Failed, .reason = reason});
+    save();
+}
+
+
+void ConnectionHistory::addCertificateChange(const QString &machine, Connection::Result result, const QString &fingerprint, bool gateway)
+{
+    add(machine, {.start = QDateTime::currentDateTimeUtc(), .result = result, .fingerprint = fingerprint, .gateway = gateway});
     save();
 }
 

@@ -175,6 +175,14 @@ Q_SIGNALS:
     void connectionFailed(const QDateTime &start, const QString &reason);
 
     /**
+     *  \brief Emitted when the certificate is not the one accepted before, once it is known
+     *         whether the new one is accepted. It comes before the start of the session.
+     *
+     * @param change  what became of the new certificate
+     */
+    void certificateChanged(const RemoteConnection::CertificateChange &change);
+
+    /**
      *  \brief Emitted when the user wants to see the main window.
      */
     void managerRequested();

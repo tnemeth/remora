@@ -601,8 +601,12 @@ void RdpConnection::onVerifyCertificate(const QString &certificate, bool gateway
                        certificate);
 }
 
-void RdpConnection::onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, bool gateway)
+void RdpConnection::onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, const QString &newFingerprint, bool gateway)
 {
+    if (isQuitting()) {
+        return;
+    }
+    setChangedCertificate(newFingerprint, gateway);
     confirmCertificate(i18nc("@title:dialog", "Certificate has Changed"),
                        gateway ? i18nc("@label", "The certificate for this gateway has changed. Do you wish to continue?")
                                : i18nc("@label", "The certificate for this system has changed. Do you wish to continue?"),
@@ -616,10 +620,14 @@ void RdpConnection::confirmCertificate(const QString &title, const QString &ques
     }
 }
 
-void RdpConnection::onCertificateRefused(const QString &reason, const QString &details, bool gateway)
+void RdpConnection::onCertificateRefused(const QString &reason, const QString &details, const QString &changedFingerprint, bool gateway)
 {
     if (isQuitting()) {
         return;
+    }
+    if (!changedFingerprint.isEmpty()) {
+        setChangedCertificate(changedFingerprint, gateway);
+        answerChangedCertificate(CertificateChange::Answer::RefusedBySettings);
     }
 
     ConnectionError report = ConnectionError::create(ConnectionError::Stage::Security, reason, details);
@@ -635,6 +643,7 @@ void RdpConnection::onCertificateRefused(const QString &reason, const QString &d
 void RdpConnection::acceptCertificate(bool remember)
 {
     if (!isQuitting()) {
+        answerChangedCertificate(remember ? CertificateChange::Answer::Remembered : CertificateChange::Answer::AcceptedOnce);
         m_session->provideCertificateResult(remember ? RdpSession::CertificateResult::AcceptPermanently : RdpSession::CertificateResult::AcceptTemporarily);
     }
 }

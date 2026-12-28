@@ -8,6 +8,7 @@
 #define TESTCERTIFICATES_H
 
 #include <QByteArray>
+#include <QString>
 
 #include <openssl/evp.h>
 #include <openssl/x509.h>
@@ -35,5 +36,8 @@ enum class KeyIds {
  * It is valid between @p from and @p to, in seconds from now.
  */
 Certificate createCertificate(const char *commonName, const char *names, const Certificate *issuer, long from = -Day, long to = Day, KeyIds keyIds = KeyIds::No);
+
+/** SHA-256 of the first certificate of a PEM file, in hexadecimal with colons. */
+QString certificateFingerprint(const QString &fileName);
 
 #endif

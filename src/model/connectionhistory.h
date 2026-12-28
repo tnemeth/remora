@@ -7,9 +7,9 @@
  *  \file    connectionhistory.h
  *  \brief   History of the connections to each machine.
  *
- *           The history is only used to show the user when a machine was used, and why a
- *           session ended. The main window records the connections, and HistoryDialog shows
- *           them.
+ *           The history is only used to show the user when a machine was used, why a session
+ *           ended, and when the certificate of the server changed. The main window records
+ *           the connections, and HistoryDialog shows them.
  *
  *  \author  Thomas Nemeth
  *  \date    2026-12-26
@@ -30,22 +30,38 @@
 #include <chrono>
 
 /**
- *  \brief A session with a machine, or an attempt that failed.
+ *  \brief A session with a machine, an attempt that failed, or a certificate that was not the
+ *         one the user had accepted for good.
  */
 struct Connection {
-    /*! How a connection ended. */
+    /*! How a connection ended, or what became of the new certificate. */
     enum class Result {
-        InProgress,  /*!< The session is open.                               */
-        Unknown,     /*!< The program stopped before the end of the session. */
-        EndedByUser, /*!< The user closed the session.                       */
-        Ended,       /*!< For another reason.                                */
-        Failed,      /*!< There was no session.                              */
+        InProgress,            /*!< The session is open.                                 */
+        Unknown,               /*!< The program stopped before the end of the session.   */
+        EndedByUser,           /*!< The user closed the session.                         */
+        Ended,                 /*!< For another reason.                                  */
+        Failed,                /*!< There was no session.                                */
+        CertificateAccepted,   /*!< The user accepted the new certificate for this time. */
+        CertificateRemembered, /*!< The user accepted the new certificate for good.      */
+        CertificateRefused,    /*!< The user refused the new certificate.                */
+        CertificateBlocked,    /*!< The settings of the machine refused it.              */
     };
 
-    QDateTime start;                    /*!< Of the session, or of the attempt.                       */
-    QDateTime end;                      /*!< Not valid while in progress, or if unknown.              */
-    Result result = Result::InProgress; /*!< How it ended.                                            */
-    QString reason;                     /*!< In the language of the user. Only with Ended and Failed. */
+    QDateTime start;                    /*!< Of the session or of the attempt, or when it was answered. */
+    QDateTime end = {};                 /*!< Not valid while in progress, if unknown, or for a
+                                             certificate.                                               */
+    Result result = Result::InProgress; /*!< How it ended.                                              */
+    QString reason = {};                /*!< In the language of the user. Only with Ended and Failed.   */
+    QString fingerprint = {};           /*!< SHA-256 of the new certificate. Only for a certificate.    */
+    bool gateway = false;               /*!< Whether the certificate is the one of the gateway.         */
+
+    /**
+     *  \brief Tells whether this is a change of certificate, and not a connection.
+     *
+     * @retval true   the certificate was not the one accepted before
+     * @retval false  this is a session, or an attempt that failed
+     */
+    bool isCertificateChange() const;
 
     /**
      *  \brief Tells how long the session lasted.
@@ -132,6 +148,18 @@ public:
      * @param reason   why it failed, in the language of the user
      */
     void fail(const QString &machine, const QDateTime &start, const QString &reason);
+
+    /**
+     *  \brief Records that a machine shows now another certificate than the one accepted before.
+     *
+     *      Does not change the session in progress.
+     *
+     * @param machine      id of the machine
+     * @param result       what became of the certificate, one of the results for them
+     * @param fingerprint  SHA-256 of the new certificate
+     * @param gateway      whether it is the certificate of the gateway
+     */
+    void addCertificateChange(const QString &machine, Connection::Result result, const QString &fingerprint, bool gateway);
 
     /**
      *  \brief Erases the history of a machine.

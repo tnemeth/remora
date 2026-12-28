@@ -183,6 +183,8 @@ Q_SIGNALS:
     void keyPassphraseAccepted();
     /** The server certificate, a VncServerCertificate::Chain, is unknown. */
     void certificateRequest(const QByteArrayList &certificate);
+    /** The settings refuse this one, as another was accepted before. outputErrorMessage() follows. */
+    void changedCertificateRefused(const QByteArrayList &certificate);
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
 
     void clientConnected(RemoteConnection::Encryption encryption);

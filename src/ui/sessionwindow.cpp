@@ -228,6 +228,7 @@ void SessionWindow::createView()
     connect(m_view->connection(), &RemoteConnection::framebufferResized, this, &SessionWindow::showResolution);
     connect(m_view->connection(), &RemoteConnection::framebufferResized, this, &SessionWindow::fitToDesktop);
     connect(m_view->connection(), &RemoteConnection::gatewayMessage, this, &SessionWindow::showGatewayMessage);
+    connect(m_view->connection(), &RemoteConnection::certificateChanged, this, &SessionWindow::certificateChanged);
     connect(m_view, &RemoteView::keyboardCapturedChanged, m_keyboardLabel, &QWidget::setVisible);
     connect(m_view->connection(), &RemoteConnection::typingStarted, this, [this] {
         statusBar()->showMessage(i18nc("@info:status", "Typing the text of the clipboard…"));
@@ -1283,6 +1284,8 @@ void SessionWindow::releaseView(const std::optional<ConnectionError> &error)
     // Quitting emits signals, which must not reach the next session
     view->connection()->disconnect(this);
     view->disconnect(this);
+    // Except this one: quitting refuses the new certificate if the user has not answered yet
+    connect(view->connection(), &RemoteConnection::certificateChanged, this, &SessionWindow::certificateChanged);
     if (!m_urlReplaced) {
         m_url = view->connection()->url(); // With the account that the user typed, if any
     }

@@ -1,7 +1,8 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Starts or stops the RDP and VNC test servers: test-servers.sh start|stop|status
+# Starts or stops the RDP and VNC test servers: test-servers.sh start|stop|status|new-certificate
+# new-certificate gives another certificate to the TLS servers, until the next start.
 # They only listen on this machine, as their passwords are public.
 source "$(dirname "$0")/common.sh"
 
@@ -17,7 +18,7 @@ SERVERS=(rdp rdp-old vnc vnc-tls vnc-accounts)
 SERVER_MEMORY=${SERVER_MEMORY:-512m}
 
 usage() {
-    echo "Usage: $0 start|stop|status" >&2
+    echo "Usage: $0 start|stop|status|new-certificate" >&2
     exit 2
 }
 
@@ -103,6 +104,19 @@ stop)
     for server in "${SERVERS[@]}"; do
         stop_server "$server"
     done
+    ;;
+new-certificate)
+    # They read these files again for each connection. The files keep their owner and permissions.
+    folder=/etc/remora-test
+    docker exec "$TEST_PREFIX-rdp" openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -quiet \
+        -subj "/CN=Remora new test server" -addext "subjectAltName=IP:127.0.0.1,DNS:localhost" \
+        -keyout /tmp/new.key -out /tmp/new.pem
+    for file in key pem; do
+        docker exec "$TEST_PREFIX-rdp" cat "/tmp/new.$file" \
+            | docker exec --interactive "$TEST_PREFIX-vnc-tls" sh -c "cat >$folder/server.$file"
+        docker exec "$TEST_PREFIX-rdp" sh -c "cat /tmp/new.$file >$folder/server.$file"
+    done
+    docker exec "$TEST_PREFIX-rdp" openssl x509 -in "$folder/server.pem" -noout -fingerprint -sha256
     ;;
 status)
     docker ps --all --filter "name=^$TEST_PREFIX-" --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'

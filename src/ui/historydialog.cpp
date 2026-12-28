@@ -35,10 +35,10 @@ namespace
 {
 /*! Columns of the list. */
 enum Column {
-    StartColumn,    /*!< Start of the session or of the attempt. */
-    EndColumn,      /*!< End of the session, or its state.       */
-    DurationColumn, /*!< Duration of the session.                */
-    ReasonColumn,   /*!< Why the session ended.                  */
+    StartColumn,    /*!< Start of the session or of the attempt, or time of the change. */
+    EndColumn,      /*!< End of the session, or its state.                              */
+    DurationColumn, /*!< Duration of the session.                                       */
+    ReasonColumn,   /*!< Why the session ended, or what became of the certificate.      */
 };
 
 
@@ -67,6 +67,33 @@ QString durationText(const Connection &connection)
 
 
 /**
+ *  \brief Writes what became of a new certificate.
+ *
+ * @param connection  change of certificate to read
+ * @return            a sentence for the user
+ */
+QString certificateText(const Connection &connection)
+{
+    const bool gateway = connection.gateway;
+    switch (connection.result) {
+    case Connection::Result::CertificateAccepted:
+        return gateway ? i18nc("@item:intable", "The certificate of the gateway had changed: you accepted it for that time")
+                       : i18nc("@item:intable", "The certificate of the server had changed: you accepted it for that time");
+    case Connection::Result::CertificateRemembered:
+        return gateway ? i18nc("@item:intable", "The certificate of the gateway had changed: you accepted and remembered it")
+                       : i18nc("@item:intable", "The certificate of the server had changed: you accepted and remembered it");
+    case Connection::Result::CertificateRefused:
+        return gateway ? i18nc("@item:intable", "The certificate of the gateway had changed: you refused it")
+                       : i18nc("@item:intable", "The certificate of the server had changed: you refused it");
+    default:
+        break;
+    }
+    return gateway ? i18nc("@item:intable", "The certificate of the gateway had changed: the settings of this server refused it")
+                   : i18nc("@item:intable", "The certificate of the server had changed: the settings of this server refused it");
+}
+
+
+/**
  *  \brief Writes a connection for the list.
  *
  * @param connection  connection to read
@@ -87,6 +114,11 @@ QStringList columns(const Connection &connection)
         return {start, timeText(connection.end), durationText(connection), i18nc("@item:intable why a session ended", "You disconnected or logged out")};
     case Connection::Result::Ended:
         return {start, timeText(connection.end), durationText(connection), connection.reason};
+    case Connection::Result::CertificateAccepted:
+    case Connection::Result::CertificateRemembered:
+    case Connection::Result::CertificateRefused:
+    case Connection::Result::CertificateBlocked:
+        return {start, QString(), QString(), certificateText(connection)};
     case Connection::Result::Failed:
         break;
     }
@@ -148,7 +180,7 @@ QString HistoryDialog::lastConnection(const ConnectionHistory &history, const QS
 {
     const QList<Connection> connections = history.connections(machine);
     const auto last = std::find_if(connections.begin(), connections.end(), [](const Connection &connection) {
-        return connection.result != Connection::Result::Failed;
+        return connection.result != Connection::Result::Failed && !connection.isCertificateChange();
     });
     if (last == connections.end()) {
         return i18nc("@info last connection of a server", "None in the history");
@@ -159,6 +191,10 @@ QString HistoryDialog::lastConnection(const ConnectionHistory &history, const QS
         return i18nc("@info last connection of a server, %1 is a date and time", "In progress, since %1", start);
     case Connection::Result::Unknown:
     case Connection::Result::Failed:
+    case Connection::Result::CertificateAccepted:
+    case Connection::Result::CertificateRemembered:
+    case Connection::Result::CertificateRefused:
+    case Connection::Result::CertificateBlocked:
         return start;
     case Connection::Result::EndedByUser:
     case Connection::Result::Ended:
@@ -175,7 +211,12 @@ void HistoryDialog::refresh()
     for (const Connection &connection : connections) {
         auto *item = new QTreeWidgetItem(m_list, columns(connection));
         // The column can be too narrow. The server can have sent a part of this text.
-        item->setToolTip(ReasonColumn, QLatin1String("<qt>") + item->text(ReasonColumn).toHtmlEscaped() + QLatin1String("</qt>"));
+        QString toolTip = item->text(ReasonColumn).toHtmlEscaped();
+        if (connection.isCertificateChange()) {
+            toolTip += QLatin1String("<br/>")
+                + i18nc("@info:tooltip %1 is a long number", "SHA-256 fingerprint of the new certificate: %1", connection.fingerprint).toHtmlEscaped();
+        }
+        item->setToolTip(ReasonColumn, QLatin1String("<qt>") + toolTip + QLatin1String("</qt>"));
     }
     for (const Column column : {StartColumn, EndColumn, DurationColumn}) {
         m_list->resizeColumnToContents(column);

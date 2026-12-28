@@ -28,6 +28,8 @@ Chain received(void *tlsSession);
 
 /** To show to the user. */
 QString describe(const Chain &chain);
+/** SHA-256, in hexadecimal with colons. */
+QString fingerprint(const QByteArray &certificate);
 
 Validity validity(const QByteArray &certificate);
 

@@ -536,6 +536,9 @@ private Q_SLOTS:
         QVERIFY2(ended.contains(date), qPrintable(ended));
         history->fail(id, QDateTime::currentDateTime(), QStringLiteral("Server <b>not</b> found"));
         QCOMPARE(lastConnection(), ended); // Not a connection
+        history->addCertificateChange(id, Connection::Result::CertificateRefused, QStringLiteral("0a:1b:2c"), false);
+        history->addCertificateChange(id, Connection::Result::CertificateRemembered, QStringLiteral("3d:4e:5f"), true);
+        QCOMPARE(lastConnection(), ended);
         history->start(id);
         history->end(id, QStringLiteral("Closed by the server"));
         QVERIFY(isEnabled(window, "clear_history"));
@@ -554,11 +557,15 @@ private Q_SLOTS:
             return result;
         };
         const QStringList expected{QStringLiteral("Closed by the server"),
+                                   QStringLiteral("The certificate of the gateway had changed: you accepted and remembered it"),
+                                   QStringLiteral("The certificate of the server had changed: you refused it"),
                                    QStringLiteral("Could not connect: Server <b>not</b> found"),
                                    QStringLiteral("You disconnected or logged out")};
         QCOMPARE(reasons(), expected);
         QVERIFY(!list->topLevelItem(0)->text(2).isEmpty());
+        QVERIFY(list->topLevelItem(1)->toolTip(3).contains(QStringLiteral("3d:4e:5f")));
         QVERIFY(list->topLevelItem(1)->text(2).isEmpty()); // It has no duration
+        QVERIFY(list->topLevelItem(3)->text(2).isEmpty());
         history->start(id); // The list follows
         QCOMPARE(list->topLevelItem(0)->text(1), QStringLiteral("In progress"));
         history->end(id, QString());
@@ -568,7 +575,7 @@ private Q_SLOTS:
         QVERIFY(question);
         question->reject();
         QTRY_VERIFY(!question);
-        QCOMPARE(history->connections(id).size(), 4);
+        QCOMPARE(history->connections(id).size(), 6);
         clear->click();
         question = dialog->findChild<KMessageDialog *>();
         QVERIFY(question);

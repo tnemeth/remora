@@ -22,6 +22,7 @@
 #include <chrono>
 #include <functional>
 #include <memory>
+#include <optional>
 
 #if defined(LIBSSH_FOUND)
 #define USE_SSH_TUNNEL
@@ -102,6 +103,19 @@ public:
         bool canSavePassword = true; ///< Always false while password storage is off
         bool savePassword = false; ///< Initial choice, only true to replace a saved password that was refused
         Login login; ///< Initial values
+    };
+
+    /** The server showed another certificate than the one the user had accepted for good. */
+    struct CertificateChange {
+        enum class Answer {
+            AcceptedOnce,
+            Remembered, ///< Accepted for good, instead of the previous one
+            RefusedByUser,
+            RefusedBySettings, ///< Without asking the user
+        };
+        Answer answer = Answer::RefusedByUser;
+        QString fingerprint; ///< SHA-256 of the new one, in hexadecimal with colons
+        bool gateway = false; ///< Whether it is the one of the gateway
     };
 
     /** Where the remote desktop is shown, for the protocols that size it to fit. */
@@ -341,6 +355,9 @@ Q_SIGNALS:
      */
     void gatewayMessage(const QString &text);
 
+    /** Emitted once it is known whether the new certificate is accepted. */
+    void certificateChanged(const RemoteConnection::CertificateChange &change);
+
     /** Answer with provideLogin() or refuseLogin(). */
     void loginRequested(const RemoteConnection::LoginRequest &request);
 
@@ -405,6 +422,14 @@ protected:
     /** Call before quitting because the user ended the session, so no error is shown. */
     void setCanceledByUser();
 
+    /**
+     * The certificate is not the one accepted before. Call answerChangedCertificate() next.
+     * Quitting without an answer refuses the certificate.
+     */
+    void setChangedCertificate(const QString &fingerprint, bool gateway);
+    /** Emits certificateChanged(). Does nothing if the certificate has not changed. */
+    void answerChangedCertificate(CertificateChange::Answer answer);
+
     /** Best guess of the failing stage from the current status. */
     ConnectionError::Stage stageForCurrentStatus() const;
 
@@ -455,6 +480,8 @@ private:
     bool m_canceledByUser = false;
     bool m_viewOnly = false;
     std::function<LocalDisplay()> m_localDisplay;
+
+    std::optional<CertificateChange> m_changedCertificate; // Not answered yet
 
     // The open login request
     bool m_canSavePassword = false;

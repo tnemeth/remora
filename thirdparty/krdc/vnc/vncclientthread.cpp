@@ -492,6 +492,7 @@ bool VncClientThread::reconsiderCertificate()
 
     if (!m_encryptionSettings.askIfUnknown) {
         if (!m_encryptionSettings.rememberedCertificate.isEmpty()) {
+            Q_EMIT changedCertificateRefused(m_refusedCertificate);
             setPendingFailure(FailureReason::ChangedCertificate, VncServerCertificate::describe(m_refusedCertificate));
         }
         return false;

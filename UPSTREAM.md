@@ -238,6 +238,18 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   `rdpconnectiontest.cpp`.
 
 
+### Changed certificates
+
+- The application knows when a server or a gateway shows another certificate than the one
+  accepted for good, and whether the new one is accepted. Remora writes it in the history
+  of the connections. This adds the signal `certificateChanged()` to
+  `core/remoteconnection.h`.
+- Files changed: `core/remoteconnection`, in `rdp/`: `rdpsession` and `rdpconnection`, and
+  in `vnc/`: `vncclientthread`, `vncconnection` and `vncservercertificate`. In
+  `autotests/`: `CMakeLists.txt`, `rdpconnectiontest.cpp`, `vncencryptiontest.cpp` and
+  `testcertificates`.
+
+
 ### VNC mouse on a slow connection
 
 - The mouse moves that wait to be sent are replaced by the last one. Clicks are always

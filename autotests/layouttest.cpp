@@ -484,6 +484,7 @@ private Q_SLOTS:
     {
         ConnectionHistory history(KSharedConfig::openConfig(m_dir->filePath(QStringLiteral("history")), KConfig::SimpleConfig));
         history.fail(QStringLiteral("id"), QDateTime::currentDateTime(), QStringLiteral("Server not found"));
+        history.addCertificateChange(QStringLiteral("id"), Connection::Result::CertificateBlocked, QStringLiteral("0a:1b"), true);
         Machine machine = example(QStringLiteral("rdp"));
         machine.id = QStringLiteral("id");
         HistoryDialog dialog(&history, machine, false); // Has one more line

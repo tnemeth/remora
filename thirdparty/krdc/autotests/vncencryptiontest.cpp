@@ -48,6 +48,17 @@ static QStringList rememberedFiles()
     return QDir(rememberedFolder()).entryList(QDir::Files);
 }
 
+using Answer = RemoteConnection::CertificateChange::Answer;
+
+static QList<RemoteConnection::CertificateChange> changesOf(const QSignalSpy &spy)
+{
+    QList<RemoteConnection::CertificateChange> changes;
+    for (const QVariantList &arguments : spy) {
+        changes.append(arguments.first().value<RemoteConnection::CertificateChange>());
+    }
+    return changes;
+}
+
 class VncEncryptionTest : public QObject
 {
     Q_OBJECT
@@ -66,6 +77,8 @@ private Q_SLOTS:
     void rememberCertificate_data();
     void rememberCertificate();
     void refuseChangedCertificate();
+    void changedCertificate_data();
+    void changedCertificate();
     void replaceChangedCertificate();
     void refuseCertificateOfTheSameAuthority();
     void requireEncryption_data();
@@ -363,6 +376,7 @@ void VncEncryptionTest::askAboutCertificate()
 
     createViewForCertificate(certificate); // Asking is the default
     const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
+    const QSignalSpy changes(m_view->connection(), &RemoteConnection::certificateChanged);
     auto *dialog = waitForQuestion();
     QVERIFY(dialog);
     QVERIFY(!m_server->login());
@@ -379,6 +393,7 @@ void VncEncryptionTest::askAboutCertificate()
         QVERIFY(!m_server->login());
     }
     QCOMPARE(errors.size(), 0);
+    QCOMPARE(changes.size(), 0); // It is the first one
     QVERIFY(rememberedFiles().isEmpty());
 }
 
@@ -432,9 +447,14 @@ void VncEncryptionTest::refuseChangedCertificate()
     useCertificate(QStringLiteral("server-new.pem"));
     group().writeEntry("serverVerification", RefuseIfUnknown);
     m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
+    const QSignalSpy spy(m_view->connection(), &RemoteConnection::certificateChanged);
     const ConnectionError error = failToConnect();
     QCOMPARE(error.stage, ConnectionError::Stage::Security);
     QVERIFY2(error.message.contains(QLatin1String("accepted before")), qPrintable(error.message));
+    const auto changes = changesOf(spy);
+    QCOMPARE(changes.size(), 1);
+    QCOMPARE(changes.first().answer, Answer::RefusedBySettings);
+    QCOMPARE(changes.first().fingerprint, certificateFingerprint(m_dir.filePath(QStringLiteral("server-new.pem"))));
     closeView();
 
     // No question if an authority of the system issued the new one
@@ -442,6 +462,49 @@ void VncEncryptionTest::refuseChangedCertificate()
     m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
     QVERIFY(!waitForQuestion());
     QCOMPARE(m_view->connection()->status(), RemoteConnection::Connected);
+}
+
+void VncEncryptionTest::changedCertificate_data()
+{
+    QTest::addColumn<Answer>("answer");
+
+    QTest::newRow("once") << Answer::AcceptedOnce;
+    QTest::newRow("remember") << Answer::Remembered;
+    QTest::newRow("refuse") << Answer::RefusedByUser;
+}
+
+void VncEncryptionTest::changedCertificate()
+{
+    QFETCH(Answer, answer);
+
+    createViewForCertificate(QStringLiteral("server.pem"));
+    auto *dialog = waitForQuestion();
+    QVERIFY(dialog);
+    dialog->setDontAskAgainChecked(true);
+    dialog->done(KMessageDialog::PrimaryAction);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
+
+    const QUrl url = m_view->connection()->url();
+    closeView();
+    useCertificate(QStringLiteral("server-new.pem"));
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
+    const QSignalSpy spy(m_view->connection(), &RemoteConnection::certificateChanged);
+    dialog = waitForQuestion();
+    QVERIFY(dialog);
+    QCOMPARE(spy.size(), 0); // Not before the answer
+
+    dialog->setDontAskAgainChecked(answer == Answer::Remembered);
+    if (answer == Answer::RefusedByUser) {
+        dialog->reject();
+    } else {
+        dialog->done(KMessageDialog::PrimaryAction);
+        QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
+    }
+
+    const auto changes = changesOf(spy);
+    QCOMPARE(changes.size(), 1);
+    QCOMPARE(changes.first().answer, answer);
+    QCOMPARE(changes.first().fingerprint, certificateFingerprint(m_dir.filePath(QStringLiteral("server-new.pem"))));
 }
 
 void VncEncryptionTest::replaceChangedCertificate()

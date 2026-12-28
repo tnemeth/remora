@@ -115,8 +115,8 @@ private:
 
     void onGatewayAuthRequested(const QString &user, const QString &domain);
     void onVerifyCertificate(const QString &certificate, bool gateway);
-    void onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, bool gateway);
-    void onCertificateRefused(const QString &reason, const QString &details, bool gateway);
+    void onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, const QString &newFingerprint, bool gateway);
+    void onCertificateRefused(const QString &reason, const QString &details, const QString &changedFingerprint, bool gateway);
     void confirmCertificate(const QString &title, const QString &question, const QString &details);
     void onLogonError(const QString &error);
     void handleError(unsigned int error);

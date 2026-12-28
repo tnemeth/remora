@@ -24,7 +24,8 @@ struct Machine;
 
 
 /**
- *  \brief Lists the connections of a machine, the most recent first.
+ *  \brief Lists the connections of a machine and the changes of its certificate, the most
+ *         recent first.
  *
  *      Follows the changes while it is open.
  */
@@ -46,7 +47,7 @@ public:
     /**
      *  \brief Tells when the last session of a machine was, and how long it lasted.
      *
-     *      Ignores the attempts that failed.
+     *      Ignores the attempts that failed and the changes of certificate.
      *
      * @param history  history to read
      * @param machine  id of the machine

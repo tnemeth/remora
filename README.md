@@ -177,7 +177,8 @@ account is `carol`, with the password `carol-test`:
 - SOCKS: `127.0.0.1:11080`
 
 A test authority signs the certificates of the TLS servers. The script copies it to
-`dist/remora-test-authority.pem`.
+`dist/remora-test-authority.pem`. `scripts/test-servers.sh new-certificate` gives them
+another certificate, unknown to this authority, until the next start.
 
 Each server is limited to 512 MB of memory. A VNC desktop takes about 50 MB.
 
@@ -306,12 +307,19 @@ The details of a server show when the last connection was, and how long it laste
 
 - The attempts that failed are in the list too. The automatic ones are not, as a server
   that is off for a night would fill the list.
+- A server that shows another certificate than the one you had remembered has its own line,
+  with what became of the new certificate: accepted or refused, by you or by the settings.
+  Move the mouse over it to see the fingerprint of the certificate.
 - The quick connections are not in the history.
 - Your account and passwords are never in it.
 - What is more than one year old is erased.
 
 **Clear History…** erases the list of this server. **Settings > Clear All Connection
 History…** does it for all the servers. Deleting a server also erases its history.
+
+Remora can only see that a certificate has changed if you had remembered the previous one.
+There is no line either when an authority vouches for the new certificate, or when a VNC
+server shows an expired one.
 
 To stop adding the connections of a server, uncheck **Record the connection history** in
 its settings, page **Connection**. What is already in the history stays until you erase

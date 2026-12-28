@@ -211,12 +211,15 @@ public:
     Q_SIGNAL void onAuthRequested();
     Q_SIGNAL void onGatewayAuthRequested(const QString &user, const QString &domain);
     Q_SIGNAL void onVerifyCertificate(const QString &certificate, bool gateway);
-    Q_SIGNAL void onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, bool gateway);
+    Q_SIGNAL void onVerifyChangedCertificate(const QString &oldCertificate, const QString &newCertificate, const QString &newFingerprint, bool gateway);
     Q_SIGNAL void onGatewayConsentRequested(const QString &message);
     /** A message from the gateway that needs no answer. It can also come during the session. */
     Q_SIGNAL void gatewayMessageReceived(const QString &message);
-    /** The host settings refuse this certificate, so the user is not asked. Sent instead of errorMessage(). */
-    Q_SIGNAL void certificateRefused(const QString &reason, const QString &details, bool gateway);
+    /**
+     * The host settings refuse this certificate, so the user is not asked. Sent instead of errorMessage().
+     * @param changedFingerprint its fingerprint if another one was accepted before, otherwise empty
+     */
+    Q_SIGNAL void certificateRefused(const QString &reason, const QString &details, const QString &changedFingerprint, bool gateway);
     Q_SIGNAL void onLogonError(const QString &error);
     /**
      * What the proxy answered to the login. If it refused it, the session does not try again, and an
@@ -297,7 +300,7 @@ private:
     std::optional<Answer> waitForAnswer(std::optional<Answer> &answer);
     DWORD waitForCertificateResult();
     bool requestGatewayConsent(const QString &message);
-    void refuseCertificate(const QString &reason, const QString &details, DWORD flags);
+    void refuseCertificate(const QString &reason, const QString &details, DWORD flags, const QString &changedFingerprint = {});
     void cancelPrompt();
 
     void run();
