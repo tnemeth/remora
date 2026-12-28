@@ -10,6 +10,7 @@ RUN apt-get update \
         build-essential \
         ccache \
         cmake \
+        dbus-daemon \
         debhelper \
         extra-cmake-modules \
         freerdp3-dev \
