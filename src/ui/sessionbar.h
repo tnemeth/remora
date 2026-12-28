@@ -74,7 +74,7 @@ protected:
     void enterEvent(QEnterEvent *event) override;
 
     /**
-     *  \brief Folds the bar when the mouse leaves, a bit later in full screen.
+     *  \brief Folds the bar a bit after the mouse has left it.
      *
      * @param event  event of the mouse
      */
@@ -162,7 +162,8 @@ private:
     QLabel *m_title = nullptr;    /*!< Title of the window, in full screen.                  */
     bool m_fullScreen = false;    /*!< Whether the window is in full screen.                 */
     QTimer m_unfoldTimer;         /*!< Waits before unfolding.                               */
-    QTimer m_foldTimer;           /*!< Waits before folding, in full screen or after a menu. */
+    QTimer m_foldTimer;           /*!< Waits before folding.                                 */
+    bool m_mouseLeft = false;     /*!< Whether the mouse has left the bar, without a menu.   */
 };
 
 

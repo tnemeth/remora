@@ -152,6 +152,7 @@ void SessionBar::enterEvent(QEnterEvent *event)
 {
     QWidget::enterEvent(event);
     m_foldTimer.stop();
+    m_mouseLeft = false;
     if (!isUnfolded()) {
         m_unfoldTimer.start();
     }
@@ -165,11 +166,8 @@ void SessionBar::leaveEvent(QEvent *event)
     if (!isUnfolded() || isMenuOpen()) {
         return;
     }
-    if (m_fullScreen) {
-        m_foldTimer.start();
-    } else {
-        setUnfolded(false);
-    }
+    m_mouseLeft = true;
+    m_foldTimer.start();
 }
 
 
@@ -236,7 +234,8 @@ void SessionBar::foldWithoutMouse()
     if (isMenuOpen()) {
         return; // Until the menu closes
     }
-    if (isUnderMouse()) {
+    // With Wayland, the position of the mouse is the last one inside the window
+    if (!m_mouseLeft && isUnderMouse()) {
         m_foldTimer.start();
     } else {
         fold();
