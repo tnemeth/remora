@@ -394,6 +394,7 @@ change `KRDC_RELEASE` in the script.
 | `core/waylandinhibition_p.h`                      | LGPL, with a choice      |
 | `core/keyboard-shortcuts-inhibit-unstable-v1.xml` | MIT, text in the file    |
 | `cmake/modules/FindLibSSH.cmake`                  | BSD-3-Clause             |
+| `autotests/privatebus.conf`                       | CC0-1.0                  |
 
 The LGPL files offer a choice between `LGPL-2.1-only`, `LGPL-3.0-only` and
 `LicenseRef-KDE-Accepted-LGPL`.
@@ -401,7 +402,8 @@ The LGPL files offer a choice between `LGPL-2.1-only`, `LGPL-3.0-only` and
 A few KRDC files have no header: `CMakeLists.txt`, `.ui`, `.kcfg`, `.kcfgc`, `.json` and
 `README.md`. They follow KRDC's general license, GPL-2.0-or-later.
 
-The texts are in `LICENSES/`. Every file keeps its original header.
+The texts are in `LICENSES/`. Every file keeps its original header. `REUSE.toml` gives the
+license of the files without one, for the automatic check.
 
 
 ## KRDC authors

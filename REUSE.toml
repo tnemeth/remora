@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# The license of the files that do not give it in a header, for the REUSE check.
+version = 1
+
+[[annotations]]
+path = [
+    "README.md",
+    "UPSTREAM.md",
+    "debian/**",
+    "doc/screenshots/*.png",
+]
+SPDX-FileCopyrightText = "2026 Thomas Nemeth <tnemeth@free.fr>"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# KRDC gives no header to these files. They follow its general license.
+[[annotations]]
+path = [
+    "thirdparty/krdc/**/CMakeLists.txt",
+    "thirdparty/krdc/CMakeLists.txt",
+    "thirdparty/krdc/autotests/README.md",
+    "thirdparty/krdc/core/krdc.kcfg",
+    "thirdparty/krdc/core/settings.kcfgc",
+    "thirdparty/krdc/**/*.json",
+    "thirdparty/krdc/**/*.ui",
+]
+SPDX-FileCopyrightText = "The KRDC authors, listed in UPSTREAM.md"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# The text of the license is in the file, without its SPDX name
+[[annotations]]
+path = "thirdparty/krdc/core/keyboard-shortcuts-inhibit-unstable-v1.xml"
+SPDX-FileCopyrightText = "2017 Red Hat Inc."
+SPDX-License-Identifier = "MIT"
