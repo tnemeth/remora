@@ -26,6 +26,7 @@
 #include <freerdp/transport_io.h>
 #include <freerdp/version.h>
 
+#include "rdpproxy.h"
 #include "remoteconnection.h"
 
 class RdpClipboard;
@@ -114,6 +115,12 @@ public:
     void setSavedGatewayPassword(const QString &password)
     {
         m_savedGatewayPassword = password;
+    }
+
+    /** Only sent if the host settings have an account for the proxy. */
+    void setProxyPassword(const QString &password)
+    {
+        m_proxyPassword = password;
     }
 
     /** Scales KScreen reported, by screen name. The others use their device pixel ratio. */
@@ -211,6 +218,11 @@ public:
     /** The host settings refuse this certificate, so the user is not asked. Sent instead of errorMessage(). */
     Q_SIGNAL void certificateRefused(const QString &reason, const QString &details, bool gateway);
     Q_SIGNAL void onLogonError(const QString &error);
+    /**
+     * What the proxy answered to the login. If it refused it, the session does not try again, and an
+     * errorMessage() follows, which does not give the reason.
+     */
+    Q_SIGNAL void proxyAnswered(RdpProxy::Answer answer);
 
     Q_SIGNAL void cursorChanged(const QCursor cursor);
     Q_SIGNAL void cursorPositionChanged(QPoint position);
@@ -241,6 +253,8 @@ public:
                                             DWORD);
     static int verifyX509Certificate(freerdp *instance, const BYTE *data, size_t length, const char *host, UINT16 port, DWORD flags);
     static int connectToTunnel(rdpContext *context, rdpSettings *settings, const char *host, int port, DWORD timeout);
+    static int connectToProxy(rdpContext *context, rdpSettings *settings, const char *host, int port, DWORD timeout);
+    static rdpTransportLayer *connectLayer(rdpTransport *transport, const char *host, int port, DWORD timeout);
     static BOOL connectTls(rdpTransport *transport);
     static BOOL endPaint(rdpContext *);
     static BOOL resizeDisplay(rdpContext *);
@@ -334,6 +348,7 @@ private:
     int m_tunnelPort = -1;
     pTCPConnect m_tcpConnect = nullptr;
     pTransportFkt m_tlsConnect = nullptr;
+    pTransportConnectLayer m_connectLayer = nullptr;
     bool m_askForLoginAfterTls = false;
     QSize m_size;
     bool m_firstPasswordTry;
@@ -342,6 +357,8 @@ private:
 
     bool m_ignoreSavedGatewayPassword = false;
     QString m_savedGatewayPassword;
+    QString m_proxyPassword;
+    bool m_proxyRefusedLogin = false; // Only for the FreeRDP thread, once started
     bool m_needKeyStateSync = true;
     bool m_sendsText = false;
     bool m_useDefaultKerberosRealm = false;

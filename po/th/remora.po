@@ -309,12 +309,6 @@ msgstr "ไม่มี"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr "Remora ไม่รองรับเซิร์ฟเวอร์พร็อกซีที่ถามรหัสผ่าน"
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -416,6 +410,14 @@ msgctxt "@info"
 msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
 msgstr "ไม่สามารถใช้อุโมงค์ SSH ร่วมกับเกตเวย์หรือเซิร์ฟเวอร์พร็อกซี"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2203,6 +2205,12 @@ msgstr "วลีรหัสผ่านของกุญแจไคลเอ
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "รหัสผ่านของเซิร์ฟเวอร์พร็อกซี %1 สำหรับ %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "รหัสผ่าน"
@@ -3457,6 +3465,30 @@ msgstr "การเข้าถึงเกตเวย์และระบบ
 msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr "การเข้าถึงระบบนี้ต้องใช้ชื่อผู้ใช้และรหัสผ่าน"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr "ป้อนรหัสผ่านของ “%1” สำหรับเซิร์ฟเวอร์พร็อกซี %2"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "เซิร์ฟเวอร์พร็อกซี %1 ต้องการบัญชีและรหัสผ่าน"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr "เซิร์ฟเวอร์พร็อกซี %1 ไม่ยอมรับบัญชีนี้หรือรหัสผ่านของบัญชี"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr "ตรวจสอบบัญชีของเซิร์ฟเวอร์พร็อกซีในการตั้งค่าของโฮสต์นี้"
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

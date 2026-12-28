@@ -39,6 +39,7 @@ ServerSecrets::Password ServerSecrets::readPassword(const QString &key)
     static constexpr QLatin1StringView gatewayPrefix("GATEWAY");
     static constexpr QLatin1StringView tunnelPrefix("SSHTUNNEL");
     static constexpr QLatin1StringView clientKeyPrefix("CLIENTKEY");
+    static constexpr QLatin1StringView proxyPrefix("PROXY");
 
     if (key.startsWith(gatewayPrefix)) {
         // The gateway comes last, even after the domain
@@ -63,6 +64,19 @@ ServerSecrets::Password ServerSecrets::readPassword(const QString &key)
         return {.server = Machine::serverOf(QUrl(key.mid(clientKeyPrefix.size()))),
                 .account = {},
                 .text = i18nc("@item:inlistbox", "Passphrase of the client key"),
+                .forAllAccounts = true};
+    }
+    if (key.startsWith(proxyPrefix)) {
+        // The proxy comes last, as account@server
+        const qsizetype separator = key.lastIndexOf(QLatin1Char('/'));
+        const QString proxy = key.mid(separator + 1);
+        const qsizetype accountEnd = proxy.indexOf(QLatin1Char('@'));
+        return {.server = Machine::serverOf(QUrl(key.mid(proxyPrefix.size(), separator - proxyPrefix.size()))),
+                .account = {},
+                .text = i18nc("@item:inlistbox %1 is a server, %2 an account",
+                              "Password of the proxy server %1, for %2",
+                              proxy.mid(accountEnd + 1),
+                              QUrl::fromPercentEncoding(proxy.left(accountEnd).toLatin1())),
                 .forAllAccounts = true};
     }
     const QUrl url(key);

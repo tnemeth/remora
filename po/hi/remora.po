@@ -311,12 +311,6 @@ msgstr "कोई नहीं"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr "Remora पासवर्ड माँगने वाले प्रॉक्सी सर्वर का समर्थन नहीं करता।"
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -419,6 +413,14 @@ msgctxt "@info"
 msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
 msgstr "SSH टनल का उपयोग गेटवे या प्रॉक्सी सर्वर के साथ नहीं किया जा सकता।"
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2216,6 +2218,12 @@ msgstr "क्लाइंट कुंजी का पासफ़्रेज
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "%2 के लिए प्रॉक्सी सर्वर %1 का पासवर्ड"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "पासवर्ड"
@@ -3484,6 +3492,30 @@ msgstr "गेटवे और इस सिस्टम तक पहुँच 
 msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr "इस सिस्टम तक पहुँच के लिए उपयोगकर्ता नाम और पासवर्ड आवश्यक है।"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr "प्रॉक्सी सर्वर %2 के लिए “%1” का पासवर्ड दर्ज करें।"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "प्रॉक्सी सर्वर %1 खाता और पासवर्ड माँगता है।"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr "प्रॉक्सी सर्वर %1 ने यह खाता या इसका पासवर्ड स्वीकार नहीं किया।"
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr "इस होस्ट की सेटिंग्स में प्रॉक्सी सर्वर का खाता जाँचें।"
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

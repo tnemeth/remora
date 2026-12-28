@@ -321,12 +321,6 @@ msgstr "Geen"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr "Remora ondersteun nie instaanbedieners wat 'n wagwoord vra nie."
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -437,6 +431,14 @@ msgid ""
 msgstr ""
 "Die SSH-tonnel kan nie saam met 'n deurgang of 'n instaanbediener gebruik "
 "word nie."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2273,6 +2275,12 @@ msgstr "Wagfrase van die kliëntsleutel"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "Wagwoord van die instaanbediener %1, vir %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "Wagwoord"
@@ -3585,6 +3593,33 @@ msgstr ""
 msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr "Toegang tot hierdie stelsel vereis 'n gebruikersnaam en wagwoord."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr "Voer die wagwoord van “%1” vir die instaanbediener %2 in."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "Die instaanbediener %1 vra vir 'n rekening en 'n wagwoord."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr ""
+"Die instaanbediener %1 het nie hierdie rekening of sy wagwoord aanvaar nie."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr ""
+"Gaan die rekening van die instaanbediener in die instellings van hierdie "
+"gasheer na."
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

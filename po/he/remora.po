@@ -311,12 +311,6 @@ msgstr "ללא"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr "Remora לא תומך בשרתים מתווכים שדורשים ססמה."
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -423,6 +417,14 @@ msgctxt "@info"
 msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
 msgstr "לא ניתן להשתמש במנהרת SSH יחד עם שער או שרת מתווך."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2225,6 +2227,12 @@ msgstr "משפט־הצופן של מפתח הלקוח"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "הססמה של השרת המתווך %1, עבור %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "ססמה"
@@ -3490,6 +3498,30 @@ msgstr "הגישה לשער ולמערכת זו דורשת שם משתמש וס�
 msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr "הגישה למערכת זו דורשת שם משתמש וססמה."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr "יש להזין את הססמה של \"%1\" עבור השרת המתווך %2."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "השרת המתווך %1 מבקש חשבון וססמה."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr "השרת המתווך %1 לא קיבל את החשבון הזה או את הססמה שלו."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr "יש לבדוק את החשבון של השרת המתווך בהגדרות המארח הזה."
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

@@ -170,6 +170,12 @@ scripts/test-servers.sh stop     # stops and deletes them
 
 The RDP servers also have the account `admin`, with the password `admin-test`.
 
+Two proxies lead to the first RDP server, which they see as `rdp://127.0.0.1:3389`. Their
+account is `carol`, with the password `carol-test`:
+
+- HTTP: `127.0.0.1:13128`
+- SOCKS: `127.0.0.1:11080`
+
 A test authority signs the certificates of the TLS servers. The script copies it to
 `dist/remora-test-authority.pem`.
 
@@ -517,6 +523,21 @@ window closes. It asks again if the text changes.
 
 The automatic tests check these messages without a gateway. They have not been tried with a
 real one yet.
+
+
+## Proxy that asks for a password
+
+RDP can go through an HTTP or SOCKS proxy: **Connect through a proxy server**, on the
+**Connection** page of the settings of the server. If the proxy asks for a password, enter
+your account there. Remora asks for the password when connecting, and can save it.
+
+- The account and its password reach the proxy without encryption. Do not use a password
+  that also protects something else. The remote session itself stays encrypted.
+- An HTTP proxy must accept the Basic method. Remora does not support the others, such as
+  NTLM or Kerberos.
+- If the proxy refuses the password, Remora does not try it again by itself, as this could
+  lock the account. It asks for another one.
+- Behind a gateway that uses RPC, Remora cannot tell why a proxy refuses the connection.
 
 
 ## Client certificate with VNC

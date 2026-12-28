@@ -1213,6 +1213,7 @@ private Q_SLOTS:
             QStringLiteral("rdp://alice@srv1"),
             QStringLiteral("rdp://admin@srv1:3389?domain=OFFICE"),
             QStringLiteral("GATEWAYrdp://alice@srv1?domain=OFFICE/gateway.example:4443"),
+            QStringLiteral("PROXYrdp://srv1/carol%40office%2Fit@proxy.example:8080"),
             QStringLiteral("SSHTUNNELvnc://srv2:1"),
             QStringLiteral("CLIENTKEYvnc://srv2:5901"),
             QStringLiteral("vnc://[::1]"),
@@ -1253,6 +1254,7 @@ private Q_SLOTS:
                      QStringLiteral("- Password of alice"),
                      QStringLiteral("- Password of OFFICE\\admin"),
                      QStringLiteral("- Password of the gateway gateway.example:4443, for OFFICE\\alice"),
+                     QStringLiteral("- Password of the proxy server proxy.example:8080, for carol@office/it"),
                      QStringLiteral("- Certificate"),
                      QStringLiteral("srv1:5900 (VNC)"),
                      QStringLiteral("- Certificate"),
@@ -1936,6 +1938,10 @@ private Q_SLOTS:
         QTest::newRow("client key") << QStringLiteral("vnc://alice@keys") << QStringList() << QStringList{clientKey} << QStringList();
         QTest::newRow("client key, server still used") << QStringLiteral("vnc://keys") << QStringList{QStringLiteral("vnc://alice@keys")} << QStringList()
                                                        << QStringList();
+        const QString proxy = QStringLiteral("PROXYrdp://behind/carol@proxy.example");
+        QTest::newRow("proxy") << QStringLiteral("rdp://alice@behind") << QStringList() << QStringList{proxy} << QStringList();
+        QTest::newRow("proxy, server still used") << QStringLiteral("rdp://alice@behind") << QStringList{QStringLiteral("rdp://admin@behind")} << QStringList()
+                                                  << QStringList();
         QTest::newRow("nothing saved") << QStringLiteral("rdp://alice@unknown") << QStringList() << QStringList() << QStringList();
     }
 
@@ -1973,6 +1979,7 @@ private Q_SLOTS:
                     QStringLiteral("rdp://alice@other"),
                     QStringLiteral("vnc://server:5901"),
                     QStringLiteral("CLIENTKEYvnc://keys"),
+                    QStringLiteral("PROXYrdp://behind/carol@proxy.example"),
                     QStringLiteral("strange"),
                 },
             .certificates =
@@ -2552,7 +2559,7 @@ private Q_SLOTS:
 
 
     /**
-     *  \brief Checks the messages about the gateway and the tunnel.
+     *  \brief Checks the messages about the gateway, the tunnel and the proxy.
      */
     void advancedProblems()
     {
@@ -2576,6 +2583,23 @@ private Q_SLOTS:
         tunnel->setChecked(true);
         QVERIFY(problems->isVisibleTo(&form)); // Not both
         form.setProtocol(QStringLiteral("vnc")); // Has no gateway
+        QVERIFY(!problems->isVisibleTo(&form));
+        tunnel->setChecked(false);
+        form.setProtocol(QStringLiteral("rdp"));
+
+        auto *proxy = form.findChild<QGroupBox *>(QStringLiteral("proxy"));
+        auto *proxyServer = form.findChild<QLineEdit *>(QStringLiteral("proxyServer"));
+        auto *proxyAccount = form.findChild<QLineEdit *>(QStringLiteral("proxyAccount"));
+        QVERIFY(proxy && proxyServer && proxyAccount);
+        proxy->setChecked(true);
+        proxyServer->setText(QStringLiteral("proxy:8080"));
+        QVERIFY(!problems->isVisibleTo(&form));
+        proxyAccount->setText(QStringLiteral("carol"));
+        QVERIFY(problems->isVisibleTo(&form)); // Its password is not encrypted
+        QCOMPARE(problems->messageType(), KMessageWidget::Warning);
+        proxyServer->clear();
+        QCOMPARE(problems->messageType(), KMessageWidget::Error);
+        proxy->setChecked(false);
         QVERIFY(!problems->isVisibleTo(&form));
     }
 

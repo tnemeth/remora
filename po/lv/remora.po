@@ -319,12 +319,6 @@ msgstr "Nav"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr "Remora neatbalsta starpniekserverus, kas pieprasa paroli."
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -432,6 +426,14 @@ msgctxt "@info"
 msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
 msgstr "SSH tuneli nevar lietot kopā ar vārteju vai starpniekserveri."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2256,6 +2258,12 @@ msgstr "Klienta atslēgas paroles frāze"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "Starpniekservera %1 parole kontam %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "Parole"
@@ -3554,6 +3562,30 @@ msgstr ""
 msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr "Piekļuvei šai sistēmai nepieciešams lietotājvārds un parole."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr "Ievadiet konta „%1” paroli starpniekserverim %2."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "Starpniekserveris %1 pieprasa kontu un paroli."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr "Starpniekserveris %1 nepieņēma šo kontu vai tā paroli."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr "Pārbaudiet starpniekservera kontu šī resursdatora iestatījumos."
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

@@ -317,12 +317,6 @@ msgstr "Enginn"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr "Remora styður ekki milliþjóna sem biðja um lykilorð."
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -430,6 +424,14 @@ msgctxt "@info"
 msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
 msgstr "Ekki er hægt að nota SSH-göngin með netgátt eða milliþjóni."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2251,6 +2253,12 @@ msgstr "Lykilsetning biðlaralykilsins"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "Lykilorð milliþjónsins %1 fyrir %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "Lykilorð"
@@ -3537,6 +3545,30 @@ msgstr ""
 msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr "Aðgangur að þessu kerfi krefst notandanafns og lykilorðs."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr "Sláðu inn lykilorð „%1“ fyrir milliþjóninn %2."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "Milliþjónninn %1 biður um aðgang og lykilorð."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr "Milliþjónninn %1 samþykkti ekki þennan aðgang eða lykilorð hans."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr "Athugaðu aðgang milliþjónsins í stillingum þessa hýsils."
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

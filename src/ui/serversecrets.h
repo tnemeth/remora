@@ -59,8 +59,8 @@ struct Entries {
  *  \brief Finds the entries that become useless without a machine, when only the others remain.
  *
  *      If one of them has the same server, the certificate is still useful, and so are the
- *      passphrase of the client key and the passwords of the other accounts. If it also has the
- *      same account, everything is still useful.
+ *      passphrase of the client key and the passwords of the proxy and of the other accounts. If it
+ *      also has the same account, everything is still useful.
  *
  * @param machine  machine to remove
  * @param others   machines that remain

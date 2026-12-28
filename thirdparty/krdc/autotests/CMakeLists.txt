@@ -159,7 +159,8 @@ if(UNIX AND NOT APPLE AND TARGET vnctest AND Qt6Keychain_VERSION VERSION_GREATER
         )
         add_dependencies(savedpasswordtest krdc_vncplugin)
         if(TARGET rdpconnectiontest)
-            target_sources(savedpasswordtest PRIVATE fakerdpgateway.cpp fakerdpserver.cpp)
+            # Remora: with fakeproxy
+            target_sources(savedpasswordtest PRIVATE fakeproxy.cpp fakerdpgateway.cpp fakerdpserver.cpp)
             target_include_directories(savedpasswordtest PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR})
             target_link_libraries(savedpasswordtest freerdp winpr OpenSSL::Crypto)
             target_compile_definitions(savedpasswordtest PRIVATE HAVE_RDP RDP_PLUGIN_FILE="$<TARGET_FILE:krdc_rdpplugin>")

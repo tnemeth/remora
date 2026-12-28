@@ -320,12 +320,6 @@ msgstr "Ingen"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr "Remora støtter ikke proxyservere som krever passord."
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -435,6 +429,14 @@ msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
 msgstr ""
 "SSH-tunnelen kan ikke brukes sammen med en gateway eller en proxyserver."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2266,6 +2268,12 @@ msgstr "Passordfrase for klientnøkkelen"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "Passord for proxyserveren %1 for %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "Passord"
@@ -3571,6 +3579,31 @@ msgstr "Tilgang til gatewayen og dette systemet krever brukernavn og passord."
 msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr "Tilgang til dette systemet krever brukernavn og passord."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr "Skriv inn passordet for «%1» til proxyserveren %2."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "Proxyserveren %1 krever en konto og et passord."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr "Proxyserveren %1 godtok ikke denne kontoen eller passordet."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr ""
+"Kontroller kontoen til proxyserveren i innstillingene for denne verten."
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

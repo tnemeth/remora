@@ -44,11 +44,13 @@ RUN useradd --create-home --shell /bin/bash alice \
     && echo "admin:admin-test" | chpasswd
 
 FROM desktop AS rdp
-# fuse3 lets xrdp show the folder shared by the client
+# fuse3 lets xrdp show the folder shared by the client. microsocks and tinyproxy-bin are the proxies.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         fuse3 \
+        microsocks \
         ssl-cert \
+        tinyproxy-bin \
         xorgxrdp \
         xrdp \
     && rm -rf /var/lib/apt/lists/*
@@ -60,7 +62,8 @@ RUN sed -i \
     && grep -qx 'certificate=/etc/remora-test/server.pem' /etc/xrdp/xrdp.ini \
     && grep -qx 'key_file=/etc/remora-test/server.key' /etc/xrdp/xrdp.ini
 COPY start-rdp /usr/local/bin/
-EXPOSE 3389
+COPY tinyproxy.conf /etc/remora-test/
+EXPOSE 3389 3128 1080
 CMD ["start-rdp", "tls"]
 
 FROM desktop AS vnc

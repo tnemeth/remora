@@ -93,7 +93,15 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   These two settings are removed, with their form fields.
 - The gateway password is asked for when connecting. It can then be saved in the keychain,
   as KRDC already does.
-- Proxies that need a password are not supported.
+- The password of an RDP proxy is asked for before connecting, and can be saved in the
+  keychain. FreeRDP reports a refused password as any network error: Remora reads the
+  answer of the proxy itself, stops at the first refusal, and asks again. This adds
+  `rdp/rdpproxy`.
+- With a gateway and a proxy, FreeRDP connects to the gateway directly and sends it the
+  login of the proxy. Remora connects to the proxy. Behind a gateway that uses RPC, the
+  answer of the proxy cannot be read.
+- The tests of the proxy are Remora's own, in `autotests/`: `savedpasswordtest.cpp`, with
+  `fakeproxy`.
 - Remora keeps the list of its keychain entries in its settings, without the passwords, so
   it can delete them, all at once or one by one. This adds `core/savedpasswords`, called
   from `core/remoteconnection.cpp`.

@@ -313,12 +313,6 @@ msgstr "Không có"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr "Remora không hỗ trợ các máy chủ proxy yêu cầu mật khẩu."
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -427,6 +421,14 @@ msgctxt "@info"
 msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
 msgstr "Không thể dùng đường hầm SSH cùng với cổng kết nối hoặc máy chủ proxy."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2250,6 +2252,12 @@ msgstr "Cụm mật khẩu của khóa máy khách"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "Mật khẩu của máy chủ proxy %1, cho %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "Mật khẩu"
@@ -3541,6 +3549,31 @@ msgstr "Truy cập cổng kết nối và hệ thống này cần tên người 
 msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr "Truy cập hệ thống này cần tên người dùng và mật khẩu."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr "Nhập mật khẩu của “%1” cho máy chủ proxy %2."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "Máy chủ proxy %1 yêu cầu tài khoản và mật khẩu."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr "Máy chủ proxy %1 không chấp nhận tài khoản này hoặc mật khẩu của nó."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr ""
+"Hãy kiểm tra tài khoản của máy chủ proxy trong thiết lập của máy đích này."
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

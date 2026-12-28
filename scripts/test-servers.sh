@@ -7,6 +7,8 @@ source "$(dirname "$0")/common.sh"
 
 RDP_PORT=${RDP_PORT:-13389}
 RDP_OLD_PORT=${RDP_OLD_PORT:-13390}
+HTTP_PROXY_PORT=${HTTP_PROXY_PORT:-13128}
+SOCKS_PROXY_PORT=${SOCKS_PROXY_PORT:-11080}
 VNC_PORT=${VNC_PORT:-15900}
 VNC_TLS_PORT=${VNC_TLS_PORT:-15901}
 VNC_ACCOUNTS_PORT=${VNC_ACCOUNTS_PORT:-15902}
@@ -43,6 +45,8 @@ start_server() {
         # xrdp mounts the folder shared by the client with FUSE. This weakens the
         # isolation of the container, so the other servers do without it.
         options=(--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined)
+        # The proxies are in the same container, and reach the server at 127.0.0.1:3389
+        options+=(--publish "127.0.0.1:$HTTP_PROXY_PORT:3128" --publish "127.0.0.1:$SOCKS_PROXY_PORT:1080")
     fi
     stop_server "$server"
     docker run --detach --init \
@@ -87,6 +91,10 @@ rdp://127.0.0.1:$RDP_OLD_PORT   without TLS     alice / alice-test, admin / admi
 vnc://127.0.0.1:$VNC_PORT   not encrypted   vnc-test
 vnc://127.0.0.1:$VNC_TLS_PORT   TLS             alice / alice-test
 vnc://127.0.0.1:$VNC_ACCOUNTS_PORT   not encrypted   alice / alice-test
+
+Proxies to rdp://127.0.0.1:3389, the first server as they see it:
+127.0.0.1:$HTTP_PROXY_PORT         HTTP            carol / carol-test
+127.0.0.1:$SOCKS_PROXY_PORT         SOCKS           carol / carol-test
 
 Authority of the TLS servers: dist/remora-test-authority.pem
 EOF

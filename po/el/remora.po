@@ -326,14 +326,6 @@ msgstr "Κανένας"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr ""
-"Το Remora δεν υποστηρίζει διακομιστές μεσολάβησης που ζητούν κωδικό "
-"πρόσβασης."
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -445,6 +437,14 @@ msgid ""
 msgstr ""
 "Η σήραγγα SSH δεν μπορεί να χρησιμοποιηθεί μαζί με πύλη ή διακομιστή "
 "μεσολάβησης."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2299,6 +2299,12 @@ msgstr "Φράση πρόσβασης του κλειδιού πελάτη"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "Κωδικός πρόσβασης του διακομιστή μεσολάβησης %1, για %2"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "Κωδικός πρόσβασης"
@@ -3634,6 +3640,35 @@ msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr ""
 "Η πρόσβαση σε αυτό το σύστημα απαιτεί όνομα χρήστη και κωδικό πρόσβασης."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr ""
+"Εισαγάγετε τον κωδικό πρόσβασης του «%1» για τον διακομιστή μεσολάβησης %2."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "Ο διακομιστής μεσολάβησης %1 ζητά λογαριασμό και κωδικό πρόσβασης."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr ""
+"Ο διακομιστής μεσολάβησης %1 δεν δέχτηκε αυτόν τον λογαριασμό ή τον κωδικό "
+"πρόσβασής του."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr ""
+"Ελέγξτε τον λογαριασμό του διακομιστή μεσολάβησης στις ρυθμίσεις αυτού του "
+"κεντρικού υπολογιστή."
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

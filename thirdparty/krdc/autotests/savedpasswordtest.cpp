@@ -6,6 +6,7 @@
 
 // First, because libvncserver defines SOCKET as a macro
 #ifdef HAVE_RDP
+#include "fakeproxy.h"
 #include "fakerdpgateway.h"
 #include "fakerdpserver.h"
 #include <winpr/crypto.h>
@@ -39,6 +40,7 @@
 
 #include <chrono>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include <unistd.h>
@@ -70,10 +72,18 @@ private Q_SLOTS:
 #ifdef HAVE_RDP
     void rejectedRdpPassword();
     void refusedGatewayLogin();
+    void proxyPassword_data();
+    void proxyPassword();
+    void proxyWithoutAccount_data();
+    void proxyWithoutAccount();
+    void gatewayBehindProxy();
 #endif
 
 private:
     QUrl startServer(const QString &protocol);
+#ifdef HAVE_RDP
+    void startProxy(FakeProxy::Type type, const QString &account);
+#endif
     void createConnection(const QUrl &url);
     void closeConnection();
     void provideLogin(const QString &password, bool save);
@@ -86,6 +96,7 @@ private:
 #ifdef HAVE_RDP
     std::unique_ptr<FakeRdpServer> m_rdpServer;
     std::unique_ptr<FakeRdpGateway> m_gateway;
+    std::unique_ptr<FakeProxy> m_proxy;
 #endif
 #ifdef HAVE_SPICE
     std::unique_ptr<FakeSpiceServer> m_spiceServer;
@@ -125,6 +136,8 @@ void SavedPasswordTest::cleanup()
     m_vncServer.reset();
     m_certificateServer.reset();
 #ifdef HAVE_RDP
+    qputenv("no_proxy", "*");
+    m_proxy.reset();
     m_gateway.reset();
     m_rdpServer.reset();
 #endif
@@ -452,6 +465,130 @@ void SavedPasswordTest::refusedGatewayLogin()
         QTRY_COMPARE_WITH_TIMEOUT(requests.size() + errors.size(), 1, Timeout);
         QCOMPARE(requests.size(), expectedRequests);
         closeConnection();
+    }
+}
+
+void SavedPasswordTest::startProxy(FakeProxy::Type type, const QString &account)
+{
+    qunsetenv("no_proxy"); // Would turn the proxy off. cleanup() sets it again.
+    m_proxy = std::make_unique<FakeProxy>(type);
+    KConfigGroup group = m_config->group(QStringLiteral("host"));
+    group.writeEntry("useProxy", true);
+    group.writeEntry("proxyProtocol", type == FakeProxy::Type::Socks ? 1 : 0);
+    group.writeEntry("proxyHost", QStringLiteral("127.0.0.1:%1").arg(m_proxy->serverPort()));
+    group.writeEntry("proxyUsername", account);
+}
+
+void SavedPasswordTest::proxyPassword_data()
+{
+    QTest::addColumn<FakeProxy::Type>("type");
+
+    QTest::newRow("HTTP") << FakeProxy::Type::Http;
+    QTest::newRow("SOCKS") << FakeProxy::Type::Socks;
+}
+
+void SavedPasswordTest::proxyPassword()
+{
+    QFETCH(FakeProxy::Type, type);
+
+    const QUrl url = startServer(QStringLiteral("rdp"));
+    startProxy(type, QStringLiteral("carol"));
+    const QString server = QStringLiteral("localhost:%1").arg(m_rdpServer->serverPort());
+    const QString key = QStringLiteral("PROXYrdp://%1/carol@127.0.0.1:%2").arg(server).arg(m_proxy->serverPort());
+    const std::pair login{url.toString(), QStringLiteral("remote")};
+    const Passwords saved{login, {key, QStringLiteral("secret")}};
+    m_wallet->passwords = {login, {key, QStringLiteral("old")}};
+    {
+        createConnection(url);
+        const QSignalSpy requests(m_connection.get(), &RemoteConnection::loginRequested);
+        const QSignalSpy errors(m_connection.get(), &RemoteConnection::connectionError);
+        QVERIFY(m_connection->start());
+        QTRY_COMPARE_WITH_TIMEOUT(requests.size(), 1, Timeout);
+        QCOMPARE(m_proxy->refusals.load(), 1); // Trying it again could lock the account
+        const auto request = requests.last().first().value<RemoteConnection::LoginRequest>();
+        QVERIFY(request.savePassword);
+        QVERIFY(!request.needsUser);
+        QTRY_COMPARE_WITH_TIMEOUT(m_wallet->passwords, (Passwords{login}), Timeout);
+
+        provideLogin(QStringLiteral("typo"), true);
+        QTRY_COMPARE_WITH_TIMEOUT(requests.size(), 2, Timeout);
+        QCOMPARE(m_proxy->refusals.load(), 2);
+        QVERIFY(m_proxy->targets().isEmpty());
+
+        provideLogin(QStringLiteral("secret"), true);
+        QTRY_COMPARE_WITH_TIMEOUT(m_connection->status(), RemoteConnection::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(m_wallet->passwords, saved, Timeout);
+        QCOMPARE(m_wallet->savedPasswords, QStringList{QStringLiteral("secret")}); // Not the typo
+        QCOMPARE(m_proxy->targets().value(0), server);
+        QCOMPARE(m_rdpServer->password, QStringLiteral("remote")); // Each server gets its own
+        QCOMPARE(errors.size(), 0);
+        closeConnection();
+    }
+
+    createConnection(url);
+    const QSignalSpy requests(m_connection.get(), &RemoteConnection::loginRequested);
+    QVERIFY(m_connection->start());
+    QTRY_VERIFY_WITH_TIMEOUT(m_connection->status() == RemoteConnection::Connected || !requests.isEmpty(), Timeout);
+    QCOMPARE(requests.size(), 0);
+    QCOMPARE(m_proxy->refusals.load(), 2);
+}
+
+void SavedPasswordTest::proxyWithoutAccount_data()
+{
+    proxyPassword_data();
+}
+
+void SavedPasswordTest::proxyWithoutAccount()
+{
+    QFETCH(FakeProxy::Type, type);
+
+    const QUrl url = startServer(QStringLiteral("rdp"));
+    startProxy(type, QString());
+    m_wallet->passwords = {{url.toString(), QStringLiteral("remote")}};
+    createConnection(url);
+    const QSignalSpy requests(m_connection.get(), &RemoteConnection::loginRequested);
+    const QSignalSpy errors(m_connection.get(), &RemoteConnection::connectionError);
+
+    QVERIFY(m_connection->start());
+    QTRY_COMPARE_WITH_TIMEOUT(m_connection->status(), RemoteConnection::Disconnected, Timeout);
+    QCOMPARE(errors.size(), 1); // Not also the one of FreeRDP, which does not name the proxy
+    const auto error = errors.first().first().value<ConnectionError>();
+    QVERIFY(error.message.contains(QStringLiteral("127.0.0.1:%1").arg(m_proxy->serverPort())));
+    QVERIFY(error.actions.testFlag(ConnectionError::EditSettings));
+    QCOMPARE(requests.size(), 0);
+    QCOMPARE(m_proxy->refusals.load(), 1);
+}
+
+// FreeRDP alone would give the login of the proxy to the gateway
+void SavedPasswordTest::gatewayBehindProxy()
+{
+    const QUrl url = startServer(QStringLiteral("rdp"));
+    startProxy(FakeProxy::Type::Http, QStringLiteral("carol"));
+    m_gateway = std::make_unique<FakeRdpGateway>();
+    m_gateway->refuseLogins = true; // Enough to know that it was reached
+    const QString gateway = QStringLiteral("localhost:%1").arg(m_gateway->serverPort());
+    KConfigGroup group = m_config->group(QStringLiteral("host"));
+    group.writeEntry("useGateway", true);
+    group.writeEntry("gatewayServer", gateway);
+    group.writeEntry("gatewayUsername", QStringLiteral("gatewayuser"));
+    group.writeEntry("gatewayTransportType", 1); // HTTP
+    const QString server = QStringLiteral("rdp://localhost:%1").arg(m_rdpServer->serverPort());
+    m_wallet->passwords = {
+        {url.toString(), QStringLiteral("remote")},
+        {QStringLiteral("GATEWAY%1/%2").arg(url.toString(), gateway), QStringLiteral("old")},
+        {QStringLiteral("PROXY%1/carol@127.0.0.1:%2").arg(server).arg(m_proxy->serverPort()), QStringLiteral("secret")},
+    };
+    createConnection(url);
+    const QSignalSpy requests(m_connection.get(), &RemoteConnection::loginRequested);
+    const QSignalSpy errors(m_connection.get(), &RemoteConnection::connectionError);
+
+    QVERIFY(m_connection->start());
+    QTRY_COMPARE_WITH_TIMEOUT(requests.size() + errors.size(), 1, Timeout);
+    QCOMPARE(m_proxy->refusals.load(), 0);
+    QVERIFY(!m_proxy->targets().isEmpty());
+    const QStringList targets = m_proxy->targets();
+    for (const QString &target : targets) {
+        QCOMPARE(target, gateway);
     }
 }
 #endif

@@ -9,6 +9,7 @@ target_sources(krdc_rdpplugin PRIVATE
     rdperror.cpp
     rdpgraphics.cpp
     rdpmonitorview.cpp
+    rdpproxy.cpp
     rdphostsettingsdialog.cpp
     rdphostsettings.cpp
     rdpkeyboard.cpp

@@ -1,10 +1,14 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# start-rdp tls|old. "old" only offers RDP's own security, as servers did before TLS.
+# start-rdp tls|old. "tls" also starts an HTTP and a SOCKS proxy, which ask for a password.
+# "old" only offers RDP's own security, as servers did before TLS.
 set -e
 case $1 in
-tls) ;;
+tls)
+    tinyproxy -c /etc/remora-test/tinyproxy.conf
+    microsocks -q -p 1080 -u carol -P carol-test &
+    ;;
 old)
     sed -i 's/^security_layer=.*/security_layer=rdp/' /etc/xrdp/xrdp.ini
     grep -qx 'security_layer=rdp' /etc/xrdp/xrdp.ini

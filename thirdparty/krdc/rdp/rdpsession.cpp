@@ -777,6 +777,35 @@ int RdpSession::connectToTunnel(rdpContext *context, rdpSettings *settings, cons
     return session->m_tcpConnect(context, settings, session->m_tunnelHost.constData(), session->m_tunnelPort, timeout);
 }
 
+// With a gateway, FreeRDP connects to the gateway itself, then sends it the login of the proxy.
+int RdpSession::connectToProxy(rdpContext *context, rdpSettings *settings, const char *host, int port, DWORD timeout)
+{
+    const auto session = reinterpret_cast<RdpContext *>(context)->session;
+    if (session->m_proxyRefusedLogin) {
+        return -1; // FreeRDP tries several times, which could lock the account
+    }
+    // Known by now, even if it comes from the environment
+    if (RdpProxy::isUsed(settings)) {
+        host = freerdp_settings_get_string(settings, FreeRDP_ProxyHostname);
+        port = freerdp_settings_get_uint16(settings, FreeRDP_ProxyPort);
+    }
+    return session->m_tcpConnect(context, settings, host, port, timeout);
+}
+
+rdpTransportLayer *RdpSession::connectLayer(rdpTransport *transport, const char *host, int port, DWORD timeout)
+{
+    rdpContext *context = transport_get_context(transport);
+    const auto session = reinterpret_cast<RdpContext *>(context)->session;
+    rdpTransportLayer *layer = session->m_connectLayer(transport, host, port, timeout);
+    if (layer && RdpProxy::isUsed(context->settings)) {
+        RdpProxy::watch(layer, [session](RdpProxy::Answer answer) {
+            session->m_proxyRefusedLogin = answer != RdpProxy::Answer::Accepted;
+            Q_EMIT session->proxyAnswered(answer);
+        });
+    }
+    return layer;
+}
+
 // Also checks the certificate. Asks for the login next, if authenticateEx() left it for later.
 BOOL RdpSession::connectTls(rdpTransport *transport)
 {
@@ -813,14 +842,17 @@ BOOL RdpSession::connectTls(rdpTransport *transport)
 bool RdpSession::setTransportSettings(rdpContext *context)
 {
     const rdpTransportIo *defaultIo = freerdp_get_io_callbacks(context);
-    if (!defaultIo || !defaultIo->TCPConnect || !defaultIo->TLSConnect) {
+    if (!defaultIo || !defaultIo->TCPConnect || !defaultIo->TLSConnect || !defaultIo->ConnectLayer) {
         return false;
     }
     m_tcpConnect = defaultIo->TCPConnect;
     m_tlsConnect = defaultIo->TLSConnect;
+    m_connectLayer = defaultIo->ConnectLayer;
     rdpTransportIo io = *defaultIo;
     io.TLSConnect = connectTls;
     if (m_tunnelHost.isEmpty()) {
+        io.TCPConnect = connectToProxy;
+        io.ConnectLayer = connectLayer;
         return freerdp_set_io_callbacks(context, &io);
     }
     io.TCPConnect = connectToTunnel;
@@ -838,7 +870,7 @@ static bool setTimeoutSettings(rdpSettings *settings)
         && freerdp_settings_set_uint32(settings, FreeRDP_TcpAckTimeout, LostConnection::TimeoutSeconds * 1000);
 }
 
-static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &preferences)
+static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &preferences, const QString &password)
 {
     if (!preferences.useProxy()) {
         return true;
@@ -857,9 +889,16 @@ static bool setProxySettings(rdpSettings *settings, const RdpHostSettings &prefe
         break;
     }
 
+    // Even an empty account would be offered to a SOCKS proxy
+    const QString account = preferences.proxyUsername();
+    if (!account.isEmpty()
+        && (!freerdp_settings_set_string(settings, FreeRDP_ProxyUsername, account.toUtf8().constData())
+            || !freerdp_settings_set_string(settings, FreeRDP_ProxyPassword, password.toUtf8().constData()))) {
+        return false;
+    }
+
     return freerdp_settings_set_uint32(settings, FreeRDP_ProxyType, proxyType)
         && freerdp_settings_set_string(settings, FreeRDP_ProxyHostname, proxyHostAddress.host().toUtf8().data())
-        && freerdp_settings_set_string(settings, FreeRDP_ProxyUsername, preferences.proxyUsername().toUtf8().data())
         && freerdp_settings_set_uint16(settings, FreeRDP_ProxyPort, proxyHostAddress.port(defaultPort));
 }
 
@@ -977,7 +1016,7 @@ int RdpSession::clientContextStart(rdpContext *context)
         return -1;
     }
 
-    if (!setTimeoutSettings(settings) || !setProxySettings(settings, *preferences)) {
+    if (!setTimeoutSettings(settings) || !setProxySettings(settings, *preferences, session->m_proxyPassword)) {
         return -1;
     }
     const QString gatewayPassword = session->m_ignoreSavedGatewayPassword ? QString() : session->m_savedGatewayPassword;
@@ -1574,6 +1613,7 @@ qreal RdpSession::outputScale() const
 bool RdpSession::start()
 {
     m_errorEmitted = false;
+    m_proxyRefusedLogin = false;
     m_useDefaultKerberosRealm = m_hostSettings->useDefaultKerberosRealm();
 
     const qreal scale = outputScale();

@@ -17,6 +17,7 @@
 #include <QPoint>
 
 #include <memory>
+#include <optional>
 
 #define TCP_PORT_RDP 3389
 
@@ -89,6 +90,7 @@ private:
     void readLoginPassword();
     void readOutputScaleFactors();
     void readGatewayPassword();
+    void readProxyPassword();
     void startSession();
     void refuseServerAddress(const QString &message);
 
@@ -96,9 +98,19 @@ private:
     // Connects again with another login, as the saved one was rejected
     void askForLoginAgain();
     LoginRequest loginRequest();
+    // Before the session starts, as FreeRDP has no way to ask for this one
+    void askForProxyPassword();
+    // Connects again with another password, as the proxy refused the last one
+    void askForProxyPasswordAgain();
+    LoginRequest proxyLoginRequest() const;
+    void setProxyPassword(const QString &password, bool savePassword);
+    ConnectionError proxyLoginError() const;
+    void onProxyAnswered(RdpProxy::Answer answer);
+    void storeProxyPassword();
     void setLogin(const Login &login, bool savePassword);
     QString passwordKey() const;
     QString gatewayPasswordKey() const;
+    QString proxyPasswordKey() const;
     QString gatewayMessageKey() const;
 
     void onGatewayAuthRequested(const QString &user, const QString &domain);
@@ -126,6 +138,14 @@ private:
     Login m_enteredGatewayLogin;
     bool m_saveGatewayPassword = false;
     QString m_gatewayMessage; // to accept
+    QString m_proxyKey; // The proxy and account of the password below, which no other one may get
+    std::optional<QString> m_proxyPassword;
+    bool m_proxyPasswordRead = false; // Saved or kept in memory, not typed for this connection
+    bool m_saveProxyPassword = false;
+    bool m_proxyPasswordTyped = false; // and not saved
+    bool m_savedProxyPasswordRefused = false; // It was in the keychain
+    bool m_proxyRefusedLogin = false; // A better reason than the error of FreeRDP
+    bool m_retryProxyLogin = false;
 
     std::unique_ptr<RdpHostSettings> m_hostSettings;
     std::shared_ptr<RdpSession> m_session;

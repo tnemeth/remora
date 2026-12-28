@@ -310,12 +310,6 @@ msgstr "없음"
 
 #: src/ui/advancedform.cpp
 #, kde-format
-msgctxt "@info:tooltip"
-msgid "Remora does not support the proxy servers that ask for a password."
-msgstr "Remora는 암호를 요구하는 프록시 서버를 지원하지 않습니다."
-
-#: src/ui/advancedform.cpp
-#, kde-format
 msgctxt "@item:inlistbox proxy type"
 msgid "HTTP"
 msgstr "HTTP"
@@ -422,6 +416,14 @@ msgctxt "@info"
 msgid ""
 "The SSH tunnel cannot be used together with a gateway or a proxy server."
 msgstr "SSH 터널은 게이트웨이나 프록시 서버와 함께 사용할 수 없습니다."
+
+# Security: in English until a native speaker reviews its translation
+#: src/ui/advancedform.cpp
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The proxy server receives this account and its password without encryption."
+msgstr ""
 
 #: src/ui/disconnectedpage.cpp
 #, kde-format
@@ -2229,6 +2231,12 @@ msgstr "클라이언트 키 암호문구"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
+msgctxt "@item:inlistbox %1 is a server, %2 an account"
+msgid "Password of the proxy server %1, for %2"
+msgstr "프록시 서버 %1의 %2 암호"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Password"
 msgstr "암호"
@@ -3502,6 +3510,30 @@ msgstr "게이트웨이와 이 시스템에 접근하려면 사용자 이름과 
 msgctxt "@label"
 msgid "Access to this system requires a username and password."
 msgstr "이 시스템에 접근하려면 사용자 이름과 암호가 필요합니다."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is an account, %2 a server address"
+msgid "Enter the password of “%1” for the proxy server %2."
+msgstr "프록시 서버 %2에 사용할 “%1”의 암호를 입력하십시오."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 asks for an account and a password."
+msgstr "프록시 서버 %1이(가) 계정과 암호를 요구합니다."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a server address"
+msgid "The proxy server %1 did not accept this account or its password."
+msgstr "프록시 서버 %1이(가) 이 계정 또는 암호를 받아들이지 않았습니다."
+
+#: thirdparty/krdc/rdp/rdpconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "Check the account of the proxy server in the settings of this host."
+msgstr "이 호스트의 설정에서 프록시 서버 계정을 확인하십시오."
 
 #: thirdparty/krdc/rdp/rdpconnection.cpp
 #, kde-format

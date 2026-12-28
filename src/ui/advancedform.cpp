@@ -222,6 +222,7 @@ AdvancedForm::AdvancedForm(QWidget *parent)
     connect(m_tunnel, &QGroupBox::toggled, this, &AdvancedForm::tunnelChanged);
     connect(m_gatewayServer, &QLineEdit::textChanged, this, &AdvancedForm::updateProblems);
     connect(m_proxyServer, &QLineEdit::textChanged, this, &AdvancedForm::updateProblems);
+    connect(m_proxyAccount, &QLineEdit::textChanged, this, &AdvancedForm::updateProblems);
     setProtocol(QStringLiteral("rdp"));
 }
 
@@ -271,7 +272,6 @@ QGroupBox *AdvancedForm::createProxy()
     QGroupBox *group = createRoute(QStringLiteral("proxy"), i18nc("@title:group", "Connect through a proxy server"), this);
     m_proxyServer = createText(QStringLiteral("proxyServer"), i18nc("@info:placeholder", "server[:port]"), group);
     m_proxyAccount = createText(QStringLiteral("proxyAccount"), i18nc("@info:placeholder", "None"), group);
-    m_proxyAccount->setToolTip(i18nc("@info:tooltip", "Remora does not support the proxy servers that ask for a password."));
     m_proxyType = new QComboBox(group);
     m_proxyType->setObjectName(QStringLiteral("proxyType"));
     m_proxyType->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -474,6 +474,10 @@ void AdvancedForm::updateProblems()
     if (m_tunnel->isChecked() && (gateway || proxy)) {
         errors.append(i18nc("@info", "The SSH tunnel cannot be used together with a gateway or a proxy server."));
     }
-    m_problems->setProblems(errors);
+    QStringList warnings;
+    if (proxy && !m_proxyAccount->text().trimmed().isEmpty()) {
+        warnings.append(i18nc("@info", "The proxy server receives this account and its password without encryption."));
+    }
+    m_problems->setProblems(errors, warnings);
 }
 

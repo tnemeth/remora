@@ -13,6 +13,7 @@
 #include "rdperror.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <KLocalizedString>
 
@@ -149,6 +150,7 @@ Q_GLOBAL_STATIC(QSet<QString>, s_refusedGatewayLogins)
 
 bool RdpConnection::startConnection()
 {
+    m_proxyRefusedLogin = false;
     // The last reference can be released by the background stop task.
     m_session = std::shared_ptr<RdpSession>(new RdpSession(this), [](RdpSession *session) {
         session->deleteLater();
@@ -194,6 +196,7 @@ bool RdpConnection::startConnection()
                 m_passwordTyped = false;
                 keepPassword(passwordKey(), m_password);
             }
+            storeProxyPassword(); // Its answer is not always seen, see onProxyAnswered()
             s_refusedGatewayLogins->remove(gatewayPasswordKey());
             if (m_saveGatewayPassword) {
                 m_saveGatewayPassword = false;
@@ -213,6 +216,11 @@ bool RdpConnection::startConnection()
             if (m_retryLogin) {
                 m_retryLogin = false;
                 askForLoginAgain();
+                break;
+            }
+            if (m_retryProxyLogin) {
+                m_retryProxyLogin = false;
+                askForProxyPasswordAgain();
                 break;
             }
             Q_EMIT disconnected();
@@ -241,6 +249,7 @@ bool RdpConnection::startConnection()
     });
     connect(m_session.get(), &RdpSession::gatewayMessageReceived, this, &RemoteConnection::gatewayMessage);
     connect(m_session.get(), &RdpSession::certificateRefused, this, &RdpConnection::onCertificateRefused);
+    connect(m_session.get(), &RdpSession::proxyAnswered, this, &RdpConnection::onProxyAnswered);
 
     connect(m_session.get(), &RdpSession::cursorChanged, this, &RdpConnection::cursorChanged);
     connect(m_session.get(), &RdpSession::cursorPositionChanged, this, &RdpConnection::cursorPositionChanged);
@@ -297,7 +306,7 @@ void RdpConnection::readOutputScaleFactors()
 void RdpConnection::readGatewayPassword()
 {
     if (!m_hostSettings->useGateway() || !passwordStorageEnabled()) {
-        startSession();
+        readProxyPassword();
         return;
     }
     const QString key = gatewayPasswordKey();
@@ -306,7 +315,36 @@ void RdpConnection::readGatewayPassword()
         if (gatewayPasswordKey() == key) {
             m_session->setSavedGatewayPassword(password);
         }
+        readProxyPassword();
+    });
+}
+
+void RdpConnection::readProxyPassword()
+{
+    // startSession() reports an invalid address. With an SSH tunnel, there is no proxy.
+    if (!m_hostSettings->useProxy() || m_hostSettings->proxyUsername().isEmpty() || usesSshTunnel()
+        || RdpHostSettings::parseServerAddress(m_hostSettings->proxyHost()).isEmpty()) {
+        m_proxyPassword.reset();
         startSession();
+        return;
+    }
+
+    const QString key = proxyPasswordKey();
+    if (m_proxyPassword && m_proxyKey == key) {
+        m_session->setProxyPassword(*m_proxyPassword);
+        startSession();
+        return;
+    }
+    m_proxyKey = key;
+    m_proxyPassword.reset();
+    readWalletPasswordForKey(key, [this](const QString &password) {
+        if (password.isEmpty()) {
+            askForProxyPassword();
+            return;
+        }
+        m_proxyPassword = password;
+        m_proxyPasswordRead = true;
+        readProxyPassword(); // The proxy can have changed in the host settings during the read
     });
 }
 
@@ -390,6 +428,111 @@ RemoteConnection::LoginRequest RdpConnection::loginRequest()
     return request;
 }
 
+// The status stays Connecting: going back from Authenticating would look like a disconnection.
+void RdpConnection::askForProxyPassword()
+{
+    requestLogin(proxyLoginRequest(), [this](const Login &login, bool savePassword) {
+        setProxyPassword(login.password, savePassword);
+        readProxyPassword();
+    });
+}
+
+void RdpConnection::askForProxyPasswordAgain()
+{
+    LoginRequest request = proxyLoginRequest();
+    request.error = m_savedProxyPasswordRefused ? i18nc("@info", "The saved password was not accepted.") : i18nc("@info", "The password was not accepted.");
+    request.savePassword = m_savedProxyPasswordRefused;
+    requestLogin(
+        request,
+        [this](const Login &login, bool savePassword) {
+            setProxyPassword(login.password, savePassword);
+            RdpSession::stopInBackground(m_session);
+            startConnection();
+        },
+        [this] {
+            reportError(proxyLoginError());
+            Q_EMIT disconnected();
+            setStatus(Disconnected);
+        });
+}
+
+RemoteConnection::LoginRequest RdpConnection::proxyLoginRequest() const
+{
+    LoginRequest request;
+    request.prompt = i18nc("@label %1 is an account, %2 a server address",
+                           "Enter the password of “%1” for the proxy server %2.",
+                           m_hostSettings->proxyUsername(),
+                           m_hostSettings->proxyHost());
+    return request;
+}
+
+void RdpConnection::setProxyPassword(const QString &password, bool savePassword)
+{
+    m_proxyPassword = password;
+    m_proxyPasswordRead = false;
+    m_saveProxyPassword = savePassword;
+    m_proxyPasswordTyped = !savePassword;
+}
+
+ConnectionError RdpConnection::proxyLoginError() const
+{
+    const QString proxy = m_hostSettings->proxyHost();
+    ConnectionError report = ConnectionError::create(ConnectionError::Stage::Authentication,
+                                                     m_hostSettings->proxyUsername().isEmpty()
+                                                         ? i18nc("@label %1 is a server address", "The proxy server %1 asks for an account and a password.", proxy)
+                                                         : i18nc("@label %1 is a server address", "The proxy server %1 did not accept this account or its password.", proxy));
+    report.steps = {i18nc("@info", "Check the account of the proxy server in the settings of this host.")};
+    return report;
+}
+
+// Not called behind a gateway that uses RPC, whose connections cannot be watched.
+void RdpConnection::onProxyAnswered(RdpProxy::Answer answer)
+{
+    if (isQuitting()) {
+        return;
+    }
+    if (answer == RdpProxy::Answer::Accepted) {
+        storeProxyPassword();
+        return;
+    }
+    // Otherwise the proxy comes from the environment, or wants another way to log in
+    const bool sentLogin = m_proxyPassword.has_value();
+    if (!m_hostSettings->useProxy() || (sentLogin && answer == RdpProxy::Answer::NoCommonMethod)) {
+        return;
+    }
+
+    m_proxyRefusedLogin = true;
+    if (sentLogin) {
+        m_saveProxyPassword = false;
+        m_proxyPasswordTyped = false;
+        m_proxyPassword.reset();
+        m_savedProxyPasswordRefused = std::exchange(m_proxyPasswordRead, false) && !forgetKeptPassword(m_proxyKey);
+        if (m_savedProxyPasswordRefused) {
+            deleteWalletPasswordForKey(m_proxyKey);
+        }
+        // Later on, such as in a redirection, the session is already shown
+        if (status() == Connecting) {
+            m_retryProxyLogin = true; // Once the session has closed
+            return;
+        }
+    }
+    reportError(proxyLoginError());
+}
+
+// Only once the proxy has accepted it.
+void RdpConnection::storeProxyPassword()
+{
+    if (!m_proxyPassword) {
+        return;
+    }
+    if (std::exchange(m_saveProxyPassword, false)) {
+        saveWalletPasswordForKey(m_proxyKey, *m_proxyPassword);
+    }
+    if (std::exchange(m_proxyPasswordTyped, false)) {
+        keepPassword(m_proxyKey, *m_proxyPassword);
+    }
+}
+
 void RdpConnection::setLogin(const Login &login, bool savePassword)
 {
     m_user = login.user;
@@ -412,6 +555,13 @@ QString RdpConnection::passwordKey() const
 QString RdpConnection::gatewayPasswordKey() const
 {
     return QStringLiteral("GATEWAY") + passwordKey() + QLatin1Char('/') + m_hostSettings->gatewayServer();
+}
+
+// The same for all the accounts of the remote computer. The account of the proxy can contain any character.
+QString RdpConnection::proxyPasswordKey() const
+{
+    return QStringLiteral("PROXY") + m_url.adjusted(QUrl::RemoveUserInfo | QUrl::RemoveQuery).toDisplayString(QUrl::StripTrailingSlash) + QLatin1Char('/')
+        + QString::fromLatin1(QUrl::toPercentEncoding(m_hostSettings->proxyUsername())) + QLatin1Char('@') + m_hostSettings->proxyHost();
 }
 
 // Only to reconnect without the user. Another text needs another answer.
@@ -509,6 +659,9 @@ void RdpConnection::handleError(const unsigned int error)
         return;
     default:
         break;
+    }
+    if (m_proxyRefusedLogin) {
+        return; // See onProxyAnswered()
     }
 
     const ConnectionError report = RdpError::describe(error, stageForCurrentStatus(), m_user, m_host, *m_hostSettings);
