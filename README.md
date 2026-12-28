@@ -523,4 +523,5 @@ Remora is an independent project. It is neither published nor endorsed by KDE.
 ## License
 
 GPL-2.0-or-later. A few KRDC files use another free license, given in
-[UPSTREAM.md](UPSTREAM.md). The texts are in `LICENSES/`.
+[UPSTREAM.md](UPSTREAM.md). The text of the GPL is in `COPYING`, and all the texts are in
+`LICENSES/`.
