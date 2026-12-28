@@ -300,6 +300,9 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 full screen, the bar also shows the name of the server and can minimize the window. **Pin**
 keeps it visible.
 
+The buttons lose their texts when the window is too narrow. To always show only the icons,
+check **Settings > Show Only Icons in the Top Bar of Sessions** in the main window.
+
 The **Zoom** menu has a slider from 25 to 400 %. **Fit to Window** shows the whole remote
 desktop. **Fit to Width** and **Fit to Height** fill one side of the window. Use the
 scroll bar to see the rest.

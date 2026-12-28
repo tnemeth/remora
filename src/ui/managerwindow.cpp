@@ -374,6 +374,19 @@ void ManagerWindow::createActions()
             (*it)->setStatusBarShown(shown);
         }
     });
+
+    m_barIconsOnly = new QAction(QIcon::fromTheme(QStringLiteral("view-list-icons")), i18nc("@option:check", "Show Only Icons in the Top Bar of Sessions"), this);
+    m_barIconsOnly->setCheckable(true);
+    m_barIconsOnly->setChecked(optionsGroup().readEntry("SessionBarIconsOnly", false));
+    actions->addAction(QStringLiteral("session_bar_icons_only"), m_barIconsOnly);
+    connect(m_barIconsOnly, &QAction::toggled, this, [this](bool iconsOnly) {
+        KConfigGroup options = optionsGroup();
+        options.writeEntry("SessionBarIconsOnly", iconsOnly);
+        options.sync();
+        for (auto it = m_windows.keyBegin(); it != m_windows.keyEnd(); ++it) {
+            (*it)->setBarIconsOnly(iconsOnly);
+        }
+    });
 }
 
 
@@ -1123,6 +1136,7 @@ SessionWindow *ManagerWindow::createSession(const QUrl &url, const KConfigGroup 
     // Without parent, to have its own place in the task bar
     auto *window = new SessionWindow(factory, url, settings);
     window->setStatusBarShown(m_showSessionStatusBars->isChecked());
+    window->setBarIconsOnly(m_barIconsOnly->isChecked());
     m_windows.insert(window, url);
     connect(window, &SessionWindow::statusChanged, this, &ManagerWindow::updateSummary);
     connect(window, &SessionWindow::questionStopped, this, &ManagerWindow::updateQuestionsAction);

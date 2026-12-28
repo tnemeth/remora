@@ -471,6 +471,7 @@ private:
     QPointer<MachineDialog> m_settingsDialog;   /*!< Settings of a machine that exists, null when closed. */
     QAction *m_showPreviews = nullptr;          /*!< Whether to show the previews.                        */
     QAction *m_showSessionStatusBars = nullptr; /*!< Whether the sessions have a status bar.              */
+    QAction *m_barIconsOnly = nullptr;          /*!< Whether the bar of the sessions has no texts.        */
     QStackedWidget *m_pages = nullptr;          /*!< Welcome page, or list and details.                   */
     QSplitter *m_splitter = nullptr;            /*!< List and details.                                    */
     MachineList *m_list = nullptr;              /*!< List of the machines.                                */

@@ -129,6 +129,13 @@ public:
     void setStatusBarShown(bool shown);
 
     /**
+     *  \brief Chooses whether the buttons of the bar at the top have texts.
+     *
+     * @param iconsOnly  whether to always hide the texts, otherwise only when they do not fit
+     */
+    void setBarIconsOnly(bool iconsOnly);
+
+    /**
      *  \brief Describes the state of a session.
      *
      * @param status  state to describe
@@ -510,6 +517,7 @@ private:
     bool m_isFullScreen = false;                 /*!< What the content is adapted to.                                */
     bool m_warningSetAside = false;              /*!< Whether the warning comes back after the full screen.          */
     bool m_statusBarShown = true;                /*!< Whether the user wants the status bar.                         */
+    bool m_barIconsOnly = false;                 /*!< Whether the user wants no texts in the bar.                    */
     QList<QAction *> m_connectedActions;         /*!< Those of the bar that need a connected session.                */
     QLabel *m_statusLabel = nullptr;             /*!< State of the session.                                          */
     QLabel *m_keyboardLabel = nullptr;           /*!< Shown while the keyboard is captured.                          */

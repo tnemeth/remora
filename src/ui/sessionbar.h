@@ -56,6 +56,13 @@ public:
      */
     void setFullScreen(bool fullScreen);
 
+    /**
+     *  \brief Chooses whether the buttons have texts.
+     *
+     * @param iconsOnly  whether to always hide the texts, otherwise only when they do not fit
+     */
+    void setIconsOnly(bool iconsOnly);
+
 protected:
     /**
      *  \brief Follows the size of the area.
@@ -153,7 +160,8 @@ private:
     void limitArea();
 
     /**
-     *  \brief Shows the buttons without their texts if they do not fit in the area.
+     *  \brief Shows the buttons without their texts if the user chose it, or if they do not fit
+     *         in the area.
      */
     void sizeButtons();
 
@@ -161,6 +169,7 @@ private:
     QAction *m_pin = nullptr;     /*!< Keeps the bar unfolded in full screen.                */
     QLabel *m_title = nullptr;    /*!< Title of the window, in full screen.                  */
     bool m_fullScreen = false;    /*!< Whether the window is in full screen.                 */
+    bool m_iconsOnly = false;     /*!< Whether the user wants no texts.                      */
     QTimer m_unfoldTimer;         /*!< Waits before unfolding.                               */
     QTimer m_foldTimer;           /*!< Waits before folding.                                 */
     bool m_mouseLeft = false;     /*!< Whether the mouse has left the bar, without a menu.   */

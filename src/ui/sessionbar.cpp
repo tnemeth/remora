@@ -31,7 +31,8 @@ using namespace std::chrono_literals;
 
 /*! Smallest width of the line, in pixels.
  *
- *      The line takes a quarter of the area, to be easy to reach.
+ *      The line takes a quarter of the area, to be easy to reach, but is not wider than the
+ *      unfolded bar.
  */
 static constexpr int MinimumLineWidth = 120;
 /*! Height of the line, in pixels. */
@@ -136,6 +137,13 @@ void SessionBar::setFullScreen(bool fullScreen)
     m_title->setVisible(fullScreen);
     limitArea();
     setUnfolded(fullScreen && m_pin->isChecked());
+}
+
+
+void SessionBar::setIconsOnly(bool iconsOnly)
+{
+    m_iconsOnly = iconsOnly;
+    arrange();
 }
 
 
@@ -255,15 +263,15 @@ void SessionBar::setUnfolded(bool unfolded)
 
 void SessionBar::arrange()
 {
-    const QSize line(qMax(MinimumLineWidth, parentWidget()->width() / 4), LineHeight);
+    m_title->setText(m_title->fontMetrics().elidedText(window()->windowTitle(), Qt::ElideRight, MaximumTitleWidth));
+    sizeButtons();
+    const QSize unfolded = m_buttons->size() + QSize(2 * Padding, 2 * Padding);
     if (isUnfolded()) {
-        m_title->setText(m_title->fontMetrics().elidedText(window()->windowTitle(), Qt::ElideRight, MaximumTitleWidth));
-        sizeButtons();
-        // Never narrower than the line, or the mouse could be out of the bar at once
-        resize((m_buttons->size() + QSize(2 * Padding, 2 * Padding)).expandedTo(line));
-        m_buttons->move((width() - m_buttons->width()) / 2, Padding);
+        resize(unfolded);
+        m_buttons->move(Padding, Padding);
     } else {
-        resize(line);
+        // Never wider than the unfolded bar, or the mouse could be out of it at once
+        resize(qMin(unfolded.width(), qMax(MinimumLineWidth, parentWidget()->width() / 4)), LineHeight);
     }
     move((parentWidget()->width() - width()) / 2, 0);
 }
@@ -286,6 +294,9 @@ void SessionBar::sizeButtons()
 {
     const auto buttons = m_buttons->findChildren<QToolButton *>();
     for (const Qt::ToolButtonStyle style : {Qt::ToolButtonTextBesideIcon, Qt::ToolButtonIconOnly}) {
+        if (m_iconsOnly && style != Qt::ToolButtonIconOnly) {
+            continue;
+        }
         for (QToolButton *button : buttons) {
             button->setToolButtonStyle(style);
         }

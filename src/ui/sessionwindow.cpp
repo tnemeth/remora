@@ -326,6 +326,7 @@ void SessionWindow::createBar()
         action->setEnabled(false);
     }
     m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, zoom, keys, screenshot, folder, files, m_statusBarAction, m_minimizeAction, end});
+    m_bar->setIconsOnly(m_barIconsOnly);
     updateFullScreen();
 }
 
@@ -879,6 +880,15 @@ void SessionWindow::setStatusBarShown(bool shown)
     statusBar()->setVisible(shown && !isFullScreen());
     if (m_statusBarAction) {
         m_statusBarAction->setChecked(shown);
+    }
+}
+
+
+void SessionWindow::setBarIconsOnly(bool iconsOnly)
+{
+    m_barIconsOnly = iconsOnly;
+    if (m_bar) {
+        m_bar->setIconsOnly(iconsOnly);
     }
 }
 

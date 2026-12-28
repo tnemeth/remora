@@ -1948,7 +1948,8 @@ private Q_SLOTS:
 
 
     /**
-     *  \brief Checks that the buttons only show their icons in a narrow window.
+     *  \brief Checks that the buttons only show their icons in a narrow window, or if the user
+     *         chose it.
      */
     void hidesTheTextsOfANarrowBar()
     {
@@ -1978,6 +1979,30 @@ private Q_SLOTS:
             QVERIFY(bar->width() <= width);
         }
 
+        // Nor in a wide one, if the user chose it
+        window.resize(1500, 400);
+        QTRY_COMPARE(bar->parentWidget()->width(), 1500);
+        QTRY_COMPARE(button->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+        window.setBarIconsOnly(true);
+        QCOMPARE(button->toolButtonStyle(), Qt::ToolButtonIconOnly);
+        // Without empty room beside the icons, 4 pixels on each side
+        const auto *buttonsArea = button->parentWidget();
+        const int iconsWidth = bar->width();
+        QCOMPARE(buttonsArea->x(), 4);
+        QCOMPARE(iconsWidth, buttonsArea->width() + 8);
+        QCOMPARE(buttonsArea->width(), buttonsArea->sizeHint().width());
+        // The line is not wider, or the mouse could be out of the bar as soon as it unfolds
+        QEvent leave(QEvent::Leave);
+        QApplication::sendEvent(bar, &leave);
+        QTRY_VERIFY(!button->isVisible());
+        QVERIFY(bar->width() <= iconsWidth);
+        QEnterEvent enter(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1));
+        QApplication::sendEvent(bar, &enter);
+        QTRY_VERIFY(button->isVisible());
+        QCOMPARE(bar->width(), iconsWidth);
+        window.setBarIconsOnly(false);
+        QCOMPARE(button->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+
         // The window cannot become too narrow for the buttons
         window.resize(50, 400);
         QTRY_VERIFY(bar->parentWidget()->width() < 300);
@@ -1989,7 +2014,7 @@ private Q_SLOTS:
 
     /**
      *  \brief Checks that a session does not need the main window, and that both share the
-     *         choice of the status bar.
+     *         choice of the status bar. The one of the icons also applies to the open sessions.
      */
     void keepsTheManagerHidden()
     {
@@ -2027,6 +2052,18 @@ private Q_SLOTS:
         showStatusBars->trigger();
         QVERIFY(window->statusBar()->isVisible());
         QVERIFY(button->isChecked());
+
+        QAction *iconsOnly = manager.actionCollection()->action(QStringLiteral("session_bar_icons_only"));
+        QVERIFY(iconsOnly);
+        QVERIFY(!iconsOnly->isChecked());
+        window->resize(1500, 400);
+        QEnterEvent enter(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1));
+        QApplication::sendEvent(window->findChild<SessionBar *>(), &enter);
+        QTRY_COMPARE(button->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+        iconsOnly->trigger();
+        QCOMPARE(button->toolButtonStyle(), Qt::ToolButtonIconOnly);
+        iconsOnly->trigger();
+        QCOMPARE(button->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
 
         manager.connectToServer(address); // Only shows the session again
         QCOMPARE(sessionWindows(), QList<SessionWindow *>{window});
