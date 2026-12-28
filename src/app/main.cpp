@@ -277,6 +277,7 @@ int main(int argc, char *argv[])
     addKrdcCredits(about);
     about.setOrganizationDomain(QByteArrayLiteral("tnemeth.github.io")); // For the name on D-Bus
     about.setDesktopFileName(QStringLiteral("remora"));
+    about.setHomepage(QStringLiteral("https://github.com/tnemeth/remora"));
     about.setBugAddress(QByteArrayLiteral("tnemeth@free.fr"));
     KAboutData::setApplicationData(about);
     KCrash::initialize();
