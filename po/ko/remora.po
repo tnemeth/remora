@@ -2176,15 +2176,6 @@ msgid ""
 "format."
 msgstr "클라이언트 키 파일을 읽을 수 없거나 PEM 형식의 개인 키가 없습니다."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2223,6 +2214,12 @@ msgstr "SSH 터널 암호"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "SSH 터널의 %1 암호"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "클라이언트 키 암호문구"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4318,6 +4315,24 @@ msgstr "VNC 서버에서 암호를 요구합니다."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "저장된 암호문구가 올바르지 않습니다."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "이 암호문구는 올바르지 않습니다."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "클라이언트 키 %1의 암호문구를 입력하십시오."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4474,24 +4489,6 @@ msgstr "클라이언트 인증서 파일을 읽을 수 없거나 인증서가 �
 msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr "클라이언트 키 파일을 읽을 수 없거나 개인 키가 없습니다."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr ""
-"클라이언트 키가 암호문구로 보호되어 있으며, Remora는 VNC에서 이를 지원하지 않"
-"습니다."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"암호문구가 없는 키 사본을 본인만 읽을 수 있는 파일에 두고 사용하십시오."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

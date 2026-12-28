@@ -7,7 +7,6 @@
 #include "vncclientthread.h"
 #include "krdc_debug.h"
 #include "lostconnection.h"
-#include "vncclientcertificate.h"
 
 #include <QDeadlineTimer>
 #include <QFile>
@@ -527,7 +526,15 @@ bool VncClientThread::waitForCertificateAnswer()
     return !isInterruptionRequested() && m_certificateAnswer.value_or(false);
 }
 
-bool VncClientThread::waitForCredentials(bool includingUsername, bool readable, QString &password, QString &username)
+bool VncClientThread::waitForPassword(bool includingUsername, bool readable, QString &password, QString &username)
+{
+    const auto request = [this, includingUsername, readable] {
+        Q_EMIT passwordRequest(includingUsername, readable, std::exchange(m_passwordRejected, false));
+    };
+    return waitForCredentials(request, password, username);
+}
+
+bool VncClientThread::waitForCredentials(const std::function<void()> &request, QString &password, QString &username)
 {
     std::unique_lock locker(m_credentialMutex);
     if (isInterruptionRequested()) {
@@ -537,7 +544,7 @@ bool VncClientThread::waitForCredentials(bool includingUsername, bool readable, 
     m_credentialState = CredentialState::Waiting;
     locker.unlock();
 
-    Q_EMIT passwordRequest(includingUsername, readable, std::exchange(m_passwordRejected, false));
+    request();
 
     locker.lock();
     m_credentialCondition.wait(locker, [this]() {
@@ -565,7 +572,7 @@ char *VncClientThread::passwdHandler()
 
     QString password;
     QString username;
-    if (!waitForCredentials(false, false, password, username)) {
+    if (!waitForPassword(false, false, password, username)) {
         return nullptr; // makes libvncclient fail the authentication
     }
     {
@@ -590,7 +597,7 @@ rfbCredential *VncClientThread::credentialHandler(int credentialType)
         }
         QString password;
         QString username;
-        if (!waitForCredentials(true, isLoginReadable(), password, username)) {
+        if (!waitForPassword(true, isLoginReadable(), password, username)) {
             break; // makes libvncclient fail the authentication
         }
         {
@@ -612,6 +619,29 @@ rfbCredential *VncClientThread::credentialHandler(int credentialType)
         break;
     }
     return cred;
+}
+
+std::optional<VncClientCertificate::Problem> VncClientThread::unlockClientKey(const QString &certificate, const QString &key)
+{
+    using Problem = VncClientCertificate::Problem;
+
+    for (bool rejected = false;; rejected = true) {
+        const auto request = [this, &key, rejected] {
+            Q_EMIT keyPassphraseRequest(key, rejected);
+        };
+        QString passphrase;
+        QString username;
+        if (!waitForCredentials(request, passphrase, username)) {
+            return std::nullopt;
+        }
+        const Problem problem = VncClientCertificate::decryptKey(certificate, key, passphrase.toUtf8(), m_clearKey);
+        if (problem == Problem::None) {
+            Q_EMIT keyPassphraseAccepted();
+        }
+        if (problem != Problem::KeyEncrypted) {
+            return problem;
+        }
+    }
 }
 
 rfbCredential *VncClientThread::certificateCredential()
@@ -641,21 +671,29 @@ rfbCredential *VncClientThread::certificateCredential()
     const QString &certificate = m_encryptionSettings.clientCertificateFile;
     const QString &key = m_encryptionSettings.clientKeyFile.isEmpty() ? certificate : m_encryptionSettings.clientKeyFile;
     const bool withClientCertificate = !key.isEmpty(); // libvncclient would silently ignore a key without a certificate
-    if (withClientCertificate) {
-        switch (VncClientCertificate::check(certificate, key)) {
+    if (withClientCertificate && !m_clearKey) { // Else already checked, in a previous attempt
+        std::optional<Problem> problem = VncClientCertificate::check(certificate, key);
+        if (problem == Problem::KeyEncrypted) {
+            problem = unlockClientKey(certificate, key);
+        }
+        if (!problem) {
+            return nullptr; // makes libvncclient fail the authentication
+        }
+        switch (*problem) {
         case Problem::None:
             break;
         case Problem::CertificateUnreadable:
             setPendingFailure(FailureReason::ClientCertificateUnreadable, certificate);
             return nullptr;
         case Problem::KeyUnreadable:
+        case Problem::KeyEncrypted: // Not returned by unlockClientKey()
             setPendingFailure(FailureReason::ClientKeyUnreadable, key);
-            return nullptr;
-        case Problem::KeyEncrypted:
-            setPendingFailure(FailureReason::ClientKeyEncrypted, key);
             return nullptr;
         case Problem::KeyMismatch:
             setPendingFailure(FailureReason::ClientKeyMismatch, key);
+            return nullptr;
+        case Problem::NoMemoryFile:
+            setPendingFailure(FailureReason::EncryptionFailed, QStringLiteral("Cannot keep the client key in memory."));
             return nullptr;
         }
     }
@@ -668,7 +706,7 @@ rfbCredential *VncClientThread::certificateCredential()
     cred->x509Credential.x509CACertFile = strdup(QFile::encodeName(authorityFile).constData());
     if (withClientCertificate) {
         cred->x509Credential.x509ClientCertFile = strdup(QFile::encodeName(certificate).constData());
-        cred->x509Credential.x509ClientKeyFile = strdup(QFile::encodeName(key).constData());
+        cred->x509Credential.x509ClientKeyFile = strdup(QFile::encodeName(m_clearKey ? m_clearKey->path() : key).constData());
     }
     return cred;
 }
@@ -1046,7 +1084,9 @@ void VncClientThread::run()
     pthread_sigmask(SIG_BLOCK, &sigpipe, nullptr);
 #endif
 
-    if (!clientCreateWithRetries()) {
+    const bool created = clientCreateWithRetries();
+    m_clearKey.reset();
+    if (!created) {
         return;
     }
 

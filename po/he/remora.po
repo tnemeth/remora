@@ -2172,15 +2172,6 @@ msgid ""
 "format."
 msgstr "לא ניתן לקרוא את הקובץ של מפתח הלקוח, או שאין בו מפתח פרטי בתבנית PEM."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2219,6 +2210,12 @@ msgstr "הססמה של מנהרת ה־SSH"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "הססמה של מנהרת ה־SSH, עבור %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "משפט־הצופן של מפתח הלקוח"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4294,6 +4291,24 @@ msgstr "שרת ה־VNC דורש ססמה."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "משפט־הצופן השמור שגוי."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "משפט־הצופן הזה שגוי."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "יש להזין את משפט־הצופן של מפתח הלקוח %1."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4444,21 +4459,6 @@ msgstr "לא ניתן לקרוא את הקובץ של אישור הלקוח, א�
 msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr "לא ניתן לקרוא את הקובץ של מפתח הלקוח, או שאין בו מפתח פרטי."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr "מפתח הלקוח מוגן במשפט־צופן, ו־Remora לא תומך בכך עבור VNC."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr "יש להשתמש בעותק של המפתח ללא משפט־צופן, בקובץ שרק לך יש הרשאה לקרוא."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

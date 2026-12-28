@@ -1253,6 +1253,7 @@ private Q_SLOTS:
             QStringLiteral("rdp://admin@srv1:3389?domain=OFFICE"),
             QStringLiteral("GATEWAYrdp://alice@srv1?domain=OFFICE/gateway.example:4443"),
             QStringLiteral("SSHTUNNELvnc://srv2:1"),
+            QStringLiteral("CLIENTKEYvnc://srv2:5901"),
             QStringLiteral("vnc://[::1]"),
             QStringLiteral("strange"),
         };
@@ -1296,6 +1297,7 @@ private Q_SLOTS:
                      QStringLiteral("- Certificate"),
                      QStringLiteral("srv2:5901 (VNC)"),
                      QStringLiteral("- Password of the SSH tunnel"),
+                     QStringLiteral("- Passphrase of the client key"),
                      QStringLiteral("- Certificate"),
                      QStringLiteral("strange"),
                      QStringLiteral("- Password"),
@@ -1969,6 +1971,10 @@ private Q_SLOTS:
                                             << QStringList{QStringLiteral("/path/vnc/server/server_5901.pem")};
         QTest::newRow("VNC without account") << QStringLiteral("vnc://server:5901") << QStringList{QStringLiteral("vnc://alice@server:1")}
                                              << QStringList{QStringLiteral("vnc://server:5901")} << QStringList();
+        const QString clientKey = QStringLiteral("CLIENTKEYvnc://keys");
+        QTest::newRow("client key") << QStringLiteral("vnc://alice@keys") << QStringList() << QStringList{clientKey} << QStringList();
+        QTest::newRow("client key, server still used") << QStringLiteral("vnc://keys") << QStringList{QStringLiteral("vnc://alice@keys")} << QStringList()
+                                                       << QStringList();
         QTest::newRow("nothing saved") << QStringLiteral("rdp://alice@unknown") << QStringList() << QStringList() << QStringList();
     }
 
@@ -2005,6 +2011,7 @@ private Q_SLOTS:
                     QStringLiteral("rdp://alice@server:3390"),
                     QStringLiteral("rdp://alice@other"),
                     QStringLiteral("vnc://server:5901"),
+                    QStringLiteral("CLIENTKEYvnc://keys"),
                     QStringLiteral("strange"),
                 },
             .certificates =
@@ -2805,7 +2812,7 @@ private Q_SLOTS:
         QTest::newRow("no key") << client << none << QStringLiteral("no private key") << true;
         QTest::newRow("no certificate") << none << QStringLiteral("client.key") << QStringLiteral("goes with the key") << true;
         QTest::newRow("missing file") << QStringLiteral("missing.pem") << none << QStringLiteral("no certificate") << true;
-        QTest::newRow("encrypted key") << client << QStringLiteral("encrypted.key") << QStringLiteral("passphrase") << true;
+        QTest::newRow("encrypted key") << client << QStringLiteral("encrypted.key") << none << false; // Asked for later
         QTest::newRow("other key") << client << QStringLiteral("other.key") << QStringLiteral("does not belong") << true;
     }
 

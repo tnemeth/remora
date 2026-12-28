@@ -311,6 +311,8 @@ void SecurityForm::updateProblems()
         const Problem problem = certificate.isEmpty() ? Problem::None : checkClientCertificate(certificate, key);
         switch (problem) {
         case Problem::None:
+        case Problem::KeyEncrypted: // The passphrase is asked for when connecting
+        case Problem::NoMemoryFile:
             if (certificate.isEmpty()) {
                 errors.append(i18nc("@info", "Choose the client certificate that goes with the key."));
             }
@@ -320,9 +322,6 @@ void SecurityForm::updateProblems()
             break;
         case Problem::KeyUnreadable:
             errors.append(i18nc("@info", "The file of the client key cannot be read, or has no private key in PEM format."));
-            break;
-        case Problem::KeyEncrypted:
-            errors.append(i18nc("@info", "The client key is protected by a passphrase, which Remora does not support. Use a copy without a passphrase, that only you can read."));
             break;
         case Problem::KeyMismatch:
             errors.append(i18nc("@info", "The client key does not belong to the client certificate."));

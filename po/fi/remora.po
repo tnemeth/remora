@@ -2215,15 +2215,6 @@ msgstr ""
 "Asiakasavaimen tiedostoa ei voi lukea, tai siinä ei ole PEM-muotoista "
 "yksityistä avainta."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2262,6 +2253,12 @@ msgstr "SSH-tunnelin salasana"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "SSH-tunnelin salasana tilille %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "Asiakasavaimen tunnuslause"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4379,6 +4376,24 @@ msgstr "VNC-palvelin vaatii salasanan."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "Tallennettu tunnuslause on väärä."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Tämä tunnuslause on väärä."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "Kirjoita asiakasavaimen %1 tunnuslause."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4540,23 +4555,6 @@ msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr ""
 "Asiakasavaimen tiedostoa ei voi lukea, tai siinä ei ole yksityistä avainta."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr "Asiakasavain on suojattu tunnuslauseella, mitä Remora ei tue VNC:ssä."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Käytä avaimen kopiota ilman tunnuslausetta tiedostossa, jonka vain sinä voit "
-"lukea."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

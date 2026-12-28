@@ -2198,15 +2198,6 @@ msgstr ""
 "İstemci anahtarının dosyası okunamıyor veya PEM biçiminde özel anahtar "
 "içermiyor."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2245,6 +2236,12 @@ msgstr "SSH tünelinin parolası"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "SSH tünelinin %1 için parolası"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "İstemci anahtarının geçiş parolası"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4372,6 +4369,24 @@ msgstr "VNC sunucusu bir parola gerektiriyor."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "Kayıtlı geçiş parolası yanlış."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Bu geçiş parolası yanlış."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "%1 istemci anahtarının geçiş parolasını girin."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4536,25 +4551,6 @@ msgstr "İstemci sertifikasının dosyası okunamıyor veya sertifika içermiyor
 msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr "İstemci anahtarının dosyası okunamıyor veya özel anahtar içermiyor."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr ""
-"İstemci anahtarı bir geçiş parolasıyla korunuyor; Remora bunu VNC için "
-"desteklemiyor."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Anahtarın geçiş parolası olmayan bir kopyasını, yalnızca sizin "
-"okuyabileceğiniz bir dosyada kullanın."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

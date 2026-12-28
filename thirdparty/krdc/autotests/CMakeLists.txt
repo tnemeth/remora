@@ -146,8 +146,12 @@ endif()
 if(UNIX AND NOT APPLE AND TARGET vnctest AND Qt6Keychain_VERSION VERSION_GREATER_EQUAL 0.16)
     find_program(DBUS_RUN_SESSION dbus-run-session)
     if(TARGET Qt6::DBus AND DBUS_RUN_SESSION)
-        krdc_add_test(savedpasswordtest fakekwallet.cpp fakevncserver.cpp)
-        target_link_libraries(savedpasswordtest Qt::DBus Qt::Network Qt6Keychain::Qt6Keychain PkgConfig::VNCSERVER)
+        # Remora: with fakevencryptserver and testcertificates, for the key of a client certificate
+        krdc_add_test(savedpasswordtest fakekwallet.cpp fakevencryptserver.cpp fakevncserver.cpp testcertificates.cpp)
+        kde_target_enable_exceptions(savedpasswordtest PRIVATE)
+        target_link_libraries(savedpasswordtest
+            Qt::DBus Qt::Network Qt6Keychain::Qt6Keychain PkgConfig::VNCSERVER OpenSSL::SSL OpenSSL::Crypto Threads::Threads
+        )
         target_compile_definitions(savedpasswordtest PRIVATE
             DBUS_RUN_SESSION="${DBUS_RUN_SESSION}"
             PRIVATE_BUS_CONFIG="${CMAKE_CURRENT_SOURCE_DIR}/privatebus.conf"

@@ -31,9 +31,10 @@ namespace ServerSecrets
  *  \brief Meaning of a saved password. The password itself is not read.
  */
 struct Password {
-    QUrl server;     /*!< As Machine::serverOf(). Invalid if the key is not understood. */
-    QString account; /*!< With its domain, as DOMAIN\\user. Can be empty.               */
-    QString text;    /*!< For the user, without the server.                             */
+    QUrl server;                 /*!< As Machine::serverOf(). Invalid if the key is not understood. */
+    QString account;             /*!< With its domain, as DOMAIN\\user. Can be empty.               */
+    QString text;                /*!< For the user, without the server.                             */
+    bool forAllAccounts = false; /*!< Whether all the accounts of the server use it.                */
 };
 
 
@@ -58,8 +59,8 @@ struct Entries {
  *  \brief Finds the entries that become useless without a machine, when only the others remain.
  *
  *      If one of them has the same server, the certificate is still useful, and so are the
- *      passwords of the other accounts. If it also has the same account, everything is still
- *      useful.
+ *      passphrase of the client key and the passwords of the other accounts. If it also has the
+ *      same account, everything is still useful.
  *
  * @param machine  machine to remove
  * @param others   machines that remain

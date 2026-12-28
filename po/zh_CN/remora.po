@@ -2143,15 +2143,6 @@ msgid ""
 "format."
 msgstr "无法读取客户端密钥文件，或其中没有 PEM 格式的私钥。"
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2190,6 +2181,12 @@ msgstr "SSH 隧道的密码"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "SSH 隧道的密码（用于 %1）"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "客户端密钥的密码短语"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4234,6 +4231,24 @@ msgstr "VNC 服务器要求提供密码。"
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "已保存的密码短语错误。"
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "此密码短语错误。"
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "请输入客户端密钥 %1 的密码短语。"
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4381,21 +4396,6 @@ msgstr "无法读取客户端证书文件，或其中没有证书。"
 msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr "无法读取客户端密钥文件，或其中没有私钥。"
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr "客户端密钥受密码短语保护，Remora 在 VNC 中不支持此功能。"
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr "请使用不带密码短语的密钥副本，并存放在只有您能读取的文件中。"
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

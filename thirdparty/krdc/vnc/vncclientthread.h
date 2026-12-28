@@ -8,6 +8,7 @@
 #define VNCCLIENTTHREAD_H
 
 #include "remoteconnection.h"
+#include "vncclientcertificate.h"
 #include "vncquality.h"
 #include "vncservercertificate.h"
 
@@ -21,6 +22,7 @@
 
 #include <condition_variable>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -113,7 +115,6 @@ public:
         CertificateNotYetValid,
         ClientCertificateUnreadable,
         ClientKeyUnreadable,
-        ClientKeyEncrypted,
         ClientKeyMismatch,
     };
     Q_ENUM(FailureReason)
@@ -150,6 +151,7 @@ public:
     void updateQualitySettings(const VncQualitySettings &settings);
     /** Call it before start(). */
     void setEncryptionSettings(const EncryptionSettings &settings);
+    /** Answers passwordRequest() or keyPassphraseRequest(). */
     void provideCredentials(const QString &password, const QString &username = QString());
     void cancelCredentials();
     /** Answers certificateRequest(). */
@@ -172,6 +174,13 @@ Q_SIGNALS:
      * @param rejected whether the server rejected the previous password, rather than the connection being lost
      */
     void passwordRequest(bool includingUsername, bool readable, bool rejected);
+    /**
+     * The key of the client certificate is protected.
+     * @param rejected whether the previous passphrase was wrong
+     */
+    void keyPassphraseRequest(const QString &keyFile, bool rejected);
+    /** The last passphrase was the right one. */
+    void keyPassphraseAccepted();
     /** The server certificate, a VncServerCertificate::Chain, is unknown. */
     void certificateRequest(const QByteArrayList &certificate);
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
@@ -217,7 +226,11 @@ private:
 
     rfbCredential *certificateCredential();
 
-    bool waitForCredentials(bool includingUsername, bool readable, QString &password, QString &username);
+    bool waitForPassword(bool includingUsername, bool readable, QString &password, QString &username);
+    // Emits a signal with request(), then waits for provideCredentials(). Returns false if the user cancels.
+    bool waitForCredentials(const std::function<void()> &request, QString &password, QString &username);
+    // Asks for the passphrase until it is the right one, then sets m_clearKey. Returns nothing if the user cancels.
+    std::optional<VncClientCertificate::Problem> unlockClientKey(const QString &certificate, const QString &key);
 
     bool isEncryptedWithCertificate() const;
     // Whether the login would be sent as is, or with a protection that is easy to break.
@@ -259,6 +272,7 @@ private:
     VncServerCertificate::Chain m_acceptedCertificate; // the only one trusted, unless empty
     VncServerCertificate::Chain m_refusedCertificate; // in the current connection attempt
     std::unique_ptr<QTemporaryFile> m_trustFile; // libvncclient reads m_acceptedCertificate from it
+    std::unique_ptr<VncClientCertificate::MemoryFile> m_clearKey; // of a protected key, until the connection is made
     int m_port = 0;
     bool m_serverDrawsCursor = false;
     std::mutex m_mutex; // protects m_host, m_port, m_serverDrawsCursor, m_stopSocket, and m_eventQueue

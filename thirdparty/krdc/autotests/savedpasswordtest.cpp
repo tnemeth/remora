@@ -13,9 +13,11 @@
 
 #include "connectionerror.h"
 #include "fakekwallet.h"
+#include "fakevencryptserver.h"
 #include "fakevncserver.h"
 #include "remoteviewfactory.h"
 #include "settings.h"
+#include "testcertificates.h"
 
 #ifdef HAVE_SPICE
 #include "fakespiceserver.h"
@@ -64,6 +66,7 @@ private Q_SLOTS:
     void wrongVncPasswordDeleted();
     void notSaved_data();
     void notSaved();
+    void clientKeyPassphrase();
 #ifdef HAVE_RDP
     void rejectedRdpPassword();
     void refusedGatewayLogin();
@@ -79,6 +82,7 @@ private:
     std::unique_ptr<KConfig> m_config;
     std::unique_ptr<FakeKWallet> m_wallet;
     std::unique_ptr<FakeVncServer> m_vncServer;
+    std::unique_ptr<FakeVeNCryptServer> m_certificateServer;
 #ifdef HAVE_RDP
     std::unique_ptr<FakeRdpServer> m_rdpServer;
     std::unique_ptr<FakeRdpGateway> m_gateway;
@@ -119,6 +123,7 @@ void SavedPasswordTest::cleanup()
 
     // Release everything before checking, or the next test can't start
     m_vncServer.reset();
+    m_certificateServer.reset();
 #ifdef HAVE_RDP
     m_gateway.reset();
     m_rdpServer.reset();
@@ -339,6 +344,60 @@ void SavedPasswordTest::notSaved()
 
     QVERIFY(finishWalletJobs());
     QCOMPARE(m_wallet->passwords, Passwords());
+}
+
+void SavedPasswordTest::clientKeyPassphrase()
+{
+    const QTemporaryDir dir;
+    const auto write = [&dir](const QString &name, const QByteArray &content) {
+        QFile file(dir.filePath(name));
+        if (!file.open(QFile::WriteOnly) || file.write(content) != content.size()) {
+            qFatal("Cannot write %s", qPrintable(file.fileName()));
+        }
+        return file.fileName();
+    };
+    const Certificate root = createCertificate("Root", nullptr, nullptr);
+    const Certificate server = createCertificate("server", "IP:127.0.0.1", &root);
+    const Certificate client = createCertificate("client", "DNS:client.test", &root);
+    const QString authority = write(QStringLiteral("root.pem"), root.pem());
+    m_certificateServer = std::make_unique<FakeVeNCryptServer>(FakeVeNCryptServer::Options{
+        .veNCryptType = FakeVeNCryptServer::X509None,
+        .certificateFile = write(QStringLiteral("server.pem"), server.pem() + server.keyPem()),
+        .clientAuthorityFile = authority,
+    });
+    KConfigGroup group = m_config->group(QStringLiteral("host"));
+    group.writeEntry("requireEncryption", true);
+    group.writeEntry("serverVerification", 2); // Only the authority below
+    group.writeEntry("certificateAuthority", authority);
+    group.writeEntry("clientCertificate", write(QStringLiteral("client.pem"), client.pem() + client.keyPem("passphrase")));
+
+    // The same for all the accounts of the server
+    const QString server1 = QStringLiteral("vnc://alice@127.0.0.1:%1").arg(m_certificateServer->serverPort());
+    const QString server2 = QStringLiteral("vnc://127.0.0.1:%1").arg(m_certificateServer->serverPort());
+    const Passwords saved{{QStringLiteral("CLIENTKEY") + server2, QStringLiteral("passphrase")}};
+    m_wallet->passwords = {{saved.firstKey(), QStringLiteral("old")}};
+    {
+        createConnection(QUrl(server1));
+        const QSignalSpy requests(m_connection.get(), &RemoteConnection::loginRequested);
+        QVERIFY(m_connection->start());
+        QTRY_COMPARE_WITH_TIMEOUT(requests.size(), 1, Timeout);
+        QVERIFY(requests.last().first().value<RemoteConnection::LoginRequest>().savePassword);
+        QTRY_COMPARE_WITH_TIMEOUT(m_wallet->passwords, Passwords(), Timeout);
+
+        provideLogin(QStringLiteral("typo"), true);
+        QTRY_COMPARE_WITH_TIMEOUT(requests.size(), 2, Timeout);
+        provideLogin(QStringLiteral("passphrase"), true);
+        QTRY_COMPARE_WITH_TIMEOUT(m_connection->status(), RemoteConnection::Connected, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(m_wallet->passwords, saved, Timeout);
+        QCOMPARE(m_wallet->savedPasswords, QStringList{QStringLiteral("passphrase")}); // Not the typo
+        closeConnection();
+    }
+
+    createConnection(QUrl(server2));
+    const QSignalSpy requests(m_connection.get(), &RemoteConnection::loginRequested);
+    QVERIFY(m_connection->start());
+    QTRY_VERIFY_WITH_TIMEOUT(m_connection->status() == RemoteConnection::Connected || !requests.isEmpty(), Timeout);
+    QCOMPARE(requests.size(), 0);
 }
 
 #ifdef HAVE_RDP

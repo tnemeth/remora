@@ -2148,15 +2148,6 @@ msgid ""
 "format."
 msgstr "មិន​អាច​អាន​ឯកសារ​របស់​សោ​អតិថិជន​បានទេ ឬ​វា​គ្មាន​សោ​ឯកជន​ក្នុង​ទម្រង់ PEM ។"
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2195,6 +2186,12 @@ msgstr "ពាក្យសម្ងាត់​របស់​ផ្លូវ​
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "ពាក្យសម្ងាត់​របស់​ផ្លូវ​រូង SSH សម្រាប់ %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "ឃ្លា​សម្ងាត់​របស់​សោ​អតិថិជន"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4254,6 +4251,24 @@ msgstr "ម៉ាស៊ីន​បម្រើ VNC ទាមទារ​ពា�
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "ឃ្លា​សម្ងាត់​ដែល​បាន​រក្សាទុក​មិន​ត្រឹមត្រូវ​ទេ។"
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "ឃ្លា​សម្ងាត់​នេះ​មិន​ត្រឹមត្រូវ​ទេ។"
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "បញ្ចូល​ឃ្លា​សម្ងាត់​របស់​សោ​អតិថិជន %1 ។"
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4407,21 +4422,6 @@ msgstr "មិន​អាច​អាន​ឯកសារ​របស់​វ
 msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr "មិន​អាច​អាន​ឯកសារ​របស់​សោ​អតិថិជន​បានទេ ឬ​វា​គ្មាន​សោ​ឯកជន។"
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr "សោ​អតិថិជន​ត្រូវ​បាន​ការពារ​ដោយ​ឃ្លា​សម្ងាត់ ដែល Remora មិន​គាំទ្រ​សម្រាប់ VNC ទេ។"
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr "ប្រើ​ច្បាប់​ចម្លង​សោ​ដែល​គ្មាន​ឃ្លា​សម្ងាត់ ក្នុង​ឯកសារ​ដែល​មានតែ​អ្នក​អាច​អាន​បាន។"
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

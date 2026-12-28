@@ -2222,15 +2222,6 @@ msgstr ""
 "Il-fajl taċ-ċavetta tal-klijent ma jistax jinqara, jew ma għandux ċavetta "
 "privata fil-format PEM."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2269,6 +2260,12 @@ msgstr "Password tal-mina SSH"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "Password tal-mina SSH, għal %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "Frażi sigrieta taċ-ċavetta tal-klijent"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4402,6 +4399,24 @@ msgstr "Is-server VNC jeħtieġ password."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "Il-frażi sigrieta ssejvjata hija ħażina."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Din il-frażi sigrieta hija ħażina."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "Daħħal il-frażi sigrieta taċ-ċavetta tal-klijent %1."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4566,25 +4581,6 @@ msgid "The file of the client key cannot be read, or has no private key."
 msgstr ""
 "Il-fajl taċ-ċavetta tal-klijent ma jistax jinqara, jew ma għandux ċavetta "
 "privata."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr ""
-"Iċ-ċavetta tal-klijent hija protetta bi frażi sigrieta, li Remora ma "
-"jappoġġjax għal VNC."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Uża kopja taċ-ċavetta mingħajr frażi sigrieta, f'fajl li tista' taqrah int "
-"biss."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

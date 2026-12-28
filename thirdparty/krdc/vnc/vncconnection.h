@@ -80,6 +80,11 @@ private:
     void readPassword(bool includingUsername, bool rejected);
     void confirmCertificate(const QByteArrayList &certificate);
     void askForPassword(bool includingUsername, bool rejected);
+    void requestKeyPassphrase(const QString &keyFile, bool rejected);
+    void askForKeyPassphrase(const QString &keyFile, const QString &error, bool save);
+    void storeKeyPassphrase();
+    // The same for all the accounts of the server
+    QString keyPassphraseKey() const;
     void outputErrorMessage(VncClientThread::FailureReason reason, const QString &details);
 
     VncClientThread *m_vncThread;
@@ -99,6 +104,11 @@ private:
     QString m_username;
     QString m_password;
     QString m_walletPassword; // null unless it was tried
+
+    // Of the client certificate
+    QString m_typedPassphrase; // null unless the user typed it
+    bool m_savePassphrase = false;
+    bool m_storedPassphraseTried = false; // saved, or kept in memory
 
     QDeadlineTimer m_ignoreCursorMoves; // Krfb reports the moves made here too, a bit later
     int m_buttonMask = 0;

@@ -2223,15 +2223,6 @@ msgstr ""
 "Fișierul cheii de client nu poate fi citit sau nu conține o cheie privată în "
 "format PEM."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2270,6 +2261,12 @@ msgstr "Parola tunelului SSH"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "Parola tunelului SSH, pentru %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "Fraza secretă a cheii de client"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4422,6 +4419,24 @@ msgstr "Serverul VNC necesită o parolă."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "Fraza secretă salvată este greșită."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Această frază secretă este greșită."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "Introduceți fraza secretă a cheii de client %1."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4586,25 +4601,6 @@ msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr ""
 "Fișierul cheii de client nu poate fi citit sau nu conține o cheie privată."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr ""
-"Cheia de client este protejată cu o frază secretă, ceea ce Remora nu acceptă "
-"pentru VNC."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Folosiți o copie a cheii fără frază secretă, într-un fișier pe care numai "
-"dumneavoastră îl puteți citi."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

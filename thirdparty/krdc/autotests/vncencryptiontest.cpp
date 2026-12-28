@@ -13,11 +13,13 @@
 #include <KConfig>
 #include <KConfigGroup>
 #include <KMessageDialog>
+#include <KPasswordDialog>
 #include <KPluginFactory>
 #include <KPluginMetaData>
 
 #include <QDir>
 #include <QFile>
+#include <QPointer>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -74,13 +76,17 @@ private Q_SLOTS:
     void confirmReadableLogin();
     void clientCertificate_data();
     void clientCertificate();
+    void clientKeyPassphrase();
+    void clientKeyPassphraseCanceled();
 
 private:
     QString write(const QString &name, const QByteArray &content);
     void createView(const Server::Options &options);
     void createViewForCertificate(const QString &certificate);
     void useCertificate(const QString &name);
+    void useEncryptedClientKey(const QString &key);
     KMessageDialog *waitForQuestion();
+    KPasswordDialog *waitForPassphraseQuestion();
     void closeView();
     bool connectView();
     ConnectionError failToConnect();
@@ -147,6 +153,7 @@ void VncEncryptionTest::initTestCase()
     write(QStringLiteral("client-key.pem"), client.keyPem());
     write(QStringLiteral("client-key-encrypted.pem"), client.keyPem("passphrase"));
     write(QStringLiteral("client-key-other.pem"), root.keyPem());
+    write(QStringLiteral("client-key-other-encrypted.pem"), root.keyPem("passphrase"));
     writeWithKey(QStringLiteral("client-both.pem"), client);
     writeWithKey(QStringLiteral("client-stranger.pem"), createCertificate("client", "DNS:client.test", &systemRoot));
 
@@ -592,7 +599,6 @@ void VncEncryptionTest::clientCertificate_data()
     const QString refused = QStringLiteral("could not be set up");
     QTest::newRow("none") << QString() << QString() << refused;
     QTest::newRow("from another authority") << QStringLiteral("client-stranger.pem") << QString() << refused;
-    QTest::newRow("encrypted key") << client << QStringLiteral("client-key-encrypted.pem") << QStringLiteral("passphrase");
     QTest::newRow("key of another certificate") << client << QStringLiteral("client-key-other.pem") << QStringLiteral("does not belong");
     QTest::newRow("missing key") << client << QString() << QStringLiteral("has no private key");
     QTest::newRow("missing certificate") << QString() << QStringLiteral("client-key.pem") << QStringLiteral("has no certificate");
@@ -628,6 +634,100 @@ void VncEncryptionTest::clientCertificate()
     QCOMPARE(error.stage, ConnectionError::Stage::Security);
     QVERIFY2(error.message.contains(message), qPrintable(error.message + QLatin1String(" / ") + error.details));
     QVERIFY(!error.transient);
+}
+
+// With a server that requires the certificate, and that the user has to accept
+void VncEncryptionTest::useEncryptedClientKey(const QString &key)
+{
+    group().writeEntry("requireEncryption", true);
+    group().writeEntry("clientCertificate", m_dir.filePath(QStringLiteral("client.pem")));
+    group().writeEntry("clientKey", m_dir.filePath(key));
+    createView({
+        .veNCryptType = Server::X509None,
+        .certificateFile = m_dir.filePath(QStringLiteral("server.pem")),
+        .clientAuthorityFile = m_dir.filePath(QStringLiteral("root.pem")),
+    });
+}
+
+// Returns nullptr if the connection ends without this question
+KPasswordDialog *VncEncryptionTest::waitForPassphraseQuestion()
+{
+    KPasswordDialog *result = nullptr;
+    const auto finished = [this, &result] {
+        const auto dialogs = m_view->findChildren<KPasswordDialog *>();
+        for (KPasswordDialog *dialog : dialogs) {
+            if (dialog->isVisible()) { // Not one that was just answered
+                result = dialog;
+            }
+        }
+        return result || m_view->connection()->isQuitting();
+    };
+    return QTest::qWaitFor(finished, Timeout) ? result : nullptr;
+}
+
+void VncEncryptionTest::clientKeyPassphrase()
+{
+    useEncryptedClientKey(QStringLiteral("client-key-encrypted.pem"));
+    const auto passwords = std::make_shared<RemoteConnection::KeptPasswords>();
+    m_view->connection()->setKeptPasswords(passwords);
+    const QSignalSpy requests(m_view->connection(), &RemoteConnection::loginRequested);
+
+    QVERIFY(m_view->connection()->start());
+    for (const char *passphrase : {"typo", "passphrase"}) {
+        auto *dialog = waitForPassphraseQuestion();
+        QVERIFY(dialog);
+        QVERIFY(dialog->prompt().contains(QLatin1String("client-key-encrypted.pem")));
+        QVERIFY(passwords->isEmpty());
+        QVERIFY(dialog->password().isEmpty());
+        const QPointer<KPasswordDialog> answered(dialog);
+        dialog->setPassword(QLatin1String(passphrase));
+        dialog->accept(); // Only closes it a bit later
+        QTRY_VERIFY_WITH_TIMEOUT(!answered || !answered->isVisible(), Timeout);
+    }
+
+    // Connects again once the certificate is accepted, without asking for the passphrase again
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->findChild<KMessageDialog *>(), Timeout);
+    auto *question = m_view->findChild<KMessageDialog *>();
+    question->setDontAskAgainChecked(true);
+    question->done(KMessageDialog::PrimaryAction);
+    QTRY_COMPARE_WITH_TIMEOUT(m_view->connection()->status(), RemoteConnection::Connected, Timeout);
+    QCOMPARE(requests.size(), 2);
+    QVERIFY(requests.at(0).first().value<RemoteConnection::LoginRequest>().error.isEmpty());
+    QVERIFY(!requests.at(1).first().value<RemoteConnection::LoginRequest>().error.isEmpty());
+
+    // The next session of the same window
+    const QUrl url = m_view->connection()->url();
+    closeView();
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
+    m_view->connection()->setKeptPasswords(passwords);
+    const QSignalSpy otherRequests(m_view->connection(), &RemoteConnection::loginRequested);
+    QVERIFY(m_view->connection()->start());
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->connection()->status() == RemoteConnection::Connected || !otherRequests.isEmpty(), Timeout);
+    QCOMPARE(otherRequests.size(), 0);
+    closeView();
+
+    // The passphrase is right, but not the key
+    group().writeEntry("clientKey", m_dir.filePath(QStringLiteral("client-key-other-encrypted.pem")));
+    m_view.reset(m_factory->createView(m_factory->createConnection(url, group()), nullptr));
+    m_view->connection()->setKeptPasswords(passwords);
+    const ConnectionError error = failToConnect();
+    QVERIFY2(error.message.contains(QLatin1String("does not belong")), qPrintable(error.message));
+}
+
+void VncEncryptionTest::clientKeyPassphraseCanceled()
+{
+    useEncryptedClientKey(QStringLiteral("client-key-encrypted.pem"));
+    const QSignalSpy errors(m_view->connection(), &RemoteConnection::connectionError);
+
+    QVERIFY(m_view->connection()->start());
+    auto *dialog = waitForPassphraseQuestion();
+    QVERIFY(dialog);
+    dialog->reject();
+
+    QVERIFY(m_view->connection()->isQuitting());
+    QVERIFY(m_view->connection()->canceledByUser());
+    QTRY_VERIFY_WITH_TIMEOUT(!m_server->isServing(), Timeout);
+    QCOMPARE(errors.size(), 0);
 }
 
 QTEST_MAIN(VncEncryptionTest)

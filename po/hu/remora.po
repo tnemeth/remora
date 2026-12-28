@@ -2225,15 +2225,6 @@ msgstr ""
 "Az ügyfélkulcs fájlja nem olvasható, vagy nincs benne PEM formátumú titkos "
 "kulcs."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2272,6 +2263,12 @@ msgstr "Az SSH-alagút jelszava"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "Az SSH-alagút jelszava, fiók: %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "Az ügyfélkulcs jelmondata"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4418,6 +4415,24 @@ msgstr "A VNC-kiszolgáló jelszót követel meg."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "A mentett jelmondat hibás."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Ez a jelmondat hibás."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "Adja meg a(z) %1 ügyfélkulcs jelmondatát."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4581,23 +4596,6 @@ msgstr ""
 msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr "Az ügyfélkulcs fájlja nem olvasható, vagy nincs benne titkos kulcs."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr "Az ügyfélkulcsot jelmondat védi, amit a Remora VNC esetén nem támogat."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Használja a kulcs jelmondat nélküli másolatát olyan fájlban, amelyet csak Ön "
-"olvashat."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

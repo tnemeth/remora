@@ -38,6 +38,7 @@ ServerSecrets::Password ServerSecrets::readPassword(const QString &key)
     // As the engine writes them
     static constexpr QLatin1StringView gatewayPrefix("GATEWAY");
     static constexpr QLatin1StringView tunnelPrefix("SSHTUNNEL");
+    static constexpr QLatin1StringView clientKeyPrefix("CLIENTKEY");
 
     if (key.startsWith(gatewayPrefix)) {
         // The gateway comes last, even after the domain
@@ -57,6 +58,12 @@ ServerSecrets::Password ServerSecrets::readPassword(const QString &key)
                 .account = account,
                 .text = account.isEmpty() ? i18nc("@item:inlistbox", "Password of the SSH tunnel")
                                           : i18nc("@item:inlistbox %1 is an account", "Password of the SSH tunnel, for %1", account)};
+    }
+    if (key.startsWith(clientKeyPrefix)) {
+        return {.server = Machine::serverOf(QUrl(key.mid(clientKeyPrefix.size()))),
+                .account = {},
+                .text = i18nc("@item:inlistbox", "Passphrase of the client key"),
+                .forAllAccounts = true};
     }
     const QUrl url(key);
     const QString account = accountOf(url);
@@ -89,7 +96,7 @@ ServerSecrets::Entries ServerSecrets::usedOnlyBy(const Machine &machine, const Q
     for (const QString &key : all.passwords) {
         const Password password = readPassword(key);
         // Without another machine, this includes the accounts typed when connecting
-        if (password.server == server && (!sharesServer || password.account == account)) {
+        if (password.server == server && (!sharesServer || (!password.forAllAccounts && password.account == account))) {
             result.passwords.append(key);
         }
     }

@@ -62,6 +62,8 @@ VncConnection::VncConnection(const QUrl &url, const KConfigGroup &configGroup)
     connect(m_vncThread, &VncClientThread::imageUpdated, this, &VncConnection::updateImage);
     connect(m_vncThread, &VncClientThread::gotCut, this, &VncConnection::setCut);
     connect(m_vncThread, &VncClientThread::passwordRequest, this, &VncConnection::requestPassword);
+    connect(m_vncThread, &VncClientThread::keyPassphraseRequest, this, &VncConnection::requestKeyPassphrase);
+    connect(m_vncThread, &VncClientThread::keyPassphraseAccepted, this, &VncConnection::storeKeyPassphrase);
     connect(m_vncThread, &VncClientThread::certificateRequest, this, &VncConnection::confirmCertificate);
     connect(m_vncThread, &VncClientThread::outputErrorMessage, this, &VncConnection::outputErrorMessage);
     connect(m_vncThread, &VncClientThread::clientConnected, this, [this](Encryption encryption) {
@@ -137,6 +139,7 @@ void VncConnection::startQuittingConnection()
     setStatus(Disconnecting);
 
     m_password.clear();
+    m_typedPassphrase.clear();
     m_onReadableLoginAccepted = nullptr;
 
     m_vncThread->stop();
@@ -346,6 +349,68 @@ void VncConnection::askForPassword(bool includingUsername, bool rejected)
         });
 }
 
+QString VncConnection::keyPassphraseKey() const
+{
+    return QStringLiteral("CLIENTKEY") + m_url.adjusted(QUrl::RemoveUserInfo).toDisplayString(QUrl::StripTrailingSlash);
+}
+
+void VncConnection::requestKeyPassphrase(const QString &keyFile, bool rejected)
+{
+    if (isQuitting() || !m_vncThread) {
+        return;
+    }
+    if (!rejected) {
+        readWalletPasswordForKey(keyPassphraseKey(), [this, keyFile](const QString &passphrase) {
+            if (passphrase.isEmpty()) {
+                askForKeyPassphrase(keyFile, QString(), false);
+                return;
+            }
+            m_storedPassphraseTried = true;
+            m_vncThread->provideCredentials(passphrase);
+        });
+        return;
+    }
+    if (std::exchange(m_storedPassphraseTried, false) && !forgetKeptPassword(keyPassphraseKey())) {
+        // Unlike a password, it is known to be wrong: only the file of the key was needed to check it
+        deleteWalletPasswordForKey(keyPassphraseKey());
+        askForKeyPassphrase(keyFile, i18nc("@info", "The saved passphrase is wrong."), true);
+        return;
+    }
+    askForKeyPassphrase(keyFile, i18nc("@info", "This passphrase is wrong."), m_savePassphrase);
+}
+
+void VncConnection::askForKeyPassphrase(const QString &keyFile, const QString &error, bool save)
+{
+    LoginRequest request;
+    request.prompt = i18nc("@label %1 is a file", "Enter the passphrase of the client key %1.", keyFile);
+    request.error = error;
+    request.savePassword = save;
+    requestLogin(
+        request,
+        [this](const Login &login, bool savePassphrase) {
+            m_typedPassphrase = login.password;
+            m_savePassphrase = savePassphrase;
+            m_vncThread->provideCredentials(login.password);
+        },
+        [this] {
+            m_vncThread->cancelCredentials();
+            cancel();
+        });
+}
+
+void VncConnection::storeKeyPassphrase()
+{
+    if (isQuitting() || m_typedPassphrase.isEmpty()) {
+        return;
+    }
+    if (m_savePassphrase) {
+        saveWalletPasswordForKey(keyPassphraseKey(), m_typedPassphrase);
+    } else {
+        keepPassword(keyPassphraseKey(), m_typedPassphrase);
+    }
+    m_typedPassphrase.clear();
+}
+
 static ConnectionError serverCertificateError(const QString &message, const QString &details)
 {
     ConnectionError error = ConnectionError::create(ConnectionError::Stage::Security, message, details);
@@ -482,11 +547,6 @@ void VncConnection::outputErrorMessage(VncClientThread::FailureReason reason, co
     case Reason::ClientKeyUnreadable:
         error = clientCertificateError(i18nc("@label", "The file of the client key cannot be read, or has no private key."),
                                        i18nc("@info", "Choose another file in the security settings for this host. It must be in PEM format."),
-                                       details);
-        break;
-    case Reason::ClientKeyEncrypted:
-        error = clientCertificateError(i18nc("@label", "The client key is protected by a passphrase, which Remora does not support for VNC."),
-                                       i18nc("@info", "Use a copy of the key without a passphrase, in a file that only you can read."),
                                        details);
         break;
     case Reason::ClientKeyMismatch:

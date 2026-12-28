@@ -2217,15 +2217,6 @@ msgstr ""
 "Skedari i kyçit të klientit s’mund të lexohet, ose s’ka kyç privat në format "
 "PEM."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2264,6 +2255,12 @@ msgstr "Fjalëkalim i tunelit SSH"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "Fjalëkalim i tunelit SSH, për %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "Frazëkalim i kyçit të klientit"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4397,6 +4394,24 @@ msgstr "Serveri VNC kërkon një fjalëkalim."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "Frazëkalimi i ruajtur është i gabuar."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Ky frazëkalim është i gabuar."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "Jepni frazëkalimin e kyçit të klientit %1."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4557,25 +4572,6 @@ msgstr "Skedari i dëshmisë së klientit s’mund të lexohet, ose s’ka dësh
 msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr "Skedari i kyçit të klientit s’mund të lexohet, ose s’ka kyç privat."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr ""
-"Kyçi i klientit është i mbrojtur me frazëkalim, çka Remora s’e mbulon për "
-"VNC."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Përdorni një kopje të kyçit pa frazëkalim, në një skedar që mund ta lexoni "
-"vetëm ju."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

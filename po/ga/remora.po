@@ -2244,15 +2244,6 @@ msgstr ""
 "Ní féidir comhad na heochrach cliaint a léamh, nó níl eochair phríobháideach "
 "i bhformáid PEM ann."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2291,6 +2282,12 @@ msgstr "Focal faire an tolláin SSH"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "Focal faire an tolláin SSH, do %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "Frása faire na heochrach cliaint"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4453,6 +4450,24 @@ msgstr "Éilíonn an freastalaí VNC focal faire."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "Tá an frása faire sábháilte mícheart."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Tá an frása faire seo mícheart."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "Iontráil frása faire na heochrach cliaint %1."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4618,25 +4633,6 @@ msgid "The file of the client key cannot be read, or has no private key."
 msgstr ""
 "Ní féidir comhad na heochrach cliaint a léamh, nó níl eochair phríobháideach "
 "ann."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr ""
-"Tá an eochair chliaint cosanta le frása faire, rud nach dtacaíonn Remora "
-"leis le haghaidh VNC."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Úsáid cóip den eochair gan frása faire, i gcomhad nach féidir ach leatsa a "
-"léamh."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

@@ -517,6 +517,15 @@ The automatic tests check these messages without a gateway. They have not been t
 real one yet.
 
 
+## Client certificate with VNC
+
+Some VNC servers ask for a certificate to prove who you are. Choose its file and the file of
+its key on the **Security** page of the settings of the server, in PEM format.
+
+If a passphrase protects the key, Remora asks for it when connecting, and can save it like a
+password. The key without its passphrase only stays in memory, until the connection is made.
+
+
 ## Forget passwords and certificates
 
 **Settings > Forget Passwords and Certificates…** lists what Remora has saved for each

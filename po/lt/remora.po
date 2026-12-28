@@ -2209,15 +2209,6 @@ msgstr ""
 "Kliento rakto failo nepavyksta perskaityti arba jame nėra PEM formato "
 "privačiojo rakto."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2256,6 +2247,12 @@ msgstr "SSH tunelio slaptažodis"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "SSH tunelio slaptažodis, skirtas %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "Kliento rakto slaptafrazė"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4377,6 +4374,24 @@ msgstr "VNC serveris reikalauja slaptažodžio."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "Įrašyta slaptafrazė neteisinga."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Ši slaptafrazė neteisinga."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "Įveskite kliento rakto %1 slaptafrazę."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4539,23 +4554,6 @@ msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr ""
 "Kliento rakto failo nepavyksta perskaityti arba jame nėra privačiojo rakto."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr ""
-"Kliento raktas apsaugotas slaptafraze, o Remora to nepalaiko naudojant VNC."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Naudokite rakto kopiją be slaptafrazės faile, kurį galite skaityti tik jūs."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

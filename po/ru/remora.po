@@ -2214,15 +2214,6 @@ msgid ""
 msgstr ""
 "Файл ключа клиента не читается или не содержит закрытого ключа в формате PEM."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2261,6 +2252,12 @@ msgstr "Пароль SSH-туннеля"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "Пароль SSH-туннеля для %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "Парольная фраза ключа клиента"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4395,6 +4392,24 @@ msgstr "Сервер VNC требует пароль."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "Сохраненная парольная фраза неверна."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Эта парольная фраза неверна."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "Введите парольную фразу ключа клиента %1."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4555,24 +4570,6 @@ msgstr "Файл сертификата клиента не читается и�
 msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr "Файл ключа клиента не читается или не содержит закрытого ключа."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr ""
-"Ключ клиента защищен парольной фразой, что Remora не поддерживает для VNC."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Используйте копию ключа без парольной фразы в файле, доступном для чтения "
-"только вам."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format

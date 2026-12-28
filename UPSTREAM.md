@@ -155,6 +155,9 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   of security before it sends a password or shows the desktop.
 - A client certificate can be set for the servers that ask for one. This adds
   `vnc/vncclientcertificate`.
+- The key of this certificate can be protected by a passphrase, which Remora asks for and
+  can save in the keychain. libvncclient only reads a key without a passphrase, from a
+  file: Remora gives it one that only exists in memory, until the connection is made.
 - Without encryption, Remora asks before it sends a user name and a password that others
   on the network could read.
 - The session also handles the data that GnuTLS has already read, before it waits for the
@@ -162,7 +165,7 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - Files changed: the top-level `CMakeLists.txt`, those of `vnc/` and `autotests/`, and in
   `vnc/`: `vncclientthread`, `vncconnection`, `vnchostsettings` and `vncview`.
 - The tests are Remora's own: `vncencryptiontest.cpp`, `fakevencryptserver` and
-  `testcertificates`, in `autotests/`.
+  `testcertificates`, in `autotests/`. `savedpasswordtest.cpp` also uses them.
 
 
 ### Encryption state

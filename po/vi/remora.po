@@ -2197,15 +2197,6 @@ msgid ""
 msgstr ""
 "Không thể đọc tệp khóa máy khách, hoặc tệp không có khóa riêng định dạng PEM."
 
-# Security: in English until a native speaker reviews its translation
-#: src/ui/securityform.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support. "
-"Use a copy without a passphrase, that only you can read."
-msgstr ""
-
 #: src/ui/securityform.cpp
 #, kde-format
 msgctxt "@info"
@@ -2244,6 +2235,12 @@ msgstr "Mật khẩu của đường hầm SSH"
 msgctxt "@item:inlistbox %1 is an account"
 msgid "Password of the SSH tunnel, for %1"
 msgstr "Mật khẩu của đường hầm SSH, cho %1"
+
+#: src/ui/serversecrets.cpp
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Passphrase of the client key"
+msgstr "Cụm mật khẩu của khóa máy khách"
 
 #: src/ui/serversecrets.cpp
 #, kde-format
@@ -4359,6 +4356,24 @@ msgstr "Máy chủ VNC yêu cầu mật khẩu."
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
 msgctxt "@info"
+msgid "The saved passphrase is wrong."
+msgstr "Cụm mật khẩu đã lưu không đúng."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This passphrase is wrong."
+msgstr "Cụm mật khẩu này không đúng."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@label %1 is a file"
+msgid "Enter the passphrase of the client key %1."
+msgstr "Nhập cụm mật khẩu của khóa máy khách %1."
+
+#: thirdparty/krdc/vnc/vncconnection.cpp
+#, kde-format
+msgctxt "@info"
 msgid ""
 "If the certificate comes from a private authority, choose the file of this "
 "authority in the security settings for this host."
@@ -4518,25 +4533,6 @@ msgstr "Không thể đọc tệp chứng chỉ máy khách, hoặc tệp không
 msgctxt "@label"
 msgid "The file of the client key cannot be read, or has no private key."
 msgstr "Không thể đọc tệp khóa máy khách, hoặc tệp không có khóa riêng."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@label"
-msgid ""
-"The client key is protected by a passphrase, which Remora does not support "
-"for VNC."
-msgstr ""
-"Khóa máy khách được bảo vệ bằng cụm mật khẩu, điều mà Remora không hỗ trợ "
-"cho VNC."
-
-#: thirdparty/krdc/vnc/vncconnection.cpp
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Use a copy of the key without a passphrase, in a file that only you can read."
-msgstr ""
-"Hãy dùng một bản sao của khóa không có cụm mật khẩu, trong tệp chỉ mình bạn "
-"đọc được."
 
 #: thirdparty/krdc/vnc/vncconnection.cpp
 #, kde-format
