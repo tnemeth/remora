@@ -80,6 +80,11 @@ Docker is the only tool you need. Only `scripts/krdc-update.sh`, described in
 someone, use `scripts/full-check.sh`. It updates the image, creates the package with all the
 tests, then installs and removes it in a fresh container. It stops at the first problem.
 
+GitHub does the same after each push to `main`, for each pull request and every week. It also
+checks that every file has a license, with [REUSE](https://reuse.software/). The package it
+creates stays for two weeks on the page of the run, in the
+[Actions tab](https://github.com/tnemeth/remora/actions).
+
 `scripts/test.sh --changed` only runs the tests whose programs changed since they last
 passed. `scripts/manual-tests.sh` uses it. Without this option, all the tests run.
 
