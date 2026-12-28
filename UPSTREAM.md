@@ -101,6 +101,8 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
   KRDC remembers the last choice for each host, in the setting `walletSupport`, which is
   removed. This changes `core/hostsettings`, `core/remoteconnection`,
   `rdp/rdpconnection.cpp` and `vnc/vncconnection`.
+- After a refused password, the error is shown at the size of normal text, not as a title.
+  This changes `core/remoteview.cpp`.
 - A password that the user typed without saving it can stay in memory, for the next
   sessions of the same window. `setKeptPasswords()` of `core/remoteconnection` shares it
   between them. The password of the RDP gateway is not kept. This also changes

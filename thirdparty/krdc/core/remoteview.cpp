@@ -12,6 +12,7 @@
 #include <KLazyLocalizedString>
 #include <KLocalizedString>
 #include <KPasswordDialog>
+#include <KTitleWidget>
 
 #include <QAbstractScrollArea>
 #include <QAction>
@@ -22,6 +23,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPushButton>
+#include <QStyle>
 #include <QWheelEvent>
 
 #include <algorithm>
@@ -397,9 +399,17 @@ void RemoteView::askForLogin(const RemoteConnection::LoginRequest &request)
     if (request.needsDomain) {
         dialog->setDomain(request.login.domain);
     }
-    dialog->setPassword(request.login.password);
-    if (!request.error.isEmpty()) {
-        dialog->showErrorMessage(request.error, KPasswordDialog::PasswordError);
+    if (request.error.isEmpty()) {
+        dialog->setPassword(request.login.password);
+    } else {
+        // The dialog shows it as a large title
+        if (auto *title = dialog->findChild<KTitleWidget *>()) {
+            const int iconSize = style()->pixelMetric(QStyle::PM_LargeIconSize);
+            title->setLevel(5); // The size of normal text
+            title->setIconSize({iconSize, iconSize});
+        }
+        // Not PasswordError, which makes the label of the field bold
+        dialog->showErrorMessage(request.error, KPasswordDialog::UnknownError);
     }
 
     openPrompt(dialog, [this, dialog](int result) {
