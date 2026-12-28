@@ -331,6 +331,12 @@ KRDC 27.04 is not released yet: its code still changes. All its changes come to 
 same way, even a single fix. A fix applied directly to `main` could conflict with the next
 import.
 
+In a new clone, first create the local branch `krdc-upstream`:
+
+```sh
+git branch krdc-upstream origin/krdc-upstream
+```
+
 `scripts/krdc-update.sh` needs Git and a network access, but not Docker:
 
 | Command           | Effect                                                         |

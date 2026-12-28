@@ -14,6 +14,29 @@ protocols.
 The first version, 0.1.0, is still in development.
 
 
+## Get the code
+
+```sh
+git clone https://github.com/tnemeth/remora.git
+```
+
+There is no package to download yet. The next section explains how to create one.
+
+
+## Report a bug
+
+Open an issue on [GitHub](https://github.com/tnemeth/remora/issues). Give:
+
+- the version of Remora, and your distribution;
+- the protocol, RDP or VNC, and the server you connect to, such as xrdp or TigerVNC;
+- what you did, what you expected, and what happened.
+
+When a connection fails, **Copy Details** gives the technical error. Remove the address of
+your server before you publish it.
+
+Report the bugs of Remora here, not to KDE, even if they seem to come from KRDC's code.
+
+
 ## Build and package
 
 Docker is the only tool you need. Only `scripts/krdc-update.sh`, described in
