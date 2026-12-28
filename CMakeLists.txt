@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 cmake_minimum_required(VERSION 3.24)
-project(remora VERSION 0.1.0 LANGUAGES C CXX)
+project(remora VERSION 0.2.0 LANGUAGES C CXX)
 
 set(QT_MIN_VERSION 6.6.0)
 set(KF_MIN_VERSION 6.25.0)

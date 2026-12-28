@@ -15,7 +15,7 @@ protocols.
 
 ![Main window: the list of servers in two groups, and the details of the selected one with a preview of its session](doc/screenshots/main-window.png)
 
-The first version, 0.1.0, is a pre-release: only its author has tried it so far.
+The versions 0.x are pre-releases: only the author of Remora has tried them so far.
 
 
 ## Install on Debian testing
