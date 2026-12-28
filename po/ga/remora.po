@@ -624,48 +624,11 @@ msgstr "×"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:check"
-msgid "Scale the image to fit the window"
-msgstr "Scálaigh an íomhá chun go luífeadh sí san fhuinneog"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Otherwise, scroll bars appear when the remote desktop is larger than the "
-"window."
-msgstr ""
-"Murach sin, feictear barraí scrollaithe nuair a bhíonn an deasc chianda níos "
-"mó ná an fhuinneog."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Actual size"
-msgstr "Fíormhéid"
-
-#: src/ui/displayform.cpp
-#, kde-format
 msgctxt "@info:tooltip"
 msgid "Scroll bars appear when the remote desktop is larger than the window."
 msgstr ""
 "Feictear barraí scrollaithe nuair a bhíonn an deasc chianda níos mó ná an "
 "fhuinneog."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr ""
-"Roghnaíodh é leis an roghchlár súmála le linn seisiúin. Déanann aon rogha "
-"eile anseo dearmad air."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image scaled to the window"
-msgstr "Íomhá scálaithe chuig an bhfuinneog"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -678,7 +641,37 @@ msgstr ""
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
+msgctxt "@option:radio zoom"
+msgid "Window fitted to the remote desktop"
+msgstr "Fuinneog oiriúnaithe don deasc chianda"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image scaled to the window"
+msgstr "Íomhá scálaithe chuig an bhfuinneog"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the width of the window"
+msgstr "Íomhá curtha in oiriúint do leithead na fuinneoige"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the height of the window"
+msgstr "Íomhá curtha in oiriúint d'airde na fuinneoige"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Actual size"
+msgstr "Fíormhéid"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
 msgid "Remote desktop resized to the window"
 msgstr "Deasc chianda athraithe ó thaobh méide de chuig an bhfuinneog"
 
@@ -852,9 +845,9 @@ msgstr "Méid saincheaptha:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@label size of the remote desktop"
-msgid "Size:"
-msgstr "Méid:"
+msgctxt "@label:listbox"
+msgid "Zoom:"
+msgstr "Súmáil:"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -876,21 +869,30 @@ msgstr "Méid téacsanna agus fuinneog:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the width of the window"
-msgstr "Íomhá curtha in oiriúint do leithead na fuinneoige"
+msgctxt "@label:spinbox accessible name"
+msgid "Zoom in percent"
+msgstr "Súmáil mar chéatadán"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the height of the window"
-msgstr "Íomhá curtha in oiriúint d'airde na fuinneoige"
+msgctxt "@info:tooltip"
+msgid ""
+"The window takes the size of the remote desktop, up to the size of the "
+"screen."
+msgstr ""
+"Glacann an fhuinneog méid na deisce cianda, gan dul thar mhéid an scáileáin."
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop, %1 is a number"
-msgid "Zoom of %1 %"
-msgstr "Súmáil %1 %"
+msgctxt "@info:tooltip"
+msgid "This has no effect if the resolution follows the window."
+msgstr "Níl aon éifeacht leis seo má leanann an taifeach an fhuinneog."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a choice of zoom, %2 the zoom with its percent sign"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
 
 #: src/ui/displayform.cpp
 #, kde-format

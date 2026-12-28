@@ -585,42 +585,9 @@ msgstr "×"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:check"
-msgid "Scale the image to fit the window"
-msgstr "缩放图像以适应窗口"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Otherwise, scroll bars appear when the remote desktop is larger than the "
-"window."
-msgstr "否则，当远程桌面大于窗口时会出现滚动条。"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Actual size"
-msgstr "实际大小"
-
-#: src/ui/displayform.cpp
-#, kde-format
 msgctxt "@info:tooltip"
 msgid "Scroll bars appear when the remote desktop is larger than the window."
 msgstr "当远程桌面大于窗口时会出现滚动条。"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr "在会话中通过缩放菜单选择。在此处选择任何其他项都会清除该设置。"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image scaled to the window"
-msgstr "图像缩放到窗口大小"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -631,7 +598,37 @@ msgstr "远程桌面保持原有大小。仅放大或缩小其图像。"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
+msgctxt "@option:radio zoom"
+msgid "Window fitted to the remote desktop"
+msgstr "窗口适应远程桌面"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image scaled to the window"
+msgstr "图像缩放到窗口大小"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the width of the window"
+msgstr "图像适应窗口宽度"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the height of the window"
+msgstr "图像适应窗口高度"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Actual size"
+msgstr "实际大小"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
 msgid "Remote desktop resized to the window"
 msgstr "远程桌面调整为窗口大小"
 
@@ -801,9 +798,9 @@ msgstr "自定义大小："
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@label size of the remote desktop"
-msgid "Size:"
-msgstr "大小："
+msgctxt "@label:listbox"
+msgid "Zoom:"
+msgstr "缩放："
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -825,21 +822,29 @@ msgstr "文字和窗口大小："
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the width of the window"
-msgstr "图像适应窗口宽度"
+msgctxt "@label:spinbox accessible name"
+msgid "Zoom in percent"
+msgstr "缩放百分比"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the height of the window"
-msgstr "图像适应窗口高度"
+msgctxt "@info:tooltip"
+msgid ""
+"The window takes the size of the remote desktop, up to the size of the "
+"screen."
+msgstr "窗口采用远程桌面的大小，但不超过屏幕大小。"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop, %1 is a number"
-msgid "Zoom of %1 %"
-msgstr "缩放到 %1 %"
+msgctxt "@info:tooltip"
+msgid "This has no effect if the resolution follows the window."
+msgstr "如果分辨率跟随窗口，则此选项无效。"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a choice of zoom, %2 the zoom with its percent sign"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -4881,7 +4886,9 @@ msgid ""
 "Keep the remote desktop the size of the window, for everyone who uses it. If "
 "the server does not allow this, the image is scaled to fit the window, but "
 "not in full screen mode."
-msgstr "使远程桌面与窗口大小保持一致，对所有使用者生效。如果服务器不允许，则缩放图像以适应窗口，但全屏模式下除外。"
+msgstr ""
+"使远程桌面与窗口大小保持一致，对所有使用者生效。如果服务器不允许，则缩放图像"
+"以适应窗口，但全屏模式下除外。"
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""

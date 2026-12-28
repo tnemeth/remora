@@ -77,6 +77,8 @@
 
 /*! Longest time to wait for a session, in milliseconds. */
 static constexpr int Timeout = 20000;
+/*! Setting that gives the window the size of the remote desktop. */
+static const QString FitsDesktop = QStringLiteral("windowFitsDesktop");
 
 
 /**
@@ -1135,7 +1137,8 @@ private Q_SLOTS:
         QCOMPARE(bar->y(), 0);
 
         QApplication::sendEvent(bar, &leave);
-        QVERIFY(!button->isVisible());
+        QVERIFY(button->isVisible()); // Not folded at once
+        QTRY_VERIFY(!button->isVisible());
         QCOMPARE(bar->size(), folded);
 
         window.resize(700, 500);
@@ -1155,7 +1158,7 @@ private Q_SLOTS:
      */
     void actsFromTheBar()
     {
-        KConfigGroup settings = m_config.group(QStringLiteral("host"));
+        const KConfigGroup settings = m_config.group(QStringLiteral("host"));
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
         const auto button = [&window](const char *name) {
@@ -1174,7 +1177,7 @@ private Q_SLOTS:
         QVERIFY(!fit->isChecked());
         QTRY_COMPARE(window->view()->size(), remoteSize);
         fit->trigger();
-        QVERIFY(settings.readEntry("windowedScale", false));
+        QVERIFY(!settings.hasKey("windowedScale")); // Only for this session
         QVERIFY(window->view()->scaling());
         QTRY_VERIFY(window->view()->width() > remoteSize.width());
 
@@ -1198,9 +1201,8 @@ private Q_SLOTS:
         delete error;
 
         window->findChild<QAction *>(QStringLiteral("zoomActualSize"))->trigger();
-        QVERIFY(!settings.readEntry("windowedScale", true));
+        QVERIFY(!window->view()->scaling());
         QTRY_COMPARE(window->view()->size(), remoteSize);
-        m_config.deleteGroup(QStringLiteral("host"));
 
         button("disconnect")->click(); // Without a question
         QTRY_VERIFY(!window);
@@ -1208,11 +1210,12 @@ private Q_SLOTS:
 
 
     /**
-     *  \brief Checks the steps, the slider and the limits of the zoom, and when it is
-     *         remembered.
+     *  \brief Checks the steps, the slider and the limits of the zoom, which never change the
+     *         settings.
      */
     void changesTheZoom()
     {
+        writeSettings({{QStringLiteral("zoomFactor"), 100}});
         const KConfigGroup settings = m_config.group(QStringLiteral("host"));
         FakeVncServer server;
         const QPointer<SessionWindow> window = openWindow(server.serverPort());
@@ -1232,20 +1235,15 @@ private Q_SLOTS:
         QCOMPARE(window->view()->size(), QSize(125, 125));
         QVERIFY(button->text().contains(QLatin1String("125")));
         QCOMPARE(slider->value(), 125);
-        QCOMPARE(settings.readEntry("zoomFactor", 0), 125);
         trigger("zoomOut");
         trigger("zoomOut");
         QCOMPARE(window->view()->size(), QSize(75, 75));
 
-        // Between two steps, and only remembered at the end
+        // Between two steps
         slider->setValue(110);
         QCOMPARE(window->view()->size(), QSize(110, 110));
-        QCOMPARE(settings.readEntry("zoomFactor", 0), 75);
-        Q_EMIT menu->aboutToHide();
-        QCOMPARE(settings.readEntry("zoomFactor", 0), 110);
         trigger("zoomOut");
         QCOMPARE(menu->percent(), 100);
-        QVERIFY(!settings.hasKey("zoomFactor"));
 
         const auto *zoomIn = window->findChild<QAction *>(QStringLiteral("zoomIn"));
         const auto *zoomOut = window->findChild<QAction *>(QStringLiteral("zoomOut"));
@@ -1254,6 +1252,35 @@ private Q_SLOTS:
         slider->setValue(25);
         QVERIFY(zoomIn->isEnabled());
         QVERIFY(!zoomOut->isEnabled());
+        window->endSession();
+        QTRY_VERIFY(!window);
+        QCOMPARE(settings.readEntry("zoomFactor", 0), 100);
+        QVERIFY(!settings.hasKey("windowedScale"));
+    }
+
+
+    /**
+     *  \brief Checks that the zoom chosen in a session stays after a reconnection, until the
+     *         session starts again with new settings.
+     */
+    void keepsTheZoomWhenReconnecting()
+    {
+        writeSettings({{QStringLiteral("zoomFactor"), 150}});
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        const auto hasZoom = [&window](int percent) {
+            return window->view() && window->view()->connection()->status() == RemoteConnection::Connected
+                && window->view()->size() == QSize(percent, percent); // The fake server has 100 × 100 pixels
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(hasZoom(150), Timeout);
+        window->findChild<QAction *>(QStringLiteral("zoomIn"))->trigger();
+        QVERIFY(hasZoom(175));
+        loseSession(window);
+        window->reconnect();
+        QTRY_VERIFY_WITH_TIMEOUT(hasZoom(175), Timeout);
+
+        window->restart();
+        QTRY_VERIFY_WITH_TIMEOUT(hasZoom(150), Timeout);
         window->endSession();
         QTRY_VERIFY(!window);
     }
@@ -1277,7 +1304,8 @@ private Q_SLOTS:
 
 
     /**
-     *  \brief Checks that the image fills the width or the height, also in the next session.
+     *  \brief Checks that the image fills the width or the height, from the menu or from the
+     *         settings.
      */
     void fitsOneSide()
     {
@@ -1302,7 +1330,7 @@ private Q_SLOTS:
         };
         window->findChild<QAction *>(action)->trigger();
         QTRY_VERIFY(fills());
-        QCOMPARE(settings.readEntry("windowedFit", 0), fit);
+        QVERIFY(!settings.hasKey("windowedFit")); // Only for this session
         QVERIFY(!window->view()->scaling());
         window->resize(windowSize);
         QTRY_COMPARE(window->size(), windowSize);
@@ -1310,7 +1338,7 @@ private Q_SLOTS:
         window->endSession();
         QTRY_VERIFY(!window);
 
-        // Also in the next session
+        writeSettings({{QStringLiteral("windowedFit"), fit}});
         window = openWindow(server.serverPort());
         QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
         QVERIFY(window->findChild<QAction *>(action)->isChecked());
@@ -1318,7 +1346,7 @@ private Q_SLOTS:
         QTRY_VERIFY(fills());
         window->findChild<QAction *>(QStringLiteral("zoomActualSize"))->trigger();
         QCOMPARE(window->view()->size(), QSize(100, 100));
-        QVERIFY(!settings.hasKey("windowedFit"));
+        QCOMPARE(settings.readEntry("windowedFit", 0), fit);
         QVERIFY(!window->findChild<QAction *>(action)->isChecked());
         window->endSession();
         QTRY_VERIFY(!window);
@@ -1326,9 +1354,9 @@ private Q_SLOTS:
 
 
     /**
-     *  \brief Checks the settings that keep the zoom of an RDP session.
+     *  \brief Checks that an RDP session follows its zoom, but does not change it.
      */
-    void remembersTheZoomOfRdp()
+    void followsTheZoomOfRdp()
     {
         const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
         QVERIFY2(result, qPrintable(result.errorText));
@@ -1338,20 +1366,300 @@ private Q_SLOTS:
             const SessionWindow window(result.plugin, url, group); // Never connects
             QVERIFY(window.findChild<QAction *>(QStringLiteral("fitToWindow"))->isChecked()); // The default
             window.findChild<QSlider *>(QStringLiteral("zoomSlider"))->setValue(150);
-            Q_EMIT window.findChild<ZoomMenu *>()->aboutToHide();
             QVERIFY(!window.view()->scaling());
+            QCOMPARE(window.view()->zoomFactor(), 1.5);
         }
-        QCOMPARE(group.readEntry("zoomFactor", 0), 150);
-        QVERIFY(!group.readEntry("scaleToSize", true));
+        QVERIFY(!group.hasKey("zoomFactor"));
+        QVERIFY(!group.hasKey("scaleToSize"));
 
+        group.writeEntry("zoomFactor", 150);
+        group.writeEntry("scaleToSize", false);
         const SessionWindow window(result.plugin, url, group);
         QVERIFY(!window.view()->scaling());
         QCOMPARE(window.view()->zoomFactor(), 1.5);
         window.findChild<QAction *>(QStringLiteral("fitToWindow"))->trigger();
         QVERIFY(window.view()->scaling());
-        QVERIFY(group.readEntry("scaleToSize", false));
-        QVERIFY(!group.hasKey("zoomFactor"));
-        QVERIFY(!group.hasKey("windowedScale")); // Only for VNC
+        QVERIFY(!group.readEntry("scaleToSize", true));
+        QCOMPARE(group.readEntry("zoomFactor", 0), 150);
+    }
+
+
+    /**
+     *  \brief Lists remote desktops that the screen of the tests, 800 × 800, can show.
+     */
+    void takesTheSizeOfTheDesktop_data()
+    {
+        QTest::addColumn<QVariantMap>("settings");
+        QTest::addColumn<QSize>("desktop");
+        QTest::addColumn<QSize>("expected");
+
+        const QSize desktop(700, 500);
+        QTest::newRow("actual size") << QVariantMap{} << desktop << desktop;
+        QTest::newRow("tiny desktop") << QVariantMap{} << QSize(100, 100) << QSize(320, 200);
+        QTest::newRow("enlarged") << QVariantMap{{QStringLiteral("zoomFactor"), 150}} << QSize(460, 330) << QSize(690, 495);
+        QTest::newRow("reduced") << QVariantMap{{QStringLiteral("zoomFactor"), 50}} << QSize(1400, 1000) << desktop;
+        QTest::newRow("small once reduced") << QVariantMap{{QStringLiteral("zoomFactor"), 50}} << QSize(1280, 800) << QSize(640, 400);
+    }
+
+
+    /**
+     *  \brief Checks that the window has the size of the remote desktop with its zoom, with and
+     *         without the warning about the security.
+     */
+    void takesTheSizeOfTheDesktop()
+    {
+        QFETCH(QVariantMap, settings);
+        QFETCH(QSize, desktop);
+        QFETCH(QSize, expected);
+        settings.insert(FitsDesktop, true);
+        writeSettings(settings);
+        FakeVncServer server;
+        server.resizeDesktop(desktop.width(), desktop.height());
+        const QPointer<SessionWindow> window = openWindowWithIcons(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        const auto *area = window->findChild<QScrollArea *>();
+        const auto *warning = window->findChild<KMessageWidget *>(QStringLiteral("securityWarning"));
+        QVERIFY(warning->isVisible());
+        const auto isFitted = [&] {
+            // The bar and the status bar can need a wider window than a tiny desktop
+            return area->size() == expected.expandedTo(QSize(window->minimumSizeHint().width(), 0));
+        };
+        QTRY_VERIFY2(isFitted(), qPrintable(QStringLiteral("%1 x %2").arg(area->width()).arg(area->height())));
+        QTRY_VERIFY(!area->horizontalScrollBar()->isVisible() && !area->verticalScrollBar()->isVisible());
+        QTest::qWait(300); // Longer than the delay after a change of the messages
+        QVERIFY(isFitted());
+        QVERIFY(warning->height() >= warning->heightForWidth(warning->width()));
+
+        const int height = window->height();
+        window->findChild<QAction *>(QStringLiteral("hideForServer"))->trigger();
+        QTRY_VERIFY(!warning->isVisible());
+        QTRY_VERIFY2(isFitted(), qPrintable(QStringLiteral("%1 x %2").arg(area->width()).arg(area->height())));
+        QVERIFY(window->height() < height);
+        QVERIFY(window->screen()->availableGeometry().contains(window->frameGeometry()));
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+
+    /**
+     *  \brief Lists remote desktops that are too large for the screen of the tests.
+     */
+    void staysOnTheScreen_data()
+    {
+        QTest::addColumn<QSize>("desktop");
+
+        QTest::newRow("too wide") << QSize(1500, 500);
+        QTest::newRow("too high") << QSize(650, 1500);
+        QTest::newRow("too large") << QSize(1500, 1500);
+    }
+
+
+    /**
+     *  \brief Checks that only the sides that are too large have a scroll bar, and that the
+     *         window does not go beyond the screen.
+     */
+    void staysOnTheScreen()
+    {
+        QFETCH(QSize, desktop);
+        writeSettings({{FitsDesktop, true}});
+        FakeVncServer server;
+        server.resizeDesktop(desktop.width(), desktop.height());
+        const QPointer<SessionWindow> window = openWindowWithIcons(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        const QRect available = window->screen()->availableGeometry();
+        const bool tooWide = desktop.width() > available.width();
+        const bool tooHigh = desktop.height() > available.height();
+        const auto *area = window->findChild<QScrollArea *>();
+        QTRY_COMPARE(window->view()->size(), desktop);
+        QTRY_COMPARE(area->horizontalScrollBar()->isVisible(), tooWide);
+        QTRY_COMPARE(area->verticalScrollBar()->isVisible(), tooHigh);
+        QTRY_VERIFY(available.contains(window->frameGeometry()));
+
+        // All the room is used, except for what the borders can take
+        constexpr int Borders = 40;
+        if (tooWide) {
+            QVERIFY(window->width() >= available.width() - Borders);
+        } else {
+            QCOMPARE(area->viewport()->width(), desktop.width());
+        }
+        if (tooHigh) {
+            QVERIFY(window->height() >= available.height() - Borders);
+        } else {
+            QCOMPARE(area->viewport()->height(), desktop.height());
+        }
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+
+    /**
+     *  \brief Checks that the window follows the size chosen by the server, until the user
+     *         chooses another size.
+     */
+    void followsTheServerUntilTheUserResizes()
+    {
+        writeSettings({{FitsDesktop, true}});
+        FakeVncServer server;
+        server.resizeDesktop(700, 500);
+        const QPointer<SessionWindow> window = openWindowWithIcons(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        const auto *area = window->findChild<QScrollArea *>();
+        QTRY_COMPARE(area->size(), QSize(700, 500));
+        server.resizeDesktop(660, 480);
+        QTRY_COMPARE_WITH_TIMEOUT(area->size(), QSize(660, 480), Timeout);
+
+        const QSize chosen(720, 600);
+        window->resize(chosen);
+        QTRY_COMPARE(window->size(), chosen);
+        server.resizeDesktop(680, 500);
+        const auto *resolution = window->statusBar()->findChild<QLabel *>(QStringLiteral("resolution"));
+        QTRY_COMPARE_WITH_TIMEOUT(resolution->text(), QStringLiteral("680 × 500"), Timeout);
+        QCOMPARE(window->size(), chosen);
+
+        // Nor when a message disappears
+        window->findChild<QAction *>(QStringLiteral("hideForServer"))->trigger();
+        QTRY_VERIFY(!window->findChild<KMessageWidget *>(QStringLiteral("securityWarning"))->isVisible());
+        QTest::qWait(300); // Longer than the delay after a change of the messages
+        QCOMPARE(window->size(), chosen);
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+
+    /**
+     *  \brief Lists the zooms chosen in a session.
+     */
+    void leavesTheWindowAloneAfterAZoom_data()
+    {
+        QTest::addColumn<QString>("action");
+
+        QTest::newRow("fixed zoom") << QStringLiteral("zoomIn");
+        QTest::newRow("fit") << QStringLiteral("fitToWidth");
+    }
+
+
+    /**
+     *  \brief Checks that a zoom chosen in the session only changes the image, and only for
+     *         this session.
+     */
+    void leavesTheWindowAloneAfterAZoom()
+    {
+        QFETCH(QString, action);
+        writeSettings({{FitsDesktop, true}});
+        FakeVncServer server;
+        server.resizeDesktop(700, 500);
+        const QPointer<SessionWindow> window = openWindowWithIcons(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        const auto *area = window->findChild<QScrollArea *>();
+        QTRY_COMPARE(area->size(), QSize(700, 500));
+        QTest::qWait(300); // Longer than the delay after a change of the messages
+        const QSize fitted = window->size();
+
+        window->findChild<QAction *>(action)->trigger();
+        server.resizeDesktop(660, 480);
+        const auto *resolution = window->statusBar()->findChild<QLabel *>(QStringLiteral("resolution"));
+        QTRY_COMPARE_WITH_TIMEOUT(resolution->text(), QStringLiteral("660 × 480"), Timeout);
+        QTest::qWait(300);
+        QCOMPARE(window->size(), fitted);
+        window->endSession();
+        QTRY_VERIFY(!window);
+        const KConfigGroup settings = m_config.group(QStringLiteral("host"));
+        QVERIFY(settings.readEntry(FitsDesktop, false));
+        QVERIFY(!settings.hasKey("zoomFactor"));
+        QVERIFY(!settings.hasKey("windowedFit"));
+    }
+
+
+    /**
+     *  \brief Lists the choices of zoom that leave the window alone.
+     */
+    void keepsItsOwnSize_data()
+    {
+        QTest::addColumn<QVariantMap>("settings");
+
+        QTest::newRow("default") << QVariantMap{};
+        QTest::newRow("zoom") << QVariantMap{{QStringLiteral("zoomFactor"), 150}};
+        QTest::newRow("image scaled") << QVariantMap{{QStringLiteral("windowedScale"), true}};
+        QTest::newRow("image fitted") << QVariantMap{{QStringLiteral("windowedFit"), 1}};
+        QTest::newRow("desktop resized") << QVariantMap{{QStringLiteral("resizeDesktop"), true}};
+    }
+
+
+    /**
+     *  \brief Checks that the window only changes its size when asked for.
+     */
+    void keepsItsOwnSize()
+    {
+        QFETCH(QVariantMap, settings);
+        writeSettings(settings);
+        FakeVncServer server;
+        server.resizeDesktop(700, 500);
+        const QPointer<SessionWindow> window = openWindowWithIcons(server.serverPort());
+        const QSize first = window->size();
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        QTRY_VERIFY(!window->view()->actualSize().isEmpty());
+        QCOMPARE(window->size(), first);
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+
+    /**
+     *  \brief Checks that a maximized window stays so.
+     */
+    void staysMaximized()
+    {
+        writeSettings({{FitsDesktop, true}});
+        FakeVncServer server;
+        server.resizeDesktop(700, 500);
+        const QPointer<SessionWindow> window = openWindowWithIcons(server.serverPort());
+        window->setWindowState(Qt::WindowMaximized);
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        QVERIFY(window->isMaximized());
+        QTRY_VERIFY(window->width() > 750); // More than the remote desktop
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+
+    /**
+     *  \brief Checks that a resolution chosen for RDP gives the size of the window before the
+     *         connection.
+     */
+    void knowsTheSizeOfRdpInAdvance()
+    {
+        const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
+        QVERIFY2(result, qPrintable(result.errorText));
+        quint16 port = 0;
+        {
+            const FakeVncServer server;
+            port = server.serverPort(); // Nothing will answer there
+        }
+        const QUrl url(QStringLiteral("rdp://alice@127.0.0.1:%1").arg(port));
+        const auto sizeAtFirst = [&] {
+            const QPointer<SessionWindow> window = openWindowWithIcons(result.plugin, url);
+            const QSize size = window->findChild<QScrollArea *>()->size();
+            waitForPage(window);
+            window->close();
+            return size;
+        };
+        writeSettings({{QStringLiteral("resolution"), 5}, {QStringLiteral("width"), 460}, {QStringLiteral("height"), 340}});
+        QCOMPARE(sizeAtFirst().width(), 1024); // Not asked for
+
+        writeSettings({
+            {FitsDesktop, true},
+            {QStringLiteral("resolution"), 5},
+            {QStringLiteral("width"), 460},
+            {QStringLiteral("height"), 340},
+            {QStringLiteral("scaleToSize"), false},
+            {QStringLiteral("zoomFactor"), 150},
+        });
+        QCOMPARE(sizeAtFirst(), QSize(690, 510));
+
+        // Without a resolution, the remote desktop follows the window
+        m_config.deleteGroup(QStringLiteral("host"));
+        writeSettings({{FitsDesktop, true}, {QStringLiteral("scaleToSize"), false}});
+        QCOMPARE(sizeAtFirst().width(), 1024);
     }
 
 
@@ -1497,7 +1805,7 @@ private Q_SLOTS:
         QTRY_VERIFY(menu->isVisible());
         QCursor::setPos(button->mapToGlobal(button->rect().center()));
         menu->close();
-        QTest::qWait(1200);
+        QTest::qWait(2000); // Longer than the delay before folding
         QVERIFY(button->isVisible());
         QCursor::setPos(window->mapToGlobal(window->rect().bottomLeft()));
         QTRY_VERIFY(!button->isVisible());
@@ -1550,7 +1858,7 @@ private Q_SLOTS:
         QTRY_VERIFY(button("pin")->isVisible());
         button("pin")->click();
         QApplication::sendEvent(bar, &leave);
-        QTest::qWait(1200);
+        QTest::qWait(2000); // Longer than the delay before folding
         QVERIFY(button("pin")->isVisible());
 
         // Even while the keyboard is captured
@@ -1662,7 +1970,7 @@ private Q_SLOTS:
             QTRY_COMPARE(bar->parentWidget()->width(), width);
             QEvent leave(QEvent::Leave);
             QApplication::sendEvent(bar, &leave);
-            QCOMPARE(bar->width(), width == 300 ? 120 : width / 4); // 120 is the minimum of the line
+            QTRY_COMPARE(bar->width(), width == 300 ? 120 : width / 4); // 120 is the minimum of the line
             QEnterEvent enter(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1));
             QApplication::sendEvent(bar, &enter);
             QTRY_VERIFY(button->isVisible());
@@ -1996,6 +2304,58 @@ private:
         auto *window = new SessionWindow(m_factory, url, m_config.group(QStringLiteral("host")));
         window->open();
         return window;
+    }
+
+
+    /**
+     *  \brief Opens a VNC session in a window that can be narrow.
+     *
+     * @param port  port of the server
+     * @return      the window, which deletes itself once closed
+     */
+    SessionWindow *openWindowWithIcons(quint16 port)
+    {
+        return openWindowWithIcons(m_factory, QUrl(QStringLiteral("vnc://127.0.0.1:%1").arg(port)));
+    }
+
+
+    /**
+     *  \brief Opens a session in a window that can be narrow.
+     *
+     *      The tests can run without an icon theme. The buttons of the bar would keep their
+     *      texts, and make the window too wide for the screen of the tests.
+     *
+     * @param factory  plugin of the protocol
+     * @param url      address of the server
+     * @return         the window, which deletes itself once closed
+     */
+    SessionWindow *openWindowWithIcons(RemoteViewFactory *factory, const QUrl &url)
+    {
+        auto *window = new SessionWindow(factory, url, m_config.group(QStringLiteral("host")));
+        QPixmap icon(16, 16);
+        icon.fill(Qt::black);
+        auto *bar = window->findChild<SessionBar *>();
+        const auto buttons = bar->findChildren<QToolButton *>();
+        for (const QToolButton *button : buttons) {
+            button->defaultAction()->setIcon(icon);
+        }
+        bar->setFullScreen(false); // Computes the smallest width again, without the texts
+        window->open();
+        return window;
+    }
+
+
+    /**
+     *  \brief Writes settings of the server of the tests.
+     *
+     * @param settings  keys and values
+     */
+    void writeSettings(const QVariantMap &settings)
+    {
+        KConfigGroup group = m_config.group(QStringLiteral("host"));
+        for (auto setting = settings.begin(); setting != settings.end(); ++setting) {
+            group.writeEntry(setting.key(), setting.value());
+        }
     }
 
 

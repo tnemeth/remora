@@ -80,6 +80,8 @@ private:
 
     RdpConnection *const m_rdpConnection;
 
+    std::optional<bool> m_scaling; // Unset until enableScaling(), the settings apply
+
     QCursor m_remoteCursor;
     std::optional<QPoint> m_remoteCursorPosition;
 

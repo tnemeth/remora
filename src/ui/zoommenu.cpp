@@ -5,7 +5,7 @@
 
 /**
  *  \file    zoommenu.cpp
- *  \brief   Computation of the zoom, and its settings in the engine.
+ *  \brief   Computation of the zoom, from the settings or the choice of the user.
  *
  *  \author  Thomas Nemeth
  *  \date    2026-12-26
@@ -38,7 +38,7 @@ static constexpr int ActualSize = 100;
  *
  *      The first and last ones are the limits of the slider.
  */
-static constexpr std::array Steps{25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 350, 400};
+static constexpr std::array Steps{ZoomMenu::Minimum, 50, 75, 100, 125, 150, 175, 200, 250, 300, 350, ZoomMenu::Maximum};
 
 /*! Gap that is not worth a zoom, in pixels.
  *
@@ -60,7 +60,7 @@ static QString percentText(int percent)
 }
 
 
-ZoomMenu::ZoomMenu(RemoteView *view, QScrollArea *area)
+ZoomMenu::ZoomMenu(RemoteView *view, QScrollArea *area, const std::optional<Choice> &choice)
     : QMenu(area)
     , m_view(view)
     , m_area(area)
@@ -70,18 +70,15 @@ ZoomMenu::ZoomMenu(RemoteView *view, QScrollArea *area)
     m_zoomIn = addAction(QIcon::fromTheme(QStringLiteral("zoom-in")), i18nc("@action:inmenu", "Zoom In"), this, [this] {
         const auto step = std::upper_bound(Steps.begin(), Steps.end(), percent());
         setZoom(step == Steps.end() ? Steps.back() : *step);
-        save();
     });
     m_zoomIn->setObjectName(QStringLiteral("zoomIn"));
     m_zoomOut = addAction(QIcon::fromTheme(QStringLiteral("zoom-out")), i18nc("@action:inmenu", "Zoom Out"), this, [this] {
         const auto step = std::lower_bound(Steps.begin(), Steps.end(), percent());
         setZoom(step == Steps.begin() ? Steps.front() : *(step - 1));
-        save();
     });
     m_zoomOut->setObjectName(QStringLiteral("zoomOut"));
     QAction *actualSize = addAction(QIcon::fromTheme(QStringLiteral("zoom-original")), i18nc("@action:inmenu zoom", "Actual Size"), this, [this] {
         setZoom(ActualSize);
-        save();
     });
     actualSize->setObjectName(QStringLiteral("zoomActualSize"));
 
@@ -103,7 +100,13 @@ ZoomMenu::ZoomMenu(RemoteView *view, QScrollArea *area)
     });
     connect(view->connection(), &RemoteConnection::framebufferResized, &m_updateTimer, qOverload<>(&QTimer::start));
 
-    load();
+    if (choice) {
+        m_fit = choice->fit;
+        m_zoom = choice->zoom;
+        m_isChosen = true;
+    } else {
+        load();
+    }
     apply();
     view->installEventFilter(this);
     area->installEventFilter(this);
@@ -113,6 +116,18 @@ ZoomMenu::ZoomMenu(RemoteView *view, QScrollArea *area)
 int ZoomMenu::percent() const
 {
     return m_shownPercent;
+}
+
+
+qreal ZoomMenu::fixedZoom() const
+{
+    return m_zoom / 100.0;
+}
+
+
+std::optional<ZoomMenu::Choice> ZoomMenu::choice() const
+{
+    return m_isChosen ? std::optional(Choice{m_fit, m_zoom}) : std::nullopt;
 }
 
 
@@ -141,15 +156,7 @@ void ZoomMenu::addSlider()
     addAction(action);
     addSeparator();
 
-    connect(m_slider, &QSlider::valueChanged, this, [this](int value) {
-        setZoom(value);
-        m_unsaved = true; // Not written for each step of the slider
-    });
-    connect(this, &QMenu::aboutToHide, this, [this] {
-        if (m_unsaved) {
-            save();
-        }
-    });
+    connect(m_slider, &QSlider::valueChanged, this, &ZoomMenu::setZoom);
 }
 
 
@@ -157,7 +164,6 @@ QAction *ZoomMenu::addFit(Fit fit, const QString &name, const QString &icon, con
 {
     QAction *action = addAction(QIcon::fromTheme(icon), text, this, [this, fit] {
         setFit(fit);
-        save();
     });
     action->setObjectName(name);
     action->setCheckable(true);
@@ -180,35 +186,11 @@ void ZoomMenu::load()
 }
 
 
-void ZoomMenu::save()
-{
-    m_unsaved = false;
-    if (!m_view) {
-        return; // The session ended while the menu was open
-    }
-    HostSettings *settings = m_view->connection()->hostSettings();
-    KConfigGroup group = settings->configGroup();
-    if (m_view->connection()->url().scheme() == QLatin1String("vnc")) {
-        settings->setWindowedScale(m_fit == Fit::Window); // The RDP view saves its own setting
-    }
-    if (m_fit == Fit::Width || m_fit == Fit::Height) {
-        settings->setWindowedFit(m_fit == Fit::Width ? HostSettings::Fit::Width : HostSettings::Fit::Height);
-    } else {
-        group.deleteEntry("windowedFit");
-    }
-    if (m_fit == Fit::None && m_zoom != ActualSize) {
-        settings->setZoomFactor(m_zoom);
-    } else {
-        group.deleteEntry("zoomFactor");
-    }
-    group.sync();
-}
-
-
 void ZoomMenu::setZoom(int percent)
 {
     m_fit = Fit::None;
     m_zoom = percent;
+    m_isChosen = true;
     apply();
 }
 
@@ -216,6 +198,7 @@ void ZoomMenu::setZoom(int percent)
 void ZoomMenu::setFit(Fit fit)
 {
     m_fit = fit;
+    m_isChosen = true;
     apply();
 }
 
@@ -226,7 +209,7 @@ void ZoomMenu::apply()
         return;
     }
     if (m_fit == Fit::Window) {
-        if (!m_view->scaling()) { // Otherwise, the RDP view would write its setting for nothing
+        if (!m_view->scaling()) {
             m_view->enableScaling(true);
         }
     } else {

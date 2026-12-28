@@ -17,13 +17,16 @@
 
 #include "formsummary.h"
 
+#include <QSizeF>
 #include <QWidget>
 
 class KConfigGroup;
+class QButtonGroup;
 class QCheckBox;
 class QComboBox;
 class QFormLayout;
 class QRadioButton;
+class QScreen;
 class QSlider;
 class QSpinBox;
 
@@ -77,6 +80,25 @@ public:
      */
     FormSummary::Lines summary() const;
 
+    /**
+     *  \brief Tells whether the window must take the size of the remote desktop.
+     *
+     * @param protocol  URL scheme of the protocol
+     * @param group     settings of a machine
+     * @return          whether the user chose it, and the desktop does not follow the window
+     */
+    static bool fitsDesktop(const QString &protocol, const KConfigGroup &group);
+
+    /**
+     *  \brief Gives the size of the remote desktop, if it is known before connecting.
+     *
+     * @param protocol  URL scheme of the protocol
+     * @param group     settings of a machine
+     * @param screen    screen that will show the desktop
+     * @return          the size on this screen without zoom, empty if only the server knows it
+     */
+    static QSizeF chosenSize(const QString &protocol, const KConfigGroup &group, const QScreen *screen);
+
 private:
     /**
      *  \brief Creates an empty list of choices.
@@ -98,14 +120,22 @@ private:
     QSpinBox *createNumber(const QString &name, int minimum, int maximum, const QString &label);
 
     /**
-     *  \brief Creates one of the choices for the size of a VNC desktop.
+     *  \brief Creates a field for the zoom.
      *
-     * @param name     name of the object, for the tests
-     * @param text     text of the choice
-     * @param toolTip  explanation of the choice
-     * @return         the choice, not checked
+     * @param name  name of the object, for the tests
+     * @return      the field
      */
-    QRadioButton *createSizeChoice(const QString &name, const QString &text, const QString &toolTip);
+    QSpinBox *createPercent(const QString &name);
+
+    /**
+     *  \brief Adds a choice of zoom, below the others.
+     *
+     * @param text     text of the choice
+     * @param choice   value of the choice
+     * @param percent  field shown next to it, if any
+     * @return         the button
+     */
+    QRadioButton *addZoom(const QString &text, int choice, QSpinBox *percent = nullptr);
 
     /**
      *  \brief Creates a slider from 0 to 9, with its value next to it.
@@ -138,40 +168,44 @@ private:
     void updateFields();
 
     /**
-     *  \brief Reads the zoom chosen in a session.
+     *  \brief Reads the zoom.
      *
      * @param group  settings of a machine
      */
     void loadZoom(const KConfigGroup &group);
 
     /**
-     *  \brief Writes the zoom chosen in a session, to keep it.
+     *  \brief Writes the zoom, unless it is the default of the protocol.
      *
      * @param group  settings of a machine
      */
     void saveZoom(KConfigGroup &group) const;
 
-    QString m_protocol;              /*!< URL scheme of the current protocol.                                */
-    QFormLayout *m_layout = nullptr; /*!< Rows of the page.                                                  */
-    int m_zoom = 100;                /*!< Zoom chosen in a session, in percent.                              */
-    int m_fit = 0;                   /*!< How this zoom follows the window, one of the "windowedFit" values. */
+    /*! Zoom chosen for a protocol. */
+    struct ZoomChoice {
+        int choice = 0;    /*!< Value of the button, a fixed zoom by default. */
+        int percent = 100; /*!< Fixed zoom, in percent.                       */
+    };
+
+    QString m_protocol = QStringLiteral("rdp"); /*!< URL scheme of the current protocol.              */
+    QFormLayout *m_layout = nullptr;            /*!< Rows of the page.                                */
+    QWidget *m_zoomRow = nullptr;               /*!< Row with all the fields of the zoom.             */
+    QButtonGroup *m_zoom = nullptr;             /*!< Fixed zoom, or which size follows the other one. */
+    QSpinBox *m_zoomPercent = nullptr;          /*!< Fixed zoom, in percent.                          */
+    QSpinBox *m_fittedZoomPercent = nullptr;    /*!< Same zoom, next to the choice of the window.     */
+    ZoomChoice m_otherZoom;                     /*!< Zoom for the protocol that is not shown.         */
 
     // RDP only
     QComboBox *m_resolution = nullptr;        /*!< Size of the remote desktop.                */
     QWidget *m_customSize = nullptr;          /*!< Row with the width and the height.         */
     QSpinBox *m_width = nullptr;              /*!< Custom width, in pixels.                   */
     QSpinBox *m_height = nullptr;             /*!< Custom height, in pixels.                  */
-    QCheckBox *m_scale = nullptr;             /*!< Whether to scale the image to the window.  */
     QComboBox *m_rdpColors = nullptr;         /*!< Color depth.                               */
     QWidget *m_desktopScaleRow = nullptr;     /*!< Row with both fields of the desktop scale. */
     QComboBox *m_desktopScale = nullptr;      /*!< Size of the texts and windows.             */
     QSpinBox *m_customDesktopScale = nullptr; /*!< Custom scale, in percent.                  */
 
     // VNC only
-    QRadioButton *m_actualSize = nullptr;    /*!< One pixel of the desktop for each pixel of the window. */
-    QRadioButton *m_sessionZoom = nullptr;   /*!< Zoom chosen in a session, only shown if there is one.  */
-    QRadioButton *m_scaleImage = nullptr;    /*!< Image scaled to the window.                            */
-    QRadioButton *m_resizeDesktop = nullptr; /*!< Desktop resized to the window.                         */
     QComboBox *m_quality = nullptr;          /*!< Quality of the image.                                  */
     QSlider *m_compressionLevel = nullptr;   /*!< Compression of the custom quality, from 0 to 9.        */
     QCheckBox *m_jpeg = nullptr;             /*!< Whether the custom quality allows JPEG.                */

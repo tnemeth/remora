@@ -39,6 +39,7 @@
 #include <KStandardAction>
 
 #include <QAction>
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -58,7 +59,6 @@
 #include <QPointer>
 #include <QProxyStyle>
 #include <QPushButton>
-#include <QRadioButton>
 #include <QRegularExpression>
 #include <QScopeGuard>
 #include <QScrollArea>
@@ -80,6 +80,14 @@
 
 /*! Keys and values, as in the settings file. */
 using RawSettings = QList<std::pair<const char *, const char *>>;
+
+// Choices of the zoom in the display page
+static constexpr int FixedZoom = 0;     /*!< Zoom in percent.                   */
+static constexpr int FitWidth = 1;      /*!< Image as wide as the window.       */
+static constexpr int FitHeight = 2;     /*!< Image as high as the window.       */
+static constexpr int FitWindow = 3;     /*!< Whole image visible.               */
+static constexpr int ResizeDesktop = 4; /*!< Desktop of the size of the window. */
+static constexpr int FitDesktop = 5;    /*!< Window of the size of the desktop. */
 
 
 /**
@@ -374,7 +382,7 @@ private Q_SLOTS:
 
         QTest::newRow("RDP display") << rdp << RawSettings{} << display
                                      << QStringList{QStringLiteral("Resolution: Follow the size of the window"),
-                                                    QStringLiteral("Scale the image to fit the window: Yes"),
+                                                    QStringLiteral("Zoom: Image scaled to the window"),
                                                     QStringLiteral("Colors: Best available"),
                                                     QStringLiteral("Size of texts and windows: Automatic")};
         QTest::newRow("RDP custom display") << rdp
@@ -387,29 +395,37 @@ private Q_SLOTS:
                                             << display
                                             << QStringList{QStringLiteral("Resolution: Custom"),
                                                            QStringLiteral("Custom size: 1000 × 700"),
-                                                           QStringLiteral("Scale the image to fit the window: No"),
+                                                           QStringLiteral("Zoom: 100 %"),
                                                            QStringLiteral("Colors: Best available"),
                                                            QStringLiteral("Size of texts and windows: 150 %")};
         // The compression has no effect without the custom quality
         QTest::newRow("VNC display") << vnc << RawSettings{{"compressLevel", "8"}} << display
-                                     << QStringList{QStringLiteral("Size: Actual size"),
+                                     << QStringList{QStringLiteral("Zoom: 100 %"),
                                                     QStringLiteral("Quality: Medium"),
                                                     QStringLiteral("Colors: Depends on the quality")};
         QTest::newRow("VNC custom quality") << vnc << RawSettings{{"windowedScale", "true"}, {"quality", "4"}, {"compressLevel", "8"}} << display
-                                            << QStringList{QStringLiteral("Size: Image scaled to the window"),
+                                            << QStringList{QStringLiteral("Zoom: Image scaled to the window"),
                                                            QStringLiteral("Quality: Custom"),
                                                            QStringLiteral("Compression level: 8"),
                                                            QStringLiteral("Allow JPEG compression, which loses details: Yes"),
                                                            QStringLiteral("JPEG quality: 7"),
                                                            QStringLiteral("Colors: Depends on the quality")};
         QTest::newRow("VNC zoom") << vnc << RawSettings{{"zoomFactor", "150"}} << display
-                                  << QStringList{QStringLiteral("Size: Zoom of 150 %"),
+                                  << QStringList{QStringLiteral("Zoom: 150 %"),
                                                  QStringLiteral("Quality: Medium"),
                                                  QStringLiteral("Colors: Depends on the quality")};
+        QTest::newRow("VNC width") << vnc << RawSettings{{"windowedFit", "1"}} << display
+                                   << QStringList{QStringLiteral("Zoom: Image fitted to the width of the window"),
+                                                  QStringLiteral("Quality: Medium"),
+                                                  QStringLiteral("Colors: Depends on the quality")};
+        QTest::newRow("VNC window") << vnc << RawSettings{{"windowFitsDesktop", "true"}, {"zoomFactor", "150"}} << display
+                                    << QStringList{QStringLiteral("Zoom: Window fitted to the remote desktop (150 %)"),
+                                                   QStringLiteral("Quality: Medium"),
+                                                   QStringLiteral("Colors: Depends on the quality")};
         QTest::newRow("VNC without JPEG") << vnc
                                           << RawSettings{{"windowedScale", "true"}, {"resizeDesktop", "true"}, {"quality", "4"}, {"enableJpeg", "false"}}
                                           << display
-                                          << QStringList{QStringLiteral("Size: Remote desktop resized to the window"),
+                                          << QStringList{QStringLiteral("Zoom: Remote desktop resized to the window"),
                                                          QStringLiteral("Quality: Custom"),
                                                          QStringLiteral("Compression level: 5"),
                                                          QStringLiteral("Allow JPEG compression, which loses details: No"),
@@ -1756,8 +1772,8 @@ private Q_SLOTS:
             QVERIFY(group.readEntry("viewOnly", false));
         }
 
-        // Another choice of size replaces the zoom, but nothing else
-        dialog.findChild<QRadioButton *>(QStringLiteral("scaleImage"))->setChecked(true);
+        // Another choice of zoom replaces it, but nothing else
+        chooseZoom(dialog, FitWindow);
         dialog.applySettings(group);
         QVERIFY(!group.hasKey("zoomFactor"));
         QVERIFY(group.readEntry("windowedScale", false));
@@ -2047,13 +2063,11 @@ private Q_SLOTS:
         DisplayForm form;
         auto *resolution = form.findChild<QComboBox *>(QStringLiteral("resolution"));
         const auto *quality = form.findChild<QComboBox *>(QStringLiteral("quality"));
-        const auto *scale = form.findChild<QCheckBox *>(QStringLiteral("scale"));
-        const auto *actualSize = form.findChild<QRadioButton *>(QStringLiteral("actualSize"));
+        const auto *zoom = form.findChild<QButtonGroup *>(QStringLiteral("zoom"));
+        const auto *percent = form.findChild<QSpinBox *>(QStringLiteral("zoomPercent"));
         const auto *level = form.findChild<QSlider *>(QStringLiteral("compressionLevel"));
         const auto *width = form.findChild<QSpinBox *>(QStringLiteral("width"));
-        QVERIFY(resolution && quality && scale && actualSize && level && width);
-        QVERIFY(scale->isChecked());
-        QVERIFY(actualSize->isChecked());
+        QVERIFY(resolution && quality && zoom && percent && level && width);
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
         KConfigGroup group = config.group(QStringLiteral("host"));
 
@@ -2061,12 +2075,23 @@ private Q_SLOTS:
             form.setProtocol(rdp ? QStringLiteral("rdp") : QStringLiteral("vnc"));
             QCOMPARE(resolution->isVisibleTo(&form), rdp);
             QCOMPARE(quality->isVisibleTo(&form), !rdp);
-            QCOMPARE(scale->isVisibleTo(&form), rdp);
-            QCOMPARE(actualSize->isVisibleTo(&form), !rdp);
+            QVERIFY(zoom->button(FixedZoom)->isVisibleTo(&form));
+            QCOMPARE(zoom->checkedId(), rdp ? FitWindow : FixedZoom);
+            QCOMPARE(percent->isEnabled(), !rdp);
+            QCOMPARE(percent->value(), 100);
+            QCOMPARE(zoom->button(ResizeDesktop)->isVisibleTo(&form), !rdp);
             QCOMPARE(level->isVisibleTo(&form), !rdp);
             form.save(group);
             QVERIFY(group.keyList().isEmpty()); // Only defaults
         }
+
+        // The choice comes back with the protocol
+        chooseZoom(form, ResizeDesktop);
+        form.setProtocol(QStringLiteral("rdp"));
+        QCOMPARE(zoom->checkedId(), FitWindow);
+        form.setProtocol(QStringLiteral("vnc"));
+        QCOMPARE(zoom->checkedId(), ResizeDesktop);
+        form.setProtocol(QStringLiteral("rdp"));
 
         QVERIFY(!width->isEnabled());
         resolution->setCurrentIndex(resolution->findData(5)); // Custom
@@ -2093,13 +2118,15 @@ private Q_SLOTS:
         choose("rdpColors", 3);
         choose("desktopScale", 2);
         form.findChild<QSpinBox *>(QStringLiteral("customDesktopScale"))->setValue(150);
-        form.findChild<QCheckBox *>(QStringLiteral("scale"))->setChecked(false);
+        chooseZoom(form, FixedZoom);
+        form.findChild<QSpinBox *>(QStringLiteral("zoomPercent"))->setValue(125);
         form.save(group);
         const QMap<QString, QString> expected{
             {QStringLiteral("resolution"), QStringLiteral("5")},
             {QStringLiteral("width"), QStringLiteral("1000")},
             {QStringLiteral("height"), QStringLiteral("700")},
             {QStringLiteral("scaleToSize"), QStringLiteral("false")},
+            {QStringLiteral("zoomFactor"), QStringLiteral("125")},
             {QStringLiteral("colorDepth"), QStringLiteral("3")},
             {QStringLiteral("acceleration"), QStringLiteral("3")}, // Fewer colors need it off
             {QStringLiteral("desktopScaleFactor"), QStringLiteral("2")},
@@ -2134,7 +2161,7 @@ private Q_SLOTS:
         auto *colors = form.findChild<QComboBox *>(QStringLiteral("vncColors"));
         quality->setCurrentIndex(quality->findData(3));
         colors->setCurrentIndex(colors->findData(2));
-        form.findChild<QRadioButton *>(QStringLiteral("scaleImage"))->setChecked(true);
+        chooseZoom(form, FitWindow);
         form.save(group);
         const QMap<QString, QString> expected{
             {QStringLiteral("quality"), QStringLiteral("3")},
@@ -2153,83 +2180,152 @@ private Q_SLOTS:
 
 
     /**
-     *  \brief Checks that the choices of size replace each other in the settings.
+     *  \brief Lists the choices of zoom, with all the settings they write.
      */
-    void choosesOneSizeForVnc()
+    void savesTheZoom_data()
     {
-        KConfig config(QString(), KConfig::SimpleConfig); // In memory
-        KConfigGroup group = config.group(QStringLiteral("host"));
-        group.writeEntry("windowedScale", true);
-        group.writeEntry("resizeDesktop", true);
-        DisplayForm form;
-        form.setProtocol(QStringLiteral("vnc"));
-        const auto *resizeDesktop = form.findChild<QRadioButton *>(QStringLiteral("resizeDesktop"));
-        auto *scaleImage = form.findChild<QRadioButton *>(QStringLiteral("scaleImage"));
-        auto *actualSize = form.findChild<QRadioButton *>(QStringLiteral("actualSize"));
-        QVERIFY(resizeDesktop && scaleImage && actualSize);
+        QTest::addColumn<QString>("protocol");
+        QTest::addColumn<int>("choice");
+        QTest::addColumn<int>("percent");
+        QTest::addColumn<RawSettings>("expected");
+        const QString rdp = QStringLiteral("rdp");
+        const QString vnc = QStringLiteral("vnc");
 
-        form.load(group);
-        QVERIFY(resizeDesktop->isChecked());
-        form.save(group);
-        QCOMPARE(group.keyList(), QStringList{QStringLiteral("resizeDesktop")});
-
-        scaleImage->setChecked(true);
-        QVERIFY(!resizeDesktop->isChecked());
-        form.save(group);
-        QCOMPARE(group.keyList(), QStringList{QStringLiteral("windowedScale")});
-
-        actualSize->setChecked(true);
-        form.save(group);
-        QVERIFY(group.keyList().isEmpty());
-        scaleImage->setChecked(true);
-        form.load(group);
-        QVERIFY(actualSize->isChecked());
+        QTest::newRow("RDP window") << rdp << FitWindow << 100 << RawSettings{};
+        QTest::newRow("RDP width") << rdp << FitWidth << 100 << RawSettings{{"scaleToSize", "false"}, {"windowedFit", "1"}};
+        QTest::newRow("RDP height") << rdp << FitHeight << 100 << RawSettings{{"scaleToSize", "false"}, {"windowedFit", "2"}};
+        QTest::newRow("RDP actual size") << rdp << FixedZoom << 100 << RawSettings{{"scaleToSize", "false"}};
+        QTest::newRow("RDP fixed") << rdp << FixedZoom << 150 << RawSettings{{"scaleToSize", "false"}, {"zoomFactor", "150"}};
+        QTest::newRow("RDP desktop") << rdp << FitDesktop << 100 << RawSettings{{"scaleToSize", "false"}, {"windowFitsDesktop", "true"}};
+        QTest::newRow("VNC window") << vnc << FitWindow << 100 << RawSettings{{"windowedScale", "true"}};
+        QTest::newRow("VNC width") << vnc << FitWidth << 100 << RawSettings{{"windowedFit", "1"}};
+        QTest::newRow("VNC height") << vnc << FitHeight << 100 << RawSettings{{"windowedFit", "2"}};
+        QTest::newRow("VNC actual size") << vnc << FixedZoom << 100 << RawSettings{};
+        QTest::newRow("VNC fixed") << vnc << FixedZoom << 25 << RawSettings{{"zoomFactor", "25"}};
+        QTest::newRow("VNC resized") << vnc << ResizeDesktop << 100 << RawSettings{{"resizeDesktop", "true"}};
+        QTest::newRow("VNC desktop") << vnc << FitDesktop << 150 << RawSettings{{"windowFitsDesktop", "true"}, {"zoomFactor", "150"}};
     }
 
 
     /**
-     *  \brief Checks that the display page keeps the zoom chosen in the session, until the user
-     *         chooses another size.
+     *  \brief Checks that each choice of zoom replaces the others in the settings, and is read
+     *         again.
      */
-    void keepsTheZoomOfTheSession()
+    void savesTheZoom()
+    {
+        QFETCH(const QString, protocol);
+        QFETCH(const int, choice);
+        QFETCH(const int, percent);
+        QFETCH(const RawSettings, expected);
+        QMap<QString, QString> expectedMap;
+        for (const auto &[key, value] : expected) {
+            expectedMap.insert(QLatin1String(key), QLatin1String(value));
+        }
+        KConfig config(QString(), KConfig::SimpleConfig); // In memory
+        KConfigGroup group = config.group(QStringLiteral("host"));
+        group.writeEntry("windowedFit", choice == FitWidth ? FitHeight : FitWidth);
+        group.writeEntry("zoomFactor", 300);
+        group.writeEntry("windowedScale", true);
+        group.writeEntry("windowFitsDesktop", choice != FitDesktop);
+
+        DisplayForm form;
+        form.setProtocol(protocol);
+        form.load(group);
+        chooseZoom(form, choice);
+        form.findChild<QSpinBox *>(QStringLiteral("zoomPercent"))->setValue(percent);
+        form.save(group);
+        QCOMPARE(group.entryMap(), expectedMap);
+
+        DisplayForm loaded;
+        loaded.setProtocol(protocol);
+        loaded.load(group);
+        const auto *zoom = loaded.findChild<QButtonGroup *>(QStringLiteral("zoom"));
+        const auto *loadedPercent = loaded.findChild<QSpinBox *>(QStringLiteral("zoomPercent"));
+        QCOMPARE(zoom->checkedId(), choice);
+        QVERIFY(!zoom->checkedButton()->toolTip().isEmpty());
+        if (choice == FitDesktop) { // Only the resolution of RDP can follow the window
+            QCOMPARE(zoom->checkedButton()->toolTip().contains(QStringLiteral("no effect")), protocol == QStringLiteral("rdp"));
+        }
+        QCOMPARE(loadedPercent->value(), percent);
+        QCOMPARE(loadedPercent->isEnabled(), choice == FixedZoom);
+        const auto *fittedPercent = loaded.findChild<QSpinBox *>(QStringLiteral("fittedZoomPercent"));
+        QCOMPARE(fittedPercent->value(), percent); // The same number, next to the other choice
+        QCOMPARE(fittedPercent->isEnabled(), choice == FitDesktop);
+    }
+
+
+    /**
+     *  \brief Checks that the label of the zoom is in line with the first choice, and that the
+     *         choices are evenly spaced, with a field or not.
+     */
+    void alignsTheChoicesOfZoom()
+    {
+        for (const QString &protocol : {QStringLiteral("rdp"), QStringLiteral("vnc")}) {
+            DisplayForm form;
+            form.setProtocol(protocol);
+            form.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&form));
+            const auto *layout = qobject_cast<QFormLayout *>(form.layout());
+            const auto *zoom = form.findChild<QButtonGroup *>(QStringLiteral("zoom"));
+            QVERIFY(layout && zoom);
+            const auto center = [&form](const QWidget *widget) {
+                return widget->mapTo(&form, widget->rect().center()).y();
+            };
+
+            QList<int> centers;
+            for (const QAbstractButton *button : zoom->buttons()) {
+                if (button->isVisible()) {
+                    centers.append(center(button));
+                }
+            }
+            QCOMPARE(centers.size(), protocol == QStringLiteral("rdp") ? 5 : 6);
+            const QWidget *label = layout->labelForField(zoom->buttons().constFirst()->parentWidget());
+            QVERIFY(label);
+            QVERIFY2(qAbs(center(label) - centers.at(0)) <= 1, qPrintable(QStringLiteral("%1, %2").arg(center(label)).arg(centers.at(0))));
+            const int step = centers.at(1) - centers.at(0);
+            QVERIFY(step > 0);
+            for (int i = 2; i < centers.size(); ++i) {
+                QVERIFY2(qAbs(centers.at(i) - centers.at(i - 1) - step) <= 1, qPrintable(QString::number(i)));
+            }
+        }
+    }
+
+
+    /**
+     *  \brief Checks which choice of zoom wins when the file has several ones, as in the session.
+     */
+    void readsOneZoom()
     {
         KConfig config(QString(), KConfig::SimpleConfig); // In memory
         KConfigGroup group = config.group(QStringLiteral("host"));
         DisplayForm form;
         form.setProtocol(QStringLiteral("vnc"));
-        form.load(group);
-        const auto *sessionZoom = form.findChild<QRadioButton *>(QStringLiteral("sessionZoom"));
-        auto *actualSize = form.findChild<QRadioButton *>(QStringLiteral("actualSize"));
-        QVERIFY(sessionZoom && actualSize);
-        QVERIFY(sessionZoom->isHidden());
-
-        for (const auto &[key, value] : {std::pair{"zoomFactor", 150}, std::pair{"windowedFit", 1}, std::pair{"windowedFit", 2}}) {
-            group.writeEntry(key, value);
-            form.load(group);
-            QVERIFY(!sessionZoom->isHidden());
-            QVERIFY(sessionZoom->isChecked());
-            form.save(group);
-            QCOMPARE(group.keyList(), QStringList{QLatin1String(key)});
-            QCOMPARE(group.readEntry(key, 0), value);
-
-            actualSize->setChecked(true);
-            form.save(group);
-            QVERIFY(group.keyList().isEmpty());
-        }
-        form.load(group);
-        QVERIFY(sessionZoom->isHidden());
-
-        // With RDP, only fitting to the window forgets it
-        group.writeEntry("scaleToSize", false);
+        const auto *zoom = form.findChild<QButtonGroup *>(QStringLiteral("zoom"));
         group.writeEntry("zoomFactor", 150);
+        group.writeEntry("windowFitsDesktop", true);
+        form.load(group);
+        QCOMPARE(zoom->checkedId(), FitDesktop);
+        group.writeEntry("windowedFit", FitHeight);
+        form.load(group);
+        QCOMPARE(zoom->checkedId(), FitHeight);
+        group.writeEntry("windowedScale", true);
+        form.load(group);
+        QCOMPARE(zoom->checkedId(), FitWindow);
+        group.writeEntry("resizeDesktop", true);
+        form.load(group);
+        QCOMPARE(zoom->checkedId(), ResizeDesktop);
+
+        // The settings of VNC mean nothing for RDP
         form.setProtocol(QStringLiteral("rdp"));
         form.load(group);
-        QVERIFY(sessionZoom->isHidden());
-        form.save(group);
-        QCOMPARE(group.readEntry("zoomFactor", 0), 150);
-        form.findChild<QCheckBox *>(QStringLiteral("scale"))->setChecked(true);
-        form.save(group);
-        QVERIFY(group.keyList().isEmpty());
+        QCOMPARE(zoom->checkedId(), FitWindow);
+        group.writeEntry("scaleToSize", false);
+        form.load(group);
+        QCOMPARE(zoom->checkedId(), FitHeight);
+        group.writeEntry("windowedFit", 9); // Unknown
+        group.deleteEntry("windowFitsDesktop");
+        form.load(group);
+        QCOMPARE(zoom->checkedId(), FixedZoom);
     }
 
 
@@ -2812,6 +2908,18 @@ private Q_SLOTS:
 
 
 private:
+    /**
+     *  \brief Chooses a zoom in the display page.
+     *
+     * @param parent  page, or dialog that contains it
+     * @param choice  value of the choice
+     */
+    static void chooseZoom(const QWidget &parent, int choice)
+    {
+        parent.findChild<QButtonGroup *>(QStringLiteral("zoom"))->button(choice)->click();
+    }
+
+
     /**
      *  \brief Closes a message as the user does.
      *

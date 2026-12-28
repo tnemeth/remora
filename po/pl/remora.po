@@ -610,46 +610,10 @@ msgstr "×"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:check"
-msgid "Scale the image to fit the window"
-msgstr "Skaluj obraz, aby zmieścił się w oknie"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Otherwise, scroll bars appear when the remote desktop is larger than the "
-"window."
-msgstr ""
-"W przeciwnym razie pojawią się paski przewijania, gdy pulpit zdalny będzie "
-"większy niż okno."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Actual size"
-msgstr "Rozmiar rzeczywisty"
-
-#: src/ui/displayform.cpp
-#, kde-format
 msgctxt "@info:tooltip"
 msgid "Scroll bars appear when the remote desktop is larger than the window."
 msgstr ""
 "Paski przewijania pojawiają się, gdy pulpit zdalny jest większy niż okno."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr ""
-"Wybrano w menu powiększenia podczas sesji. Każdy inny wybór tutaj to usunie."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image scaled to the window"
-msgstr "Obraz przeskalowany do okna"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -662,7 +626,37 @@ msgstr ""
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
+msgctxt "@option:radio zoom"
+msgid "Window fitted to the remote desktop"
+msgstr "Okno dopasowane do pulpitu zdalnego"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image scaled to the window"
+msgstr "Obraz przeskalowany do okna"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the width of the window"
+msgstr "Obraz dopasowany do szerokości okna"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the height of the window"
+msgstr "Obraz dopasowany do wysokości okna"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Actual size"
+msgstr "Rozmiar rzeczywisty"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
 msgid "Remote desktop resized to the window"
 msgstr "Pulpit zdalny dopasowany do okna"
 
@@ -834,9 +828,9 @@ msgstr "Własny rozmiar:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@label size of the remote desktop"
-msgid "Size:"
-msgstr "Rozmiar:"
+msgctxt "@label:listbox"
+msgid "Zoom:"
+msgstr "Powiększenie:"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -858,21 +852,30 @@ msgstr "Rozmiar tekstów i okien:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the width of the window"
-msgstr "Obraz dopasowany do szerokości okna"
+msgctxt "@label:spinbox accessible name"
+msgid "Zoom in percent"
+msgstr "Powiększenie w procentach"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the height of the window"
-msgstr "Obraz dopasowany do wysokości okna"
+msgctxt "@info:tooltip"
+msgid ""
+"The window takes the size of the remote desktop, up to the size of the "
+"screen."
+msgstr ""
+"Okno przyjmuje rozmiar pulpitu zdalnego, ale nie większy niż rozmiar ekranu."
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop, %1 is a number"
-msgid "Zoom of %1 %"
-msgstr "Powiększenie %1%"
+msgctxt "@info:tooltip"
+msgid "This has no effect if the resolution follows the window."
+msgstr "Nie ma to wpływu, jeśli rozdzielczość dopasowuje się do okna."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a choice of zoom, %2 the zoom with its percent sign"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
 
 #: src/ui/displayform.cpp
 #, kde-format

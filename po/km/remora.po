@@ -587,42 +587,9 @@ msgstr "×"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:check"
-msgid "Scale the image to fit the window"
-msgstr "ធ្វើ​មាត្រដ្ឋាន​រូបភាព​ឲ្យ​សមនឹង​បង្អួច"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Otherwise, scroll bars appear when the remote desktop is larger than the "
-"window."
-msgstr "បើមិនដូច្នោះទេ របារ​រមូរ​នឹង​លេចឡើង​នៅពេល​ផ្ទៃតុ​ពី​ចម្ងាយ​ធំជាង​បង្អួច។"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Actual size"
-msgstr "ទំហំ​ពិត"
-
-#: src/ui/displayform.cpp
-#, kde-format
 msgctxt "@info:tooltip"
 msgid "Scroll bars appear when the remote desktop is larger than the window."
 msgstr "របារ​រមូរ​លេចឡើង​នៅពេល​ផ្ទៃតុ​ពី​ចម្ងាយ​ធំជាង​បង្អួច។"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr "បាន​ជ្រើស​ដោយ​ប្រើ​ម៉ឺនុយ​ពង្រីក​ក្នុង​អំឡុង​សម័យ។ ការ​ជ្រើស​ជម្រើស​ផ្សេង​នៅ​ទីនេះ​នឹង​បំភ្លេច​វា។"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image scaled to the window"
-msgstr "រូបភាព​បាន​ធ្វើ​មាត្រដ្ឋាន​តាម​បង្អួច"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -633,7 +600,37 @@ msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​រក្សា​ទ
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
+msgctxt "@option:radio zoom"
+msgid "Window fitted to the remote desktop"
+msgstr "បង្អួច​សម​តាម​ផ្ទៃតុ​ពី​ចម្ងាយ"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image scaled to the window"
+msgstr "រូបភាព​បាន​ធ្វើ​មាត្រដ្ឋាន​តាម​បង្អួច"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the width of the window"
+msgstr "រូបភាព​សមនឹង​ទទឹង​បង្អួច"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the height of the window"
+msgstr "រូបភាព​សមនឹង​កម្ពស់​បង្អួច"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Actual size"
+msgstr "ទំហំ​ពិត"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
 msgid "Remote desktop resized to the window"
 msgstr "ផ្ទៃតុ​ពី​ចម្ងាយ​បាន​ប្ដូរ​ទំហំ​តាម​បង្អួច"
 
@@ -803,9 +800,9 @@ msgstr "ទំហំ​ផ្ទាល់ខ្លួន៖"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@label size of the remote desktop"
-msgid "Size:"
-msgstr "ទំហំ៖"
+msgctxt "@label:listbox"
+msgid "Zoom:"
+msgstr "ពង្រីក៖"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -827,21 +824,29 @@ msgstr "ទំហំ​អត្ថបទ និង​បង្អួច៖"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the width of the window"
-msgstr "រូបភាព​សមនឹង​ទទឹង​បង្អួច"
+msgctxt "@label:spinbox accessible name"
+msgid "Zoom in percent"
+msgstr "ពង្រីក​គិតជា​ភាគរយ"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the height of the window"
-msgstr "រូបភាព​សមនឹង​កម្ពស់​បង្អួច"
+msgctxt "@info:tooltip"
+msgid ""
+"The window takes the size of the remote desktop, up to the size of the "
+"screen."
+msgstr "បង្អួច​យក​ទំហំ​ផ្ទៃតុ​ពី​ចម្ងាយ ដោយ​មិន​លើស​ទំហំ​អេក្រង់។"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop, %1 is a number"
-msgid "Zoom of %1 %"
-msgstr "ពង្រីក %1 %"
+msgctxt "@info:tooltip"
+msgid "This has no effect if the resolution follows the window."
+msgstr "វា​គ្មាន​ប្រសិទ្ធភាព​ទេ ប្រសិនបើ​កម្រិត​បង្ហាញ​ប្ដូរ​តាម​បង្អួច។"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a choice of zoom, %2 the zoom with its percent sign"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -4706,8 +4711,7 @@ msgstr "ចែករំលែក​ជាមួយ​កុំព្យូទ័
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid ""
 "Programs on the remote computer can print on the printers of this computer."
-msgstr ""
-"កម្មវិធី​នៅ​លើ​កុំព្យូទ័រ​ពី​ចម្ងាយ​អាច​បោះពុម្ព​លើ​ម៉ាស៊ីនបោះពុម្ព​របស់​កុំព្យូទ័រ​នេះ។"
+msgstr "កម្មវិធី​នៅ​លើ​កុំព្យូទ័រ​ពី​ចម្ងាយ​អាច​បោះពុម្ព​លើ​ម៉ាស៊ីនបោះពុម្ព​របស់​កុំព្យូទ័រ​នេះ។"
 
 #: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Connection"
@@ -4913,10 +4917,8 @@ msgid ""
 "the server does not allow this, the image is scaled to fit the window, but "
 "not in full screen mode."
 msgstr ""
-"រក្សា​ផ្ទៃតុ​ពី​ចម្ងាយ​ឲ្យ​មាន​ទំហំ​ស្មើនឹង​បង្អួច "
-"សម្រាប់​អ្នក​ទាំងអស់​ដែល​ប្រើ​វា។ បើ​ម៉ាស៊ីន​បម្រើ​មិន​អនុញ្ញាត​ទេ "
-"រូបភាព​ត្រូវ​បាន​ធ្វើ​មាត្រដ្ឋាន​ឲ្យ​សមនឹង​បង្អួច "
-"ប៉ុន្តែ​មិនមែន​ក្នុង​របៀប​ពេញ​អេក្រង់​ទេ។"
+"រក្សា​ផ្ទៃតុ​ពី​ចម្ងាយ​ឲ្យ​មាន​ទំហំ​ស្មើនឹង​បង្អួច សម្រាប់​អ្នក​ទាំងអស់​ដែល​ប្រើ​វា។ បើ​ម៉ាស៊ីន​បម្រើ​មិន​អនុញ្ញាត​ទេ "
+"រូបភាព​ត្រូវ​បាន​ធ្វើ​មាត្រដ្ឋាន​ឲ្យ​សមនឹង​បង្អួច ប៉ុន្តែ​មិនមែន​ក្នុង​របៀប​ពេញ​អេក្រង់​ទេ។"
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""

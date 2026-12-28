@@ -221,7 +221,8 @@ void MachineDialog::applySettings(KConfigGroup &settings)
                                       QStringLiteral("windowedScale"),
                                       QStringLiteral("windowedFit"),
                                       QStringLiteral("zoomFactor"),
-                                      QStringLiteral("resizeDesktop")};
+                                      QStringLiteral("resizeDesktop"),
+                                      QStringLiteral("windowFitsDesktop")};
     const Values edited = values();
     const auto isEdited = [this, &edited](const QString &key) {
         return edited.value(key) != m_appliedValues.value(key);

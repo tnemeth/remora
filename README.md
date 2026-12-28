@@ -304,8 +304,20 @@ The **Zoom** menu has a slider from 25 to 400 %. **Fit to Window** shows the who
 desktop. **Fit to Width** and **Fit to Height** fill one side of the window. Use the
 scroll bar to see the rest.
 
-Your choice is remembered for this server, and is also used in full screen. The zoom never
-changes the resolution of the remote desktop.
+Your choice is also used in full screen, but it only lasts for the session. To choose the
+zoom of all the sessions, use **Zoom** on the **Display** page of the settings of the
+server. The zoom never changes the resolution of the remote desktop.
+
+On this page, choose **Window fitted to the remote desktop** to open the window at the size
+of the remote desktop, with the zoom you set next to it. The window never becomes larger
+than your screen: scroll bars appear if the remote desktop is too large. With Wayland, the
+window is then maximized.
+
+The window then follows the remote desktop if its size changes, until you resize the window
+yourself or change the zoom. A maximized window keeps its size.
+
+With RDP, also choose a **Resolution** that does not depend on the window. By default, the
+remote desktop follows the window, which then keeps its size.
 
 **Send Keys > Type Clipboard Text** presses the keys of each character. Use it where
 pasting does not work, such as a login screen. Remora tells you how many characters could
@@ -334,15 +346,19 @@ To hide this status bar, click **Status Bar** in the bar at the top, or uncheck
 ## Size and quality of a VNC desktop
 
 With RDP, the remote desktop follows the size of the window by default. With VNC, choose
-the **Size** on the **Display** page of the settings of the server:
+the **Zoom** on the **Display** page of the settings of the server:
 
-- **Actual size**, the default, shows scroll bars if the remote desktop is too large;
+- **Actual size**, the default, shows scroll bars if the remote desktop is too large. You
+  can change its zoom, 100 % at first;
+- **Window fitted to the remote desktop** is the same, but the window takes the size of the
+  remote desktop;
 - **Image scaled to the window** only enlarges or reduces the image;
+- **Image fitted to the width of the window**, or to its height, fills one side;
 - **Remote desktop resized to the window** makes the remote desktop follow the size of the
   window, also in full screen.
 
-If you chose another zoom during a session, it is also in this list. Any other choice
-forgets it.
+The **Zoom** menu of a session does not change this setting. **Window fitted to the remote
+desktop** and **Remote desktop resized to the window** are not in this menu.
 
 Resizing the remote desktop has effects outside Remora:
 

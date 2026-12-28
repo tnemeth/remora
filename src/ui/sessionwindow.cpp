@@ -14,6 +14,7 @@
 #include "sessionwindow.h"
 
 #include "disconnectedpage.h"
+#include "displayform.h"
 #include "filesaccountdialog.h"
 #include "hostsettings.h"
 #include "model/machine.h"
@@ -23,7 +24,6 @@
 #include "sessionbar.h"
 #include "sharedfolderdialog.h"
 #include "wrappedtext.h"
-#include "zoommenu.h"
 
 #include <KLocalizedString>
 #include <KMessageDialog>
@@ -41,11 +41,16 @@
 #include <QMimeData>
 #include <QRegularExpression>
 #include <QResizeEvent>
+#include <QScopedValueRollback>
+#include <QScreen>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStyle>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QtMath>
 
 #include <algorithm>
 #include <array>
@@ -69,6 +74,31 @@ constexpr std::chrono::milliseconds StableSession = 1min;
 constexpr qsizetype MaximumMessageLines = 10;
 /*! Largest number of characters of a message of the gateway. */
 constexpr qsizetype MaximumMessageLength = 1000;
+
+/*! Smallest room given to a remote desktop.
+ *
+ *      Even with a tiny desktop, the window has messages to show. Its bar can need more width.
+ */
+constexpr QSize SmallestArea(320, 200);
+
+/*! Time without a change after which the messages above a remote desktop have their final size.
+ *
+ *      They can be animated.
+ */
+constexpr std::chrono::milliseconds MessageDelay = 100ms;
+
+
+/**
+ *  \brief Tells whether the windows are shown with Wayland.
+ *
+ *      A window then knows neither its place nor the size of its title bar, and cannot move.
+ *
+ * @return  whether this is Wayland, otherwise it is X11 or a test
+ */
+bool isWayland()
+{
+    return QGuiApplication::platformName().startsWith(QLatin1String("wayland"));
+}
 
 
 /**
@@ -137,6 +167,9 @@ SessionWindow::SessionWindow(RemoteViewFactory *factory, const QUrl &url, const 
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(url.toDisplayString(QUrl::StripTrailingSlash));
     resize(1024, 768);
+    m_fitTimer.setSingleShot(true);
+    m_fitTimer.setInterval(MessageDelay);
+    connect(&m_fitTimer, &QTimer::timeout, this, &SessionWindow::fitToDesktop);
     createStatusBar();
     createView();
 }
@@ -166,6 +199,7 @@ void SessionWindow::createView()
         message->setWordWrap(true);
         keepAllLines(message);
         message->hide();
+        message->installEventFilter(this);
         return message;
     };
     m_securityWarning = createMessage("securityWarning", KMessageWidget::Warning);
@@ -192,6 +226,7 @@ void SessionWindow::createView()
     connect(m_view->connection(), &RemoteConnection::connectionError, this, &SessionWindow::handleError);
     connect(m_view->connection(), &RemoteConnection::disconnected, this, &SessionWindow::handleDisconnected);
     connect(m_view->connection(), &RemoteConnection::framebufferResized, this, &SessionWindow::showResolution);
+    connect(m_view->connection(), &RemoteConnection::framebufferResized, this, &SessionWindow::fitToDesktop);
     connect(m_view->connection(), &RemoteConnection::gatewayMessage, this, &SessionWindow::showGatewayMessage);
     connect(m_view, &RemoteView::keyboardCapturedChanged, m_keyboardLabel, &QWidget::setVisible);
     connect(m_view->connection(), &RemoteConnection::typingStarted, this, [this] {
@@ -226,15 +261,15 @@ void SessionWindow::createBar()
     m_view->setLocalAction(m_fullScreenAction);
 
     QAction *zoom = createAction("zoom", "zoom", QString(), QString());
-    auto *zoomMenu = new ZoomMenu(m_view, m_area);
-    zoom->setMenu(zoomMenu);
+    m_zoomMenu = new ZoomMenu(m_view, m_area, m_zoomChoice);
+    zoom->setMenu(m_zoomMenu);
     const auto showZoom = [zoom](int percent) {
         zoom->setText(i18nc("@action:button %1 is a number", "Zoom: %1 %", percent));
         // The button only has its icon in a narrow window
         zoom->setToolTip(i18nc("@info:tooltip %1 is a number", "Enlarge or reduce the image of the remote desktop, now at %1 %", percent));
     };
-    showZoom(zoomMenu->percent());
-    connect(zoomMenu, &ZoomMenu::percentChanged, zoom, showZoom);
+    showZoom(m_zoomMenu->percent());
+    connect(m_zoomMenu, &ZoomMenu::percentChanged, zoom, showZoom);
 
     QAction *keys = createAction("sendKeys",
                                  "input-keyboard",
@@ -344,7 +379,20 @@ SessionWindow::~SessionWindow()
 
 void SessionWindow::open()
 {
+    // Before showing the window, so that the window system finds a good place for it
+    const QSizeF desktop = DisplayForm::chosenSize(m_url.scheme(), m_settings, screen());
+    const bool isSizeKnown = !desktop.isEmpty() && DisplayForm::fitsDesktop(m_url.scheme(), m_settings);
+    if (isSizeKnown) {
+        resize(sizeForDesktop(desktop, QSize(0, m_statusBarShown ? statusBar()->sizeHint().height() : 0)));
+    }
     show();
+    if (isSizeKnown) {
+        // The status bar only has its final height now, and the title bar a bit later. Without waiting for the
+        // connection, when the user would see the window change.
+        settleLayouts();
+        resize(sizeForDesktop(desktop, size() - m_area->size()));
+        m_fitTimer.start();
+    }
     start();
 }
 
@@ -462,6 +510,8 @@ void SessionWindow::restart()
     if (isFullScreen()) {
         toggleFullScreen(); // As after an error
     }
+    m_zoomChoice.reset(); // To use the new settings
+    m_fittedSize = {};
     m_warningSetAside = false;
     m_keyboardLabel->hide();
     m_resolutionLabel->hide();
@@ -689,6 +739,120 @@ void SessionWindow::showResolution()
 }
 
 
+void SessionWindow::fitToDesktop()
+{
+    if (!m_view || !DisplayForm::fitsDesktop(m_url.scheme(), m_settings) || (windowState() & (Qt::WindowFullScreen | Qt::WindowMaximized))) {
+        return;
+    }
+    const bool isConnected = m_view->connection()->status() == RemoteConnection::Connected;
+    const QSizeF desktop = isConnected ? m_view->actualSize() : DisplayForm::chosenSize(m_url.scheme(), m_settings, screen());
+    if (desktop.isEmpty()) {
+        return; // Not known yet
+    }
+    if (m_fittedSize.isValid() && size() != m_fittedSize) {
+        return; // Changed by the user
+    }
+    if (m_zoomMenu->choice()) {
+        return; // The user looks at a detail, or wants an image that follows the window
+    }
+    const QScopedValueRollback fitting(m_isFitting, true);
+    const bool isFirst = !m_fittedSize.isValid();
+    const QSize before = size();
+    // The height of the messages depends on the width: the first size may not be the right one
+    for (int i = 0; i < 3; ++i) {
+        settleLayouts();
+        const QSize around = size() - m_area->size();
+        const QSize room = roomForDesktop(around);
+        const QSize image = zoomedSize(desktop);
+        if (isWayland() && (image.width() > room.width() || image.height() > room.height())) {
+            // Only the window system can place such a large window with its title bar on the screen
+            m_fittedSize = QSize(0, 0); // The user chooses the next sizes
+            setWindowState(windowState() | Qt::WindowMaximized);
+            return;
+        }
+        const QSize wanted = sizeForDesktop(desktop, around);
+        if (wanted == size()) {
+            break;
+        }
+        resize(wanted);
+    }
+    m_fittedSize = size();
+    if (isFirst || size() != before) { // Otherwise, the user may have moved it
+        keepOnScreen();
+    }
+}
+
+
+void SessionWindow::settleLayouts()
+{
+    // A message only knows its number of lines once it has its width, which changes the layouts again
+    for (int i = 0; i < 4; ++i) {
+        const bool isWindowChanged = layout()->activate();
+        const bool isContentChanged = centralWidget()->layout()->activate();
+        if (!isWindowChanged && !isContentChanged) {
+            return;
+        }
+    }
+}
+
+
+QSize SessionWindow::roomForDesktop(const QSize &around) const
+{
+    return (screen()->availableGeometry().size() - decorationSize() - around).expandedTo(QSize(1, 1));
+}
+
+
+QSize SessionWindow::zoomedSize(const QSizeF &desktop) const
+{
+    const QSizeF size = desktop * m_zoomMenu->fixedZoom();
+    // Without the errors of the floating-point numbers, which would add a pixel
+    return QSize(qCeil(size.width() - 0.001), qCeil(size.height() - 0.001));
+}
+
+
+QSize SessionWindow::sizeForDesktop(const QSizeF &desktop, const QSize &around) const
+{
+    const QSize room = roomForDesktop(around);
+    QSize area = zoomedSize(desktop);
+    // A scroll bar for one side takes some room from the other one, which can then need its own
+    const bool tooWide = area.width() > room.width();
+    const bool tooHigh = area.height() > room.height();
+    if (tooWide) {
+        area.rheight() += m_area->horizontalScrollBar()->sizeHint().height();
+    }
+    if (tooHigh) {
+        area.rwidth() += m_area->verticalScrollBar()->sizeHint().width();
+    }
+    return area.expandedTo(SmallestArea).expandedTo(QSize(m_area->minimumWidth(), 0)).boundedTo(room) + around;
+}
+
+
+QSize SessionWindow::decorationSize() const
+{
+    const int titleBar = style()->pixelMetric(QStyle::PM_TitleBarHeight, nullptr, this);
+    if (isWayland()) {
+        return QSize(0, std::max(titleBar, 2 * fontMetrics().height())); // Never known: rather too much
+    }
+    const QSize known = frameGeometry().size() - size();
+    return known.isNull() ? QSize(0, titleBar) : known; // Unknown before the window is shown
+}
+
+
+void SessionWindow::keepOnScreen()
+{
+    if (isWayland()) {
+        return;
+    }
+    const QRect available = screen()->availableGeometry();
+    const QRect frame = frameGeometry();
+    const QPoint place(std::max(available.left(), std::min(frame.left(), available.right() + 1 - frame.width())),
+                       std::max(available.top(), std::min(frame.top(), available.bottom() + 1 - frame.height())));
+    if (place != frame.topLeft()) {
+        move(place);
+    }
+}
+
+
 QString SessionWindow::statusText(RemoteConnection::RemoteStatus status)
 {
     switch (status) {
@@ -785,6 +949,16 @@ void SessionWindow::closeEvent(QCloseEvent *event)
 }
 
 
+bool SessionWindow::eventFilter(QObject *watched, QEvent *event)
+{
+    // Only the messages are watched
+    if (!m_isFitting && (event->type() == QEvent::Resize || event->type() == QEvent::Show || event->type() == QEvent::Hide)) {
+        m_fitTimer.start();
+    }
+    return QMainWindow::eventFilter(watched, event);
+}
+
+
 void SessionWindow::confirmClosing()
 {
     if (m_closeQuestion) {
@@ -827,6 +1001,7 @@ void SessionWindow::updateStatus(RemoteConnection::RemoteStatus status)
         // Warnings from the connection phase do not explain a later disconnection
         m_error.reset();
         showSecurity();
+        fitToDesktop(); // Once the warning is there
     }
     for (QAction *action : std::as_const(m_connectedActions)) {
         action->setEnabled(status == RemoteConnection::Connected);
@@ -1073,6 +1248,7 @@ void SessionWindow::endWithError(const ConnectionError &error)
     m_gatewayMessage = nullptr;
     m_area = nullptr;
     m_bar = nullptr;
+    m_zoomMenu = nullptr;
     m_fullScreenAction = nullptr;
     m_minimizeAction = nullptr;
     m_statusBarAction = nullptr;
@@ -1100,6 +1276,7 @@ void SessionWindow::releaseView(const std::optional<ConnectionError> &error)
     if (!m_urlReplaced) {
         m_url = view->connection()->url(); // With the account that the user typed, if any
     }
+    m_zoomChoice = m_zoomMenu->choice();
     if (m_closeQuestion) {
         m_closeQuestion->reject(); // The session ended before the answer
     }

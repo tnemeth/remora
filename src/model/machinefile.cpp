@@ -62,6 +62,7 @@ static const QStringList &knownKeys()
         QStringLiteral("windowedFit"),
         QStringLiteral("zoomFactor"),
         QStringLiteral("resizeDesktop"),
+        QStringLiteral("windowFitsDesktop"),
         QStringLiteral("colorDepth"),
         QStringLiteral("acceleration"),
         QStringLiteral("desktopScaleFactor"),

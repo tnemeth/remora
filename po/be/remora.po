@@ -609,46 +609,10 @@ msgstr "×"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:check"
-msgid "Scale the image to fit the window"
-msgstr "Маштабаваць відарыс паводле памеру акна"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Otherwise, scroll bars appear when the remote desktop is larger than the "
-"window."
-msgstr ""
-"Інакш, калі аддалены працоўны стол большы за акно, з’яўляюцца палосы "
-"прагорткі."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Actual size"
-msgstr "Сапраўдны памер"
-
-#: src/ui/displayform.cpp
-#, kde-format
 msgctxt "@info:tooltip"
 msgid "Scroll bars appear when the remote desktop is larger than the window."
 msgstr ""
 "Калі аддалены працоўны стол большы за акно, з’яўляюцца палосы прагорткі."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr ""
-"Выбіраецца ў меню маштабу падчас сеанса. Любы іншы выбар тут скасоўвае яго."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image scaled to the window"
-msgstr "Відарыс маштабуецца паводле памеру акна"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -661,7 +625,37 @@ msgstr ""
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
+msgctxt "@option:radio zoom"
+msgid "Window fitted to the remote desktop"
+msgstr "Акно падладжваецца пад аддалены працоўны стол"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image scaled to the window"
+msgstr "Відарыс маштабуецца паводле памеру акна"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the width of the window"
+msgstr "Відарыс паводле шырыні акна"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the height of the window"
+msgstr "Відарыс паводле вышыні акна"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Actual size"
+msgstr "Сапраўдны памер"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
 msgid "Remote desktop resized to the window"
 msgstr "Памер аддаленага працоўнага стала падладжваецца пад акно"
 
@@ -835,9 +829,9 @@ msgstr "Уласны памер:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@label size of the remote desktop"
-msgid "Size:"
-msgstr "Памер:"
+msgctxt "@label:listbox"
+msgid "Zoom:"
+msgstr "Маштаб:"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -859,21 +853,30 @@ msgstr "Памер тэксту і вокнаў:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the width of the window"
-msgstr "Відарыс паводле шырыні акна"
+msgctxt "@label:spinbox accessible name"
+msgid "Zoom in percent"
+msgstr "Маштаб у працэнтах"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the height of the window"
-msgstr "Відарыс паводле вышыні акна"
+msgctxt "@info:tooltip"
+msgid ""
+"The window takes the size of the remote desktop, up to the size of the "
+"screen."
+msgstr ""
+"Акно прымае памер аддаленага працоўнага стала, але не большы за памер экрана."
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop, %1 is a number"
-msgid "Zoom of %1 %"
-msgstr "Маштаб %1 %"
+msgctxt "@info:tooltip"
+msgid "This has no effect if the resolution follows the window."
+msgstr "Гэта не дзейнічае, калі раздзяляльнасць залежыць ад памеру акна."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a choice of zoom, %2 the zoom with its percent sign"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
 
 #: src/ui/displayform.cpp
 #, kde-format

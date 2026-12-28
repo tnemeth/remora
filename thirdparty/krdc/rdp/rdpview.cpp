@@ -274,12 +274,12 @@ QRectF RdpView::remoteCursorRect() const
 
 bool RdpView::scaling() const
 {
-    return m_rdpConnection->hostSettings()->scaleToSize();
+    return m_scaling ? *m_scaling : m_rdpConnection->hostSettings()->scaleToSize();
 }
 
 void RdpView::enableScaling(bool scale)
 {
-    m_rdpConnection->hostSettings()->setScaleToSize(scale);
+    m_scaling = scale;
     qCDebug(KRDC) << "Scaling changed" << scale;
     resize(sizeHint());
     update();

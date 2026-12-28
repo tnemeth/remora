@@ -607,47 +607,10 @@ msgstr "×"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:check"
-msgid "Scale the image to fit the window"
-msgstr "Rekebisha picha itoshee kwenye dirisha"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Otherwise, scroll bars appear when the remote desktop is larger than the "
-"window."
-msgstr ""
-"La sivyo, pau za kusogeza huonekana eneo-kazi la mbali linapokuwa kubwa "
-"kuliko dirisha."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Actual size"
-msgstr "Ukubwa halisi"
-
-#: src/ui/displayform.cpp
-#, kde-format
 msgctxt "@info:tooltip"
 msgid "Scroll bars appear when the remote desktop is larger than the window."
 msgstr ""
 "Pau za kusogeza huonekana eneo-kazi la mbali linapokuwa kubwa kuliko dirisha."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr ""
-"Ilichaguliwa kwa menyu ya kukuza wakati wa kipindi. Chaguo jingine lolote "
-"hapa litaisahau."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image scaled to the window"
-msgstr "Picha iliyorekebishwa kulingana na dirisha"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -660,7 +623,37 @@ msgstr ""
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
+msgctxt "@option:radio zoom"
+msgid "Window fitted to the remote desktop"
+msgstr "Dirisha lililorekebishwa kulingana na eneo-kazi la mbali"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image scaled to the window"
+msgstr "Picha iliyorekebishwa kulingana na dirisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the width of the window"
+msgstr "Picha iliyotoshezwa kwenye upana wa dirisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the height of the window"
+msgstr "Picha iliyotoshezwa kwenye urefu wa dirisha"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Actual size"
+msgstr "Ukubwa halisi"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
 msgid "Remote desktop resized to the window"
 msgstr "Eneo-kazi la mbali lililobadilishwa ukubwa kulingana na dirisha"
 
@@ -834,9 +827,9 @@ msgstr "Ukubwa maalum:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@label size of the remote desktop"
-msgid "Size:"
-msgstr "Ukubwa:"
+msgctxt "@label:listbox"
+msgid "Zoom:"
+msgstr "Kikuzo:"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -858,21 +851,30 @@ msgstr "Ukubwa wa maandishi na madirisha:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the width of the window"
-msgstr "Picha iliyotoshezwa kwenye upana wa dirisha"
+msgctxt "@label:spinbox accessible name"
+msgid "Zoom in percent"
+msgstr "Kikuzo kwa asilimia"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the height of the window"
-msgstr "Picha iliyotoshezwa kwenye urefu wa dirisha"
+msgctxt "@info:tooltip"
+msgid ""
+"The window takes the size of the remote desktop, up to the size of the "
+"screen."
+msgstr ""
+"Dirisha huchukua ukubwa wa eneo-kazi la mbali, bila kuzidi ukubwa wa skrini."
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop, %1 is a number"
-msgid "Zoom of %1 %"
-msgstr "Kikuzo cha %1 %"
+msgctxt "@info:tooltip"
+msgid "This has no effect if the resolution follows the window."
+msgstr "Hii haina athari ikiwa mwonekano unafuata dirisha."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a choice of zoom, %2 the zoom with its percent sign"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
 
 #: src/ui/displayform.cpp
 #, kde-format

@@ -599,44 +599,9 @@ msgstr "×"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:check"
-msgid "Scale the image to fit the window"
-msgstr "Co giãn ảnh cho vừa cửa sổ"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Otherwise, scroll bars appear when the remote desktop is larger than the "
-"window."
-msgstr "Nếu không, thanh cuộn xuất hiện khi màn hình nền từ xa lớn hơn cửa sổ."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Actual size"
-msgstr "Kích cỡ thực"
-
-#: src/ui/displayform.cpp
-#, kde-format
 msgctxt "@info:tooltip"
 msgid "Scroll bars appear when the remote desktop is larger than the window."
 msgstr "Thanh cuộn xuất hiện khi màn hình nền từ xa lớn hơn cửa sổ."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr ""
-"Được chọn bằng trình đơn thu phóng trong một phiên. Chọn mục khác ở đây sẽ "
-"bỏ lựa chọn đó."
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image scaled to the window"
-msgstr "Ảnh co giãn theo cửa sổ"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -649,7 +614,37 @@ msgstr ""
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
+msgctxt "@option:radio zoom"
+msgid "Window fitted to the remote desktop"
+msgstr "Cửa sổ vừa với màn hình nền từ xa"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image scaled to the window"
+msgstr "Ảnh co giãn theo cửa sổ"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the width of the window"
+msgstr "Ảnh vừa với chiều rộng cửa sổ"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the height of the window"
+msgstr "Ảnh vừa với chiều cao cửa sổ"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Actual size"
+msgstr "Kích cỡ thực"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
 msgid "Remote desktop resized to the window"
 msgstr "Màn hình nền từ xa đổi kích cỡ theo cửa sổ"
 
@@ -823,9 +818,9 @@ msgstr "Kích cỡ tùy chỉnh:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@label size of the remote desktop"
-msgid "Size:"
-msgstr "Kích cỡ:"
+msgctxt "@label:listbox"
+msgid "Zoom:"
+msgstr "Thu phóng:"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -847,21 +842,31 @@ msgstr "Kích cỡ chữ và cửa sổ:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the width of the window"
-msgstr "Ảnh vừa với chiều rộng cửa sổ"
+msgctxt "@label:spinbox accessible name"
+msgid "Zoom in percent"
+msgstr "Thu phóng theo phần trăm"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the height of the window"
-msgstr "Ảnh vừa với chiều cao cửa sổ"
+msgctxt "@info:tooltip"
+msgid ""
+"The window takes the size of the remote desktop, up to the size of the "
+"screen."
+msgstr ""
+"Cửa sổ lấy kích cỡ của màn hình nền từ xa, nhưng không vượt quá kích cỡ màn "
+"hình."
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop, %1 is a number"
-msgid "Zoom of %1 %"
-msgstr "Thu phóng %1 %"
+msgctxt "@info:tooltip"
+msgid "This has no effect if the resolution follows the window."
+msgstr "Tùy chọn này không có tác dụng nếu độ phân giải thay đổi theo cửa sổ."
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a choice of zoom, %2 the zoom with its percent sign"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
 
 #: src/ui/displayform.cpp
 #, kde-format

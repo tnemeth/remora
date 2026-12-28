@@ -247,6 +247,8 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - The engine tells the application the size of the remote desktop without zoom. Remora can
   then fit its width or its height to the window. This adds `actualSize()` to
   `core/remoteview`.
+- Scaling an RDP desktop during a session no longer changes the settings of the host. The
+  VNC view already did so.
 - Files changed: `core/remoteview` and `rdp/rdpview`. In `autotests/`: `vnctest.cpp`.
 
 

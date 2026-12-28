@@ -19,6 +19,8 @@
 #include <QPointer>
 #include <QTimer>
 
+#include <optional>
+
 class QAction;
 class QLabel;
 class QScrollArea;
@@ -27,24 +29,41 @@ class RemoteView;
 
 
 /**
- *  \brief Chooses how large the image of the remote desktop is, and remembers it for the
- *         server.
+ *  \brief Chooses how large the image of the remote desktop is, for the current session only.
  *
  *      The image has a fixed zoom, or follows the size of the window. The remote resolution
- *      never changes.
+ *      never changes, and neither do the settings of the server.
  */
 class ZoomMenu : public QMenu
 {
     Q_OBJECT
 
 public:
+    static constexpr int Minimum = 25;  /*!< Smallest fixed zoom, in percent. */
+    static constexpr int Maximum = 400; /*!< Largest fixed zoom, in percent.  */
+
+    /*! How the image follows the size of the window. */
+    enum class Fit {
+        None,   /*!< Fixed zoom.                   */
+        Window, /*!< The whole desktop is visible. */
+        Width,  /*!< The image fills the width.    */
+        Height, /*!< The image fills the height.   */
+    };
+
+    /*! What the user has chosen in this menu. */
+    struct Choice {
+        Fit fit;  /*!< Way to follow the window.  */
+        int zoom; /*!< Without a fit, in percent. */
+    };
+
     /**
-     *  \brief Creates the menu, and applies the choice remembered for the server.
+     *  \brief Creates the menu, and applies a choice.
      *
-     * @param view  remote desktop
-     * @param area  scroll area with this view, and owner of the menu
+     * @param view    remote desktop
+     * @param area    scroll area with this view, and owner of the menu
+     * @param choice  what to apply, or nothing for the settings of the server
      */
-    ZoomMenu(RemoteView *view, QScrollArea *area);
+    ZoomMenu(RemoteView *view, QScrollArea *area, const std::optional<Choice> &choice);
 
     /**
      *  \brief Gives the current zoom, also while the image follows the window.
@@ -52,6 +71,20 @@ public:
      * @return  the zoom in percent, 100 for the actual size
      */
     int percent() const;
+
+    /**
+     *  \brief Gives the zoom used when the image does not follow the window.
+     *
+     * @return  the zoom, 1 for the actual size
+     */
+    qreal fixedZoom() const;
+
+    /**
+     *  \brief Gives what the user has chosen, to keep it after a reconnection.
+     *
+     * @return  the choice, or nothing while the settings of the server apply
+     */
+    std::optional<Choice> choice() const;
 
 Q_SIGNALS:
     /**
@@ -72,14 +105,6 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    /*! How the image follows the size of the window. */
-    enum class Fit {
-        None,   /*!< Fixed zoom.                   */
-        Window, /*!< The whole desktop is visible. */
-        Width,  /*!< The image fills the width.    */
-        Height, /*!< The image fills the height.   */
-    };
-
     /**
      *  \brief Adds the slider and its value to the menu.
      */
@@ -102,19 +127,14 @@ private:
     void load();
 
     /**
-     *  \brief Writes the choice in the settings of the server.
-     */
-    void save();
-
-    /**
-     *  \brief Changes to a fixed zoom.
+     *  \brief Changes to a fixed zoom, chosen by the user.
      *
      * @param percent  new zoom, in percent
      */
     void setZoom(int percent);
 
     /**
-     *  \brief Changes to a zoom that follows the window.
+     *  \brief Changes to a zoom that follows the window, chosen by the user.
      *
      * @param fit  how to follow it
      */
@@ -147,7 +167,7 @@ private:
     Fit m_fit = Fit::None;          /*!< Current way to follow the window.                             */
     int m_zoom = 100;               /*!< Without a fit, in percent.                                    */
     int m_shownPercent = 100;       /*!< Current zoom, in percent.                                     */
-    bool m_unsaved = false;         /*!< Whether the slider has moved since the last save.             */
+    bool m_isChosen = false;        /*!< Whether the user has chosen the zoom in this menu.            */
     QTimer m_updateTimer;           /*!< The sizes are only final once the current events are handled. */
     QSlider *m_slider = nullptr;    /*!< Changes the zoom.                                             */
     QLabel *m_value = nullptr;      /*!< Current zoom, next to the slider.                             */

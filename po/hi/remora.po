@@ -592,43 +592,9 @@ msgstr "×"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:check"
-msgid "Scale the image to fit the window"
-msgstr "छवि को विंडो में फ़िट करने के लिए स्केल करें"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Otherwise, scroll bars appear when the remote desktop is larger than the "
-"window."
-msgstr "अन्यथा, रिमोट डेस्कटॉप के विंडो से बड़े होने पर स्क्रॉल बार दिखते हैं।"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Actual size"
-msgstr "वास्तविक आकार"
-
-#: src/ui/displayform.cpp
-#, kde-format
 msgctxt "@info:tooltip"
 msgid "Scroll bars appear when the remote desktop is larger than the window."
 msgstr "रिमोट डेस्कटॉप के विंडो से बड़े होने पर स्क्रॉल बार दिखते हैं।"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Chosen with the zoom menu during a session. Any other choice here forgets it."
-msgstr ""
-"सत्र के दौरान ज़ूम मेनू से चुना गया। यहाँ कोई अन्य विकल्प चुनने पर यह भुला दिया जाता है।"
-
-#: src/ui/displayform.cpp
-#, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image scaled to the window"
-msgstr "छवि विंडो के अनुसार स्केल की गई"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -639,7 +605,37 @@ msgstr "रिमोट डेस्कटॉप का आकार वही �
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
+msgctxt "@option:radio zoom"
+msgid "Window fitted to the remote desktop"
+msgstr "विंडो रिमोट डेस्कटॉप के अनुसार समायोजित"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image scaled to the window"
+msgstr "छवि विंडो के अनुसार स्केल की गई"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the width of the window"
+msgstr "छवि विंडो की चौड़ाई में फ़िट की गई"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Image fitted to the height of the window"
+msgstr "छवि विंडो की ऊँचाई में फ़िट की गई"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
+msgid "Actual size"
+msgstr "वास्तविक आकार"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@option:radio zoom"
 msgid "Remote desktop resized to the window"
 msgstr "रिमोट डेस्कटॉप का आकार विंडो के अनुसार बदला गया"
 
@@ -809,9 +805,9 @@ msgstr "कस्टम आकार:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@label size of the remote desktop"
-msgid "Size:"
-msgstr "आकार:"
+msgctxt "@label:listbox"
+msgid "Zoom:"
+msgstr "ज़ूम:"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -833,21 +829,29 @@ msgstr "पाठ और विंडो का आकार:"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the width of the window"
-msgstr "छवि विंडो की चौड़ाई में फ़िट की गई"
+msgctxt "@label:spinbox accessible name"
+msgid "Zoom in percent"
+msgstr "ज़ूम प्रतिशत में"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop"
-msgid "Image fitted to the height of the window"
-msgstr "छवि विंडो की ऊँचाई में फ़िट की गई"
+msgctxt "@info:tooltip"
+msgid ""
+"The window takes the size of the remote desktop, up to the size of the "
+"screen."
+msgstr "विंडो रिमोट डेस्कटॉप का आकार ले लेती है, लेकिन स्क्रीन के आकार से अधिक नहीं।"
 
 #: src/ui/displayform.cpp
 #, kde-format
-msgctxt "@option:radio size of the remote desktop, %1 is a number"
-msgid "Zoom of %1 %"
-msgstr "%1 % ज़ूम"
+msgctxt "@info:tooltip"
+msgid "This has no effect if the resolution follows the window."
+msgstr "यदि रिज़ॉल्यूशन विंडो के अनुसार बदलता है, तो इसका कोई प्रभाव नहीं होता।"
+
+#: src/ui/displayform.cpp
+#, kde-format
+msgctxt "@info %1 is a choice of zoom, %2 the zoom with its percent sign"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
 
 #: src/ui/displayform.cpp
 #, kde-format
@@ -4749,8 +4753,7 @@ msgstr "रिमोट कंप्यूटर के साथ साझा �
 #: thirdparty/krdc/rdp/rdppreferences.ui
 msgid ""
 "Programs on the remote computer can print on the printers of this computer."
-msgstr ""
-"रिमोट कंप्यूटर के प्रोग्राम इस कंप्यूटर के प्रिंटरों पर प्रिंट कर सकते हैं।"
+msgstr "रिमोट कंप्यूटर के प्रोग्राम इस कंप्यूटर के प्रिंटरों पर प्रिंट कर सकते हैं।"
 
 #: thirdparty/krdc/rdp/rdppreferences.ui thirdparty/krdc/vnc/vncpreferences.ui
 msgid "Connection"
@@ -4963,9 +4966,9 @@ msgid ""
 "the server does not allow this, the image is scaled to fit the window, but "
 "not in full screen mode."
 msgstr ""
-"रिमोट डेस्कटॉप का आकार विंडो के बराबर रखें, उन सभी के लिए जो इसका उपयोग करते "
-"हैं। यदि सर्वर इसकी अनुमति न दे तो छवि को विंडो में फ़िट करने के लिए स्केल "
-"किया जाता है, लेकिन पूर्ण स्क्रीन मोड में नहीं।"
+"रिमोट डेस्कटॉप का आकार विंडो के बराबर रखें, उन सभी के लिए जो इसका उपयोग करते हैं। यदि "
+"सर्वर इसकी अनुमति न दे तो छवि को विंडो में फ़िट करने के लिए स्केल किया जाता है, लेकिन पूर्ण "
+"स्क्रीन मोड में नहीं।"
 
 #: thirdparty/krdc/vnc/vncpreferences.ui
 msgid ""

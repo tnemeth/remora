@@ -23,6 +23,8 @@
 #include <QMainWindow>
 #include <QPixmap>
 #include <QPointer>
+#include <QSize>
+#include <QTimer>
 #include <QUrl>
 
 #include <memory>
@@ -30,6 +32,7 @@
 
 #include "questions.h"
 #include "remoteview.h"
+#include "zoommenu.h"
 
 class DisconnectedPage;
 class FilesAccountDialog;
@@ -205,6 +208,15 @@ protected:
      */
     void closeEvent(QCloseEvent *event) override;
 
+    /**
+     *  \brief Follows the height of the messages above the remote desktop.
+     *
+     * @param watched  one of these messages
+     * @param event    event to check
+     * @return         whether the event stops here
+     */
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
     /**
      *  \brief Creates the view for m_url, and what surrounds it.
@@ -292,6 +304,58 @@ private:
      *  \brief Shows the size of the remote desktop in the status bar.
      */
     void showResolution();
+
+    /**
+     *  \brief Gives the window the size of the remote desktop, or less if the screen is too
+     *         small.
+     *
+     *      Does nothing unless the settings of the server ask for it, or if the user has
+     *      resized the window or changed the zoom. With Wayland, a window that would be too
+     *      large is maximized.
+     */
+    void fitToDesktop();
+
+    /**
+     *  \brief Gives their final size to the messages and to the remote desktop.
+     */
+    void settleLayouts();
+
+    /**
+     *  \brief Computes how large the remote desktop can be on the screen.
+     *
+     * @param around  what the window has around the desktop
+     * @return        the largest size, at least one pixel
+     */
+    QSize roomForDesktop(const QSize &around) const;
+
+    /**
+     *  \brief Computes the size of the image of a remote desktop.
+     *
+     * @param desktop  size of the desktop on the screen, without zoom
+     * @return         the size with the zoom
+     */
+    QSize zoomedSize(const QSizeF &desktop) const;
+
+    /**
+     *  \brief Computes the size of the window for a remote desktop.
+     *
+     * @param desktop  size of the desktop on the screen, without zoom
+     * @param around   what the window has around the desktop
+     * @return         the size, which leaves the borders of the window on the screen
+     */
+    QSize sizeForDesktop(const QSizeF &desktop, const QSize &around) const;
+
+    /**
+     *  \brief Gives the room that the window system takes around the window.
+     *
+     * @return  the size of the title bar and borders, estimated until they are known
+     */
+    QSize decorationSize() const;
+
+    /**
+     *  \brief Moves the window if it goes beyond the screen. Wayland does not allow it.
+     */
+    void keepOnScreen();
 
     /**
      *  \brief Asks whether to end the session.
@@ -422,6 +486,10 @@ private:
      *      Empty unless the user has chosen to reconnect automatically.
      */
     const std::shared_ptr<RemoteConnection::KeptPasswords> m_keptPasswords;
+
+    /*! Zoom that the user has chosen before the last disconnection, to reconnect with it. */
+    std::optional<ZoomMenu::Choice> m_zoomChoice;
+
     bool m_urlReplaced = false;                  /*!< Whether setNextUrl() was used since the session started.       */
     QPointer<KMessageDialog> m_closeQuestion;    /*!< Confirmation before closing, null when closed.                 */
     QPointer<SharedFolderDialog> m_folderDialog; /*!< Choice of the shared folder, null when closed.                 */
@@ -432,6 +500,10 @@ private:
     QScrollArea *m_area = nullptr;               /*!< Scroll area of the view.                                       */
     RemoteView *m_view = nullptr;                /*!< Remote desktop, null once the session has ended.               */
     SessionBar *m_bar = nullptr;                 /*!< Bar over the remote desktop.                                   */
+    ZoomMenu *m_zoomMenu = nullptr;              /*!< Zoom of the remote desktop.                                    */
+    QSize m_fittedSize;                          /*!< Last size given by fitToDesktop(), invalid before.             */
+    bool m_isFitting = false;                    /*!< Whether fitToDesktop() is changing the window.                 */
+    QTimer m_fitTimer;                           /*!< Calls fitToDesktop() once the messages have their final size.  */
     QAction *m_fullScreenAction = nullptr;       /*!< Enters or leaves the full screen.                              */
     QAction *m_minimizeAction = nullptr;         /*!< Minimizes the window, in full screen.                          */
     QAction *m_statusBarAction = nullptr;        /*!< Shows or hides the status bar.                                 */
