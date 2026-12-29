@@ -15,6 +15,7 @@
 
 #include "disconnectedpage.h"
 #include "displayform.h"
+#include "edgescroller.h"
 #include "filesaccountdialog.h"
 #include "hostsettings.h"
 #include "model/machine.h"
@@ -220,6 +221,7 @@ void SessionWindow::createView()
     m_view->showLocalCursor(hostSettings->showLocalCursor() ? RemoteView::CursorOn : RemoteView::CursorOff);
     m_view->connection()->setViewOnly(hostSettings->viewOnly());
     m_area->setWidget(m_view);
+    m_edgeScroller = new EdgeScroller(m_area);
     createBar();
 
     connect(m_view->connection(), &RemoteConnection::statusChanged, this, &SessionWindow::updateStatus);
@@ -929,6 +931,7 @@ void SessionWindow::updateFullScreen()
         m_securityWarning->show();
     }
     m_bar->setFullScreen(m_isFullScreen);
+    m_edgeScroller->setEnabled(m_isFullScreen); // In a window, the mouse crosses the edges to leave it
     m_view->switchFullscreen(m_isFullScreen);
 }
 

@@ -359,6 +359,10 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 full screen, the bar also shows the name of the server and can minimize the window. **Pin**
 keeps it visible.
 
+In full screen, if the remote desktop is larger than the screen, leave the mouse at an edge
+of the screen to see what is beyond. This also works in a view only session. At the top,
+leave the mouse beside the thin line, which opens the bar.
+
 The buttons lose their texts when the window is too narrow. To always show only the icons,
 check **Settings > Show Only Icons in the Top Bar of Sessions** in the main window.
 **Show Only Icons in the Toolbar** does the same for the buttons above the settings of a

@@ -1816,6 +1816,72 @@ private Q_SLOTS:
 
 
     /**
+     *  \brief Checks that a mouse at an edge scrolls a large desktop, only in full screen.
+     */
+    void scrollsAtTheEdges()
+    {
+        QCursor::setPos(QGuiApplication::primaryScreen()->geometry().center()); // Away from the edges
+        FakeVncServer server({.desktopSize = QSize(2000, 1500)});
+        const QPointer<SessionWindow> window = openWindowWithIcons(server.serverPort());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        const auto *area = window->findChild<QScrollArea *>();
+        QScrollBar *horizontal = area->horizontalScrollBar();
+        QScrollBar *vertical = area->verticalScrollBar();
+        const auto moveMouse = [area](QWidget *widget, const QPoint &position, Qt::MouseButtons buttons = Qt::NoButton) {
+            const QPointF place = area->mapToGlobal(QPointF(position));
+            QMouseEvent move(QEvent::MouseMove, widget->mapFromGlobal(place), place, Qt::NoButton, buttons, Qt::NoModifier);
+            QApplication::sendEvent(widget, &move);
+        };
+        constexpr int Pause = 600; // Longer than the delay before scrolling
+        QEvent leave(QEvent::Leave);
+
+        QTRY_VERIFY(horizontal->maximum() > 0);
+        horizontal->setValue(horizontal->maximum());
+        moveMouse(window->view(), QPoint(2, area->height() / 2));
+        QTest::qWait(Pause);
+        QCOMPARE(horizontal->value(), horizontal->maximum()); // Not in a window
+
+        window->findChild<QAction *>(QStringLiteral("fullScreen"))->trigger();
+        QTRY_COMPARE(area->size(), window->screen()->size());
+        QTRY_VERIFY(horizontal->maximum() > 0 && vertical->maximum() > 0);
+        const QPoint left(2, area->height() / 2);
+        const QPoint right(area->width() - 1, area->height() / 2);
+        horizontal->setValue(horizontal->maximum());
+        vertical->setValue(vertical->maximum());
+
+        moveMouse(window->view(), left);
+        QApplication::sendEvent(window->view(), &leave); // Only crossed by the mouse
+        QTest::qWait(Pause);
+        QCOMPARE(horizontal->value(), horizontal->maximum());
+
+        // The mouse does not move, but the remote pointer does
+        moveMouse(window->view(), left);
+        QTRY_COMPARE_WITH_TIMEOUT(horizontal->value(), 0, Timeout);
+        QCOMPARE(vertical->value(), vertical->maximum()); // Only the other side
+        const FakeVncServer::PointerEvent expected{0, left.x(), left.y() + vertical->maximum()};
+        QTRY_VERIFY_WITH_TIMEOUT(!server.pointerEvents.isEmpty() && server.pointerEvents.constLast() == expected, Timeout);
+
+        // A scroll bar is there, which the user can also move
+        moveMouse(vertical, right, Qt::LeftButton);
+        QTest::qWait(Pause);
+        QCOMPARE(horizontal->value(), 0);
+        moveMouse(vertical, right);
+        QTRY_COMPARE_WITH_TIMEOUT(horizontal->value(), horizontal->maximum(), Timeout);
+
+        // At the top, the bar of the session has its own use
+        moveMouse(window->findChild<SessionBar *>(), QPoint(area->width() / 2, 1));
+        QTest::qWait(Pause);
+        QCOMPARE(vertical->value(), vertical->maximum());
+        window->view()->connection()->setViewOnly(true);
+        moveMouse(window->view(), QPoint(area->width() / 8, 1));
+        QTRY_COMPARE_WITH_TIMEOUT(vertical->value(), 0, Timeout);
+
+        window->endSession();
+        QTRY_VERIFY(!window);
+    }
+
+
+    /**
      *  \brief Checks the full screen: bar, pin, shortcuts, status bar and warning.
      */
     void entersFullScreen()

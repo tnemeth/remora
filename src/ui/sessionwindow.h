@@ -35,6 +35,7 @@
 #include "zoommenu.h"
 
 class DisconnectedPage;
+class EdgeScroller;
 class FilesAccountDialog;
 class KMessageDialog;
 class KMessageWidget;
@@ -515,6 +516,7 @@ private:
     QScrollArea *m_area = nullptr;               /*!< Scroll area of the view.                                       */
     RemoteView *m_view = nullptr;                /*!< Remote desktop, null once the session has ended.               */
     SessionBar *m_bar = nullptr;                 /*!< Bar over the remote desktop.                                   */
+    EdgeScroller *m_edgeScroller = nullptr;      /*!< Scrolls with the mouse at an edge, in full screen.             */
     ZoomMenu *m_zoomMenu = nullptr;              /*!< Zoom of the remote desktop.                                    */
     QSize m_fittedSize;                          /*!< Last size given by fitToDesktop(), invalid before.             */
     bool m_isFitting = false;                    /*!< Whether fitToDesktop() is changing the window.                 */

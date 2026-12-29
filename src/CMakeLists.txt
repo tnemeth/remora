@@ -24,6 +24,8 @@ add_library(remora_ui STATIC
     ui/disconnectedpage.h
     ui/displayform.cpp
     ui/displayform.h
+    ui/edgescroller.cpp
+    ui/edgescroller.h
     ui/filesaccountdialog.cpp
     ui/filesaccountdialog.h
     ui/forgetdialog.cpp
