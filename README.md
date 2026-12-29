@@ -17,6 +17,9 @@ protocols.
 
 The versions 0.x are pre-releases: only the author of Remora has tried them so far.
 
+[VISION.md](VISION.md) says what Remora wants to be, and how it differs from KRDC.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to help.
+
 
 ## Install on Debian testing
 
