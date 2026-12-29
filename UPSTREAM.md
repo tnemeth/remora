@@ -257,6 +257,15 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - Files changed: `vnc/vncclientthread`. In `autotests/`: `vnctest.cpp`.
 
 
+### Refreshing the image
+
+- The application can ask a VNC server for the whole image again, when a part of it is
+  wrong: the KRDC bug 124307. This adds `supportsRefresh()` and `refresh()` to
+  `core/remoteconnection`.
+- Files changed: `core/remoteconnection`, and in `vnc/`: `vncclientthread` and
+  `vncconnection`. In `autotests/`: `fakevncserver` and `vnctest.cpp`.
+
+
 ### VNC desktops with an unusual width
 
 - A test checks that the image of a desktop is not slanted when its width is not a

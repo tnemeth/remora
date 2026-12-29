@@ -126,6 +126,7 @@ private Q_SLOTS:
     void colorDepthAndQuality();
     void unusualDesktopWidth_data();
     void unusualDesktopWidth();
+    void refresh();
     void liveQualityUpdate();
     void viewOnlyKeepsCursorVisible();
     void remoteCursor();
@@ -712,6 +713,30 @@ void VncTest::unusualDesktopWidth()
     for (int y = 0; y < Height; ++y) {
         QVERIFY2(qGray(shown.pixel(edge - 2, y)) > 200 && qGray(shown.pixel(edge + 1, y)) < 50, qPrintable(QString::number(y)));
     }
+}
+
+// Bug 124307: some servers forget to send changes
+void VncTest::refresh()
+{
+    QVERIFY(connectView());
+    QVERIFY(m_view->connection()->supportsRefresh());
+    const auto isWhite = [this] {
+        bool white = false;
+        m_view->connection()->withFramebuffer([&white](const QImage &image) {
+            white = qGray(image.pixel(50, 50)) > 200; // JPEG changes the colors a bit
+        });
+        return white;
+    };
+
+    QVERIFY(flushPointerEvents());
+    m_server->paintWhite(QRect(40, 40, 20, 20), false);
+    QVERIFY(flushPointerEvents());
+    QVERIFY(!isWhite());
+
+    m_view->connection()->setViewOnly(true); // Changes nothing at the server
+    m_view->connection()->refresh();
+    QTRY_VERIFY_WITH_TIMEOUT(isWhite(), Timeout);
+    QCOMPARE(m_server->connectionCount(), 1);
 }
 
 void VncTest::liveQualityUpdate()

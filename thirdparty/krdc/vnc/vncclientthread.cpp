@@ -1537,6 +1537,11 @@ bool ResizeDesktopEvent::fire(rfbClient *cl) const
 #endif
 }
 
+bool RefreshEvent::fire(rfbClient *cl) const
+{
+    return SendFramebufferUpdateRequest(cl, 0, 0, cl->width, cl->height, FALSE);
+}
+
 void VncClientThread::mouseEvent(int x, int y, int buttonMask)
 {
     if (!isRunning()) {
@@ -1586,4 +1591,14 @@ void VncClientThread::resizeDesktop(const QSize &size)
 
     std::scoped_lock lock(m_mutex);
     queueEvent(ResizeDesktopEvent{size});
+}
+
+void VncClientThread::refresh()
+{
+    if (!isRunning()) {
+        return;
+    }
+
+    std::scoped_lock lock(m_mutex);
+    queueEvent(RefreshEvent{});
 }

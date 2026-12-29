@@ -53,6 +53,7 @@
 #include <QFileDialog>
 #include <QHostAddress>
 #include <QImage>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -1207,6 +1208,44 @@ private Q_SLOTS:
 
         button("disconnect")->click(); // Without a question
         QTRY_VERIFY(!window);
+    }
+
+
+    /**
+     *  \brief Checks the button that asks for the whole image again, only with VNC.
+     */
+    void refreshesTheDesktop()
+    {
+        FakeVncServer server;
+        const QPointer<SessionWindow> window = openWindow(server.serverPort());
+        auto *action = window->findChild<QAction *>(QStringLiteral("refresh"));
+        QVERIFY(action->isVisible());
+        QVERIFY(!action->isEnabled());
+        QTRY_COMPARE_WITH_TIMEOUT(window->view()->connection()->status(), RemoteConnection::Connected, Timeout);
+        QVERIFY(action->isEnabled());
+
+        server.paintWhite(QRect(40, 40, 20, 20), false);
+        action->trigger();
+        QTRY_VERIFY_WITH_TIMEOUT(qGray(window->screenshot().toImage().pixel(50, 50)) > 200, Timeout); // JPEG changes the colors a bit
+
+        // The usual key to refresh is for the remote desktop
+        window->activateWindow();
+        window->view()->setFocus();
+        QTRY_VERIFY(window->view()->keyboardCaptured());
+        server.keyboardEvents.clear();
+        QKeyEvent press(QEvent::KeyPress, Qt::Key_F5, Qt::NoModifier, 71, 0xffc2, 0);
+        QKeyEvent release(QEvent::KeyRelease, Qt::Key_F5, Qt::NoModifier, 71, 0xffc2, 0);
+        QApplication::sendEvent(window->view(), &press);
+        QApplication::sendEvent(window->view(), &release);
+        const QStringList expected{QStringLiteral("sym 0xffc2 down"), QStringLiteral("sym 0xffc2 up")};
+        QTRY_COMPARE_WITH_TIMEOUT(QStringList(server.keyboardEvents), expected, Timeout);
+        window->endSession();
+        QTRY_VERIFY(!window);
+
+        const auto result = KPluginFactory::instantiatePlugin<RemoteViewFactory>(KPluginMetaData(QStringLiteral(RDP_PLUGIN_FILE)), this);
+        QVERIFY2(result, qPrintable(result.errorText));
+        const SessionWindow rdp(result.plugin, QUrl(QStringLiteral("rdp://127.0.0.1")), m_config.group(QStringLiteral("rdp"))); // Never connects
+        QVERIFY(!rdp.findChild<QAction *>(QStringLiteral("refresh"))->isVisible());
     }
 
 

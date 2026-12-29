@@ -67,8 +67,8 @@ public:
     void sendServerCutText(const QString &text);
     /** As if another client had asked for it. */
     void resizeDesktop(int width, int height);
-    /** Paints a part of the desktop, black at first, in white. */
-    void paintWhite(const QRect &rect);
+    /** Paints a part of the desktop, black at first, in white. A server with a bug doesn't announce it. */
+    void paintWhite(const QRect &rect, bool announced = true);
     /** Moves the cursor as a user at the server does. */
     void moveCursor(const QPoint &position);
     /** Resets the connection, so that the client can't send anything more. */

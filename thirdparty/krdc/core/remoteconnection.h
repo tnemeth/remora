@@ -148,6 +148,11 @@ public:
     /** Shares @p folder instead, only for this session: the settings do not change. */
     virtual void setSharedFolder(const QString &folder);
 
+    /** Whether refresh() does something. The default is false. */
+    virtual bool supportsRefresh() const;
+    /** Asks the server for the whole framebuffer again, when it forgot to send a change. */
+    virtual void refresh();
+
     /** Whether all input is ignored. */
     bool viewOnly() const;
     /** Releases the keys that are down when it turns input off. */

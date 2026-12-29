@@ -349,6 +349,8 @@ Move the mouse over the thin line at the top of the remote desktop to open a bar
 - **Send Keys** sends keys that your computer would keep for itself, or types the text of
   the clipboard;
 - **Save Screenshot…** saves the remote desktop to a PNG file, at its actual size;
+- **Refresh** asks the server for the whole image again, with VNC only. Use it if a part of
+  the image is wrong or out of date;
 - **Share Folder…** chooses the folder of your computer that the remote desktop can use,
   with RDP only;
 - **Open Files** opens the files of the server in your file manager, with VNC only;

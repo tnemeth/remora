@@ -286,6 +286,13 @@ void SessionWindow::createBar()
                                        i18nc("@info:tooltip", "Save an image of the remote desktop to a file"));
     connect(screenshot, &QAction::triggered, this, &SessionWindow::saveScreenshot);
 
+    QAction *refresh = createAction("refresh",
+                                    "view-refresh",
+                                    i18nc("@action:button reload the image of the remote desktop", "Refresh"),
+                                    i18nc("@info:tooltip", "Ask the server for the whole image again, if a part of it is wrong"));
+    refresh->setVisible(m_view->connection()->supportsRefresh());
+    connect(refresh, &QAction::triggered, m_view->connection(), &RemoteConnection::refresh);
+
     QAction *folder = createAction("sharedFolder",
                                    "folder-network",
                                    i18nc("@action:button", "Share Folder…"),
@@ -320,7 +327,7 @@ void SessionWindow::createBar()
         createAction("disconnect", "network-disconnect", i18nc("@action:button", "Disconnect"), i18nc("@info:tooltip", "End the session and close this window"));
     connect(end, &QAction::triggered, this, &SessionWindow::endSession);
 
-    m_connectedActions = {m_fullScreenAction, zoom, screenshot, folder, files};
+    m_connectedActions = {m_fullScreenAction, zoom, screenshot, refresh, folder, files};
     keys->setEnabled(false);
     if (!m_view->connection()->viewOnly()) {
         m_connectedActions.append(keys);
@@ -328,7 +335,8 @@ void SessionWindow::createBar()
     for (QAction *action : std::as_const(m_connectedActions)) {
         action->setEnabled(false);
     }
-    m_bar = new SessionBar(m_area, {manager, m_fullScreenAction, zoom, keys, screenshot, folder, files, m_statusBarAction, m_minimizeAction, end});
+    m_bar = new SessionBar(m_area,
+                           {manager, m_fullScreenAction, zoom, keys, screenshot, refresh, folder, files, m_statusBarAction, m_minimizeAction, end});
     m_bar->setIconsOnly(m_barIconsOnly);
     updateFullScreen();
 }

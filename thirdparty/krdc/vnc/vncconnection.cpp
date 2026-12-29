@@ -224,6 +224,18 @@ bool VncConnection::supportsClipboardSharing() const
     return true;
 }
 
+bool VncConnection::supportsRefresh() const
+{
+    return true;
+}
+
+void VncConnection::refresh()
+{
+    if (!isQuitting() && m_vncThread) {
+        m_vncThread->refresh();
+    }
+}
+
 RemoteConnection::Encryption VncConnection::encryption() const
 {
     return m_encryption;

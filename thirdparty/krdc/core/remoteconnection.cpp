@@ -324,6 +324,15 @@ void RemoteConnection::setSharedFolder(const QString & /*folder*/)
 {
 }
 
+bool RemoteConnection::supportsRefresh() const
+{
+    return false;
+}
+
+void RemoteConnection::refresh()
+{
+}
+
 QSize RemoteConnection::framebufferSize() const
 {
     return QSize();

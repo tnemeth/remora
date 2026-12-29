@@ -28,6 +28,8 @@ public:
     bool supportsLocalCursor() const override;
     bool supportsViewOnly() const override;
     bool supportsClipboardSharing() const override;
+    bool supportsRefresh() const override;
+    void refresh() override;
     Encryption encryption() const override;
 
     QSize framebufferSize() const override;

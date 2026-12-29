@@ -78,7 +78,12 @@ struct ResizeDesktopEvent {
     bool fire(rfbClient *cl) const;
 };
 
-using ClientEvent = std::variant<ServerDrawsCursorEvent, UpdateQualityEvent, KeyClientEvent, PointerClientEvent, ClientCutEvent, ResizeDesktopEvent>;
+struct RefreshEvent {
+    bool fire(rfbClient *cl) const;
+};
+
+using ClientEvent =
+    std::variant<ServerDrawsCursorEvent, UpdateQualityEvent, KeyClientEvent, PointerClientEvent, ClientCutEvent, ResizeDesktopEvent, RefreshEvent>;
 
 class VncClientThread : public QThread
 {
@@ -159,6 +164,8 @@ public:
     /** Whether the server draws its cursor into the image, instead of sending the shape with gotCursor(). */
     void setServerDrawsCursor(bool serverDraws);
     void resizeDesktop(const QSize &size);
+    /** Asks for the whole image, even if the server thinks that nothing changed. */
+    void refresh();
 
     ColorDepth colorDepth() const;
 

@@ -192,12 +192,15 @@ void FakeVncServer::resizeDesktop(int width, int height)
     }
 }
 
-void FakeVncServer::paintWhite(const QRect &rect)
+void FakeVncServer::paintWhite(const QRect &rect, bool announced)
 {
     for (int y = rect.top(); y <= rect.bottom(); ++y) {
         std::fill_n(m_framebuffer.begin() + static_cast<std::ptrdiff_t>(y) * m_screen->paddedWidthInBytes + static_cast<std::ptrdiff_t>(rect.left()) * 4,
                     static_cast<std::size_t>(rect.width()) * 4,
                     '\xff');
+    }
+    if (!announced) {
+        return;
     }
     rfbMarkRectAsModified(m_screen, rect.left(), rect.top(), rect.right() + 1, rect.bottom() + 1);
     if (m_client) {
