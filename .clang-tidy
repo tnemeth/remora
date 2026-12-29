@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Used by scripts/analyze.sh, and by the CI of KDE
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  clang-analyzer-*,
+  performance-*,
+  -performance-enum-size
+HeaderFilterRegex: '/(src|autotests)/[^.]*\.h$'

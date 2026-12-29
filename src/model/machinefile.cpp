@@ -32,7 +32,7 @@
 /*! Version of the format that this program writes, and highest one that it reads. */
 static constexpr int CurrentFormat = 1;
 /*! Size of the largest file accepted, in bytes. */
-static constexpr qint64 MaximumSize = 1024 * 1024;
+static constexpr qint64 MaximumSize = 1024LL * 1024;
 /*! Group with the version of the format. */
 static constexpr char HeaderGroup[] = "Remora";
 /*! Group that holds one group for each machine. */

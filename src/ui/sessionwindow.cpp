@@ -908,7 +908,7 @@ void SessionWindow::updateFullScreen()
         return;
     }
 
-    const QString shortcut = m_fullScreenAction->shortcuts().last().toString(QKeySequence::NativeText);
+    const QString shortcut = m_fullScreenAction->shortcuts().constLast().toString(QKeySequence::NativeText);
     if (m_isFullScreen) {
         m_fullScreenAction->setText(i18nc("@action:button", "Leave Full Screen"));
         m_fullScreenAction->setIcon(QIcon::fromTheme(QStringLiteral("view-restore")));

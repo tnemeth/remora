@@ -406,6 +406,8 @@ void DisplayForm::saveZoom(KConfigGroup &group) const
     case FitDesktop:
         group.writeEntry("windowFitsDesktop", true);
         break;
+    default: // The actual size is the default
+        break;
     }
 }
 

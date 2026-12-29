@@ -72,6 +72,7 @@ Docker is the only tool you need. Only `scripts/krdc-update.sh`, described in
 | `scripts/manual-tests.sh` | Compiles, tests changes and packages    |
 | `scripts/check.sh`        | Tests the package in a fresh container  |
 | `scripts/full-check.sh`   | Does it all again before a release      |
+| `scripts/analyze.sh`      | Looks for mistakes in the code          |
 | `scripts/translations.sh` | Updates the files to translate          |
 | `scripts/krdc-update.sh`  | Follows the changes of KRDC             |
 | `scripts/run.sh`          | Runs the application from the container |
@@ -91,6 +92,9 @@ creates stays for two weeks on the page of the run, in the
 
 `scripts/test.sh --changed` only runs the tests whose programs changed since they last
 passed. `scripts/manual-tests.sh` uses it. Without this option, all the tests run.
+
+`scripts/analyze.sh` reads the last build with clang-tidy and clazy. Their warnings are in
+`dist/analysis.log`: some are only advice.
 
 `scripts/screenshots.sh` needs the package in `dist/`. It opens the windows without a
 display, with invented servers. Run it after a change of the interface, then look at the
