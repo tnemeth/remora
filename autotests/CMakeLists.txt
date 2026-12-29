@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: BSD-2-Clause
 
 include(ECMAddTests)
 
