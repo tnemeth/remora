@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Thomas Nemeth <tnemeth@free.fr>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+Dependencies:
+  - 'on': ['Linux']
+    'require':
+      'frameworks/extra-cmake-modules': '@latest-kf6'
+      'frameworks/kcmutils': '@latest-kf6'
+      'frameworks/kcolorscheme': '@latest-kf6'
+      'frameworks/kcompletion': '@latest-kf6'
+      'frameworks/kconfig': '@latest-kf6'
+      'frameworks/kconfigwidgets': '@latest-kf6'
+      'frameworks/kcoreaddons': '@latest-kf6'
+      'frameworks/kcrash': '@latest-kf6'
+      'frameworks/kdbusaddons': '@latest-kf6'
+      'frameworks/kguiaddons': '@latest-kf6'
+      'frameworks/ki18n': '@latest-kf6'
+      'frameworks/kiconthemes': '@latest-kf6'
+      'frameworks/kio': '@latest-kf6'
+      'frameworks/kwidgetsaddons': '@latest-kf6'
+      'frameworks/kwindowsystem': '@latest-kf6'
+      'frameworks/kxmlgui': '@latest-kf6'
+      'frameworks/solid': '@latest-kf6'
+      'plasma/libkscreen': '@latest-kf6'
+      'third-party/qtkeychain': '@latest'
+
+Options:
+  require-passing-tests-on: ['Linux']
+  # The code of KRDC is checked by KRDC
+  cppcheck-ignore-files: ['thirdparty/']
+  run-clang-tidy: true
