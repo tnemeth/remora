@@ -12,6 +12,8 @@
 #include <poll.h>
 #include <sys/socket.h>
 
+#include <algorithm>
+#include <cstddef>
 #include <mutex>
 #include <span>
 #include <utility>
@@ -20,9 +22,6 @@ static FakeVncServer *serverOf(rfbClientPtr cl)
 {
     return cl && cl->screen ? static_cast<FakeVncServer *>(cl->screen->screenData) : nullptr;
 }
-
-static constexpr int FramebufferWidth = 100;
-static constexpr int FramebufferHeight = 100;
 
 FakeVncServer::FakeVncServer()
     : FakeVncServer(Options{})
@@ -34,7 +33,7 @@ FakeVncServer::FakeVncServer(const Options &options)
     , m_qemuExtendedKeys(options.qemuExtendedKeys)
     , m_desktopResize(options.desktopResize)
     , m_password(options.password)
-    , m_framebuffer(static_cast<std::size_t>(FramebufferWidth) * static_cast<std::size_t>(FramebufferHeight) * 4, 0)
+    , m_framebuffer(static_cast<std::size_t>(options.desktopSize.width()) * static_cast<std::size_t>(options.desktopSize.height()) * 4, 0)
 {
     static std::once_flag once;
     std::call_once(once, [] {
@@ -49,7 +48,7 @@ FakeVncServer::FakeVncServer(const Options &options)
     });
 
     int argc = 0;
-    m_screen = rfbGetScreen(&argc, nullptr, FramebufferWidth, FramebufferHeight, 8, 3, 4);
+    m_screen = rfbGetScreen(&argc, nullptr, options.desktopSize.width(), options.desktopSize.height(), 8, 3, 4);
     if (!m_screen) {
         qFatal("Cannot create VNC screen");
     }
@@ -188,6 +187,19 @@ void FakeVncServer::replaceFramebuffer(int width, int height)
 void FakeVncServer::resizeDesktop(int width, int height)
 {
     replaceFramebuffer(width, height);
+    if (m_client) {
+        rfbUpdateClient(m_client);
+    }
+}
+
+void FakeVncServer::paintWhite(const QRect &rect)
+{
+    for (int y = rect.top(); y <= rect.bottom(); ++y) {
+        std::fill_n(m_framebuffer.begin() + static_cast<std::ptrdiff_t>(y) * m_screen->paddedWidthInBytes + static_cast<std::ptrdiff_t>(rect.left()) * 4,
+                    static_cast<std::size_t>(rect.width()) * 4,
+                    '\xff');
+    }
+    rfbMarkRectAsModified(m_screen, rect.left(), rect.top(), rect.right() + 1, rect.bottom() + 1);
     if (m_client) {
         rfbUpdateClient(m_client);
     }

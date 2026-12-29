@@ -20,6 +20,7 @@
 #include <QClipboard>
 #include <QFile>
 #include <QFocusEvent>
+#include <QImage>
 #include <QKeyEvent>
 #include <QMimeData>
 #include <QMouseEvent>
@@ -43,6 +44,7 @@ static constexpr std::chrono::seconds Timeout{30};
 static constexpr std::chrono::milliseconds NoRequestDelay{1500};
 
 // Stored 1-based values of the "quality" host setting
+static constexpr int QualityHigh = 1;
 static constexpr int QualityMedium = 2;
 static constexpr int QualityLow = 3;
 static constexpr int QualityCustom = 4;
@@ -50,6 +52,7 @@ static constexpr int QualityCustom = 4;
 // Stored values of the "colorDepth" host setting
 static constexpr int ColorDepthAuto = 0;
 static constexpr int ColorDepthTrueColor24 = 1;
+static constexpr int ColorDepthHighColor16 = 2;
 static constexpr int ColorDepthLowColor8 = 3;
 
 struct KeyInput {
@@ -121,6 +124,8 @@ private Q_SLOTS:
     void serverClipboard();
     void colorDepthAndQuality_data();
     void colorDepthAndQuality();
+    void unusualDesktopWidth_data();
+    void unusualDesktopWidth();
     void liveQualityUpdate();
     void viewOnlyKeepsCursorVisible();
     void remoteCursor();
@@ -657,6 +662,56 @@ void VncTest::colorDepthAndQuality()
     QCOMPARE(state.preferredEncoding == rfbEncodingTight, expectedTight);
     // QEMU's cursor shapes are broken in other formats (bug 497215)
     QCOMPARE(state.cursorShapes, expectedBpp == 32);
+}
+
+void VncTest::unusualDesktopWidth_data()
+{
+    QTest::addColumn<int>("width");
+    QTest::addColumn<int>("colorDepth");
+
+    for (const int width : {101, 102, 103, 1366}) {
+        QTest::addRow("%d pixels, 32-bit", width) << width << ColorDepthTrueColor24;
+        QTest::addRow("%d pixels, 16-bit", width) << width << ColorDepthHighColor16;
+        QTest::addRow("%d pixels, 8-bit", width) << width << ColorDepthLowColor8;
+    }
+}
+
+// Bug 264806: the picture is slanted if its rows don't have the expected length
+void VncTest::unusualDesktopWidth()
+{
+    QFETCH(const int, width);
+    QFETCH(const int, colorDepth);
+
+    static constexpr int Height = 80;
+    QVERIFY(connectView({.desktopSize = QSize(width, Height)}, [colorDepth](KConfigGroup &group) {
+        group.writeEntry("quality", QualityHigh); // Exact colors
+        group.writeEntry("colorDepth", colorDepth);
+    }));
+    QCOMPARE(m_view->connection()->framebufferSize(), QSize(width, Height));
+
+    // The rows where the white part doesn't end at the right place
+    const int edge = width / 2;
+    const auto wrongRows = [this, edge] {
+        int count = Height;
+        m_view->connection()->withFramebuffer([&count, edge](const QImage &image) {
+            count = 0;
+            for (int y = 0; y < image.height(); ++y) {
+                if (qGray(image.pixel(edge - 1, y)) < 200 || qGray(image.pixel(edge, y)) > 50) {
+                    ++count;
+                }
+            }
+        });
+        return count;
+    };
+    QCOMPARE(wrongRows(), Height);
+    m_server->paintWhite(QRect(0, 0, edge, Height));
+    QTRY_COMPARE_WITH_TIMEOUT(wrongRows(), 0, Timeout);
+
+    const QImage shown = m_view->grab().toImage();
+    QCOMPARE(shown.size(), QSize(width, Height));
+    for (int y = 0; y < Height; ++y) {
+        QVERIFY2(qGray(shown.pixel(edge - 2, y)) > 200 && qGray(shown.pixel(edge + 1, y)) < 50, qPrintable(QString::number(y)));
+    }
 }
 
 void VncTest::liveQualityUpdate()

@@ -10,6 +10,8 @@
 #include <QByteArray>
 #include <QList>
 #include <QPoint>
+#include <QRect>
+#include <QSize>
 #include <QStringList>
 #include <QTcpServer>
 
@@ -39,6 +41,7 @@ public:
         /** Asks for a password (at most 8 characters) unless empty. */
         QByteArray password{};
         DesktopResize desktopResize = DesktopResize::Accepted;
+        QSize desktopSize{100, 100};
     };
 
     struct PointerEvent {
@@ -64,6 +67,8 @@ public:
     void sendServerCutText(const QString &text);
     /** As if another client had asked for it. */
     void resizeDesktop(int width, int height);
+    /** Paints a part of the desktop, black at first, in white. */
+    void paintWhite(const QRect &rect);
     /** Moves the cursor as a user at the server does. */
     void moveCursor(const QPoint &position);
     /** Resets the connection, so that the client can't send anything more. */

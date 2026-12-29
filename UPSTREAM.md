@@ -257,6 +257,13 @@ Names used only in the source code are unchanged, to bring over KRDC fixes easil
 - Files changed: `vnc/vncclientthread`. In `autotests/`: `vnctest.cpp`.
 
 
+### VNC desktops with an unusual width
+
+- A test checks that the image of a desktop is not slanted when its width is not a
+  multiple of 4 pixels, as in the KRDC bug 264806. The code of KRDC is right.
+- Files changed: only in `autotests/`: `fakevncserver` and `vnctest.cpp`.
+
+
 ### Resolution and screenshots
 
 - A screenshot of a VNC session has the resolution of the remote desktop, as with RDP.
