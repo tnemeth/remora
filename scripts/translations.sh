@@ -7,7 +7,9 @@ source "$(dirname "$0")/common.sh"
 
 in_build bash -euc '
     texts=/tmp/remora.pot
-    po/extract.sh "$texts"
+    podir=/tmp ./Messages.sh
+    # Otherwise, the files would change each time
+    sed -i "/^\"POT-Creation-Date:/d" "$texts"
     for language in "$@"; do
         if [ ! -e "po/$language/remora.po" ]; then
             mkdir -p "po/$language"

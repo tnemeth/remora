@@ -18,7 +18,7 @@ for file in po/*/remora.po; do
 done
 
 # The languages that must have all the texts of the program
-po/extract.sh "$folder/remora.pot"
+podir=$folder ./Messages.sh
 for language in fr; do
     if ! msgcmp "po/$language/remora.po" "$folder/remora.pot"; then
         echo "FAILED: po/$language/remora.po is not complete: run scripts/translations.sh, then translate"
